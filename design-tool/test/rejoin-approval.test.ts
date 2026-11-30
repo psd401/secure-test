@@ -342,4 +342,24 @@ describe("the delivery route, as the student", () => {
     await wait40s();
     expect((await getDelivery(assessment.id)).status).toBe(409);
   });
+
+  test("time on the waiting notice is not test time", async () => {
+    const { assessment, attempt } = await scenario();
+    principal = studentPrincipal();
+    expect((await getDelivery(assessment.id)).status).toBe(200);
+    await leave(attempt.id);
+    expect((await getDelivery(assessment.id)).status).toBe(409);
+    const before = (await row(attempt.id)).working_seconds;
+    // The app polls every 5 s while it waits; make the last tick 30 s old so a
+    // counted poll would add 30 s.
+    for (let i = 0; i < 2; i++) {
+      await getDb()
+        .update(attempts)
+        .set({ last_tick_at: new Date(Date.now() - 30_000) })
+        .where(eq(attempts.id, attempt.id));
+      expect((await pollPeek(attempt.id)).status).toBe(200);
+    }
+    expect((await row(attempt.id)).working_seconds).toBe(before);
+  });
 });
+
