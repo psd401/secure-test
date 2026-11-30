@@ -71,11 +71,21 @@ export function ItemHistoryDialog({
   const [restoring, setRestoring] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
+  // Each open (or a different question) starts from "loading": reset during
+  // render on the change, so the effect below only fetches.
+  const loadKey = `${open}|${assessmentId}|${itemId}`;
+  const [seenKey, setSeenKey] = useState(loadKey);
+  if (seenKey !== loadKey) {
+    setSeenKey(loadKey);
+    if (open) {
+      setLoad({ kind: "loading" });
+      setFailed(false);
+    }
+  }
+
   useEffect(() => {
     if (!open) return;
     let live = true;
-    setLoad({ kind: "loading" });
-    setFailed(false);
     fetch(`/api/assessments/${encodeURIComponent(assessmentId)}/items/${encodeURIComponent(itemId)}/history`)
       .then(async (res) => {
         if (!res.ok) throw new Error(String(res.status));

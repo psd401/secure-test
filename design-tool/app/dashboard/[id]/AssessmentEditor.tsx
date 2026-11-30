@@ -1587,18 +1587,18 @@ export function AssessmentEditor({ assessment, access, initialItems, initialItem
             ) : null}
             {/* Phase 9 cutover: the way back during the settling period. */}
             <p className="text-xs text-muted-foreground">
-              <a href="/dashboard/beta" className="underline">
+              <Link href="/dashboard/beta" className="underline">
                 Switch to the previous editor
-              </a>
+              </Link>
             </p>
           </div>
         ) : (
           // The same way back with no questions yet, and the way forward
           // from the previous editor (row 858's gap).
           <p className="mb-4 text-xs text-muted-foreground">
-            <a href="/dashboard/beta" className="underline">
+            <Link href="/dashboard/beta" className="underline">
               {newAuthoring ? "Switch to the previous editor" : "Use the new editor"}
-            </a>
+            </Link>
           </p>
         )}
 

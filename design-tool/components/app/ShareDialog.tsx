@@ -94,10 +94,21 @@ export function ShareDialog({
   const [coTeachBusy, setCoTeachBusy] = useState<string | null>(null); // the email in flight, or "manual"
   const [coTeachError, setCoTeachError] = useState<string | null>(null);
 
+  // Each open starts without the last open's errors (reset during render on
+  // the change; the effects below only fetch).
+  const openKey = `${open}|${base}|${grantsBase}`;
+  const [seenOpenKey, setSeenOpenKey] = useState(openKey);
+  if (seenOpenKey !== openKey) {
+    setSeenOpenKey(openKey);
+    if (open) {
+      setError(null);
+      setCoTeachError(null);
+    }
+  }
+
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    setError(null);
     fetch(base)
       .then(async (res) => {
         const body = (await res.json().catch(() => null)) as { shares?: ShareRow[] } | null;
@@ -112,8 +123,9 @@ export function ShareDialog({
     };
   }, [open, base]);
 
+  // Callers clear the co-teach error first (the open reset above, or the
+  // grant / revoke handler).
   async function loadCoTeaching() {
-    setCoTeachError(null);
     try {
       const [grantsRes, suggestionsRes] = await Promise.all([
         fetch(grantsBase),
@@ -134,6 +146,8 @@ export function ShareDialog({
 
   useEffect(() => {
     if (!open) return;
+    // Sets state only after its first await (the rule cannot tell).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadCoTeaching();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, grantsBase]);

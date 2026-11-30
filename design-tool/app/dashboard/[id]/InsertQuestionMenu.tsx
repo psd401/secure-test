@@ -40,12 +40,18 @@ export function InsertQuestionMenu({
   const plusRef = useRef<HTMLButtonElement>(null);
   const filterRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  // Opening starts from an empty filter (reset during render on the change,
+  // not in an effect); the focus is a DOM step, so it stays in the effect.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
     if (open) {
       setQuery("");
       setMore(false);
-      filterRef.current?.focus();
     }
+  }
+  useEffect(() => {
+    if (open) filterRef.current?.focus();
   }, [open]);
 
   function close() {

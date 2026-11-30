@@ -31,11 +31,15 @@ export function FeedbackDialog({ open, onOpenChange }: { open: boolean; onOpenCh
   const [status, setStatus] = useState<SaveState>({ kind: "idle" });
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    setMessage("");
-    setStatus({ kind: "idle" });
-  }, [open]);
+  // Each open starts with an empty box (reset during render on the change).
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) {
+      setMessage("");
+      setStatus({ kind: "idle" });
+    }
+  }
 
   async function send() {
     setBusy(true);

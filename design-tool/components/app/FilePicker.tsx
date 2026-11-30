@@ -37,16 +37,14 @@ export function FilePicker({
   const ownRef = React.useRef<HTMLInputElement | null>(null);
   const [fileName, setFileName] = React.useState<string | null>(null);
 
-  const setRefs = (el: HTMLInputElement | null) => {
-    ownRef.current = el;
-    if (typeof inputRef === "function") inputRef(el);
-    else if (inputRef) inputRef.current = el;
-  };
+  // Hands the caller the same input element. useImperativeHandle accepts a
+  // callback or an object ref, so the component never writes to a prop.
+  React.useImperativeHandle(inputRef, () => ownRef.current as HTMLInputElement, []);
 
   return (
     <div className="flex min-w-0 items-center gap-3">
       <input
-        ref={setRefs}
+        ref={ownRef}
         id={id}
         name={name}
         type="file"

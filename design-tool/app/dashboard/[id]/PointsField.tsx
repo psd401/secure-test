@@ -5,7 +5,7 @@
 // kept locally, and only a valid value (D5: > 0, ≤ 100, ≤ 2 decimals) or an
 // empty box reaches the item, so a half-typed "1." never autosaves a 400.
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { naturalMaxPoints, pointsHint } from "@/lib/scoring/maxPoints";
 import { viewMaxInput, type ItemView } from "./editorModel";
 
@@ -32,13 +32,15 @@ export function PointsField({
   const id = useId();
   const stored = item.points ?? null;
   const [text, setText] = useState(stored == null ? "" : String(stored));
-  // An outside change (History → Restore, a type change) resets the box.
-  useEffect(() => {
-    setText((cur) => {
-      const parsed = parsePoints(cur);
-      return parsed.ok && parsed.value === stored ? cur : stored == null ? "" : String(stored);
-    });
-  }, [stored]);
+  // An outside change (History → Restore, a type change) resets the box,
+  // unless it already says that number. Adjusted during render on the
+  // change, not in an effect.
+  const [seenStored, setSeenStored] = useState(stored);
+  if (seenStored !== stored) {
+    setSeenStored(stored);
+    const current = parsePoints(text);
+    if (!(current.ok && current.value === stored)) setText(stored == null ? "" : String(stored));
+  }
 
   const parsed = parsePoints(text);
   const input = viewMaxInput(item);

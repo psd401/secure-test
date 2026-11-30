@@ -123,9 +123,17 @@ export function OverridesPanel({ assessmentId, allowedAccommodations, isLocked, 
     [overrides],
   );
 
+  // A retry or another assessment starts from "loading" (reset during render
+  // on the change; the first load starts there already).
+  const loadKey = `${assessmentId}|${reloadKey}`;
+  const [seenKey, setSeenKey] = useState(loadKey);
+  if (seenKey !== loadKey) {
+    setSeenKey(loadKey);
+    setLoadState("loading");
+  }
+
   useEffect(() => {
     let cancelled = false;
-    setLoadState("loading");
     (async () => {
       try {
         const [stuRes, ovRes] = await Promise.all([

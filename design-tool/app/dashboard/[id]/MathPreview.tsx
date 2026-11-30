@@ -25,11 +25,13 @@ export function MathPreview({ text, debounceMs = 300 }: Props) {
   const interesting =
     !!text && (text.includes("$") || text.includes("](asset:") || /\*\*|(^|\s)_[^_\s]/.test(text));
 
+  // Text that stops needing a preview drops the old one, so it cannot flash
+  // back when the text needs one again (cleared during render, not in the
+  // effect).
+  if (!interesting && html !== "") setHtml("");
+
   useEffect(() => {
-    if (!interesting) {
-      setHtml("");
-      return;
-    }
+    if (!interesting) return;
     let cancelled = false;
     const timer = setTimeout(async () => {
       setBusy(true);

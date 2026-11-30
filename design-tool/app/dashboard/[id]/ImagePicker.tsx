@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -59,9 +60,9 @@ export function ImagePicker({ onInsert }: Props) {
           ) : assets.length === 0 ? (
             <p className="text-xs text-muted-foreground">
               No uploads yet —{" "}
-              <a className="underline" href="/dashboard/uploads">
+              <Link className="underline" href="/dashboard/uploads">
                 upload one
-              </a>
+              </Link>
               .
             </p>
           ) : (

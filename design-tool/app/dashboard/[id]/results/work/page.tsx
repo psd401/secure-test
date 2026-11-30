@@ -871,7 +871,7 @@ export default async function StudentWorkPacketPage({ params, searchParams }: Pa
             {/* FR D-16: off by default — the student copy, where an AI score
                 the teacher overrode never prints. */}
             <input type="checkbox" name="teacher_copy" value="1" defaultChecked={query.teacherCopy} />{" "}
-            Teacher copy (shows the AI's proposal even where you changed it — not for students)
+            Teacher copy (shows the AI&apos;s proposal even where you changed it — not for students)
           </label>
         </fieldset>
         <label className="toolbar-flag">

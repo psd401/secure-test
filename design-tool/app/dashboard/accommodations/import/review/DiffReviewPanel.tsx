@@ -53,7 +53,7 @@ export function DiffReviewPanel({ rows }: Props) {
   // provenance — so a typo became "TIDE truth" in the audit ledger. The value
   // now comes from the row's own tide_code, and the API re-derives it from the
   // catalog before writing.
-  async function useTide(accId: string, tide_value: string) {
+  async function applyTide(accId: string, tide_value: string) {
     setBusyId(accId);
     setError(null);
     try {
@@ -155,7 +155,7 @@ export function DiffReviewPanel({ rows }: Props) {
                       type="button"
                       size="sm"
                       disabled={busyId === r.accommodation_id}
-                      onClick={() => useTide(r.accommodation_id, r.tide_value)}
+                      onClick={() => applyTide(r.accommodation_id, r.tide_value)}
                     >
                       {busyId === r.accommodation_id ? "Saving…" : "Use TIDE value"}
                     </Button>

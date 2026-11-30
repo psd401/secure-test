@@ -28,9 +28,17 @@ export function WhoGetsWhat({
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
 
+  // Each refetch starts without the last one's error (reset during render on
+  // the change; the effect below only fetches).
+  const fetchKey = `${assessmentId}|${savedKey}|${retry}|${section ?? ""}`;
+  const [seenFetchKey, setSeenFetchKey] = useState(fetchKey);
+  if (seenFetchKey !== fetchKey) {
+    setSeenFetchKey(fetchKey);
+    setError(false);
+  }
+
   useEffect(() => {
     let cancelled = false;
-    setError(false);
     const query = section ? `?section=${encodeURIComponent(section)}` : "";
     fetch(`/api/assessments/${assessmentId}/accommodations-preview${query}`)
       .then(async (res) => {

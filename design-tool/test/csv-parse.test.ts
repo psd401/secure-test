@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { parseCsv } from "../lib/api/csvParse";
+import { parseCsv, parseCsvRecords } from "../lib/api/csvParse";
 
 describe("parseCsv (RFC-4180)", () => {
   test("simple rows", () => {
@@ -47,7 +47,6 @@ describe("parseCsv (RFC-4180)", () => {
 // error reports stay accurate after multi-line quoted cells.
 describe("parseCsvRecords line tracking (review fix)", () => {
   test("records after a multi-line quoted cell keep physical lines", () => {
-    const { parseCsvRecords } = require("../lib/api/csvParse") as typeof import("../lib/api/csvParse");
     // Record 2 spans physical lines 2-4 (two embedded newlines).
     const text = 'a,b\n"multi\nline\ncell",x\nlast,y\n';
     const records = parseCsvRecords(text);

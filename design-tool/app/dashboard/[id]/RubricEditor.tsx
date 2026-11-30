@@ -139,6 +139,12 @@ interface Props {
 }
 
 export function RubricEditor({ value, onChange, disabled, assessmentId }: Props) {
+  // UX pass 1, slice 9: the style switch that would discard authored
+  // criteria asks in an AlertDialog instead of a native browser prompt.
+  // Declared before the no-rubric early return: a hook below it ran only
+  // once a rubric existed, so "+ Add rubric" changed the hook count on the
+  // same component and React threw (found by rules-of-hooks, 2026-11-26).
+  const [pendingStyle, setPendingStyle] = useState<RubricStyle | null>(null);
   if (!value) {
     return (
       <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -205,9 +211,6 @@ export function RubricEditor({ value, onChange, disabled, assessmentId }: Props)
     return Math.max(0, before - remaining);
   }
 
-  // UX pass 1, slice 9: the style switch that would discard authored
-  // criteria asks in an AlertDialog instead of a native browser prompt.
-  const [pendingStyle, setPendingStyle] = useState<RubricStyle | null>(null);
   const pendingLost = pendingStyle ? criteriaAndLevelsLost(pendingStyle) : 0;
 
   function changeStyle(next: RubricStyle) {

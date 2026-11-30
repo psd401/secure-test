@@ -65,9 +65,16 @@ export function SourcePicker({ assessmentId, disabled, onPicked, onCancel }: Pro
     };
   }, [assessmentId]);
 
-  useEffect(() => {
+  // Choosing another assessment clears its question list and choice (reset
+  // during render on the change; the effect below only fetches).
+  const [seenSource, setSeenSource] = useState(assessmentId2);
+  if (seenSource !== assessmentId2) {
+    setSeenSource(assessmentId2);
     setItems(null);
     setItemId("");
+  }
+
+  useEffect(() => {
     if (!assessmentId2) return;
     let cancelled = false;
     (async () => {

@@ -99,22 +99,37 @@ export function SendToGradebookControl({
 
   const section = sections.find((s) => s.ps_id === sectionPsId) ?? null;
   // U-25 slice 2 (D-20): each section starts on the basis its last send used.
-  useEffect(() => {
+  // Adjusted during render when the section (or its saved basis) changes,
+  // and on the first render (null), as the effect this replaces did.
+  const basisKey = `${section?.ps_id ?? ""}|${section?.basis ?? ""}`;
+  const [seenBasisKey, setSeenBasisKey] = useState<string | null>(null);
+  if (seenBasisKey !== basisKey) {
+    setSeenBasisKey(basisKey);
     setBasis(section?.basis ?? "latest");
-  }, [section?.ps_id, section?.basis]);
+  }
   const lastSent = sections.reduce<string | null>(
     (latest, s) => (s.last_sent_at && (!latest || s.last_sent_at > latest) ? s.last_sent_at : latest),
     null,
   );
 
   // Load the categories for the chosen section while the dialog is open.
+  // Each (re)load starts clean (reset during render on the change, the
+  // first render included; the effect below only fetches).
+  const categoriesKey = open && sectionPsId && !summary ? `${sectionPsId}|${assessmentId}` : null;
+  const [seenCategoriesKey, setSeenCategoriesKey] = useState<string | null | undefined>(undefined);
+  if (seenCategoriesKey !== categoriesKey) {
+    setSeenCategoriesKey(categoriesKey);
+    if (categoriesKey !== null) {
+      setLoading(true);
+      setError(null);
+      setCategories([]);
+      setCategoryId(null);
+    }
+  }
+
   useEffect(() => {
     if (!open || !sectionPsId || summary) return;
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-    setCategories([]);
-    setCategoryId(null);
     (async () => {
       try {
         const qs = new URLSearchParams({ target: SEND_TARGET, section_ps_id: sectionPsId });

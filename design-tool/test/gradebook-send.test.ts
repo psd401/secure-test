@@ -886,7 +886,7 @@ describe("GET /api/assessments/[id]/gradebook-categories", () => {
   test("active categories, the D-6 default, and the remembered destination", async () => {
     const s = await scene();
     await attempt(s, STUDENT, s.algebra.id, [1, 1]);
-    let res = await categories(s.assessment.id, "target=powerschool&section_ps_id=5001");
+    const res = await categories(s.assessment.id, "target=powerschool&section_ps_id=5001");
     expect(res.status).toBe(200);
     let body = await res.json();
     expect(body.default_category_id).toBe("602");

@@ -53,15 +53,25 @@ export function PdfSourcePane({ file, regions, activeKey, onSelect, focusRequest
 
   useEffect(() => {
     const url = URL.createObjectURL(file);
+    // An object URL is an outside resource with a lifetime: made and revoked
+    // with the file, so it is held in state from the effect that owns it.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setFileUrl(url);
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
+  // A new file starts over from "loading" with no pages (reset during render
+  // on the change; the first file starts there already).
+  const [seenFile, setSeenFile] = useState(file);
+  if (seenFile !== file) {
+    setSeenFile(file);
+    setPages([]);
+    setState("loading");
+  }
+
   useEffect(() => {
     let cancelled = false;
     const made: string[] = [];
-    setPages([]);
-    setState("loading");
     (async () => {
       try {
         const { getDocumentProxy } = await import("unpdf");

@@ -22,7 +22,7 @@ const expectTestDb = () => {
 };
 
 let originalSessionSecret: string | undefined;
-let mockSub: string | null = "standards-teacher";
+const mockSub: string | null = "standards-teacher";
 
 mock.module("next/headers", () => ({
   ...headersMod,
