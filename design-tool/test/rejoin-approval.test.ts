@@ -33,13 +33,13 @@ describe("needsRejoinApproval", () => {
     practice: false,
     test_session_id: "s1",
     last_join_session_id: "s1",
-    last_tick_at: ago(600),
+    last_join_at: ago(600),
     rejoin_approved_until: null,
   };
 
   test("back into the same session after leaving it: waits", () => {
     expect(needsRejoinApproval(base, WORKING, NOW)).toBe(true);
-    expect(needsRejoinApproval({ ...base, last_tick_at: null }, WORKING, NOW)).toBe(true);
+    expect(needsRejoinApproval({ ...base, last_join_at: null }, WORKING, NOW)).toBe(true);
   });
 
   test("first join to a session, or since a pass back (3.1, 3.2): free", () => {
@@ -47,9 +47,9 @@ describe("needsRejoinApproval", () => {
     expect(needsRejoinApproval({ ...base, last_join_session_id: null }, WORKING, NOW)).toBe(false);
   });
 
-  test("a reload mid-session, a live approval, practice: free", () => {
-    expect(needsRejoinApproval({ ...base, last_tick_at: ago(MID_SESSION_SECONDS) }, WORKING, NOW)).toBe(false);
-    expect(needsRejoinApproval({ ...base, last_tick_at: ago(MID_SESSION_SECONDS + 1) }, WORKING, NOW)).toBe(true);
+  test("a repeat fetch soon after an admitted join, a live approval, practice: free", () => {
+    expect(needsRejoinApproval({ ...base, last_join_at: ago(MID_SESSION_SECONDS) }, WORKING, NOW)).toBe(false);
+    expect(needsRejoinApproval({ ...base, last_join_at: ago(MID_SESSION_SECONDS + 1) }, WORKING, NOW)).toBe(true);
     expect(needsRejoinApproval({ ...base, rejoin_approved_until: ago(-60) }, WORKING, NOW)).toBe(false);
     expect(needsRejoinApproval({ ...base, rejoin_approved_until: ago(1) }, WORKING, NOW)).toBe(true);
     expect(needsRejoinApproval({ ...base, practice: true }, WORKING, NOW)).toBe(false);
@@ -169,13 +169,17 @@ const row = async (id: string) => (await getDb().select().from(attempts).where(e
 const kinds = async (id: string) =>
   (await getDb().select().from(attempt_events).where(eq(attempt_events.attempt_id, id))).map((e) => e.kind);
 const leave = (id: string) =>
-  getDb().update(attempts).set({ last_tick_at: new Date(Date.now() - 10 * 60_000) }).where(eq(attempts.id, id));
+  getDb()
+    .update(attempts)
+    .set({ last_tick_at: new Date(Date.now() - 10 * 60_000), last_join_at: new Date(Date.now() - 10 * 60_000) })
+    .where(eq(attempts.id, id));
 
 describe("admitJoin", () => {
   test("first join is free and recorded; coming back after leaving waits, recorded once", async () => {
     const { assessment, sitting: s, attempt } = await scenario();
     expect(await admitJoin(getDb(), attempt, assessment, { enforce: true })).toBeNull();
     expect((await row(attempt.id)).last_join_session_id).toBe(s.id);
+    expect((await row(attempt.id)).last_join_at).not.toBeNull();
 
     await leave(attempt.id);
     for (let i = 0; i < 2; i++) {
@@ -199,7 +203,8 @@ describe("admitJoin", () => {
     expect(after.rejoin_approved_until).toBeNull();
     expect(after.rejoin_requested_at).toBeNull();
     // Used up: leaving again waits again.
-    expect((await admitJoin(getDb(), after, assessment, { enforce: true }))?.status).toBe(409);
+    await leave(attempt.id);
+    expect((await admitJoin(getDb(), await row(attempt.id), assessment, { enforce: true }))?.status).toBe(409);
   });
 
   test("a new session (3.2) and a pass back (3.1) are free; old clients (3.3) are admitted", async () => {
@@ -231,6 +236,13 @@ describe("admitJoin", () => {
 async function letBackIn(attemptId: string) {
   const { POST } = await import("../app/api/attempts/[attemptId]/let-back-in/route");
   return POST(new Request(`http://localhost/api/attempts/${attemptId}/let-back-in`, { method: "POST" }), {
+    params: Promise.resolve({ attemptId }),
+  });
+}
+
+async function pollPeek(attemptId: string) {
+  const { GET } = await import("../app/api/attempts/[attemptId]/peek/pending/route");
+  return GET(new Request(`http://localhost/api/attempts/${attemptId}/peek/pending`), {
     params: Promise.resolve({ attemptId }),
   });
 }
@@ -282,6 +294,31 @@ describe("the delivery route, as the student", () => {
     principal = staffPrincipal(OWNER);
     expect((await letBackIn(attempt.id)).status).toBe(200);
     principal = studentPrincipal();
+    expect((await getDelivery(assessment.id)).status).toBe(200);
+  });
+
+  // v2.0.4 hand-run, 2026-11-30: the app polls peek every 5 s while the
+  // waiting notice is up, and that poll ticks the working clock. The gate
+  // used to read a fresh tick as "mid-session", so the retry 10 s later got
+  // in without "Let back in". A tick must not stand in for an admitted join.
+  test("a peek poll while waiting does not let the retry in", async () => {
+    const { assessment, attempt } = await scenario();
+    principal = studentPrincipal();
+    expect((await getDelivery(assessment.id)).status).toBe(200);
+    await leave(attempt.id);
+    expect((await getDelivery(assessment.id)).status).toBe(409);
+    expect((await pollPeek(attempt.id)).status).toBe(200);
+    const ticked = (await row(attempt.id)).last_tick_at!;
+    expect(Date.now() - ticked.getTime()).toBeLessThan(MID_SESSION_SECONDS * 1000);
+    const retry = await getDelivery(assessment.id);
+    expect(retry.status).toBe(409);
+    expect(((await retry.json()) as { error: string }).error).toBe("rejoin_needs_approval");
+  });
+
+  test("a second fetch right after an admitted join is free", async () => {
+    const { assessment } = await scenario();
+    principal = studentPrincipal();
+    expect((await getDelivery(assessment.id)).status).toBe(200);
     expect((await getDelivery(assessment.id)).status).toBe(200);
   });
 });

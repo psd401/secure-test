@@ -904,6 +904,12 @@ export const attempts = pgTable(
     // sitting does not (3.2), and a pass back clears it so the next join is
     // free (3.1). Null until the first join after the slice 3 deploy.
     last_join_session_id: uuid("last_join_session_id"),
+    // When a join was last admitted. A join within MID_SESSION_SECONDS of it
+    // is a repeat fetch (a reopen after a lost response), not a rejoin. Not
+    // `last_tick_at`: the 5 s peek poll ticks the clock while the student is
+    // on the waiting notice, which let a refused rejoin in on its next retry
+    // (v2.0.4 hand-run, 2026-11-30). Null until the first join after it ships.
+    last_join_at: timestamp("last_join_at", { withTimezone: true }),
     // The teacher's "Let back in": a rejoin before this instant is admitted
     // once (Q3: 10 minutes, one use), then cleared.
     rejoin_approved_until: timestamp("rejoin_approved_until", { withTimezone: true }),

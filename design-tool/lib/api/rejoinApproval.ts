@@ -10,7 +10,7 @@
  *     approval, so day 2 of a multi-day test is not 30 clicks;
  *   - 3.1 the first join after a pass back — the pass back is the approval
  *     (it clears `last_join_session_id`);
- *   - a reload mid-session (ticked within `MID_SESSION_SECONDS`);
+ *   - a repeat fetch (within `MID_SESSION_SECONDS` of the last admitted join);
  *   - 3.3 a client without `X-SecureTest-Version` (≤ v1.4.0), which dead-ends
  *     on a 409 — the same exemption as the time-up refusal (EX-2).
  * Practice attempts are the teacher's own and never wait.
@@ -31,8 +31,9 @@ type Db = ReturnType<typeof getDb>;
 /** Q3: how long a "Let back in" stays usable. */
 export const REJOIN_APPROVAL_SECONDS = 600;
 
-/** A join this soon after the last tick is a reload inside the session, not a
- * rejoin: the client polls every 5 s, so a live session is never this stale. */
+/** A join this soon after the last admitted join is a repeat fetch (a reopen
+ * after a lost response), not a rejoin. Measured from the join, never from the
+ * clock's last tick: the peek poll ticks while the waiting notice is up. */
 export const MID_SESSION_SECONDS = 60;
 
 type RejoinFields = Pick<
@@ -42,7 +43,7 @@ type RejoinFields = Pick<
   | "practice"
   | "test_session_id"
   | "last_join_session_id"
-  | "last_tick_at"
+  | "last_join_at"
   | "rejoin_approved_until"
 >;
 
@@ -57,10 +58,13 @@ export function needsRejoinApproval(
   if (attempt.test_session_id === null || attempt.last_join_session_id !== attempt.test_session_id) {
     return false;
   }
-  // A reload mid-session.
+  // A repeat fetch: a join this soon after the last ADMITTED one (a reopen
+  // after a lost response). Not the last tick — the peek poll ticks the clock
+  // while the student sits on the waiting notice, so a tick says nothing about
+  // whether they were let in (v2.0.4 hand-run, 2026-11-30).
   if (
-    attempt.last_tick_at &&
-    now.getTime() - attempt.last_tick_at.getTime() <= MID_SESSION_SECONDS * 1000
+    attempt.last_join_at &&
+    now.getTime() - attempt.last_join_at.getTime() <= MID_SESSION_SECONDS * 1000
   ) {
     return false;
   }
@@ -71,7 +75,7 @@ export function needsRejoinApproval(
  * The delivery route's join gate. Refuses with 409 `rejoin_needs_approval`
  * (recording the request once, for the Monitor) when the join needs approval
  * and the client can show the refusal (`enforce`); otherwise admits it:
- * records the sitting joined, uses up any approval, clears any request.
+ * records the sitting and time joined, uses up any approval, clears any request.
  * Locked, so two concurrent joins cannot both use one approval.
  */
 export async function admitJoin(
@@ -106,22 +110,17 @@ export async function admitJoin(
       return NextResponse.json({ ok: false, error: "rejoin_needs_approval" }, { status: 409 });
     }
 
-    // Admitted. Written only when something changes, so a reload mid-session
-    // stays read-only here.
-    if (
-      current.last_join_session_id !== current.test_session_id ||
-      current.rejoin_approved_until !== null ||
-      current.rejoin_requested_at !== null
-    ) {
-      await tx
-        .update(attempts)
-        .set({
-          last_join_session_id: current.test_session_id,
-          rejoin_approved_until: null,
-          rejoin_requested_at: null,
-        })
-        .where(eq(attempts.id, current.id));
-    }
+    // Admitted: stamp the join (the repeat-fetch window runs from here), and
+    // use up any approval and clear any request.
+    await tx
+      .update(attempts)
+      .set({
+        last_join_session_id: current.test_session_id,
+        last_join_at: now,
+        rejoin_approved_until: null,
+        rejoin_requested_at: null,
+      })
+      .where(eq(attempts.id, current.id));
     return null;
   });
 }
