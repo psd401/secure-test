@@ -141,9 +141,8 @@ interface Props {
 export function RubricEditor({ value, onChange, disabled, assessmentId }: Props) {
   // UX pass 1, slice 9: the style switch that would discard authored
   // criteria asks in an AlertDialog instead of a native browser prompt.
-  // Declared before the no-rubric early return: a hook below it ran only
-  // once a rubric existed, so "+ Add rubric" changed the hook count on the
-  // same component and React threw (found by rules-of-hooks, 2026-11-26).
+  // Declared before the no-rubric early return: every hook must run on
+  // every render, rubric or not (rules-of-hooks).
   const [pendingStyle, setPendingStyle] = useState<RubricStyle | null>(null);
   if (!value) {
     return (

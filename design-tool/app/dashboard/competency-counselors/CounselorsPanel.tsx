@@ -18,13 +18,13 @@ interface School {
   students: number;
 }
 
-/** What each refusal from the counselor routes means to Assessment staff. */
 async function fetchCounselors(): Promise<{ counselors: Counselor[]; schools: School[] } | null> {
   const res = await fetch("/api/competency/counselors");
   if (!res.ok) return null;
   return (await res.json()) as { counselors: Counselor[]; schools: School[] };
 }
 
+/** What each refusal from the counselor routes means to Assessment staff. */
 export function counselorErrorCopy(code: string): string {
   switch (code) {
     case "invalid_email":
