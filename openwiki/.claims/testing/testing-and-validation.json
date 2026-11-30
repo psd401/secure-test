@@ -1,0 +1,288 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:b340adae36132bd0ea84a7e772939c12238e1b00c5d36acda7230f36cd3c6f9b",
+  "claims": [
+    {
+      "id": "claim_46bc1033691d465588c6ece35f677e28",
+      "statement": "The monorepo has three test stacks: design-tool bun tests (including Postgres-backed API suites), the shared TypeScript packages (schema, markup, graphing, renderer) each with their own bun test suite, and the Swift SecureTestCore package run with swift test; the root package.json defines no test script.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Package.swift",
+          "version": "repo-file-v1:sha256:95ef91252f763a60fae133d45f54255a0174cd53dab46da72aa6b2dcd144f646"
+        },
+        {
+          "resource": "repo://design-tool/bunfig.toml",
+          "version": "repo-file-v1:sha256:c23b78cc4a32176ac688b36268f7857d46f0455ccb172dac70bfa74e9000e4ac"
+        },
+        {
+          "resource": "repo://packages/graphing/package.json",
+          "version": "repo-file-v1:sha256:310d5c221c57d93d4d9a9a75529d5bd49a60018d1e74e62556da406d1cce595a"
+        },
+        {
+          "resource": "repo://packages/markup/package.json",
+          "version": "repo-file-v1:sha256:86cab74645f02df8a157940e730760b61330c43b4d7d06506fe01afa39215626"
+        },
+        {
+          "resource": "repo://packages/renderer/package.json",
+          "version": "repo-file-v1:sha256:d71e271e53010e987ebe0a69241162dbe65b5a67a4de81d9f5cea2f12ad45f7f"
+        },
+        {
+          "resource": "repo://packages/schema/package.json",
+          "version": "repo-file-v1:sha256:8b0a578c321ed39c8fa90cba2058d5430f64e5565f9038265feef01ee898436a"
+        }
+      ]
+    },
+    {
+      "id": "claim_d4d6ebea0852440d969e53cb5054994b",
+      "statement": "The bunfig.toml root = \"test\" setting is required: without it bun test would also discover duplicated CDK image-asset staging copies under infra/cdk.out and double-run or fail them.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/bunfig.toml",
+          "version": "repo-file-v1:sha256:c23b78cc4a32176ac688b36268f7857d46f0455ccb172dac70bfa74e9000e4ac"
+        }
+      ]
+    },
+    {
+      "id": "claim_5d40870fa63b49f58f479af81b9523d8",
+      "statement": "Design-tool route suites are integration tests against a real Postgres database: they call exported route handlers directly with Request objects, and their beforeAll hook throws unless DATABASE_URL contains secure_test_design_tool_test, because they truncate tables between tests.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/items-api.test.ts",
+          "version": "repo-file-v1:sha256:4d62ba249077052aa45d2f2f53c862c3921dbc885a45e8fec8fa3b5dd253d8bf"
+        },
+        {
+          "resource": "repo://design-tool/test/seed-essays.test.ts",
+          "version": "repo-file-v1:sha256:9532f21259550a2c7a87cc755735043f809e0041f18ea44c8a6db4f338dfa9cd"
+        }
+      ]
+    },
+    {
+      "id": "claim_631b0fc089be4f5ebeb375ade23addd4",
+      "statement": "Route suites select the caller by mocking next/headers and the session module with mock.module; because mock.module replaces a module for the whole bun test process, partial mocks must spread the real module (for example ...navigationMod in start-screen.test.ts) or later suites break.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/items-api.test.ts",
+          "version": "repo-file-v1:sha256:4d62ba249077052aa45d2f2f53c862c3921dbc885a45e8fec8fa3b5dd253d8bf"
+        },
+        {
+          "resource": "repo://design-tool/test/start-screen.test.ts",
+          "version": "repo-file-v1:sha256:bbc41afcb5d98a4e610a52ebfaa58599846748ad4a3f09b09c37194273e33b9f"
+        }
+      ]
+    },
+    {
+      "id": "claim_ca76399f54814d20b1d7ba54c161a3f6",
+      "statement": "Access-control tests are structural: access-enforcement.test.ts enumerates route files under app/api and app/preview from disk and asserts each route imports the lib/api/access authorize helpers and does not contain inline owner comparisons, so a new route that skips the guard fails when it is added.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/access-enforcement.test.ts",
+          "version": "repo-file-v1:sha256:a85e3779d0e3d960d14df43a749d5441a2179943fd1adcca556e55a05603d59a"
+        }
+      ]
+    },
+    {
+      "id": "claim_85589154a0f74d899e90b8a357a18c95",
+      "statement": "packages/schema is consumed through its dist output (package main and exports point at dist), so consumers and the design tool see schema changes only after bun run build; CI builds the schema before testing it and before the design tool runs.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml",
+          "version": "repo-file-v1:sha256:7a76f9ff52756d7ce8d255dc486b7de916ca4f97e63298a09859a59a8939af79"
+        },
+        {
+          "resource": "repo://packages/schema/package.json",
+          "version": "repo-file-v1:sha256:8b0a578c321ed39c8fa90cba2058d5430f64e5565f9038265feef01ee898436a"
+        }
+      ]
+    },
+    {
+      "id": "claim_ad278f1e552140c9ad07fdd963faf628",
+      "statement": "The bridge-limits drift test regex-reads the static let limit declarations in the Swift BridgeChecks.swift source and asserts they equal the TypeScript limits (essay, short text, essay HTML, response cell, upload bytes and generic answer depth/bytes), so a one-sided change to either side fails the design-tool suite.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/BridgeChecks.swift",
+          "version": "repo-file-v1:sha256:5006d1e3bc0c0c9335b2e302d54f82d972307210c864d5151c2774b4de118555"
+        },
+        {
+          "resource": "repo://design-tool/test/bridge-limits.test.ts",
+          "version": "repo-file-v1:sha256:03320a09f2e6abb56fc888dcefa1976b821c7167a16a1392404d83e9f3b6e825"
+        }
+      ]
+    },
+    {
+      "id": "claim_143737f7244c4878aa9d30e5007f5661",
+      "statement": "The client-postable attempt event kinds are a closed list derived on the server by removing staff-only kinds from ATTEMPT_EVENT_KINDS; the events route validates posted kinds against this client list, and attempt-events-api.test.ts asserts that staff-only kinds are excluded while lockdown_begin is allowed.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/events/route.ts",
+          "version": "repo-file-v1:sha256:e1703ba164a6b5fe8c3d07e10b630af647ab23c7773de58f651f1df8971aedb7"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts#L1000-L1115",
+          "version": "repo-lines-v1:sha256:22a94258c13a7009b0cbb7dedb35b7840fb324c45967ea8205b6b6ffb39e87e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NDc1MjI2MjhjN2Q3OTQxZThmMjczZGNlYTJmYWZkYWZjZWJiNDg2NTZjY2Q0MDUzNjQyZjE4ZGI5NTMzYmMzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyYzVkZGU3YTA2N2Y0MDIzNTRlMjU3ZGMwNmQ0YmVlNTE5YTdmN2RiM2I4NGNkNmQ1ZjkwYjE5MzZkZDkzNWJjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMjY4ODI1Yzk3YWE2OGExYTkzYTJjNzRmMGNjOTVmYzVhYjdmZmM4ODk4NjM2Yzg5NWM0NjZlMTBmNjgxMDBlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkNjBiMjQyZGJhYzQxNWU4NzgzNmFiMGE2MmY2N2JiOGI5YjlmNTA5M2VjNjJjOTJkOTQyODhjNmQ4MDIxYjYwIn0"
+        },
+        {
+          "resource": "repo://design-tool/test/attempt-events-api.test.ts",
+          "version": "repo-file-v1:sha256:afdedf7bd7b3f82fcf21a54a568e545b955c0bf4026a60e9955533aa9612a318"
+        }
+      ]
+    },
+    {
+      "id": "claim_fed12ab98ef04ec29eb6de8610c85f72",
+      "statement": "The Swift AttemptEventKind enum mirrors the server's closed set of client event kinds, and the server rejects any other kind, so a new client event kind must be added on both sides in the same change.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AttemptEventReporter.swift#L1-L40",
+          "version": "repo-lines-v1:sha256:e05cd72c22e5ea356956f7a2fcaeee64ac39a409e7aaa41ae9cdae86d5f371af:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkYTliNzVmNjRiMTA2ZWI1NDRkZTIwMWY1OTkxMjJkNzVhYmM0ODNjNWIxNTZiYmE2YzA1YzBmOTU2ZGJjM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0OGYyNDU4NTBmNzJlMDVmNGY1YmZkZWVjOGZiNmUxNzMzNTMxOTczODkyNTNiNjFlOGQzZjNmMzk1YmEzMDMifQ"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts#L1000-L1115",
+          "version": "repo-lines-v1:sha256:22a94258c13a7009b0cbb7dedb35b7840fb324c45967ea8205b6b6ffb39e87e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NDc1MjI2MjhjN2Q3OTQxZThmMjczZGNlYTJmYWZkYWZjZWJiNDg2NTZjY2Q0MDUzNjQyZjE4ZGI5NTMzYmMzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyYzVkZGU3YTA2N2Y0MDIzNTRlMjU3ZGMwNmQ0YmVlNTE5YTdmN2RiM2I4NGNkNmQ1ZjkwYjE5MzZkZDkzNWJjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMjY4ODI1Yzk3YWE2OGExYTkzYTJjNzRmMGNjOTVmYzVhYjdmZmM4ODk4NjM2Yzg5NWM0NjZlMTBmNjgxMDBlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkNjBiMjQyZGJhYzQxNWU4NzgzNmFiMGE2MmY2N2JiOGI5YjlmNTA5M2VjNjJjOTJkOTQyODhjNmQ4MDIxYjYwIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_f36f6b54a03d4a138025a46c4af5c67c",
+      "statement": "Minimum client version requirements are pinned by tests: client-support.test.ts and related item-type tests assert requiredClientUpgrade results for version strings and item types, so raising what the delivery route demands is a tested change.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/client-support.test.ts",
+          "version": "repo-file-v1:sha256:0af0540e449fe5973e9c5ecdae388b84b00ace0e5e68acb83dda42a50371baf0"
+        },
+        {
+          "resource": "repo://design-tool/test/graph-item.test.ts",
+          "version": "repo-file-v1:sha256:9f6456f69145251cc9d2648f28c66f9edc7e2228c207a8e7875365ba633f14ac"
+        }
+      ]
+    },
+    {
+      "id": "claim_f076ef2e9181439e97acce29a1bc92f4",
+      "statement": "The Swift delivery-bundle test fixture is generated, not hand-written: scripts/generate-delivery-fixture.ts builds it from the real buildDeliveryBundle and storage provider, refuses any database whose URL lacks secure_test_design_tool_test, and truncates assessments, assets and students before seeding, so it must be regenerated rather than edited when the bundle shape changes.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/BridgeChecksTests.swift",
+          "version": "repo-file-v1:sha256:eba72c1ed5ed0a5f47c209c8282d72f624b5d37e9523efa4b81fc31f8832c1a5"
+        },
+        {
+          "resource": "repo://design-tool/scripts/generate-delivery-fixture.ts",
+          "version": "repo-file-v1:sha256:f8742620d545e4ec7056ae2d84d6a170b3234656018d7a81d819a1b336edd73d"
+        }
+      ]
+    },
+    {
+      "id": "claim_69a10bf56b794f4ebda83793a4870b0a",
+      "statement": "The delivery fixture's secret (DESIGN_TOOL_DELIVERY_SECRET) seals per-attempt match and order ids, so changing its value changes those ids and produces a large diff on regeneration; the value should be kept stable.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/scripts/generate-delivery-fixture.ts",
+          "version": "repo-file-v1:sha256:f8742620d545e4ec7056ae2d84d6a170b3234656018d7a81d819a1b336edd73d"
+        }
+      ]
+    },
+    {
+      "id": "claim_90253725f5eb46779975b88b4ea9b2db",
+      "statement": "The markup golden test runs the same golden fixtures against the server's item renderer and against the client's bridge-mode renderer.js in a DOM shim, then runs a differential pass over random markup against the markup parser, so renderer disagreements are detected in the design-tool suite.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/markup-golden.test.ts",
+          "version": "repo-file-v1:sha256:0075fafe653f419f072fa4f7287a9b726d4ce32e96acafd1da220474b6f84a30"
+        }
+      ]
+    },
+    {
+      "id": "claim_b4303e22598e44c39f3fd23c0ea8ae78",
+      "statement": "The renderer package's extract test checks the TypeScript Swift-literal extractor against byte-exact expected values that were produced by the Swift compiler, which keeps the served renderer identical to the page the bundled client builds at run time.",
+      "evidence": [
+        {
+          "resource": "repo://packages/renderer/scripts/extract-swift.ts#L1-L25",
+          "version": "repo-lines-v1:sha256:1c92ec3c68e29a71d2164d574e4f7d94631c2c9dd125462e494e2b7a79cf0c9f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkNGU5ODM4ZWJlMWU5ZDYzMzc0MGM2ZWM1NzI0ZmM5MTU1ZTc4MTQ5YWMyNTVkMWZmMmY2MmJiYWIyNmM3N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyYzM1NWI3YmNmYmRlNTlkYTQyZTQwOWFhNmE2NjM4YjliNjdmMzBjYWI2MTlhOTJhMzBlYWNjYTUzZTI3NzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2NjRjZjdiMjI1MmZiMWJlMWI0YjM4OGJlYTFhMzI0ZGJiM2Y3MDcxODNhOWMwN2ZlYjVhZDdhM2E3NzMxMWEifQ"
+        },
+        {
+          "resource": "repo://packages/renderer/test/extract.test.ts",
+          "version": "repo-file-v1:sha256:c651cc01f664d1c8221c6a8890c354edeb549a5fb5c087d13f73f30567538ec7"
+        }
+      ]
+    },
+    {
+      "id": "claim_75cce13858674134a2052d4f1ac60edc",
+      "statement": "The ci.yml workflow triggers only on pull_request events; its single test job runs against a postgres:16 service with the secure_test_design_tool_test_ci database, builds and tests schema and renderer, typechecks and tests markup and graphing, typechecks and next-builds the design tool, migrates the test database and runs bun test in the design tool.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml",
+          "version": "repo-file-v1:sha256:7a76f9ff52756d7ce8d255dc486b7de916ca4f97e63298a09859a59a8939af79"
+        }
+      ]
+    },
+    {
+      "id": "claim_2486e922f2bb41d895eeab6b6181cd68",
+      "statement": "CI does not run the Swift test suites or the app build, because swift test needs a macOS runner, so client changes are verified only locally; the workflow header states that a served renderer is signed only from a commit whose merged pull request had a green ci run.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml",
+          "version": "repo-file-v1:sha256:7a76f9ff52756d7ce8d255dc486b7de916ca4f97e63298a09859a59a8939af79"
+        }
+      ]
+    },
+    {
+      "id": "claim_d01a9e31e1524aefb80dba5f992dfe1d",
+      "statement": "The Swift SecureTestCore package is unit-tested through swift test while the AppKit app target is not; renderer tests execute the page JavaScript in JavaScriptCore through RendererHarness, so they verify rendered trees and posted payloads rather than layout or WebKit behaviour.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Package.swift",
+          "version": "repo-file-v1:sha256:95ef91252f763a60fae133d45f54255a0174cd53dab46da72aa6b2dcd144f646"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/RendererHarness.swift",
+          "version": "repo-file-v1:sha256:f1b370d489325db9eb91e44c7a2bdf2686afb938f7dcab48a2cf9367433ebacc"
+        }
+      ]
+    },
+    {
+      "id": "claim_b5d3f7228b654dafa1a0a709ddda65ea",
+      "statement": "Lockdown behaviour is tested with simulated lockdown sessions that cooperate, refuse to begin, hang on end, interrupt after begin, or are slow to begin, so the lockdown state machine is exercised without a real secure session.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/AssessmentLockdownTests.swift",
+          "version": "repo-file-v1:sha256:2e60b40dc0a69ee195139c1e8d77e8d8f7e346a4cebfb7418c6da07cfad835b8"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/SimulatedLockdownSlowTests.swift",
+          "version": "repo-file-v1:sha256:4945f3346ae73a19fed8e9df0319425af573129588885625fa8ce8042a8e5f95"
+        }
+      ]
+    },
+    {
+      "id": "claim_d272cb63cd214b2cb63d1d20e6726710",
+      "statement": "The roster fixture guard fails when roster fixtures or the roster test helper contain a 7- or 9-digit digit run that is not a single repeated digit, the shape of a real PowerSchool student number or SSID.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/roster-fixture-synthetic-ids.test.ts",
+          "version": "repo-file-v1:sha256:d0e8f44ec0a503069cbf2897b42d77062b8e299d93af4510e2872e6bb802e42b"
+        }
+      ]
+    },
+    {
+      "id": "claim_afe9331e703c41d99e0e60ce001ba55f",
+      "statement": "The time-zone test pins DISPLAY_TIME_ZONE to America/Los_Angeles and asserts typed-in times as absolute instants, so its expectations must hold under any process TZ.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/time-zone.test.ts",
+          "version": "repo-file-v1:sha256:8d2c15490def1c6a0f53891b769893b655b6b8c1c1570d1460837d886a8fcf26"
+        }
+      ]
+    },
+    {
+      "id": "claim_80d61713eb754198bc0bf973a1388779",
+      "statement": "The seed-essays test asserts that refused seeding runs leave the database untouched; the seeder writes to the production database by design, so the test is the guard that a refused run does not leave a partial class behind.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/seed-essays.test.ts",
+          "version": "repo-file-v1:sha256:9532f21259550a2c7a87cc755735043f809e0041f18ea44c8a6db4f338dfa9cd"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T08:04:01.699Z"
+  }
+}

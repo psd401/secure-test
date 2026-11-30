@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:8433a42b0451f027c29c7cd516750df9cd1119592e1602be930f792467aa7d4e",
+  "claims": [
+    {
+      "id": "claim_53fda6a298c94d06ae9dc896dcc7bbbd",
+      "statement": "Sitting creation refuses a draft assessment with 409 not_published and an archived assessment with 409 archived, so only a published, non-archived assessment can be sat.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/test-sessions/route.ts#L120-L134",
+          "version": "repo-lines-v1:sha256:88c10b8998e9a3af58d15707f0df97570fd813626ee591a5b828e8b4571d1fe7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczYzRiODc3OWFmMzEwNjcyZTAzNjYzZmJiNDE3NzdjYWM3MTMwZjQ1NzE3MmI1NDA3NmQ0MzRjYjMwNmY0ODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkZjgxMGU4MzMzMzkwZjc3ZGQ2OTIzYzRmMzJlNDFhYzYxY2U4OWE1NWNhMTA2NDI3ZjZjOGRiYmEwYTlkNGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3NDc5MTdhYzIyNjM1ODVhMjI3MWExYzU4OTRiMGNjZDc5YzYzNTAxZDdlZjQ3NWVhZjk1ZDExNmRhMTMxOWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_06a8f419ba764e53894ce7b2549dcc4c",
+      "statement": "Redeem admits a student only to an open sitting that has not expired, and answers both a roster miss and an out-of-scope student as session_unavailable, the same answer as an unknown or closed code.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/test-sessions/redeem/route.ts",
+          "version": "repo-file-v1:sha256:0ad73ee28bc132e3fce388dd3f617330731a203499156506d42c461047936cd0"
+        }
+      ]
+    },
+    {
+      "id": "claim_1bb86a4e31ff4bc293df48c92c650c40",
+      "statement": "Starting an attempt repeats the sitting scope check, creates or resumes the single attempt for each assessment and student, and rebinds an in-progress attempt to the sitting the student joins.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/route.ts",
+          "version": "repo-file-v1:sha256:548151b1ee6dfcc3dd9b816007d698dba6dc7d632166e64cdaf1aa379e9d2248"
+        }
+      ]
+    },
+    {
+      "id": "claim_c2056944d6054f4a83307e065bbd2a45",
+      "statement": "The delivery route refuses a bundle for an attempt that is not in progress (409 attempt_submitted) or whose sitting is over (409 sitting_closed) before building any content, and, for a client that sends its version header, refuses an in-progress attempt past its deadline with 409 time_expired.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
+          "version": "repo-file-v1:sha256:88ed226001d816b1818cb97dabd079d16b4d5c6cb87449e3c0790fcacbbcc35d"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d5499f58ef743388ad7126861d776b5",
+      "statement": "The student delivery bundle is produced by a builder that parses its output through DeliveryBundleSchema, a student wire format with no field able to hold an answer key, so an answer key cannot be emitted to the student client.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/buildDeliveryBundle.ts",
+          "version": "repo-file-v1:sha256:24ac00ae955811cd325f1138d712f581a1e827ea2dae291f0f3e85edd9e120ed"
+        },
+        {
+          "resource": "repo://packages/schema/src/delivery.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:7b6ab21b3471de344d7af3feb4df3686fd4d69744729f535a81a772b077e2926:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxNDUyODY0YjBkOTZlZmU4NjkxNmZmNzQ1YTBmNzdhYzcwYjMyNjU4NWMwZWFmNWMzNGY5ZTRhNGY2ZmJmNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MGFmM2FkMzU5N2FkNmUwZjM5YWVlZDg2MjNjZGRmOWRkMDZhYjAyNjAzNTdkYzk3NjU0YjAxZjI2ZjRkM2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3MmQwODZmMDEwOGRjMTNkOGQ3YzIwYzA1NTc1NDNkNzcwMTllYmIxNzBkMTAxNTQ1NTBjZThlOGI5MjA3M2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_df62612100fa414a84bd7e1d24dcab2a",
+      "statement": "Every student response write checks, in order, that the attempt belongs to the caller and is in progress, that the sitting is not over (10 second grace), that the attempt is inside its deadline (30 second grace), and that the item is not locked, before storing the answer.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:7026ac1d8244251be86f230255ece7b48302907b44ed15cf8fc6399262a60d1d"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/attemptDeadline.ts",
+          "version": "repo-file-v1:sha256:8eb51f61d3f2c2df24cf7352df992a20c06f91790ec829a9affd9fc5880e936f"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/sittingOver.ts",
+          "version": "repo-file-v1:sha256:52f91e974e2a44cee83fe92c5cfcbf951db105215779f6ad2bc4e5dbf0934c34"
+        }
+      ]
+    },
+    {
+      "id": "claim_2695c2896ab143f1b07400abef2bc413",
+      "statement": "The student's own submit refuses a closed sitting with no grace and refuses an attempt past its deadline, while a repeated submit of an already submitted attempt returns that attempt as it stands instead of an error.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts",
+          "version": "repo-file-v1:sha256:7b8fc82b35b1603d4f79d010d98372306a963f0914235e7623710cde2dba7d4b"
+        }
+      ]
+    },
+    {
+      "id": "claim_5cc13c32eaad43f18cec8d1b91db0831",
+      "statement": "At the student's hand-in the server sets the attempt to submitted, schedules safeguarding screening and runs the auto scoring pass; a failure in scoring or screening is logged and does not fail the hand-in.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts",
+          "version": "repo-file-v1:sha256:7b8fc82b35b1603d4f79d010d98372306a963f0914235e7623710cde2dba7d4b"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/runAutoScoring.ts",
+          "version": "repo-file-v1:sha256:f6cec7063147ed127f3d48dcbde85d95a0c8debef262da31b051cc69f4a2438e"
+        }
+      ]
+    },
+    {
+      "id": "claim_9fe5b051021f45519345c19d911a89f8",
+      "statement": "Instant feedback is built only on the student's own first hand-in (pass_back_count equal to zero), and feedbackForAttempt returns nothing when the assessment's student feedback setting is off.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts",
+          "version": "repo-file-v1:sha256:7b8fc82b35b1603d4f79d010d98372306a963f0914235e7623710cde2dba7d4b"
+        },
+        {
+          "resource": "repo://design-tool/lib/feedback/attemptFeedback.ts",
+          "version": "repo-file-v1:sha256:320d376fa8937b298f0c7830351ea68eed46448b82c0561d1539a64338641185"
+        }
+      ]
+    },
+    {
+      "id": "claim_ee335eb4c26c4a4da0c52c856f1911b3",
+      "statement": "A teacher's hand-in of a single attempt is refused with already_submitted when the attempt is no longer in progress, and with session_open while the sitting is open and the attempt is still inside its deadline; otherwise it writes a teacher_hand_in event and runs auto scoring, and it never builds instant feedback.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/hand-in/route.ts",
+          "version": "repo-file-v1:sha256:c519bddf34136b31a37e00741ed4b98adc3ff4391f26d4a291330ea23faca63c"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/handInAttempt.ts",
+          "version": "repo-file-v1:sha256:ae2e8e96286209ecef776dd406f3800aef04fb3be72c70a4d3b96a15a8a65a67"
+        }
+      ]
+    },
+    {
+      "id": "claim_baecd5f64532493382e2f52e986a2d4a",
+      "statement": "Closing a sitting changes only the sitting's status; it writes no attempt status and no attempt event, so every attempt bound to it stays in progress and resumable.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/test-sessions/%5BsessionId%5D/close/route.ts",
+          "version": "repo-file-v1:sha256:fed0505af0a14a0e34981876a648870ba2e9bc2492a62fcc2509535a7c6d479f"
+        }
+      ]
+    },
+    {
+      "id": "claim_1c7e00503a4f40a6a3c1b62b6c559652",
+      "statement": "An expired sitting is recognised lazily when a request reads it, with no timer and no status flip, so a sitting can be open in its status column and already expired at the same time.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/test-sessions/redeem/route.ts",
+          "version": "repo-file-v1:sha256:0ad73ee28bc132e3fce388dd3f617330731a203499156506d42c461047936cd0"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/sittingOver.ts",
+          "version": "repo-file-v1:sha256:52f91e974e2a44cee83fe92c5cfcbf951db105215779f6ad2bc4e5dbf0934c34"
+        }
+      ]
+    },
+    {
+      "id": "claim_335c8c07f17b46b1ad64b6b4cd1cd095",
+      "statement": "A pass back runs in one transaction that sets the attempt back to in progress, clears its submitted fields, supersedes its final scores, records a passed_back event, and applies any new deadline or extension, so the score supersession and status change cannot be split.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/passBackAttempt.ts",
+          "version": "repo-file-v1:sha256:1ad58071d751f554bf32f831465b7fdf92faadd5d3ab6893478248358c2d7cf9"
+        }
+      ]
+    },
+    {
+      "id": "claim_49f094ed726249709618779e4447d284",
+      "statement": "The gradebook send considers only submitted attempts of one section, and holds back any attempt that is not fully scored instead of writing a partial total.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/gradebook-send/route.ts",
+          "version": "repo-file-v1:sha256:087cb61ec91fe6af46695a6f2fa021dd26ad999af88b28ee6b619e021c2f6b9e"
+        },
+        {
+          "resource": "repo://design-tool/lib/gradebook/mapping.ts#L100-L131",
+          "version": "repo-lines-v1:sha256:eaff89d4b4783fd52c0d9fd94af35e1fcfa7dd4a11f62a82b9d40382eaa543f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4YzU0ZWQ1N2YyYWJmNjQxZjFkYmVkNmU0NzVlY2RiNDJlNTY2YTY3ODZmZWQ4NjhiNTFhZGIxYzcxYmMzODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlY2Q0NDhiNmY1MTI3NzljMDAzMWIyNDQ4NzQxNTZjOTFkZWE5NzNjMGQzNDg3NjRjNzhjZDJkNmYxYzEzMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxYzRkZTZjNzM1NDA5OTFjZTA3YjdkOWM1MDgwZWVmMzc3OTUzYWNjNWYxMTc0MzEyMjFlNDU0YzY0MmFhMGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a1adae0a6b4433ba319821fefd22bff",
+      "statement": "The student's peek poll reports the sitting as open or closed and the attempt's deadline on every poll, so a teacher's Close or time change reaches a working client within one poll interval.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/peek/pending/route.ts",
+          "version": "repo-file-v1:sha256:67e34b8e215dbe0d7dbc43452c4575a1b00bd71ebba9f168ab2a25b5f419d40b"
+        }
+      ]
+    },
+    {
+      "id": "claim_1a9be2c3aef748feaaf1a0636843f36e",
+      "statement": "On the Mac the answer is written to the local SQLite spool before it is sent; a row the server refuses with 409 sitting_closed is held rather than dropped, a permanent 4xx is dropped, and the flush stops at the first network, timeout, 408, 429 or 5xx failure, leaving the rows queued.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/ResponseSpool.swift",
+          "version": "repo-file-v1:sha256:34ccfead0bf980d2c9bafa664d6fc966309a21fd8b2bc4d006b1730fd013d62c"
+        }
+      ]
+    },
+    {
+      "id": "claim_930d293a5e914361959c217abb593309",
+      "statement": "Answer writes from the client use a 20 second request timeout, so a stuck write cannot hold the hand-in for the default request timeout.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/APIClient.swift#L337-L364",
+          "version": "repo-lines-v1:sha256:fda373dad3ecd1550e9c7b4cc3fd8d5f26d0226f81a45993afaf3b970dea06b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkYTg1N2YzYzQwMzdlZjAzN2M1OWE5MmRiNzc2NWE5NDRjZTEyZWZiMTBjNTgyNjJlN2RlMTQxNDM3MGZjODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3MGFhNGFjOWViNjFlZDM0OGIxYTc0M2MxNGI5NWYzZDc1NTRkY2ZhYmMzYTQwMzY5NTZkNDA2NzhiZjIyODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmN2M0ZmVhODU4NjgwYzNjZTZiYTE3OTljNDIzODgzMTZmZjVlOGI5MzgxODg0YmYzODhiZmE4NWRiNDk5ODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmMGQ3NTk1MGRmMGZmOWEzZWU5NjYzOWRjYzhmZjVlYWVkYjQwZDY4MmJlYTkyNjIyYjUyMGRkODg3ZDkzZTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_19947f0d78bd4753b08705becb5c99eb",
+      "statement": "The client's hand-in first waits for drawing uploads, flushes the spool completely and refuses the submit if any answer is still unsent, then submits, and clears the local spool only after the server confirms the hand-in.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift#L1100-L1190",
+          "version": "repo-lines-v1:sha256:2ab5dee50cb9ee2bbd0b25489b873a494dca16e0a465a40f4c75c14072e0a88c:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZGZjMThiZTVhOGE1NzMyZTJmNTY1MzEzMmJkYzllM2EwOWU0ZDg3NjRhZWRhNGVmN2Q0NDdjMDU3NzNiODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2ZTc3YjU5ZThlZDRkZjliNjI3OTJlNzI4Y2IzNjA2ZjUxMzcxODk5NjliNTA0NTY5NTZmODExMDIwN2VkMzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjNzczZTU2OTk0Y2VlMTA2ZjJjZGE0NTQ1NDVkMGE1ZjY4MTVkZjJlYWNjNmE1OTU3MGQ0NDBjNTY4NTVjZTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4MjJlNTNkM2RlZWRhZWE3MjJmNDUzYjZiNDQ4MDgwOGJjOTgxOWMyY2Y4Y2IzYjYyNDI0Y2IxZjBiNjhlNDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_de6b7268357741b59ff2c00368402a26",
+      "statement": "The client's bundle fetch checks for refusals before any secure session begins: an attempt whose time has already run out, an attempt already handed in, a closed sitting and a renderer that cannot be verified each send the student home without starting lockdown.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AppDelegate.swift#L1453-L1470",
+          "version": "repo-lines-v1:sha256:db77633f32541b5193c67d2d3b890b6a2c5616ac923f68e8d10f4eaee562c273:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZjgxMTQ3ZjA1OTU1MGJhYWE0OWYyMGIwYWFkMTc2MjY3OTlhODY1MTkxMjZiODAyYWNiMTAyNTExMmQ5MmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1OWQ2ZGM4NjI0MDIzMjNjOGViYzQzODBlNTJjNjA3Y2IzMDZkMWUxYWUzM2VhNzcyZWJmYTQzYTdlMzk2NjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzNDhiNWY3YzkxY2U4ZTRiM2Y1NmVkYTdiN2EzY2YzYmRiNjk5YzA3ODI3YWRjZDg4ZjNkZTg3NzQ3YzRjNWIifQ"
+        },
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift#L340-L420",
+          "version": "repo-lines-v1:sha256:d55e827db8f37cf075f944866cf8acb49ae28e3021179259e60e2f3ebaac3494:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhZDk3YjIwYWRmZjhlMTJjZWUwZjFkMjFlNTc4YWYyZmJhMWFhOTNkNDU0MzY0MTgwOTQ5MzcxZDQ3YWRlZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkYzQ2MmRjZTdlMjc4ODFlMzhkZDk3NjVlZWY0OWRhZjQzNWMwMGYxMzJmMWUwNGRlYzA5NzM3OGVlNjFiM2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkMDQ2MTM5MjM2OTI3ODFkNTMzNWNmZGFiN2Q4Mzk2NGZhYzg3ZTA1Njk2YjQ0Yzk4NzMzNGQ3M2FhZjkwYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxNmUzMjM3NWZlZWEzOTYwYTZmYjM1YjAzNDJhM2JmYzljMDY0YzJhYWE0NzYwNmU3MzI4MDFiMWJiM2M0NzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_52ac3df7abf14763b566f5ab82d8b87c",
+      "statement": "When the server reports a closed sitting during a session, the client ends the secure session, reports a sitting_closed event and returns the student home, and it treats the teacher's time-up path the same way so the session is ended once.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AppDelegate.swift#L916-L940",
+          "version": "repo-lines-v1:sha256:983937932fdad86f3c42b1944f2b542a9a337c42bc4451a77a7adfc8831f9b8a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4ZDg1ZWI0MDRlOTYzNmE3YTNmMGEwMzUzMTkxMjlhMzE3MzA5YmM5NzI1ZWZkNjczNGY0NzliODc5NjI1YTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmNWZmZTlhZjMxMWYzZmZjZmZjMzkwNzczYWMwZDVkN2EyMmNkMTJlZWIzOWE4YzY4ZjgzZTFjMmU4YmE2YzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3ZjlkYzcxODhiMjhmOWZjNGEwZDY1YTI2YzZhNmQzNjU2ZDM1MDRjZjVhMzM5ZTJlYzBjYTc3NDdiZTJiMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5N2RjNmYyYWQyOTY2MDQ5N2I2YmQzYjk0YTNmMWRlOGRjZDQ1MGRkMTk4OTViMDJjYjI2MTg1YzM5MmY1YjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fef57cd5decc44a28101b6fb0a2bf644",
+      "statement": "The client ends the lockdown only after the server confirms the hand-in, and holds the instant feedback that the hand-in returned until the secure session has ended.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AppDelegate.swift#L724-L752",
+          "version": "repo-lines-v1:sha256:be8df773d8cf7918790ea3d47a19fb0a219b9230b23170bf3108eb827fe9c4bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5MWQzODU0YjRkN2Q3NjA1MzNmYmFiYzY3NmNiYjcyNzMwZDVjZTI4ZDg2YWMxYzM5ZWQwMjBhMmJkNGEzMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwZGE0MDM1MjkwYTZkMGI1YjAyYWI5NmIxNmIwNGMzYzNiYmEzMmQ1NTZmNjkyZjJlNDljMjIxZmZjOTE0NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4MjFlYTQxYWUxYTBmOGY0Mjk1NDJhZjI0N2UwZTBiNWFjMzY2ZTViMTFiNDFjNWRlZmU3NjA5ODAzN2RiMzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3da6313e855b4419b2e61ff3391a069b",
+      "statement": "Reaching the time limit does not hand the attempt in: the client ends the session, the attempt stays in progress, and it is finalised later by a teacher's hand-in or by the student's own finish in a later sitting.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts",
+          "version": "repo-file-v1:sha256:7b8fc82b35b1603d4f79d010d98372306a963f0914235e7623710cde2dba7d4b"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/attemptDeadline.ts",
+          "version": "repo-file-v1:sha256:8eb51f61d3f2c2df24cf7352df992a20c06f91790ec829a9affd9fc5880e936f"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T08:04:01.699Z"
+  }
+}

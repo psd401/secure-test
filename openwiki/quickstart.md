@@ -7,11 +7,38 @@ openwiki:
   roles: [repository]
   change_kinds: [navigation]
   source_paths: [README.md, package.json, design-tool/package.json, packages/schema/package.json, client/SecureTestCore/Package.swift]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-11-30T08:04:01.699Z
+sources:
+  - id: openwiki-source-88873ae0cbe00f92562f5ecc
+    resource: repo://client/SecureTest/AppDelegate.swift
+  - id: openwiki-source-c7316b98bce6a62cb555c9d3
+    resource: repo://client/SecureTest/AssessmentViewController.swift
+  - id: openwiki-source-8f069d60cb6d184d723fd572
+    resource: repo://client/SecureTestCore/Package.swift
+  - id: openwiki-source-3158f27726ddb6ef794da512
+    resource: repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts
+  - id: openwiki-source-dafdf44a72a793960a76e1ef
+    resource: repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts
+  - id: openwiki-source-9e5bc86a4791a4055ad81a79
+    resource: repo://design-tool/app/api/test-sessions/redeem/route.ts
+  - id: openwiki-source-6e2f910935d9cea4ba3f69a6
+    resource: repo://design-tool/package.json
+  - id: openwiki-source-5b54a58d1b51cd490b0e7162
+    resource: repo://package.json
+  - id: openwiki-source-99bf6c42b75559b17219342f
+    resource: repo://packages/schema/package.json
+  - id: openwiki-source-2b7e0da1a6cf3001fe2535a2
+    resource: repo://packages/schema/src/delivery.ts
+  - id: openwiki-source-23775c3de52f3ab95a13cb8b
+    resource: repo://README.md
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:04:01.699Z" }
 ---
 
 # secure-test wiki quickstart
 
-secure-test is one school district's in-house secure assessment stack: teachers author and run tests in a Next.js **design tool**, students sit them in a locked-down **macOS client**, and a shared **Zod schema package** defines the wire formats between the two. Start with the [architecture overview](architecture/overview.md) for the end-to-end flow and trust boundaries, then jump to the area you are changing.
+secure-test is one school district's in-house secure assessment stack: teachers author and run tests in a Next.js **design tool**, students sit them in a locked-down **macOS client**, and a shared **Zod schema package** defines the wire formats between the two. Start with the [architecture overview](architecture/overview.md) for the end-to-end flow and trust boundaries, then jump to the area you are changing. A change that crosses the teacher, server and student client for one sitting starts with the [sitting lifecycle workflow](workflows/sitting-lifecycle.md).
 
 ## Map of the wiki
 
@@ -21,6 +48,7 @@ secure-test is one school district's in-house secure assessment stack: teachers 
 | Graphing | [Graphing overview (`packages/graphing`)](graphing/overview.md), [Test calculator](graphing/calculator.md), [Calculator and graph UI modules](graphing/calculator-ui.md), [Graph items and stimulus graphs](graphing/graph-items.md) |
 | Design tool | [Auth and access](design-tool/auth-and-access.md), [Data model](design-tool/data-model.md), [Authoring](design-tool/authoring.md), [Authoring editor](design-tool/new-authoring-editor.md), [Assessment lifecycle](design-tool/assessment-lifecycle.md), [Batch AI item generation](design-tool/batch-item-generation.md), [PDF import](design-tool/pdf-import.md), [Fill-in-the-blank items](design-tool/fill-in-the-blank.md), [Table items](design-tool/table-items.md), [Hotspot items](design-tool/hotspot-items.md), [Ordering items](design-tool/order-items.md), [Match items](design-tool/match-items.md), [Stimulus and item sets](design-tool/stimulus-and-item-sets.md), [Passage highlighting](design-tool/passage-highlighting.md), [Sittings and attempts](design-tool/sittings-and-attempts.md), [Scoring and results](design-tool/scoring-and-results.md), [Feedback release](design-tool/feedback-release.md), [Reporting and work packets](design-tool/reporting-and-packets.md), [Integrations](design-tool/integrations.md), [Accommodations and roster](design-tool/accommodations-and-roster.md), [AI and safeguarding](design-tool/ai-and-safeguarding.md), [Standards alignment](design-tool/standards-alignment.md), [Storage and assets](design-tool/storage-and-assets.md), [Teacher dashboard](design-tool/teacher-dashboard.md), [Competency assessments](design-tool/competency-assessments.md) |
 | Client | [macOS client overview](client/overview.md), [Lockdown and security](client/lockdown-and-security.md), [Speech accommodations](client/speech-accommodations.md), [Instant feedback](client/instant-feedback.md), [Drawing canvas](client/drawing-canvas.md), [Paged delivery](client/paged-delivery.md), [Formatted essay editor](client/rich-text-essay.md), [Math keypad](client/math-keypad.md), [Signed renderer delivery](client/signed-renderer.md) |
+| Workflows | [End-to-end sitting lifecycle across teacher, server and student client](workflows/sitting-lifecycle.md) |
 | Operations | [Deployment and observability](operations/deployment-and-observability.md) |
 | Testing | [Testing and validation](testing/testing-and-validation.md) |
 
@@ -30,6 +58,7 @@ All design-tool test commands need `DATABASE_URL=postgres://$USER@localhost:5432
 
 | Change area | Page | Entry points | Key symbols | Focused tests | Minimal validation |
 |---|---|---|---|---|---|
+| One sitting end to end: publish, sitting creation, redeem, bundle delivery, answer writes, hand-in, scoring, feedback release, gradebook push (ordering and failure branches) | [sitting lifecycle](workflows/sitting-lifecycle.md) | `design-tool/app/api/test-sessions/redeem/route.ts`, `app/api/assessments/[id]/delivery/route.ts`, `app/api/attempts/[attemptId]/submit/route.ts`, `app/api/assessments/[id]/gradebook-send/route.ts`, `client/SecureTest/AppDelegate.swift`, `client/SecureTest/AssessmentViewController.swift` | `buildDeliveryBundle`, `handInAttempt`, `passBackAttempt`, `runAutoScoringPass`, `candidateScore`, `sendToPowerSchool`, `deadlineFor` | `test-sessions-api`, `delivery-api`, `attempt-ingest-api`, `sitting-closed`, `sitting-over` | `cd design-tool && $TESTDB bun test test/attempt-ingest-api.test.ts` |
 | Role, session, route authorization, grants, co-teacher access ([gap status](design-tool/auth-and-access.md#co-teacher-gaps)) | [auth](design-tool/auth-and-access.md) | `design-tool/proxy.ts`, `lib/auth/*`, `lib/api/access.ts`, `lib/api/grants.ts` | `roleForEmail`, `requireStaff`, `authorizeAssessment`, `levelSatisfies` | `access-enforcement`, `auth-roles`, `safe-next` (sign-in `next` guard), `share-notifications` (grant "New" mark) | `cd design-tool && $TESTDB bun test test/access-enforcement.test.ts` |
 | Edge gate before auth: WordPress and PHP scanner probes answered with an empty 404, staff-only redirects for `/dashboard` and `/admin` | [auth](design-tool/auth-and-access.md#guards) | `design-tool/proxy.ts` | `isScannerProbe`, `proxy`, `PROTECTED_PREFIXES` | `proxy-scanner-probe` | `cd design-tool && bun test test/proxy-scanner-probe.test.ts` |
 | Assessment owner email (`assessments.owner_email`): written on create, filled when the owner opens an older assessment, backfilled by migration 0062; drives co-teacher suggestions and teacher-scope grants | [auth](design-tool/auth-and-access.md#co-teacher-gaps) | `design-tool/app/dashboard/new/actions.ts`, `app/api/assessments/route.ts`, `lib/api/grants.ts`, `app/dashboard/[id]/page.tsx`, `db/migrations/0062_owner_email_backfill.sql` | `createAssessment`, `healAssessmentOwnerEmail`, `effectiveLevel` | `owner-email-heal` | `cd design-tool && $TESTDB bun test test/owner-email-heal.test.ts` |

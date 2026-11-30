@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "pages": {
+    "/openwiki/operations/deployment-and-observability.md": {
+      "pageVersion": "sha256:137585d9fcd0aab0e329d4a644ac287c486480a2a45c83f0c3efa09b32afd0d8",
+      "completedBy": "openwiki/0.9.0",
+      "completedRunId": "a2968ba4-75e5-4357-bf2e-10a1b4911d87",
+      "gitHead": "e25e62c0ef7a5a1a8cc8970a9de0dd1f736bb631",
+      "sourceFingerprint": "sha256:b1be65d67eb8ae426fb24eb55df1d4b1fb52dd0c0c783d6a5f6a45cf35300b3c"
+    },
+    "/openwiki/quickstart.md": {
+      "pageVersion": "sha256:665d1f11bb4e03eb78f44204d0d1ec5caf546384799f8a3d817cf3024ee2c148",
+      "completedBy": "openwiki/0.9.0",
+      "completedRunId": "a2968ba4-75e5-4357-bf2e-10a1b4911d87",
+      "gitHead": "e25e62c0ef7a5a1a8cc8970a9de0dd1f736bb631",
+      "sourceFingerprint": "sha256:b1be65d67eb8ae426fb24eb55df1d4b1fb52dd0c0c783d6a5f6a45cf35300b3c"
+    },
+    "/openwiki/testing/testing-and-validation.md": {
+      "pageVersion": "sha256:b340adae36132bd0ea84a7e772939c12238e1b00c5d36acda7230f36cd3c6f9b",
+      "completedBy": "openwiki/0.9.0",
+      "completedRunId": "a2968ba4-75e5-4357-bf2e-10a1b4911d87",
+      "gitHead": "e25e62c0ef7a5a1a8cc8970a9de0dd1f736bb631",
+      "sourceFingerprint": "sha256:b1be65d67eb8ae426fb24eb55df1d4b1fb52dd0c0c783d6a5f6a45cf35300b3c"
+    },
+    "/openwiki/workflows/sitting-lifecycle.md": {
+      "pageVersion": "sha256:8433a42b0451f027c29c7cd516750df9cd1119592e1602be930f792467aa7d4e",
+      "completedBy": "openwiki/0.9.0",
+      "completedRunId": "a2968ba4-75e5-4357-bf2e-10a1b4911d87",
+      "gitHead": "e25e62c0ef7a5a1a8cc8970a9de0dd1f736bb631",
+      "sourceFingerprint": "sha256:b1be65d67eb8ae426fb24eb55df1d4b1fb52dd0c0c783d6a5f6a45cf35300b3c"
+    }
+  }
+}
