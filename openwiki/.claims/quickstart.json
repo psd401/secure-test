@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:665d1f11bb4e03eb78f44204d0d1ec5caf546384799f8a3d817cf3024ee2c148",
+  "claims": [
+    {
+      "id": "claim_1904bd0a87ba46e5b94a5f4b84839480",
+      "statement": "The repository is a Bun workspace whose members are every packages/* package (schema, markup, graphing, renderer) plus design-tool, so workspace-level installs and cross-package imports resolve through the root package.json.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/package.json",
+          "version": "repo-file-v1:sha256:06f211e24d25381fc79869c77f365608054c3ab28a6add3fc96839212a4dee1b"
+        },
+        {
+          "resource": "repo://package.json",
+          "version": "repo-file-v1:sha256:3e45b61d610bb1a1ea0078dd89a9efb230d264f44f3da6899e7232470ee4a80b"
+        },
+        {
+          "resource": "repo://packages/schema/package.json",
+          "version": "repo-file-v1:sha256:8b0a578c321ed39c8fa90cba2058d5430f64e5565f9038265feef01ee898436a"
+        }
+      ]
+    },
+    {
+      "id": "claim_404c33829a0143a9918a4e030de7fd87",
+      "statement": "The design-tool test suite runs with bun test against a local Postgres database named by DATABASE_URL, so Postgres-backed test commands in the task router must set DATABASE_URL, while schema tests run from packages/schema after a build.",
+      "evidence": [
+        {
+          "resource": "repo://README.md",
+          "version": "repo-file-v1:sha256:35961f3558ec8014f6fb2de137c19f45170d0404cbe2afa2c28bd04da2d9cb41"
+        },
+        {
+          "resource": "repo://design-tool/package.json",
+          "version": "repo-file-v1:sha256:06f211e24d25381fc79869c77f365608054c3ab28a6add3fc96839212a4dee1b"
+        },
+        {
+          "resource": "repo://packages/schema/package.json",
+          "version": "repo-file-v1:sha256:8b0a578c321ed39c8fa90cba2058d5430f64e5565f9038265feef01ee898436a"
+        }
+      ]
+    },
+    {
+      "id": "claim_647e1dd42622425485a421b7f16c076e",
+      "statement": "The macOS client's logic lives in the SecureTestCore SwiftPM package so it can be tested with swift test without a window server, while the SecureTest app target is a thin AppKit shell that owns the WKWebView and the AEAssessmentSession.",
+      "evidence": [
+        {
+          "resource": "repo://README.md",
+          "version": "repo-file-v1:sha256:35961f3558ec8014f6fb2de137c19f45170d0404cbe2afa2c28bd04da2d9cb41"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Package.swift",
+          "version": "repo-file-v1:sha256:95ef91252f763a60fae133d45f54255a0174cd53dab46da72aa6b2dcd144f646"
+        }
+      ]
+    },
+    {
+      "id": "claim_78c5865fa3fb4c12903fa1b5f88ab710",
+      "statement": "The shared Zod schema package deliberately defines two wire formats: the teacher export bundle carries answer keys, and the student delivery bundle has no field able to hold one.",
+      "evidence": [
+        {
+          "resource": "repo://README.md",
+          "version": "repo-file-v1:sha256:35961f3558ec8014f6fb2de137c19f45170d0404cbe2afa2c28bd04da2d9cb41"
+        },
+        {
+          "resource": "repo://packages/schema/src/delivery.ts",
+          "version": "repo-file-v1:sha256:ec3f5bba062ea948796dc6e0b4c5f25dff02df3baf09a7255c7c3e9b7d3dd739"
+        }
+      ]
+    },
+    {
+      "id": "claim_7dc824a4bf14408f80764fe0784fa4a7",
+      "statement": "A single sitting crosses the teacher, server and student client, so the quickstart routes such changes to the sitting lifecycle workflow, whose entry points are the test-session redeem route, the assessment delivery route, the attempt submit route, and the macOS client's AppDelegate and AssessmentViewController.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AppDelegate.swift",
+          "version": "repo-file-v1:sha256:fb9092f8a1f2cc30f3bd6ea316b9f1ea045964b0b2ba5fd8ab36f2491e0ac67d"
+        },
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift",
+          "version": "repo-file-v1:sha256:ab55b4872d3035636fe2a2b0310774f0b88e5e9bb91495b49a9c8b6c08c9164e"
+        },
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
+          "version": "repo-file-v1:sha256:88ed226001d816b1818cb97dabd079d16b4d5c6cb87449e3c0790fcacbbcc35d"
+        },
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts",
+          "version": "repo-file-v1:sha256:7b8fc82b35b1603d4f79d010d98372306a963f0914235e7623710cde2dba7d4b"
+        },
+        {
+          "resource": "repo://design-tool/app/api/test-sessions/redeem/route.ts",
+          "version": "repo-file-v1:sha256:0ad73ee28bc132e3fce388dd3f617330731a203499156506d42c461047936cd0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T08:04:01.699Z"
+  }
+}

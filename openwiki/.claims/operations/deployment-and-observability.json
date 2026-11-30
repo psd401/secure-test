@@ -1,0 +1,434 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:137585d9fcd0aab0e329d4a644ac287c486480a2a45c83f0c3efa09b32afd0d8",
+  "claims": [
+    {
+      "id": "claim_0be4e94f4c274329ab6c7e69e0e2b424",
+      "statement": "The design-tool image is built from the repository root with a node 22 builder stage that installs with bun 1.3.6 and a frozen lockfile, and a slim node runner that serves the Next standalone output as the non-root node user on port 3000.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/Dockerfile",
+          "version": "repo-file-v1:sha256:f1e73ed11a827f7f334e3929cc29d9d94f79e964b801d877ba77325741e93d5e"
+        }
+      ]
+    },
+    {
+      "id": "claim_95b5d42c58814d8d98a751320b9e750a",
+      "statement": "The Dockerfile bundles operator scripts with bun build --target=node because the runtime image has no bun and the standalone trace does not carry drizzle or postgres as resolvable modules; the bundled targets are db/migrate.mjs and the score-corpus, compare-runs, seed-essays, roster-health, ps-reach, student-lookup, payload-sizes and seed-staging scripts.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/Dockerfile",
+          "version": "repo-file-v1:sha256:f1e73ed11a827f7f334e3929cc29d9d94f79e964b801d877ba77325741e93d5e"
+        }
+      ]
+    },
+    {
+      "id": "claim_90c692d2c8cb4026922b3cc2989fc0bb",
+      "statement": "Five of the bundled operator scripts (seed-essays, roster-health, ps-reach, student-lookup and seed-staging) are named by bun build lines in the Dockerfile but their source files are not present under design-tool/scripts in this checkout, so an image build from this tree cannot be verified for those lines.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/Dockerfile",
+          "version": "repo-file-v1:sha256:f1e73ed11a827f7f334e3929cc29d9d94f79e964b801d877ba77325741e93d5e"
+        },
+        {
+          "resource": "repo://design-tool/scripts/docker-entrypoint.mjs",
+          "version": "repo-file-v1:sha256:3226908df41e6b21f4eac67461a47836e04d770df09f1e15c1181e3fe112b0d8"
+        }
+      ]
+    },
+    {
+      "id": "claim_923f35ba9307451c8d2bc11788c63da2",
+      "statement": "The APP_COMMIT build argument is stamped into the runner environment and surfaced by GET /api/health as commit and recorded in feedback.app_commit, and the CDK image asset passes the checkout's HEAD commit as that argument.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/Dockerfile",
+          "version": "repo-file-v1:sha256:f1e73ed11a827f7f334e3929cc29d9d94f79e964b801d877ba77325741e93d5e"
+        },
+        {
+          "resource": "repo://design-tool/app/api/health/route.ts",
+          "version": "repo-file-v1:sha256:c3d447ecddb29a05df0088b5d04a85872a21cadd135131e588534ca014a293f2"
+        },
+        {
+          "resource": "repo://design-tool/infra/lib/app-service.ts",
+          "version": "repo-file-v1:sha256:05470df75383c2852de7f323f05c883693f52671328b79c9ecf0876a017159f4"
+        }
+      ]
+    },
+    {
+      "id": "claim_88c6010ca20d4359a891cedc5f6fed8e",
+      "statement": "The container entrypoint uses a pre-set DATABASE_URL unchanged; otherwise it builds a postgres URL with sslmode=require from the DB_HOST, DB_PORT, DB_NAME, DB_USER and DB_PASSWORD variables, URI-encoding user and password, and exits 64 when any of those is missing.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/scripts/docker-entrypoint.mjs",
+          "version": "repo-file-v1:sha256:3226908df41e6b21f4eac67461a47836e04d770df09f1e15c1181e3fe112b0d8"
+        }
+      ]
+    },
+    {
+      "id": "claim_a6849667883642e5a500279f1ba21424",
+      "statement": "The container entrypoint boots the Next server only when started with no argument; any first argument must name a bundled one-off mode (migrate, corpus, compare, seed-essays, roster-health, ps-reach, student-lookup, payload-sizes, seed-staging), and an unknown argument exits 64 so a stray invocation cannot start a web server without a load balancer.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/scripts/docker-entrypoint.mjs",
+          "version": "repo-file-v1:sha256:3226908df41e6b21f4eac67461a47836e04d770df09f1e15c1181e3fe112b0d8"
+        }
+      ]
+    },
+    {
+      "id": "claim_051c8bd300d04c8baa529f2423fedef0",
+      "statement": "In web mode the entrypoint applies pending database migrations before importing the server, so a failing migration exits non-zero and the server never listens; SKIP_MIGRATE_ON_START=1 disables this boot-time migration.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/scripts/docker-entrypoint.mjs",
+          "version": "repo-file-v1:sha256:3226908df41e6b21f4eac67461a47836e04d770df09f1e15c1181e3fe112b0d8"
+        },
+        {
+          "resource": "repo://design-tool/test/docker-entrypoint.test.ts",
+          "version": "repo-file-v1:sha256:0aa0f202108e883faff1dc0d62a06eee767fa2fb910ef67bb822ad19d6128d16"
+        }
+      ]
+    },
+    {
+      "id": "claim_46e9540c5be140dc9e76b094c9adc2ab",
+      "statement": "The migration runner takes a session-level Postgres advisory lock named secure-test:migrate around the migration run, so concurrent boots or one-off migrations serialise.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/migrate.ts",
+          "version": "repo-file-v1:sha256:bf9eb00ff26e9fa096c2d75cf2749ca6f9e832622426cd62f3e62abd522f39ac"
+        }
+      ]
+    },
+    {
+      "id": "claim_544f83e508fa4439a478a33ccc8974ce",
+      "statement": "A test checks that every bundled mode target in the entrypoint has a matching bun build line and COPY line in the Dockerfile, so an operator mode cannot be named by the entrypoint without being shipped in the image.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/docker-entrypoint.test.ts",
+          "version": "repo-file-v1:sha256:0aa0f202108e883faff1dc0d62a06eee767fa2fb910ef67bb822ad19d6128d16"
+        }
+      ]
+    },
+    {
+      "id": "claim_d379f126881a48d4a255d7d9b7f11412",
+      "statement": "The Aurora cluster admits traffic only through its security group, with no CIDR ingress rules; the only ingress rules are security-group-to-security-group on port 5432 from the roster importer Lambda and the Fargate app service, and the cluster is marked publiclyAccessible.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/infra/lib/app-service.ts",
+          "version": "repo-file-v1:sha256:05470df75383c2852de7f323f05c883693f52671328b79c9ecf0876a017159f4"
+        },
+        {
+          "resource": "repo://design-tool/infra/lib/design-tool-stack.ts",
+          "version": "repo-file-v1:sha256:b620962e8b71aa8c2367fdc3ba0ebd898e37b9c55dcda2fbed95a5f84f7de0cd"
+        },
+        {
+          "resource": "repo://design-tool/infra/lib/roster-sync.ts",
+          "version": "repo-file-v1:sha256:9c79d6f1049f2e9c783835b6e16681464888179d0e71f5b7cd924c7d8e9f2364"
+        }
+      ]
+    },
+    {
+      "id": "claim_5dd9bb6f56914aaa83ce3387d15ccacb",
+      "statement": "Production Aurora has deletion protection, a SNAPSHOT removal policy and seven days of automated backups, while the staging cluster uses a DESTROY removal policy and one day of backups; production Aurora runs at a minimum of 0.5 ACU and staging at 0 ACU so staging can pause.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/infra/lib/design-tool-stack.ts",
+          "version": "repo-file-v1:sha256:b620962e8b71aa8c2367fdc3ba0ebd898e37b9c55dcda2fbed95a5f84f7de0cd"
+        }
+      ]
+    },
+    {
+      "id": "claim_6f9b57bf50924d8ba0c85090eceacdd4",
+      "statement": "The CDK app builds exactly one stack chosen by the env context: none or dev yields the production SecureTestDesignTool stack, env=staging yields an isolated SecureTestDesignToolStaging stack, and any other value throws; the app also refuses to synth without domainName, guardrailId and notifyEmail.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/infra/bin/design-tool.ts",
+          "version": "repo-file-v1:sha256:05b43d40e083e99fb53284e6685f8444166e24498c47c0a753c5c61d92089b0b"
+        },
+        {
+          "resource": "repo://design-tool/infra/lib/design-tool-stack.ts",
+          "version": "repo-file-v1:sha256:b620962e8b71aa8c2367fdc3ba0ebd898e37b9c55dcda2fbed95a5f84f7de0cd"
+        }
+      ]
+    },
+    {
+      "id": "claim_d5a3ba18117d45189c4c2378ea9d5a7c",
+      "statement": "The per-environment asset bucket blocks all public access, enforces TLS and uses S3-managed encryption; production retains the bucket on stack deletion while non-production stacks destroy it and auto-delete its objects.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/infra/lib/design-tool-stack.ts",
+          "version": "repo-file-v1:sha256:b620962e8b71aa8c2367fdc3ba0ebd898e37b9c55dcda2fbed95a5f84f7de0cd"
+        }
+      ]
+    },
+    {
+      "id": "claim_340eaf5e18984214ab05b12bee2b6f2b",
+      "statement": "The Fargate service runs one ARM64 task with minimum healthy 100 percent and maximum 200 percent so a deploy starts the replacement before stopping the old task, enables the deployment circuit breaker with rollback, gives 120 seconds of health-check grace, and checks the ALB target group at /api/health.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/health/route.ts",
+          "version": "repo-file-v1:sha256:c3d447ecddb29a05df0088b5d04a85872a21cadd135131e588534ca014a293f2"
+        },
+        {
+          "resource": "repo://design-tool/infra/lib/app-service.ts",
+          "version": "repo-file-v1:sha256:05470df75383c2852de7f323f05c883693f52671328b79c9ecf0876a017159f4"
+        }
+      ]
+    },
+    {
+      "id": "claim_861fafcf4ebf4df596ea1dac67d7305d",
+      "statement": "The health endpoint GET /api/health requires no authentication, reads no session and performs no database access, so a database wake-up cannot recycle the task; it returns ok and the build commit.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/health/route.ts",
+          "version": "repo-file-v1:sha256:c3d447ecddb29a05df0088b5d04a85872a21cadd135131e588534ca014a293f2"
+        }
+      ]
+    },
+    {
+      "id": "claim_d9c3b1ea842d40b2ad82679bdc303cdd",
+      "statement": "The container environment pins the production providers to s3 storage, bedrock for the AI, math, essay, PDF, rubric, guardrail and safeguarding screener selectors, sns for notifications, and RENDERER_DELIVERY=on on both staging and production stacks.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/infra/lib/app-service.ts",
+          "version": "repo-file-v1:sha256:05470df75383c2852de7f323f05c883693f52671328b79c9ecf0876a017159f4"
+        }
+      ]
+    },
+    {
+      "id": "claim_f40b3f6139cc40b8900f18ea456d238f",
+      "statement": "Gradebook live provider, SES email and the gradebook secrets are configured only on the production stack; the staging stack omits them, and sets SECURE_TEST_DEPLOYMENT=staging as the marker its seed mode requires.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/infra/lib/app-service.ts",
+          "version": "repo-file-v1:sha256:05470df75383c2852de7f323f05c883693f52671328b79c9ecf0876a017159f4"
+        }
+      ]
+    },
+    {
+      "id": "claim_1b9ec875d9a94d7cb31e6c1c0cd733b9",
+      "statement": "The app service creates production-only alarms that publish to the shared SNS notify topic: a metric filter on JSON level=error summed over five minutes with a threshold of one, an ALB target 5xx alarm at five responses in five minutes, and a healthy-host alarm that treats missing data as breaching; the app log group retains logs for 30 days.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/infra/lib/app-service.ts",
+          "version": "repo-file-v1:sha256:05470df75383c2852de7f323f05c883693f52671328b79c9ecf0876a017159f4"
+        },
+        {
+          "resource": "repo://design-tool/infra/lib/design-tool-stack.ts",
+          "version": "repo-file-v1:sha256:b620962e8b71aa8c2367fdc3ba0ebd898e37b9c55dcda2fbed95a5f84f7de0cd"
+        }
+      ]
+    },
+    {
+      "id": "claim_22a2367b1c8247c5b34282beabd97cf5",
+      "statement": "The roster extract bucket notifies the importer Lambda only for keys ending in manifest.json under roster/, expires roster objects after 30 days, and offers the warehouse producer a put-only grant under roster/.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/infra/lib/roster-sync.ts",
+          "version": "repo-file-v1:sha256:9c79d6f1049f2e9c783835b6e16681464888179d0e71f5b7cd924c7d8e9f2364"
+        }
+      ]
+    },
+    {
+      "id": "claim_3f3ee02262334ba787b8a23002c44da9",
+      "statement": "The roster importer Lambda runs in the isolated subnets with no internet route, so it cannot reach Bedrock; it has reserved concurrency of one, a ten-minute timeout, read access to roster/ and the database secret, and delete-only access to responses/* on the asset bucket.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/infra/lambda/roster-sync.ts",
+          "version": "repo-file-v1:sha256:bebe74e66882dad7b010a5f000b9c09fe0a5dc18c409435ab225035a39a15c9e"
+        },
+        {
+          "resource": "repo://design-tool/infra/lib/roster-sync.ts",
+          "version": "repo-file-v1:sha256:9c79d6f1049f2e9c783835b6e16681464888179d0e71f5b7cd924c7d8e9f2364"
+        }
+      ]
+    },
+    {
+      "id": "claim_e9f6987a60bf4505929d83e34523b543",
+      "statement": "The roster sync handler triggers only on manifest.json events, imports each manifest record in order so one refused snapshot does not stop later records, and then runs the retention sweeps once per invocation; a sweep failure is logged and never fails the import.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/roster/syncHandler.ts",
+          "version": "repo-file-v1:sha256:1c43d674a68edb900445a99de392d58d210ad274a0afd8806e24d4b012740dd0"
+        }
+      ]
+    },
+    {
+      "id": "claim_5eac8b379b574006846d6b2aa15f5375",
+      "statement": "The event-table retention sweep deletes server_error_events and guardrail_events older than 90 days by created_at and client_error_events by received_at, and never deletes feedback.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/retention/sweep.ts",
+          "version": "repo-file-v1:sha256:a801668abc99a04f217aaf44cef965596ab2c3406f6fe3946df274d11c3d9424"
+        }
+      ]
+    },
+    {
+      "id": "claim_9007fe09687c4867b422b376e2c34ba5",
+      "statement": "The practice sitting sweep deletes practice attempts bound to practice sittings that closed or expired more than seven days ago, through the same deleteAttemptRecord path as a manual delete, then archives the sitting; stored upload bytes are deleted only when the Lambda is given the asset bucket, otherwise the sweep is database-only.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/infra/lambda/deleteStoredUpload.ts",
+          "version": "repo-file-v1:sha256:3f9e4b1be8af7608695a7d401cdba0c1f8bce106f98280087a53aa8fbd98c716"
+        },
+        {
+          "resource": "repo://design-tool/infra/lambda/roster-sync.ts",
+          "version": "repo-file-v1:sha256:bebe74e66882dad7b010a5f000b9c09fe0a5dc18c409435ab225035a39a15c9e"
+        },
+        {
+          "resource": "repo://design-tool/lib/retention/sweep.ts",
+          "version": "repo-file-v1:sha256:a801668abc99a04f217aaf44cef965596ab2c3406f6fe3946df274d11c3d9424"
+        }
+      ]
+    },
+    {
+      "id": "claim_4725d39f231e47ca92a15911d162076a",
+      "statement": "The answer-history sweep deletes response_revisions for attempts submitted more than 30 days earlier.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/retention/sweep.ts",
+          "version": "repo-file-v1:sha256:a801668abc99a04f217aaf44cef965596ab2c3406f6fe3946df274d11c3d9424"
+        }
+      ]
+    },
+    {
+      "id": "claim_4c3b4123e7994da6a4092f333ce8d243",
+      "statement": "The web app starts its hourly safeguarding screening retry and, when RENDERER_DELIVERY=on, the renderer expiry watch, from the Node-runtime instrumentation register hook; the expiry watch first runs two minutes after boot and then hourly.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/instrumentation.ts",
+          "version": "repo-file-v1:sha256:a8498ca8a5dba5f3e9c06b666a9ae23be4cbf60cffba11e96aca9122dae4a6b0"
+        },
+        {
+          "resource": "repo://design-tool/lib/renderer/expiryWatch.ts",
+          "version": "repo-file-v1:sha256:eedd0298ce37d8e05d196276784776a7bb064ca7a04a9018e6f62f9f8b228c06"
+        },
+        {
+          "resource": "repo://design-tool/lib/safeguarding/screening/retry.ts",
+          "version": "repo-file-v1:sha256:27b74863611091221c1f97fc5a30fb8475b0bffb9aa136f4b821ac1c2c09bc17"
+        }
+      ]
+    },
+    {
+      "id": "claim_ccd7963b998a4cb49672d2db01811848",
+      "statement": "The proxy gives every non-static request a request id: it reuses an inbound x-request-id or x-amzn-trace-id only when the value matches a bounded safe pattern, otherwise mints a UUID, and echoes it as the x-request-id response header; WordPress and PHP scanner paths receive an empty 404 before authentication.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/requestId.ts",
+          "version": "repo-file-v1:sha256:6da5ee34078ce05f6208875006ade0ec9c677dbdb69b7e4bb7aa8200f5700288"
+        },
+        {
+          "resource": "repo://design-tool/proxy.ts",
+          "version": "repo-file-v1:sha256:c8a2afeca2d539283ef90d579012b017e64d217fccf95dae6849b3d74ac4f196"
+        }
+      ]
+    },
+    {
+      "id": "claim_839d869670fc4a55a783756ba2cb2cea",
+      "statement": "The structured logger writes one JSON object per line to stdout with a level and an event name, and its documented redaction contract forbids request or response bodies, query strings, headers, cookies, tokens, item text, student answers, names and emails, with free-text messages and stacks truncated to 2000 characters.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/log.ts",
+          "version": "repo-file-v1:sha256:72a561208bf99aad96595d6d684e05f50e7844d07bff128047da499bf778535f"
+        }
+      ]
+    },
+    {
+      "id": "claim_da8dfa58f7024d7e95a03f86e65be67c",
+      "statement": "Server error capture runs from Next's onRequestError hook on the Node runtime: a browser-initiated stream abort is logged as a warn request_aborted line with no database row, while any other error writes one level-error request_error line and one server_error_events row joined by request_id, and a failed row write is logged rather than thrown.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/instrumentation.ts",
+          "version": "repo-file-v1:sha256:a8498ca8a5dba5f3e9c06b666a9ae23be4cbf60cffba11e96aca9122dae4a6b0"
+        },
+        {
+          "resource": "repo://design-tool/lib/observability/serverError.ts",
+          "version": "repo-file-v1:sha256:2bac9f4fbb53086167ad4a0cc30185b02e9f0a6e775dec2455e0af9176f9f334"
+        }
+      ]
+    },
+    {
+      "id": "claim_f86cde3b9449428bbc2dbe1a428ffda6",
+      "statement": "Server error records carry the sub from the session and, for an admin acting as a teacher, a separate actor_sub, so the logged subject matches the teacher whose data the request touched.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/serverError.ts",
+          "version": "repo-file-v1:sha256:2bac9f4fbb53086167ad4a0cc30185b02e9f0a6e775dec2455e0af9176f9f334"
+        }
+      ]
+    },
+    {
+      "id": "claim_0716d1759b4443ca898d2e651bc609c3",
+      "statement": "Student admission refusals are logged as student_resolution_failed from GET /api/me/sittings, POST /api/test-sessions/redeem and POST /api/attempts, with an email_ref that is a 16-character HMAC of the normalised address keyed by the session secret; not_in_sitting logs at info and other refusals at warn, and neither level triggers the error alarm.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/route.ts",
+          "version": "repo-file-v1:sha256:548151b1ee6dfcc3dd9b816007d698dba6dc7d632166e64cdaf1aa379e9d2248"
+        },
+        {
+          "resource": "repo://design-tool/app/api/me/sittings/route.ts",
+          "version": "repo-file-v1:sha256:5625a6c22e6c868e7f904489b55556315aa42935c62e9b9d90455e41554fbb7c"
+        },
+        {
+          "resource": "repo://design-tool/app/api/test-sessions/redeem/route.ts",
+          "version": "repo-file-v1:sha256:0ad73ee28bc132e3fce388dd3f617330731a203499156506d42c461047936cd0"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/resolutionLog.ts",
+          "version": "repo-file-v1:sha256:4adc9a086748c6afea16efe7326c0586207d04b1bdccbc30679a1836664a9af9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d8eef60766e24a1ab83a6c8aa0ea5025",
+      "statement": "The read-only student lookup applies the join routes' own admission rule (isAdmittedToSitting) to an email or student number, returns a verdict of ok, no_email, not_on_roster or identity_conflict, exposes only a stored address's domain and student shape, lists enrollments and open unexpired non-practice sittings admitting the student or owned by one of their teachers.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/roster/lookup.ts",
+          "version": "repo-file-v1:sha256:4655ebed3678a3c361c44bf3306ad6061e2ac7de7c7cbae611f7101b11358149"
+        }
+      ]
+    },
+    {
+      "id": "claim_da273030dddb455787ebba6434a784d1",
+      "statement": "The client error endpoint POST /api/client-errors and the teacher feedback endpoint POST /api/feedback record rows first; feedback publishes to SNS as notification only, and a publish failure is logged as feedback_publish_failed without failing the request.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/client-errors/route.ts",
+          "version": "repo-file-v1:sha256:913bffacb4bc9c2ad6a1c463be4b1fa9e66448a5ec8bf86cba2977ae9282ded2"
+        },
+        {
+          "resource": "repo://design-tool/app/api/feedback/route.ts",
+          "version": "repo-file-v1:sha256:911b9a6822b05eecd767f73008b858746b5601c4a895f798e3803d5ad6833a90"
+        }
+      ]
+    },
+    {
+      "id": "claim_009030154e964d3d9dece9d4dc768181",
+      "statement": "The CI workflow runs only on pull requests against a postgres:16 service and runs schema, renderer, markup and graphing tests, then design-tool typecheck, next build, the test-database migration and bun test; it does not cover the Swift client or AWS-dependent code.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml",
+          "version": "repo-file-v1:sha256:7a76f9ff52756d7ce8d255dc486b7de916ca4f97e63298a09859a59a8939af79"
+        }
+      ]
+    },
+    {
+      "id": "claim_a83af1427b794a1d86451ea8354406e8",
+      "statement": "Staff-only debug throw routes at /api/debug/throw and /dashboard/debug/throw deliberately raise an error so the error capture path can be proven end to end; they require a signed-in staff session and write nothing except the resulting error record.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/debug/throw/route.ts",
+          "version": "repo-file-v1:sha256:81cde4129cba1cd4deab0d498d33f45554db0b5dcf323951b1869c5aa4e7ce36"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/debug/throw/page.tsx",
+          "version": "repo-file-v1:sha256:57806856c5fe4a0ff7167a87d567be6ad1c3b81943f1a838be2a122dd0fa66d9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T08:04:01.699Z"
+  }
+}

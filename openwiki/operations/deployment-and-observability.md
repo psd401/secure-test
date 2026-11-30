@@ -1,65 +1,199 @@
 ---
 type: Operations Reference
 title: Deployment, infrastructure, observability and retention
-description: How the design tool is packaged (Docker standalone build, container entrypoint modes), deployed (CDK stack with Aurora, ECS Fargate, S3, roster-sync Lambda), observed (request ids, structured logs, error tables, health check, student admission refusal logs and the read-only student lookup) and pruned (retention sweeps).
+description: How the design tool is packaged (Docker standalone build and container entrypoint modes), deployed (CDK stack with Aurora, ECS Fargate, S3, roster-sync Lambda), observed (request ids, structured logs, error capture, health check, alarms, admission refusal logs and the read-only student lookup) and pruned (retention sweeps and in-app timers).
 tags: [deployment, aws, cdk, ecs, observability, retention]
 openwiki:
   roles: [operations, delivery]
   change_kinds: [deployment, observability, lifecycle]
   source_paths:
+    - .github/workflows/ci.yml
     - design-tool/Dockerfile
     - design-tool/scripts/docker-entrypoint.mjs
     - design-tool/infra/bin/design-tool.ts
     - design-tool/infra/lib/design-tool-stack.ts
     - design-tool/infra/lib/app-service.ts
     - design-tool/infra/lib/roster-sync.ts
+    - design-tool/infra/lambda/roster-sync.ts
+    - design-tool/infra/lambda/deleteStoredUpload.ts
+    - design-tool/db/migrate.ts
+    - design-tool/proxy.ts
+    - design-tool/app/api/health/route.ts
+    - design-tool/lib/observability/requestId.ts
+    - design-tool/lib/observability/serverError.ts
+    - design-tool/lib/roster/syncHandler.ts
     - design-tool/lib/retention/sweep.ts
     - design-tool/lib/log.ts
     - design-tool/lib/api/resolutionLog.ts
     - design-tool/lib/roster/lookup.ts
     - design-tool/instrumentation.ts
-  symbols: [DesignToolStack, sweepEventTables, sweepPracticeSittings, recordServerError, onRequestError, logResolutionFailure, emailRef, lookupStudent]
+    - design-tool/lib/renderer/expiryWatch.ts
+    - design-tool/lib/safeguarding/screening/retry.ts
+  symbols: [DesignToolStack, AppService, RosterSync, handleS3Event, sweepEventTables, sweepPracticeSittings, sweepAnswerHistory, recordServerError, onRequestError, resolveRequestId, logResolutionFailure, emailRef, lookupStudent]
   test_paths:
     - design-tool/test/docker-entrypoint.test.ts
     - design-tool/test/retention-sweep.test.ts
+    - design-tool/test/practice-sitting.test.ts
+    - design-tool/test/practice-sweep-asset-delete.test.ts
+    - design-tool/test/answer-history.test.ts
+    - design-tool/test/roster-sync-handler.test.ts
     - design-tool/test/server-error-record.test.ts
+    - design-tool/test/proxy-scanner-probe.test.ts
+    - design-tool/test/health-route.test.ts
     - design-tool/test/log.test.ts
     - design-tool/test/resolution-log.test.ts
     - design-tool/test/student-lookup.test.ts
   invariants:
     - Logs never carry bodies, headers, tokens, student text, names or emails.
     - The roster Lambda has no route to Bedrock, so Bedrock-dependent background work runs in the web app.
+    - A server boot applies pending migrations before it listens; a failed migration keeps the old task serving.
   validation_commands:
     - cd design-tool && bun test test/docker-entrypoint.test.ts test/log.test.ts
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-11-30T08:04:01.699Z
+sources:
+  - id: openwiki-source-164e2da859b5277df81c7d94
+    resource: repo://.github/workflows/ci.yml
+  - id: openwiki-source-3826f1cbc4ea253f7fc1d9fe
+    resource: repo://design-tool/app/api/attempts/route.ts
+  - id: openwiki-source-9749bfce20a94d17962a526d
+    resource: repo://design-tool/app/api/client-errors/route.ts
+  - id: openwiki-source-75520ea9b6b0444b9c56ed42
+    resource: repo://design-tool/app/api/debug/throw/route.ts
+  - id: openwiki-source-7357a3e23ca611873d6549ee
+    resource: repo://design-tool/app/api/feedback/route.ts
+  - id: openwiki-source-32549c8d286f9eae50c4e851
+    resource: repo://design-tool/app/api/health/route.ts
+  - id: openwiki-source-544c4d62b22ddf29df179821
+    resource: repo://design-tool/app/api/me/sittings/route.ts
+  - id: openwiki-source-9e5bc86a4791a4055ad81a79
+    resource: repo://design-tool/app/api/test-sessions/redeem/route.ts
+  - id: openwiki-source-bd8081e39aa174536d3abf1e
+    resource: repo://design-tool/app/dashboard/debug/throw/page.tsx
+  - id: openwiki-source-de8215f4a2b78d5591ea02df
+    resource: repo://design-tool/db/migrate.ts
+  - id: openwiki-source-95a0a89dab6ceba7795f3a0e
+    resource: repo://design-tool/Dockerfile
+  - id: openwiki-source-70761fe0dff7cea2a1f18b44
+    resource: repo://design-tool/infra/bin/design-tool.ts
+  - id: openwiki-source-7a8f0df92a038342227a09e3
+    resource: repo://design-tool/infra/lambda/deleteStoredUpload.ts
+  - id: openwiki-source-1f4b28b358467f259cea6bc7
+    resource: repo://design-tool/infra/lambda/roster-sync.ts
+  - id: openwiki-source-44f51dee792fa2a3b5eecf90
+    resource: repo://design-tool/infra/lib/app-service.ts
+  - id: openwiki-source-06626dbe2459b353d1c089b1
+    resource: repo://design-tool/infra/lib/design-tool-stack.ts
+  - id: openwiki-source-69a001a831bec605f0bec756
+    resource: repo://design-tool/infra/lib/roster-sync.ts
+  - id: openwiki-source-853161697765d724c40a3831
+    resource: repo://design-tool/instrumentation.ts
+  - id: openwiki-source-4239e478a5cea5f711821382
+    resource: repo://design-tool/lib/api/resolutionLog.ts
+  - id: openwiki-source-d85f87b7bbc65735ddfed52b
+    resource: repo://design-tool/lib/log.ts
+  - id: openwiki-source-2e740d55c2dfd49a8fcbe244
+    resource: repo://design-tool/lib/observability/requestId.ts
+  - id: openwiki-source-e0cef6f09f18b93de59e7e8b
+    resource: repo://design-tool/lib/observability/serverError.ts
+  - id: openwiki-source-170fa738524122dd26b9d396
+    resource: repo://design-tool/lib/renderer/expiryWatch.ts
+  - id: openwiki-source-6e6c1177a6d57b48fd6ba766
+    resource: repo://design-tool/lib/retention/sweep.ts
+  - id: openwiki-source-9c998e7509e0ac2263e44719
+    resource: repo://design-tool/lib/roster/lookup.ts
+  - id: openwiki-source-9b210df4f17b35491fe697a2
+    resource: repo://design-tool/lib/roster/syncHandler.ts
+  - id: openwiki-source-411de0978f14b8265d39ac20
+    resource: repo://design-tool/lib/safeguarding/screening/retry.ts
+  - id: openwiki-source-b57d7a637fe17780ce4e2ba7
+    resource: repo://design-tool/proxy.ts
+  - id: openwiki-source-bf7d64c7db42584b2a8a251b
+    resource: repo://design-tool/scripts/docker-entrypoint.mjs
+  - id: openwiki-source-053d7fbcef26c636b2577c85
+    resource: repo://design-tool/test/docker-entrypoint.test.ts
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:04:01.699Z" }
 ---
 
 # Deployment, infrastructure, observability and retention
 
-Consult this page when changing how the design tool is built into an image, started in Fargate, migrated, monitored or pruned. The runtime pieces are small; most of the risk is in the rules about what may reach logs and which paths bypass the web app.
+Consult this page when changing how the design tool is built into an image, started in Fargate, migrated, monitored or pruned. The runtime pieces are small; most of the risk sits in three rules: what may reach logs, which paths bypass the web app, and which deploy-time settings decide whether production data is protected.
 
 ## Packaging (`design-tool/Dockerfile`)
 
-- Build from the **repository root** (`docker build -f design-tool/Dockerfile .`) because the bun workspace needs `packages/` in the context. The builder stage uses node 22 (Next's CLI needs node) with bun 1.3.6 copied in as package manager; the runner stage is plain node with the Next standalone output.
-- No network during `next build`: fonts are vendored under `app/fonts/`.
-- Operator scripts are bundled with `bun build --target=node` because the runtime image has no bun and the standalone trace does not carry drizzle/postgres as resolvable modules: `db/migrate.mjs`, `scripts/score-corpus.mjs`, `compare-runs.mjs`, `seed-essays.mjs`, `roster-health.mjs`, `ps-reach.mjs`, `student-lookup.mjs`.
-- `ARG APP_COMMIT` is stamped into `APP_COMMIT` and surfaced by `GET /api/health` (no auth, no database, so an Aurora hiccup cannot recycle tasks) and by `feedback.app_commit`.
+- Build from the **repository root** (`docker build -f design-tool/Dockerfile .`) because the bun workspace needs `packages/` in the build context. The builder stage uses `node:22.23.2-slim` with bun 1.3.6 copied in as the package manager and script runner; it runs `bun install --frozen-lockfile`, then `bun run build` for the design tool. The runner stage is plain `node:22.23.2-slim` that copies the Next standalone output.
+- The Dockerfile pins base versions deliberately rather than floating tags. `next build` runs without network access; fonts are vendored under `app/fonts/` (per the Dockerfile comments).
+- The runtime image has no bun, and the standalone trace does not carry drizzle or postgres as resolvable modules. Operator scripts are therefore bundled in the builder stage with `bun build --target=node --format=esm`. The bundled set is `db/migrate.mjs` plus `score-corpus`, `compare-runs`, `seed-essays`, `roster-health`, `ps-reach`, `student-lookup`, `payload-sizes` and `seed-staging`. Each bundled file is copied into `design-tool/scripts/` (or `design-tool/db/`) in the runner.
+- Caveat for builds from this checkout: the Dockerfile's `bun build` lines for `seed-essays`, `roster-health`, `ps-reach`, `student-lookup` and `seed-staging` name source files that are not present under `design-tool/scripts/` in this tree. Treat the image build as unverified until those sources are supplied; the entrypoint test (below) checks that every mode target has a matching build and copy line.
+- `ARG APP_COMMIT` is written to the `APP_COMMIT` environment variable. The CDK asset passes the checkout's HEAD as the build argument. The value is returned by `GET /api/health` and written into `feedback.app_commit`. It is empty when the image is built by hand without the argument.
+- The runner runs as the `node` user, exposes port 3000 and starts `node design-tool/scripts/docker-entrypoint.mjs`.
 
 ## Container entrypoint (`scripts/docker-entrypoint.mjs`)
 
-At boot it assembles `DATABASE_URL` from `DB_*` variables that ECS injects from the Aurora credentials secret (a pre-set `DATABASE_URL` wins, for local docker runs), then starts the Next server. A first argument selects a one-off mode instead of the server: `migrate`, `corpus`, `compare`, `seed-essays`, `roster-health`, `ps-reach`, `student-lookup`. Any other argument is refused so a stray invocation cannot boot a web server with no load balancer. The one-off modes are how operators reach Aurora, since the cluster security group has no laptop ingress (they run as an ECS run-task on the service's own task definition). `db/migrate.ts` takes a Postgres advisory lock so concurrent boots serialise ([data model](../design-tool/data-model.md#migrations)). Test: `design-tool/test/docker-entrypoint.test.ts`.
+The entrypoint is the only process the image starts. It does three things in order.
+
+1. **Assembles `DATABASE_URL`.** A pre-set `DATABASE_URL` wins untouched (local docker runs). Otherwise it needs all of `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD`; a missing one exits 64. User and password are URI-encoded and the URL uses `sslmode=require`. ECS injects the `DB_*` values from the Aurora credentials secret through native secret injection, so no SDK call happens at boot.
+2. **Selects a mode.** With no argument it boots the web server. The first argument names one of the one-off modes below. Any other argument exits 64 with the list of modes, so a stray invocation cannot start a web server with no load balancer in front. Everything after the mode is passed to the bundled script as its own `process.argv.slice(2)`.
+3. **Migrates, then serves.** Only in the no-argument web mode, and unless `SKIP_MIGRATE_ON_START=1`, the entrypoint imports `db/migrate.mjs` before it imports `server.js`. If the migration throws, the process exits non-zero and never starts the server. The ECS service then fails the deploy and its circuit breaker rolls back, so the previous task keeps serving (see the Fargate notes below).
+
+| Mode argument | Bundled target | Purpose |
+|---|---|---|
+| `migrate` | `db/migrate.mjs` | Apply Drizzle migrations; see the advisory lock note below. |
+| `corpus` | `scripts/score-corpus.mjs` | Scoring corpus runs. |
+| `compare` | `scripts/compare-runs.mjs` | Compare two corpus runs. |
+| `seed-essays` | `scripts/seed-essays.mjs` | Seed named pilot essays; the students are named explicitly. |
+| `roster-health` | `scripts/roster-health.mjs` | Read-only roster health queries. |
+| `ps-reach` | `scripts/ps-reach.mjs` | Read-only gradebook reachability check. |
+| `student-lookup` | `scripts/student-lookup.mjs` | Read-only admission lookup; see [admission refusals](#admission-refusals-and-student-lookup). |
+| `payload-sizes` | `scripts/payload-sizes.mjs` | Read-only aggregate payload sizes. |
+| `seed-staging` | `scripts/seed-staging.mjs` | Staging only (the stack sets `SECURE_TEST_DEPLOYMENT=staging`). |
+
+Operators reach Aurora through these modes because the cluster security group admits only the app and importer security groups. A mode runs as a one-off ECS run-task on the service's own task definition, so it has the same network path and secrets as the web task.
+
+`db/migrate.ts` takes a session-level Postgres advisory lock (`secure-test:migrate`) so concurrent boots serialise, and it prints the applied migration count against the journal length ([data model](../design-tool/data-model.md#migrations)).
+
+```mermaid
+flowchart TD
+  A["Container start"] --> B{"DATABASE_URL set?"}
+  B -- "no, DB_* complete" --> C["Build DATABASE_URL (sslmode=require)"]
+  B -- "no, DB_* missing" --> X1["Exit 64"]
+  B -- yes --> D
+  C --> D{"First argument?"}
+  D -- "unknown" --> X2["Exit 64, list modes"]
+  D -- "mode name" --> M["Import bundled operator script"]
+  D -- "none" --> E{"SKIP_MIGRATE_ON_START=1?"}
+  E -- no --> F["Apply migrations"]
+  F -- "throws" --> X3["Exit non-zero, no listener"]
+  F -- ok --> S["Import server.js and listen"]
+  E -- yes --> S
+```
+
+Tests: `design-tool/test/docker-entrypoint.test.ts` runs the entrypoint with node against stub targets. It covers the boot order, the skip flag, a failing boot migration, argument pass-through, unknown-mode exit 64, the `DB_*` URL assembly, and a check that the Dockerfile builds and copies every `MODES` target.
 
 ## Infrastructure as code (`design-tool/infra`, CDK)
 
 | File | Owns |
 |---|---|
-| `bin/design-tool.ts` | App entry. Builds one stack chosen by the `env` context: none means production (`SecureTestDesignTool`), `env=staging` means `SecureTestDesignToolStaging`, and any other value is refused. Account-specific values (OAuth client ids, hostname, guardrail id, notify, admin and competency-admin emails, producer role ARNs) are read from the gitignored CDK context, never committed. |
-| `lib/design-tool-stack.ts` | `DesignToolStack`: VPC without NAT, Aurora Postgres Serverless v2 (min 0 ACU, security-group-gated, no CIDR ingress), the per-env asset bucket (`secure-test-design-tool-<envName>`, retained with no auto-delete on every non-staging stack), the SNS alarm/feedback topic, and wiring to the two constructs below. Production Aurora has `deletionProtection`, a `SNAPSHOT` removal policy and 7 days of backups; staging stays `DESTROY` with 1 day (SEC-06, security audit 2026-10-24). |
-| `lib/app-service.ts` | The Fargate service and ALB; maps secret keys to `DB_*` env vars and pins the production provider choices: `STORAGE_PROVIDER=s3`, the AI/PDF/rubric/essay-scorer/math/guardrail/screener providers = `bedrock`, `NOTIFY_PROVIDER=sns`, `GRADEBOOK_PROVIDER=live`, `EMAIL_PROVIDER=ses`; `ADMIN_EMAILS` comes from context. `COMPETENCY_ADMIN_EMAILS` (Assessment staff for [competency assessments](../design-tool/competency-assessments.md)) also comes from context and is set explicitly; an empty value makes every competency page and route answer 404, a degraded deploy rather than a broken one (`design-tool/infra/bin/design-tool.ts`). |
-| `lib/roster-sync.ts` + `lambda/roster-sync.ts` | The roster snapshot bucket (S3 notification on the `manifest.json` key only), the in-VPC importer Lambda that calls `lib/roster/syncHandler.ts`, an errors alarm to SNS, and cross-account put-only access for the warehouse DAG. |
-| `lambda/deleteStoredUpload.ts` | Deletes stored drawing/upload bytes for swept practice attempts (grant scoped to `responses/*`). |
-| `scripts/*.sh` | `deploy.sh`, `migrate-aurora.sh`, `oneoff-aurora.sh`, `query-aurora.sh`, `ai-usage.sh`. |
+| `bin/design-tool.ts` | App entry. Builds one stack from the `env` context: none or `dev` gives production (`SecureTestDesignTool`, resources carry the historical `dev` suffix), `env=staging` gives `SecureTestDesignToolStaging`, and any other value throws. It requires `domainName`, `guardrailId` and `notifyEmail` (the stack throws without them) and reads admin and competency-admin lists, OAuth client ids and the warehouse producer role from context. Staging must use its own domain. |
+| `lib/design-tool-stack.ts` | `DesignToolStack`: the VPC, Aurora cluster, asset bucket, SNS topic and the two constructs below. |
+| `lib/app-service.ts` | `AppService`: the image asset, task role, log group, Fargate service and ALB, environment and secret wiring, and the alarms. |
+| `lib/roster-sync.ts` and `lambda/roster-sync.ts` | `RosterSync`: the roster extract bucket, the in-VPC importer Lambda, its error alarm and the producer policy. |
+| `lambda/deleteStoredUpload.ts` | Builds the stored-upload deleter that the practice sweep uses; it refuses keys outside `responses/`. |
 
-Why Fargate and not Amplify: ADR 0014 (Amplify supports Next 12-15 only, has a 30 s response timeout and cannot join the VPC). The first-deploy walk-through is an operator runbook outside this wiki's evidence set (excluded by `.openwikiignore`), so this page describes the code and not that procedure.
+**Network and database (`design-tool-stack.ts`).** The VPC has two AZs and no NAT gateway: a public subnet tier for the app, and a `PRIVATE_ISOLATED` tier for the importer. An S3 gateway endpoint and a single-AZ Secrets Manager interface endpoint serve the isolated tier. The Aurora Postgres cluster is `publiclyAccessible` but only its security group admits traffic; the group has no CIDR ingress and admits only the importer's and the app service's security groups on 5432. Keeping the cluster public and relying on the security group is a recorded open item (SEC-02), not a design goal.
+
+**Database sizing and protection.** Production runs Aurora Postgres 16.6 (the version the cluster was created on) with a minimum of 0.5 ACU and a maximum of 1 ACU. Staging uses 16.11 with a minimum of 0 ACU, so it can pause; the first request after a pause can fail while it wakes. Production has deletion protection, a `SNAPSHOT` removal policy and seven days of automated backups. Staging is `DESTROY` with one day of backups. The bin file refuses `cdk destroy` of production through termination protection.
+
+**Asset bucket.** One bucket per environment, `secure-test-design-tool-<envName>`, with S3-managed encryption, all public access blocked, TLS enforced and a seven-day abort rule for incomplete multipart uploads. Production retains the bucket on stack deletion; non-production stacks auto-delete it. A managed policy grants put, get and delete on objects only; the app attaches it to its task role.
+
+**Fargate service (`app-service.ts`).** One ARM64 task (512 CPU units, 1024 MiB) behind a public HTTPS ALB with HTTP-to-HTTPS redirect, running in public subnets with public IPs and no NAT. The deployment rules are `desiredCount` 1, minimum healthy 100 percent, maximum 200 percent, circuit breaker with rollback, a 120-second health-check grace period and a 120-second ALB idle timeout (for long AI requests). The target group checks `/api/health`. The task role grants the asset bucket policy, Bedrock `InvokeModel` for the Claude model ids in use and `ApplyGuardrail` on the configured guardrail, `sns:Publish` on the notify topic and, in production only, `ses:SendEmail` on the app domain identity.
+
+The container environment pins the production provider choices: `STORAGE_PROVIDER=s3`; `AI_PROVIDER`, `MATH_TRANSLATOR_PROVIDER`, `ESSAY_SCORER_PROVIDER`, `PDF_EXTRACTOR_PROVIDER`, `RUBRIC_EXTRACTOR_PROVIDER`, `GUARDRAIL_PROVIDER` and `SAFEGUARDING_SCREENER_PROVIDER` set to `bedrock`; `NOTIFY_PROVIDER=sns`; `RENDERER_DELIVERY=on`. Production alone adds `GRADEBOOK_PROVIDER=live` (the PowerSchool plugin), `EMAIL_PROVIDER=ses` and `EMAIL_FROM` on the app domain. `ADMIN_EMAILS` and `COMPETENCY_ADMIN_EMAILS` are always set, even empty, so each deploy states who holds those roles. An empty competency list makes the competency pages and routes answer 404, a degraded rather than broken deploy ([competency assessments](../design-tool/competency-assessments.md)). Database and application secrets are injected through ECS secret references. The gradebook secrets are injected only in production.
+
+**Roster importer (`roster-sync.ts`).** The bucket is the warehouse's mailbox, not an archive. It has a 30-day expiry on the `roster/` prefix, bucket-owner-enforced object ownership, and an S3 notification on the `manifest.json` key only. A cross-account principal may put objects under `roster/` through the bucket policy, and a managed producer policy grants put-only access under that prefix. The importer Lambda runs in the isolated subnets on Node 22 (ARM64) with 1024 MB, a ten-minute timeout and reserved concurrency of 1, so two snapshots never race. Its security group reaches the cluster SG-to-SG. It receives read access to `roster/*` and the database secret, and delete-only access to `responses/*` on the asset bucket for the practice sweep. Its errors alarm (one or more errors in five minutes) publishes to the notify topic. The isolated subnets have no internet route, so the importer cannot reach Bedrock.
+
+**Staging stack.** `env=staging` builds an isolated stack with its own VPC, cluster, buckets, secret, log group and topic, and a fictional roster. Relative to production: the task count is left to the operator scripts rather than deploys, the service has no alarms, the importer has no warehouse producer role and no alarms, the gradebook and email providers are omitted, and `SECURE_TEST_DEPLOYMENT=staging` is set. Staging is the rehearsal target for the signed renderer ([signed renderer delivery](../client/signed-renderer.md)).
 
 ```mermaid
 flowchart LR
@@ -74,52 +208,92 @@ flowchart LR
   RL --> SNS
 ```
 
-The roster path is a push from the warehouse; the web app and the Lambda share Aurora but only the app can reach Bedrock.
+The roster path is a push from the warehouse. The web app and the Lambda share Aurora, but only the app has a route to Bedrock.
 
-### Staging stack
+Why Fargate and not Amplify: the code comment in `app-service.ts` cites ADR 0014 (Amplify supports only some Next versions, has a 30-second response timeout and cannot join the VPC).
 
-The same CDK app builds a second, isolated stack when `env=staging` is passed (`bin/design-tool.ts`, `lib/design-tool-stack.ts`). It has its own VPC, Aurora cluster (minimum 0 ACU, so it can pause), buckets, app secret, log group and topic, and its database is `secure_test_design_tool_staging`. Staging is a rehearsal target for the signed renderer ([signed renderer delivery](../client/signed-renderer.md)) and carries fictional data only. Relative to production, the `props.staging` branches in `lib/app-service.ts` and `lib/roster-sync.ts` do three things: the Fargate task count is left to the operator scripts rather than deploys (the code comment names `staging.sh up | down`), the service gets no alarms, the roster importer has no warehouse feed and no alarms (`lib/roster-sync.ts`), and the gradebook (PowerSchool) secrets and `GRADEBOOK_PROVIDER=live` are omitted. The `seed-staging` one-off mode seeds the demo roster and refuses unless `SECURE_TEST_DEPLOYMENT=staging` and the database name ends in `_staging`. The rollout log is in `docs/server-delivered-renderer-design.md`.
+## Retention sweeps
 
-## Retention sweep
+Retention runs in two places. The roster-sync Lambda runs the nightly-style sweeps; the web app runs timers for background jobs that need Bedrock or the renderer.
 
-`lib/retention/sweep.ts` runs inside the nightly roster-sync Lambda after the import, best-effort (a failure is logged and never fails the sync, see `callSweepBestEffort` in `syncHandler.ts`):
+**Roster-sync sweeps (`lib/roster/syncHandler.ts`, `lib/retention/sweep.ts`).** `handleS3Event` imports each manifest record in order (a refused snapshot does not stop later records), counts and skips any other key, and then runs three sweeps. Each sweep has its own try block; a failure is logged as a `*_failed` line and never fails the import. The sweeps run once per invocation, so they follow each manifest arrival rather than a separate schedule.
 
-- `sweepEventTables` deletes `server_error_events`, `client_error_events` and `guardrail_events` older than `RETENTION_DAYS_DEFAULT` = 90 days. `feedback` is never swept.
-- `sweepPracticeSittings` deletes practice attempts for practice sittings closed or expired more than `PRACTICE_RETENTION_DAYS` = 7 days ago (through `deleteAttemptRecord`, so the audit row matches a manual delete) and archives the sitting; stored bytes go through the `deleteStoredUpload` path when supplied.
-- `sweepAnswerHistory` prunes `response_revisions` (`ANSWER_HISTORY_RETENTION_DAYS`, 30 days after hand-in); the rule is in [answer history](../design-tool/answer-history.md#retention).
-- Peek images are swept lazily from the peek routes (60 s TTL) so no scheduler is needed ([sittings and attempts](../design-tool/sittings-and-attempts.md#events-and-the-monitor)).
-- The hourly safeguarding screening retry runs inside the web app (`instrumentation.ts` `register`), because the Lambda has no route to Bedrock ([AI and safeguarding](../design-tool/ai-and-safeguarding.md)).
-- When `RENDERER_DELIVERY=on`, the same `register` hook starts the renderer expiry watch (`lib/renderer/expiryWatch.ts`, `startRendererExpiryWatch`), which resolves the current renderer once two minutes after boot and then hourly. This makes `renderer_expiring` and expiry failures reach the error alarm even when no student requests a bundle ([signed renderer delivery](../client/signed-renderer.md#expiry-watch)).
+- `retention_sweep` (`sweepEventTables`) deletes `server_error_events` and `guardrail_events` older than 90 days by `created_at`, and `client_error_events` by `received_at`, the server-stamped clock. `feedback` is never swept.
+- `practice_sweep` (`sweepPracticeSittings`) finds un-archived practice sittings that closed or expired more than seven days ago. For each bound practice attempt it calls `deleteAttemptRecord`, the same path the Delete button uses, so upload rows and the audit row match a manual delete. It then archives the sitting. Stored bytes are deleted only when the Lambda was given the asset bucket (`ASSET_BUCKET`); otherwise the sweep is database-only. Only `kind = 'practice'` sittings and `practice = true` attempts can be reached.
+- `answer_history_sweep` (`sweepAnswerHistory`) prunes `response_revisions` for attempts submitted more than 30 days ago ([answer history](../design-tool/answer-history.md#retention)).
+
+Peek images are not on this path. They expire lazily from the peek routes after a 60-second TTL ([sittings and attempts](../design-tool/sittings-and-attempts.md#events-and-the-monitor)).
+
+**Web-app timers (`instrumentation.ts` `register`).** On the Node runtime only, `register` starts the hourly safeguarding screening retry when screening is enabled ([AI and safeguarding](../design-tool/ai-and-safeguarding.md)). When `RENDERER_DELIVERY=on`, it also starts the renderer expiry watch: the first check runs two minutes after boot and then hourly, so an approaching renderer expiry alarms even with no student traffic ([signed renderer delivery](../client/signed-renderer.md#expiry-watch)). Both timers are unref'd.
 
 ## Request ids, logs and error capture
 
-- `design-tool/proxy.ts` mints or reuses a request id for every non-static request (`lib/observability/requestId.ts`), sets it on the request and echoes it as the `x-request-id` response header. Error boundaries print it as the "ref" a teacher hands to IT. The proxy also answers WordPress and PHP scanner probes with an empty 404 before any other work, which keeps them out of the 5xx alarm; the rule and its limits are in [auth and access](../design-tool/auth-and-access.md#guards).
-- `lib/log.ts` writes one JSON line per event to stdout (CloudWatch). **Redaction contract:** never a request/response body, query string, header, cookie, token, item stem, student answer, name or email; messages and stacks are truncated to 2000 characters. The roster importer logs counts and codes only.
-- `instrumentation.ts` `onRequestError` calls `recordServerError` (`lib/observability/serverError.ts`), which writes one error log line and one `server_error_events` row joined by `request_id`. Node runtime only.
-- The [student client](../client/lockdown-and-security.md#telemetry-and-diagnostics) reports out-of-attempt errors to `POST /api/client-errors` (`client_error_events`); in-attempt errors travel as `client_error` attempt events. Teachers' feedback goes to `POST /api/feedback` (`feedback`, published to SNS through `lib/notify`, with failures swallowed so a teacher never sees a 500 because SNS hiccuped). The header controls and public Help and Roadmap pages that send it are described in [teacher dashboard](../design-tool/teacher-dashboard.md#header-help-roadmap-and-feedback).
-- `GET /api/debug/throw` and `/dashboard/debug/throw` exist to prove the capture path end to end.
+**Request ids (`proxy.ts`, `lib/observability/requestId.ts`).** The proxy matcher covers every request except Next's static output, favicon, icon and font assets. For each request it reuses an inbound `x-request-id` or `x-amzn-trace-id` if the value matches a bounded safe alphabet (1 to 128 characters of letters, digits and `=_.:-`), and otherwise mints a UUID. The id is set on the forwarded request and echoed as the `x-request-id` response header. Error screens show it as the "ref" a teacher hands to IT. Before any other work, the proxy answers WordPress and PHP scanner paths with an empty 404 that still carries the id, which keeps them out of the 5xx alarm ([auth and access](../design-tool/auth-and-access.md#guards)).
+
+**Structured log (`lib/log.ts`).** `log.error`, `log.warn` and `log.info` write one JSON object per line to stdout. The `awslogs` driver ships these to CloudWatch, and metric filters match on `level`. The redaction contract is enforced by review, not by types: a line may carry opaque ids such as `sub`, attempt or item ids, route paths without query strings, methods, status codes, digests, counts, durations, and messages and stacks truncated to 2000 characters. It must never carry a request or response body, a query string, a header or cookie, a token, item text, a student answer, a name or an email. The roster importer logs counts and codes only.
+
+**Error capture (`instrumentation.ts`, `lib/observability/serverError.ts`).** Next's `onRequestError` hook calls `recordServerError` for any captured route, server-component or action error (Node runtime only). The recorder first checks whether the error is a client abort, meaning the browser closed the stream (matched by message, such as "destination stream closed early"). An abort writes a `request_aborted` warn line and no row, so quick navigation does not trip the 5xx alarm. Any other error writes one `request_error` error line and one `server_error_events` row, joined by `request_id`. Both carry the route without query, the method, status 500, the Next digest, the truncated message, a 16-character stack hash, the `sub` from the session cookie or bearer token, and the `actor_sub` when an admin is acting as a teacher. If the row write fails, the recorder logs `request_error_not_recorded` and resolves, so the error path itself never throws.
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant P as proxy.ts
+  participant R as Route or page
+  participant H as onRequestError
+  participant L as Structured log
+  participant D as server_error_events
+  B->>P: request (x-request-id minted or reused)
+  P->>R: forward with x-request-id
+  R-->>H: throws
+  H->>H: client abort?
+  alt client abort
+    H->>L: warn request_aborted
+  else other error
+    H->>L: error request_error (level error)
+    H->>D: insert row by request_id
+  end
+  R-->>B: 500 with ref = request id
+```
+
+**Alarms.** Each alarm publishes to the one notify topic, which has an email subscription on `notifyEmail`. In production only, `AppService` creates: `ServerErrorsAlarm`, a metric filter `$.level = "error"` summed over five minutes with a threshold of one (this is the one that pages on server errors); `TargetGroup5xxAlarm`, at least five target 5xx responses in five minutes; and `HealthyHostCountAlarm`, fewer than one healthy target for two consecutive one-minute periods, with missing data treated as breaching. The roster importer has its own errors alarm. The app log group keeps logs for 30 days.
+
+**Health and probes.** `GET /api/health` has no auth, reads no session and touches no database, and returns `{ ok: true, commit }`. It exists so an Aurora wake-up cannot recycle the task. Staff can trigger a deliberate error to prove the capture path: `GET /api/debug/throw` and the page `/dashboard/debug/throw` both throw for a signed-in staff member only, and write nothing except the error record.
+
+**Client and teacher reports.** The student client reports errors outside an attempt to `POST /api/client-errors`, which writes `client_error_events` ([lockdown and security](../client/lockdown-and-security.md#telemetry-and-diagnostics)). Teacher feedback goes to `POST /api/feedback`. The row is the record; the SNS publish is only the notification, and a publish failure is logged as `feedback_publish_failed` without failing the request. A `quiet` flag stores the row without publishing ([teacher dashboard](../design-tool/teacher-dashboard.md#header-help-roadmap-and-feedback)).
 
 ## Admission refusals and student lookup
 
-Two read-only paths answer "why can't this student get in?" without a name or a stored address reaching the log or the output.
+Two read-only paths answer "why can't this student get in?" without a name or a stored address reaching a log line or the output.
 
-- `logResolutionFailure` (`lib/api/resolutionLog.ts`) writes one `student_resolution_failed` line when a student's resolution fails in `GET /api/me/sittings`, `POST /api/test-sessions/redeem` or `POST /api/attempts`. The fields are the route, the reason, the session subject, `email_ref`, `email_domain` and the sitting id. `email_ref` is `emailRef`: 16 hex characters of an HMAC over the normalised address, keyed by `DESIGN_TOOL_SESSION_SECRET`. An operator can match a refusal to a lookup through that hash. `not_in_sitting` logs at info because a wrong or foreign code is routine; every account-level refusal logs at warn. The alarm matches level error only, so neither alarms.
-- `lookupStudent` (`lib/roster/lookup.ts`) runs the same admission rules as the join routes (it reuses `isAdmittedToSitting` from `lib/api/resolveStudent.ts`) for an email or a student number. It returns a verdict (`ok`, `no_email`, `not_on_roster` or `identity_conflict`), the roster rows, the enrollments with their current flag, the open sittings that admit the student or belong to one of their teachers, and the `email_ref` to match against logs. Only the address's domain and whether it has student shape are shown. Operators run it through the read-only `student-lookup` one-off mode of the container entrypoint (see [container entrypoint](#container-entrypoint-scriptsdocker-entrypointmjs) above).
+- `logResolutionFailure` (`lib/api/resolutionLog.ts`) writes one `student_resolution_failed` line when a student's resolution fails in `GET /api/me/sittings`, `POST /api/test-sessions/redeem` or `POST /api/attempts`. Its fields are the route, the reason, the `sub`, `email_ref`, `email_domain` and the sitting id when there is one. `email_ref` is 16 hex characters of an HMAC-SHA256 over the normalised address, keyed by `DESIGN_TOOL_SESSION_SECRET` and versioned in its input. An operator can match a refusal to a lookup through that hash. `not_in_sitting` logs at info because a wrong or foreign code is routine; every other refusal logs at warn. The alarm matches level error only, so neither level pages.
+- `lookupStudent` (`lib/roster/lookup.ts`) runs the same admission rules as the join routes, reusing `isAdmittedToSitting` from `lib/api/resolveStudent.ts`, for an email or a student number. It returns a verdict (`ok`, `no_email`, `not_on_roster` or `identity_conflict`), the roster rows with only the address domain and whether it has student shape, the enrollments with a current flag computed from the app's date rules, the open unexpired sittings that admit the student or belong to one of the student's teachers (practice sittings are excluded), and the `email_ref` to match against logs. Operators reach it through the `student-lookup` mode of the container entrypoint. That script's source is not present in this checkout (see Packaging).
 
-The verdict is only as good as the shared rules, so a change to admission in [sittings and attempts](../design-tool/sittings-and-attempts.md#join-and-answer-flow) must be checked against the lookup as well. Tests: `design-tool/test/resolution-log.test.ts` (log level and redaction) and `design-tool/test/student-lookup.test.ts` (verdicts against seeded roster rows; it refuses to run unless `DATABASE_URL` names the test database, so use `$TESTDB`).
+The verdict is only as good as the shared rules, so a change to admission in [sittings and attempts](../design-tool/sittings-and-attempts.md#join-and-answer-flow) must also be checked against the lookup. Tests: `design-tool/test/resolution-log.test.ts` covers log levels and redaction; `design-tool/test/student-lookup.test.ts` covers verdicts against seeded roster rows and refuses to run unless `DATABASE_URL` names the test database.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on pull requests only, on `ubuntu-latest`, against a `postgres:16` service. It runs the schema, renderer, markup and graphing package builds and tests, then in the design tool: `bun run typecheck`, `bun run build` (`next build`, which also compiles server bundles that `tsc` does not check), `bun db/migrate.ts` against the test database, and `bun test`. The workflow's comments state that the signed-renderer gate reads a green `ci` run for the merged pull request. The Swift client and anything needing AWS are not covered.
 
 ## Secrets and configuration
 
-Names only (values never belong in the repo): `DATABASE_URL` (or `DB_*` in ECS), `DESIGN_TOOL_SESSION_SECRET`, `DESIGN_TOOL_PKCE_SECRET`, `DESIGN_TOOL_DELIVERY_SECRET`, `OIDC_ISSUER`/`OIDC_CLIENT_ID`/`OIDC_CLIENT_SECRET`/`OIDC_AUDIENCE`, `ADMIN_EMAILS`, the provider selectors (`AI_PROVIDER`, `MATH_TRANSLATOR_PROVIDER`, `PDF_EXTRACTOR_PROVIDER`, `ESSAY_SCORER_PROVIDER`, `RUBRIC_EXTRACTOR_PROVIDER`, `GUARDRAIL_PROVIDER`, `SAFEGUARDING_SCREENER_PROVIDER`, `STORAGE_PROVIDER`, `EMAIL_PROVIDER`, `NOTIFY_PROVIDER`, `GRADEBOOK_PROVIDER`), and PowerSchool credentials. Sample values live in files the wiki does not read (`design-tool/.env.local.example`, `cdk.context.json.example`). Auth-related variables are explained in [auth and access](../design-tool/auth-and-access.md); AI/guardrail ones in [AI and safeguarding](../design-tool/ai-and-safeguarding.md); the storage selector and the S3 bucket settings are explained in [storage and assets](../design-tool/storage-and-assets.md).
+Names only; values never belong in the repository. `DATABASE_URL` (or the `DB_*` set in ECS), `DESIGN_TOOL_SESSION_SECRET`, `DESIGN_TOOL_PKCE_SECRET`, `DESIGN_TOOL_DELIVERY_SECRET`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_AUDIENCE` and `OIDC_REDIRECT_URI`, `ADMIN_EMAILS`, `COMPETENCY_ADMIN_EMAILS`, `GUARDRAIL_ID` and `GUARDRAIL_VERSION`, `NOTIFY_TOPIC_ARN`, `SAFEGUARDING_CC_EMAILS`, `APP_COMMIT`, `S3_BUCKET`, the provider selectors (`AI_PROVIDER`, `MATH_TRANSLATOR_PROVIDER`, `PDF_EXTRACTOR_PROVIDER`, `ESSAY_SCORER_PROVIDER`, `RUBRIC_EXTRACTOR_PROVIDER`, `GUARDRAIL_PROVIDER`, `SAFEGUARDING_SCREENER_PROVIDER`, `STORAGE_PROVIDER`, `EMAIL_PROVIDER`, `NOTIFY_PROVIDER`, `GRADEBOOK_PROVIDER`), `RENDERER_DELIVERY`, the PowerSchool credentials, and the boot flag `SKIP_MIGRATE_ON_START`. Auth variables are explained in [auth and access](../design-tool/auth-and-access.md); AI and guardrail variables in [AI and safeguarding](../design-tool/ai-and-safeguarding.md); the storage selector and bucket settings in [storage and assets](../design-tool/storage-and-assets.md).
 
-## Change navigation
+## Tests and change navigation
 
 | Intent | Start at | Check |
 |---|---|---|
-| New env var or provider | the owning `lib/**/provider.ts`, then `infra/lib/app-service.ts` so the task gets it | `bun run typecheck` |
-| New operator one-off | add a `bun build` line in `Dockerfile` and a `MODES` entry in `docker-entrypoint.mjs` | `test/docker-entrypoint.test.ts` |
-| Change roster Lambda or sweeps | `lib/roster/syncHandler.ts`, `lib/retention/sweep.ts` | `roster-sync-handler.test.ts`, `retention-sweep.test.ts`, `practice-sweep-asset-delete.test.ts` |
-| Change logging or error capture | `lib/log.ts`, `lib/observability/serverError.ts`, `proxy.ts` | `log.test.ts`, `server-error-record.test.ts`, `health-route.test.ts` |
-| Change refusal logging or the student lookup | `lib/api/resolutionLog.ts`, `lib/roster/lookup.ts` | `resolution-log.test.ts`, `student-lookup.test.ts` (needs `$TESTDB`) |
+| New env var or provider | the owning `lib/**/provider.ts`, then `infra/lib/app-service.ts` so the task receives it | `bun run typecheck` |
+| New operator one-off | a `bun build` line and a copy line in `Dockerfile`, plus a `MODES` entry in `docker-entrypoint.mjs` | `test/docker-entrypoint.test.ts` |
+| Change roster Lambda or sweeps | `lib/roster/syncHandler.ts`, `lib/retention/sweep.ts`, `infra/lambda/deleteStoredUpload.ts` | `roster-sync-handler.test.ts`, `retention-sweep.test.ts`, `practice-sitting.test.ts`, `practice-sweep-asset-delete.test.ts`, `answer-history.test.ts` |
+| Change logging or error capture | `lib/log.ts`, `lib/observability/serverError.ts`, `proxy.ts` | `log.test.ts`, `server-error-record.test.ts`, `proxy-scanner-probe.test.ts`, `health-route.test.ts` |
+| Change refusal logging or the student lookup | `lib/api/resolutionLog.ts`, `lib/roster/lookup.ts` | `resolution-log.test.ts`, `student-lookup.test.ts` |
+| Change the migration boot | `scripts/docker-entrypoint.mjs`, `db/migrate.ts` | `test/docker-entrypoint.test.ts` |
 
-CDK changes are validated by `cdk synth` in `design-tool/infra` (conditional: only when infra files change; it needs CDK context values). Do not run a full image build to check an app-only change.
+The full validation matrix is on the [testing and validation](../testing/testing-and-validation.md) page. Do not run a full image build to check an app-only change.
+
+## Related pages
+
+- [AI and safeguarding](../design-tool/ai-and-safeguarding.md) for the Bedrock and screening paths that run only in the web app.
+- [Auth and access](../design-tool/auth-and-access.md) for the proxy guards and session cookie.
+- [Storage and assets](../design-tool/storage-and-assets.md) for the asset bucket and provider selection.
+- [Testing and validation](../testing/testing-and-validation.md) for the wider test suite.
