@@ -97,6 +97,10 @@ same-period relaunch; the multi-day share is not measured.
   relaunching mid-test is a rejoin and waits (Q2).
 - Only a client sending `X-SecureTest-Version` (v1.5.0+) is refused (3.3, as
   EX-2); an older one is admitted, since it dead-ends on a 409.
+- While a rejoin waits (`rejoin_requested_at` set), the peek poll still runs
+  (the app polls whenever the attempt screen is up, waiting and give-up
+  notices included) but counts nothing: the student is not in the test. The
+  admitted join clears the request and the clock resumes.
 - Practice attempts never wait. `rejoin_requested_at` drives "Asks to
   continue" (and Needs attention); one `rejoin_requested` event per request.
 

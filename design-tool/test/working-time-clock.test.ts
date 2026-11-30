@@ -166,6 +166,26 @@ describe("tickWorkingClock", () => {
     expect(await gaps(a.id)).toHaveLength(0);
   });
 
+  test("while a rejoin waits for the teacher, polls count nothing; the admitted join resumes the clock", async () => {
+    const { assessment, attempt: a } = await seed();
+    let row = await tickWorkingClock(getDb(), a, assessment, { join: false }, NOW);
+    row = await tickWorkingClock(getDb(), row, assessment, { join: false }, after(5));
+    expect(row.working_seconds).toBe(5);
+    // Refused at the join: the waiting notice is up and the app keeps polling.
+    await getDb().update(attempts).set({ rejoin_requested_at: after(6) }).where(eq(attempts.id, a.id));
+    for (const s of [10, 15, 20, 25]) {
+      row = await tickWorkingClock(getDb(), row, assessment, { join: false }, after(s));
+    }
+    expect(row.working_seconds).toBe(5);
+    expect(row.last_tick_at).toEqual(after(25));
+    // Let back in: the admitted join clears the request; polls count again.
+    await getDb().update(attempts).set({ rejoin_requested_at: null }).where(eq(attempts.id, a.id));
+    row = await tickWorkingClock(getDb(), row, assessment, { join: true }, after(30));
+    row = await tickWorkingClock(getDb(), row, assessment, { join: false }, after(35));
+    expect(row.working_seconds).toBe(10);
+    expect(await gaps(a.id)).toHaveLength(0);
+  });
+
   test("a stale caller copy cannot overwrite the stored total", async () => {
     const { assessment, attempt: a } = await seed();
     await tickWorkingClock(getDb(), a, assessment, { join: false }, NOW);
