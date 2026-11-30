@@ -90,7 +90,13 @@ public enum PageAccommodations {
     ///   invisible in every set here.)
     /// - `--ok` / `--warn` / `--danger` keep green / amber / red, chosen dark
     ///   for the light-ground sets and light for the dark-ground ones so each
-    ///   clears 4.5:1 on both the paper and the panel. They are never the only
+    ///   clears 4.5:1 on both the paper and the panel. On the black grounds
+    ///   (Reverse Contrast, Yellow on Black) `--danger` is `#ff8a8a`, 9.25:1
+    ///   on black and 8.45:1 on the darkest panel: the paler `#ffdada` passed
+    ///   but read as near-white, so the corrections note's "Not correct last
+    ///   time" looked faint (staging contrast row, 2026-11-13). Yellow on Blue
+    ///   keeps `#ffdada` (8.70:1): `#ff8a8a` would drop to 4.94:1 on its blue.
+    ///   White on Red keeps it too — red cannot stand out on red. They are never the only
     ///   signal — slice A gave the pips their glyphs, and every pip carries its
     ///   state in its `aria-label`.
     ///
@@ -152,7 +158,7 @@ public enum PageAccommodations {
             line: "#595959", lineStrong: "#ffffff",
             panel: "#0f0f0f", panelLine: "#595959",
             accent: "#ffffff", accentInk: "#000000",
-            ok: "#c8fad6", warn: "#ffeeb3", danger: "#ffdada",
+            ok: "#c8fad6", warn: "#ffeeb3", danger: "#ff8a8a",
             bodyRatio: 21.00),
         // 6.27:1 — adjusted ground, from #ff0000's 4.00:1.
         ContrastSet(
@@ -170,7 +176,7 @@ public enum PageAccommodations {
             line: "#595900", lineStrong: "#ffff00",
             panel: "#0f0f00", panelLine: "#595900",
             accent: "#ffff00", accentInk: "#000000",
-            ok: "#c8fad6", warn: "#ffeeb3", danger: "#ffdada",
+            ok: "#c8fad6", warn: "#ffeeb3", danger: "#ff8a8a",
             bodyRatio: 19.56),
         // 10.45:1.
         ContrastSet(

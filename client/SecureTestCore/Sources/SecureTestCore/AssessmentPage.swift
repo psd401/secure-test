@@ -285,7 +285,7 @@ public enum AssessmentPage {
     }
     .correction-note.correction-incorrect {
       color: var(--danger);
-      border-color: color-mix(in srgb, var(--danger) 45%, var(--paper));
+      border-color: var(--danger);
     }
     .locked-answer { pointer-events: none; }
     /* Competency assessments (D-16, docs/competency-assessment-design.md): the
