@@ -360,6 +360,19 @@ describe("the delivery route, as the student", () => {
       expect((await pollPeek(attempt.id)).status).toBe(200);
     }
     expect((await row(attempt.id)).working_seconds).toBe(before);
+
+    // Let back in, then the real admitted join clears the request: the next
+    // poll counts again.
+    principal = staffPrincipal(OWNER);
+    expect((await letBackIn(attempt.id)).status).toBe(200);
+    principal = studentPrincipal();
+    expect((await getDelivery(assessment.id)).status).toBe(200);
+    expect((await row(attempt.id)).rejoin_requested_at).toBeNull();
+    await getDb()
+      .update(attempts)
+      .set({ last_tick_at: new Date(Date.now() - 30_000) })
+      .where(eq(attempts.id, attempt.id));
+    expect((await pollPeek(attempt.id)).status).toBe(200);
+    expect((await row(attempt.id)).working_seconds).toBeGreaterThanOrEqual(before + 30);
   });
 });
-
