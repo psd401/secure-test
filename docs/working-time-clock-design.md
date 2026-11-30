@@ -89,11 +89,12 @@ same-period relaunch; the multi-day share is not measured.
   waits. The first join to a new sitting is free (3.2: a new session is the
   teacher's approval; day 2 is not 30 clicks), and a pass back clears it so
   the next join is free (3.1).
-- A join within 60 s of the last ADMITTED join (`attempts.last_join_at`) is a
-  repeat fetch, not a rejoin. Not the last tick: the peek poll ticks the clock
-  every 5 s while the waiting notice is up, so a tick-based window let the
-  refused retry in 10 s later (v2.0.4 hand-run, 2026-11-30; fixed in
-  migration 0076).
+- A join within 60 s of the join that started the current run
+  (`attempts.last_join_at`) is a repeat fetch, not a rejoin; a repeat fetch does not move the stamp, so a
+  chain of short leaves still reaches the gate. Not the last tick: the peek
+  poll ticks the clock every 5 s while the waiting notice is up. The client
+  fetches the bundle only before a secure session begins, so leaving and
+  relaunching mid-test is a rejoin and waits (Q2).
 - Only a client sending `X-SecureTest-Version` (v1.5.0+) is refused (3.3, as
   EX-2); an older one is admitted, since it dead-ends on a 409.
 - Practice attempts never wait. `rejoin_requested_at` drives "Asks to

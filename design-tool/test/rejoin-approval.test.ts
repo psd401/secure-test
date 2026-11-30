@@ -297,10 +297,9 @@ describe("the delivery route, as the student", () => {
     expect((await getDelivery(assessment.id)).status).toBe(200);
   });
 
-  // v2.0.4 hand-run, 2026-11-30: the app polls peek every 5 s while the
-  // waiting notice is up, and that poll ticks the working clock. The gate
-  // used to read a fresh tick as "mid-session", so the retry 10 s later got
-  // in without "Let back in". A tick must not stand in for an admitted join.
+  // The app polls peek every 5 s while the waiting notice is up, and that
+  // poll ticks the working clock. A fresh tick must not stand in for an
+  // admitted join, or the retry 10 s later gets in without "Let back in".
   test("a peek poll while waiting does not let the retry in", async () => {
     const { assessment, attempt } = await scenario();
     principal = studentPrincipal();
@@ -315,10 +314,32 @@ describe("the delivery route, as the student", () => {
     expect(((await retry.json()) as { error: string }).error).toBe("rejoin_needs_approval");
   });
 
-  test("a second fetch right after an admitted join is free", async () => {
-    const { assessment } = await scenario();
+  test("a second fetch right after an admitted join is free and does not move the stamp", async () => {
+    const { assessment, attempt } = await scenario();
     principal = studentPrincipal();
     expect((await getDelivery(assessment.id)).status).toBe(200);
+    const stamped = (await row(attempt.id)).last_join_at!;
+    expect(stamped).not.toBeNull();
     expect((await getDelivery(assessment.id)).status).toBe(200);
+    expect((await row(attempt.id)).last_join_at!.getTime()).toBe(stamped.getTime());
+  });
+
+  test("a chain of short leaves still reaches the gate", async () => {
+    const { assessment, attempt } = await scenario();
+    principal = studentPrincipal();
+    expect((await getDelivery(assessment.id)).status).toBe(200);
+    // Time passes by moving the stored stamp back, so a re-stamped anchor
+    // would show up as a fresh one.
+    const wait40s = () =>
+      getDb()
+        .update(attempts)
+        .set({ last_join_at: sql`${attempts.last_join_at} - interval '40 seconds'` })
+        .where(eq(attempts.id, attempt.id));
+    await wait40s();
+    // 40 s after admission: a free repeat fetch …
+    expect((await getDelivery(assessment.id)).status).toBe(200);
+    // … that leaves the anchor alone, so 40 s later (80 s in) the next waits.
+    await wait40s();
+    expect((await getDelivery(assessment.id)).status).toBe(409);
   });
 });
