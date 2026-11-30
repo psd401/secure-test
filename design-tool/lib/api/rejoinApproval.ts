@@ -48,8 +48,8 @@ type RejoinFields = Pick<
 >;
 
 /**
- * A join within `MID_SESSION_SECONDS` of the last ADMITTED join to this same
- * sitting: a repeat fetch (a reopen after a lost response), not a rejoin.
+ * A join within `MID_SESSION_SECONDS` of the join that started the current run
+ * (to this same sitting): a repeat fetch (a reopen after a lost response), not a rejoin.
  * Measured from the join, not the clock's last tick, because the peek poll
  * ticks the clock while the student is on the waiting notice. The client
  * fetches the bundle only before a secure session begins, so no in-session

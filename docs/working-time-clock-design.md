@@ -89,8 +89,8 @@ same-period relaunch; the multi-day share is not measured.
   waits. The first join to a new sitting is free (3.2: a new session is the
   teacher's approval; day 2 is not 30 clicks), and a pass back clears it so
   the next join is free (3.1).
-- A join within 60 s of the last ADMITTED join (`attempts.last_join_at`) is a
-  repeat fetch, not a rejoin; a repeat fetch does not move the stamp, so a
+- A join within 60 s of the join that started the current run
+  (`attempts.last_join_at`) is a repeat fetch, not a rejoin; a repeat fetch does not move the stamp, so a
   chain of short leaves still reaches the gate. Not the last tick: the peek
   poll ticks the clock every 5 s while the waiting notice is up. The client
   fetches the bundle only before a secure session begins, so leaving and
