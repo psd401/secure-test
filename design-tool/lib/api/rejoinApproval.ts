@@ -47,6 +47,26 @@ type RejoinFields = Pick<
   | "rejoin_approved_until"
 >;
 
+/**
+ * A join within `MID_SESSION_SECONDS` of the last ADMITTED join to this same
+ * sitting: a repeat fetch (a reopen after a lost response), not a rejoin.
+ * Measured from the join, not the clock's last tick, because the peek poll
+ * ticks the clock while the student is on the waiting notice. The client
+ * fetches the bundle only before a secure session begins, so no in-session
+ * reload relies on a longer window.
+ */
+function isRepeatFetch(
+  attempt: Pick<AttemptRow, "test_session_id" | "last_join_session_id" | "last_join_at">,
+  now: Date,
+): boolean {
+  return (
+    attempt.test_session_id !== null &&
+    attempt.last_join_session_id === attempt.test_session_id &&
+    attempt.last_join_at !== null &&
+    now.getTime() - attempt.last_join_at.getTime() <= MID_SESSION_SECONDS * 1000
+  );
+}
+
 /** Does joining now need the teacher's approval? Pure for the tests. */
 export function needsRejoinApproval(
   attempt: RejoinFields,
@@ -58,16 +78,7 @@ export function needsRejoinApproval(
   if (attempt.test_session_id === null || attempt.last_join_session_id !== attempt.test_session_id) {
     return false;
   }
-  // A repeat fetch: a join this soon after the last ADMITTED one (a reopen
-  // after a lost response). Not the last tick — the peek poll ticks the clock
-  // while the student sits on the waiting notice, so a tick says nothing about
-  // whether they were let in (v2.0.4 hand-run, 2026-11-30).
-  if (
-    attempt.last_join_at &&
-    now.getTime() - attempt.last_join_at.getTime() <= MID_SESSION_SECONDS * 1000
-  ) {
-    return false;
-  }
+  if (isRepeatFetch(attempt, now)) return false;
   return !(attempt.rejoin_approved_until && attempt.rejoin_approved_until > now);
 }
 
@@ -110,8 +121,19 @@ export async function admitJoin(
       return NextResponse.json({ ok: false, error: "rejoin_needs_approval" }, { status: 409 });
     }
 
-    // Admitted: stamp the join (the repeat-fetch window runs from here), and
-    // use up any approval and clear any request.
+    // Admitted. A repeat fetch leaves `last_join_at` where it is, so the
+    // window stays anchored to the join that started the run: re-stamping it
+    // would let a chain of short leaves, each within the window of the last,
+    // never reach the gate. Any other join stamps it.
+    if (isRepeatFetch(current, now)) {
+      if (current.rejoin_approved_until !== null || current.rejoin_requested_at !== null) {
+        await tx
+          .update(attempts)
+          .set({ rejoin_approved_until: null, rejoin_requested_at: null })
+          .where(eq(attempts.id, current.id));
+      }
+      return null;
+    }
     await tx
       .update(attempts)
       .set({
