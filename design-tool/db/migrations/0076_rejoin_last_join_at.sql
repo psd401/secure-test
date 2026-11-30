@@ -1,0 +1,1 @@
+ALTER TABLE "attempts" ADD COLUMN "last_join_at" timestamp with time zone;
