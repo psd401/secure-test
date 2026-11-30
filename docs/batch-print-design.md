@@ -152,7 +152,7 @@ Design tool only; no migration; no client release.
   as PDF of the anonymous batch) is still NOT RUN, listed on the v2.0 deploy
   checklist; row 623 (over 200 students) was retired 2026-10-22, covered
   instead by `test/work-packet.test.ts` "above the cap: no list, the count
-  instead". Still open: row 617 and the help topic's picture. The
+  instead". Still open: row 617 (the help topic's picture was re-captured 2026-11-30). The
   "not committed" lines above were never updated, so the public roadmap
   kept listing this under Ahead until 2026-11-26.
 
