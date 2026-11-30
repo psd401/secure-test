@@ -1,5 +1,6 @@
 "use client";
 
+import { useLatest } from "@/lib/ui/useLatest";
 import { useEffect, useRef, useState } from "react";
 import { VISIBLE_ACCOMMODATION_CATALOG } from "@/lib/accommodations/catalog";
 import { tideValuesForTool } from "@/lib/accommodations/tideCatalog";
@@ -73,11 +74,13 @@ export function PeriodSettings({
     };
   }, [assessmentId]);
 
-  const onSavedRef = useRef(onSaved);
-  onSavedRef.current = onSaved;
+  const onSavedRef = useLatest(onSaved);
+  // Made once, after mount, so the debounce timer survives renders and the
+  // ref inside its save callback is never touched while rendering. Edits
+  // only come from events, which run after mount.
   const autosave = useRef<ReturnType<typeof createAutosave<SectionAccommodations>> | null>(null);
-  if (autosave.current === null) {
-    autosave.current = createAutosave<SectionAccommodations>({
+  useEffect(() => {
+    const saver = createAutosave<SectionAccommodations>({
       delayMs: 600,
       save: async (value) => {
         const res = await fetch(`/api/assessments/${assessmentId}`, {
@@ -98,8 +101,12 @@ export function PeriodSettings({
           setSave({ kind: "failed", message: err instanceof Error ? err.message : "Couldn't save." });
       },
     });
-  }
-  useEffect(() => () => void autosave.current?.flush(), []);
+    autosave.current = saver;
+    return () => {
+      autosave.current = null;
+      void saver.flush();
+    };
+  }, [assessmentId, onSavedRef]);
 
   function commit(out: SectionAccommodations) {
     setConfig(out);

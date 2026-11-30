@@ -71,7 +71,7 @@ async function call(
   params: Record<string, string> = {},
   body?: unknown,
 ): Promise<Response> {
-  const mod = (await import(modPath)) as Record<string, Function>;
+  const mod = (await import(modPath)) as Record<string, (req: Request, ctx?: unknown) => Promise<Response>>;
   return (await mod[method]!(
     new Request(`http://localhost${url}`, {
       method,

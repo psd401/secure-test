@@ -24,37 +24,51 @@ if (!code || !mode) {
 }
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// Just the delivery-bundle fields this script reads.
+type Choice = { id: string };
+type Side = { id: string; text: string };
+type Entry = { id: string; label: string };
+type DeliveryItem = {
+  id: string;
+  type: string;
+  choices: Choice[];
+  lefts: Side[];
+  rights: Side[];
+  entries: Entry[];
+};
+type Bundle = { items: DeliveryItem[] };
+
 async function token(email: string) {
   return mintSessionJWT({ sub: `dev-mint-${email.split("@")[0]}`, role: "student", email, hd: "edtools.psd401.net" });
 }
-async function call(t: string, method: string, path: string, body?: unknown) {
+async function call<T = unknown>(t: string, method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(BASE + path, {
     method,
     headers: { authorization: `Bearer ${t}`, "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await res.text();
-  let json: any = null;
+  let json: unknown = null;
   try { json = JSON.parse(text); } catch {}
   if (!res.ok) throw new Error(`${method} ${path} ${res.status} ${text.slice(0, 200)}`);
-  return json;
+  return json as T;
 }
 
 async function join(email: string) {
   const t = await token(email);
-  const r = await call(t, "POST", "/api/test-sessions/redeem", { code });
-  const a = await call(t, "POST", "/api/attempts", { test_session_id: r.test_session_id });
-  const bundle = await call(t, "GET", `/api/assessments/${r.assessment_id}/delivery`);
-  return { t, attemptId: a.attempt.id as string, bundle };
+  const r = await call<{ test_session_id: string; assessment_id: string }>(t, "POST", "/api/test-sessions/redeem", { code });
+  const a = await call<{ attempt: { id: string } }>(t, "POST", "/api/attempts", { test_session_id: r.test_session_id });
+  const bundle = await call<Bundle>(t, "GET", `/api/assessments/${r.assessment_id}/delivery`);
+  return { t, attemptId: a.attempt.id, bundle };
 }
 
-function answerFor(item: any, quality: "good" | "mixed"): any {
+function answerFor(item: DeliveryItem, quality: "good" | "mixed"): Record<string, unknown> | null {
   const good = quality === "good";
   switch (item.type) {
     case "multiple_choice_single":
-      return { type: item.type, choice_id: item.choices[good ? 1 : 0].id };
+      return { type: item.type, choice_id: item.choices[good ? 1 : 0]!.id };
     case "multiple_choice_multi":
-      return { type: item.type, choice_ids: item.choices.slice(0, good ? 2 : 1).map((c: any) => c.id) };
+      return { type: item.type, choice_ids: item.choices.slice(0, good ? 2 : 1).map((c) => c.id) };
     case "short_text":
       return { type: item.type, text: good ? "osmosis" : "diffusion" };
     case "essay":
@@ -67,20 +81,20 @@ function answerFor(item: any, quality: "good" | "mixed"): any {
     case "match": {
       // Match and order ids are sealed per attempt, so answer by text.
       const want: Record<string, string> = { Nucleus: "Stores the cell's DNA", Ribosome: "Builds proteins", Mitochondrion: "Releases energy from food" };
-      const rightId = (text: string) => item.rights.find((r: any) => r.text === text)?.id;
-      const lefts = item.lefts as any[];
+      const rightId = (text: string) => item.rights.find((r) => r.text === text)?.id;
+      const lefts = item.lefts;
       const matches: Record<string, string> = {};
       lefts.forEach((l, i) => {
-        matches[l.id] = rightId(good ? want[l.text]! : want[lefts[(i + 1) % lefts.length].text]!);
+        matches[l.id] = rightId(good ? want[l.text]! : want[lefts[(i + 1) % lefts.length]!.text]!) ?? "";
       });
       return { type: item.type, matches };
     }
     case "order": {
       const rank = ["DNA is transcribed", "mRNA leaves", "A ribosome reads", "The protein is packaged"];
-      const pos = (e: any) => rank.findIndex((r) => e.label.startsWith(r));
-      const sorted = [...item.entries].sort((a: any, b: any) => pos(a) - pos(b));
-      if (!good) [sorted[1], sorted[2]] = [sorted[2], sorted[1]];
-      return { type: item.type, ordered_ids: sorted.map((e: any) => e.id) };
+      const pos = (e: Entry) => rank.findIndex((r) => e.label.startsWith(r));
+      const sorted = [...item.entries].sort((a, b) => pos(a) - pos(b));
+      if (!good) [sorted[1], sorted[2]] = [sorted[2]!, sorted[1]!];
+      return { type: item.type, ordered_ids: sorted.map((e) => e.id) };
     }
     default:
       return null;
@@ -89,7 +103,7 @@ function answerFor(item: any, quality: "good" | "mixed"): any {
 
 if (mode === "probe") {
   const s = await join("avery.brooks@edtools.psd401.net");
-  console.log(JSON.stringify(s.bundle.items.map((i: any) => ({ type: i.type, keys: Object.keys(i) })), null, 1));
+  console.log(JSON.stringify(s.bundle.items.map((i) => ({ type: i.type, keys: Object.keys(i) })), null, 1));
   process.exit(0);
 }
 

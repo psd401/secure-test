@@ -88,7 +88,7 @@ export function MathTranslator({ onInsert }: Props) {
       {open ? (
         <div className="mt-2 rounded-md border border-border bg-muted p-3 space-y-2">
           <label className="block text-xs">
-            Describe in words (e.g. "one half plus one third", "x squared minus 4")
+            Describe in words (e.g. &quot;one half plus one third&quot;, &quot;x squared minus 4&quot;)
             <textarea
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}

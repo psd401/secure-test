@@ -65,6 +65,8 @@ export function ScorersSection({ assessmentId }: { assessmentId: string }) {
   }
 
   useEffect(() => {
+    // Sets state only after its first await (the rule cannot tell).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [grantsBase]);

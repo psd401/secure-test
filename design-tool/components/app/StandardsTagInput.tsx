@@ -184,11 +184,11 @@ export function StandardsTagInput({ value, onChange, suggestions, disabled }: Pr
 
   // Debounced search while the list is open (typing, or browsing a subject).
   const browse = query.trim() !== "" || p.subject !== "";
+  // A closed list, or nothing to search, shows no results (cleared during
+  // render, not in the effect).
+  if ((!open || !browse) && results.length > 0) setResults([]);
   useEffect(() => {
-    if (!open || !browse) {
-      setResults([]);
-      return;
-    }
+    if (!open || !browse) return;
     const seq = ++searchSeq.current;
     const timer = setTimeout(() => {
       void fetch(searchUrl(query, p, 20))

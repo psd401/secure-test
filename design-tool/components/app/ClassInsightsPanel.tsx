@@ -68,9 +68,17 @@ export function ClassInsightsPanel({
   const [error, setError] = useState<string | null>(null);
   const endpoint = `/api/assessments/${assessmentId}/class-insights`;
 
+  // Another section (or assessment) starts from "loading" (reset during
+  // render on the change; the first load starts there already).
+  const loadKey = `${endpoint}|${sectionParam(section)}`;
+  const [seenKey, setSeenKey] = useState(loadKey);
+  if (seenKey !== loadKey) {
+    setSeenKey(loadKey);
+    setLoad({ kind: "loading" });
+  }
+
   useEffect(() => {
     let live = true;
-    setLoad({ kind: "loading" });
     fetch(`${endpoint}?section=${encodeURIComponent(sectionParam(section))}`)
       .then(async (res) => {
         const body = (await res.json().catch(() => null)) as Payload | null;
@@ -195,7 +203,11 @@ function ReportView({
 
   // A regenerate replaces the report; a copy confirmation about the old one
   // would be stale.
-  useEffect(() => setCopied("idle"), [report.created_at]);
+  const [seenReport, setSeenReport] = useState(report.created_at);
+  if (seenReport !== report.created_at) {
+    setSeenReport(report.created_at);
+    setCopied("idle");
+  }
 
   async function copy() {
     try {

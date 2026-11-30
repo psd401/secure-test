@@ -1,5 +1,6 @@
 "use client";
 
+import { useLatest } from "@/lib/ui/useLatest";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, RotateCcw } from "lucide-react";
 import { K12_MACROS, type BundleAsset, type ItemResponse } from "@secure-test/schema";
@@ -113,16 +114,11 @@ export function InteractivePreview({
   const sealerRef = useRef<PreviewSealer | null>(null);
   sealerRef.current ??= createPreviewSealer();
   const answersRef = useRef<Record<string, ItemResponse>>({});
-  const framesRef = useRef(frames);
-  framesRef.current = frames;
-  const renderedRef = useRef(renderedKey);
-  renderedRef.current = renderedKey;
-  const itemsRef = useRef(items);
-  itemsRef.current = items;
-  const onShowRef = useRef(onShowItem);
-  onShowRef.current = onShowItem;
-  const linkRef = useRef(linkScroll);
-  linkRef.current = linkScroll;
+  const framesRef = useLatest(frames);
+  const renderedRef = useLatest(renderedKey);
+  const itemsRef = useLatest(items);
+  const onShowRef = useLatest(onShowItem);
+  const linkRef = useLatest(linkScroll);
   const iframes = useRef(new Map<number, HTMLIFrameElement>());
   const ports = useRef(new Map<number, MessagePort>());
   const loads = useRef(new Map<number, number>());
@@ -226,7 +222,7 @@ export function InteractivePreview({
       if (renderedRef.current !== pendingKey) setFailed(true);
     }, START_TIMEOUT_MS);
     return () => clearTimeout(timer);
-  }, [pendingKey]);
+  }, [pendingKey, renderedRef]);
 
   useEffect(() => {
     function post(key: number, message: unknown) {
@@ -364,7 +360,7 @@ export function InteractivePreview({
       portMap.clear();
       window.speechSynthesis?.cancel();
     };
-  }, []);
+  }, [framesRef, itemsRef, linkRef, onShowRef]);
 
   // Scroll linking (R-11): by anchored question, editor → preview. The
   // anchor is the first question card in the top half of the window.
@@ -404,7 +400,7 @@ export function InteractivePreview({
       observer.disconnect();
       if (timer) clearTimeout(timer);
     };
-  }, [linkScroll, itemKey]);
+  }, [linkScroll, itemKey, framesRef, itemsRef]);
 
   function resetAnswers() {
     answersRef.current = {};

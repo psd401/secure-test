@@ -7,6 +7,7 @@
 // check it ("y = 2x + 1"). The key is optional while drafting; without one
 // the question is hand-scored.
 
+import { useLatest } from "@/lib/ui/useLatest";
 import { useEffect, useRef, useState } from "react";
 import type { GraphBoard, GraphKey, GraphObject, GraphTool } from "@secure-test/schema";
 import { canonical, describeObject, GRAPH_TOOLS, parseSnap } from "@secure-test/graphing/server";
@@ -57,12 +58,17 @@ export function GraphItemEditor({
   });
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [maxDraft, setMaxDraft] = useState(String(board.max_objects));
-  useEffect(() => setMaxDraft(String(board.max_objects)), [board.max_objects]);
+  // Follow a new max from outside (adjust state during render, not in an
+  // effect, so the field never shows the old value for a frame).
+  const [maxSeen, setMaxSeen] = useState(board.max_objects);
+  if (maxSeen !== board.max_objects) {
+    setMaxSeen(board.max_objects);
+    setMaxDraft(String(board.max_objects));
+  }
   const boardKey = JSON.stringify(board);
   // The board's onChange is made at mount; it reads the current scoring and
   // parent callback through this ref so a later Scoring change isn't undone.
-  const latest = useRef({ graphKey, onChange });
-  latest.current = { graphKey, onChange };
+  const latest = useLatest({ graphKey, onChange });
 
   // (Re)mount the key board when the board changes; the key drawn so far stays.
   useEffect(() => {

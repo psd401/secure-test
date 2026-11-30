@@ -143,7 +143,7 @@ async function statusesFor(file: string, path: string): Promise<Map<string, numb
     const url = `http://localhost/${path.replace(/\[(\w+)\]/g, UUID)}`;
     let status: number;
     try {
-      const response = (await (handler as Function)(
+      const response = (await (handler as (req: Request, ctx?: unknown) => Promise<Response>)(
         new Request(url, { method }),
         { params: Promise.resolve(params) },
       )) as Response;

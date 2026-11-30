@@ -1,5 +1,6 @@
 "use client";
 
+import { useLatest } from "@/lib/ui/useLatest";
 import { useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import { Fragment, Slice } from "@tiptap/pm/model";
@@ -59,13 +60,12 @@ export function RichTextField({ value, onChange, label, disabled = false, single
   const assessmentId = useAssessmentId();
   const lastEmitted = useRef(value);
   const pastedSliceHtml = useRef<string | null>(null);
-  const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
+  const onChangeRef = useLatest(onChange);
   // The blank ids as a parse option ({} for every other field). A ref, so the
   // editor's callbacks always read the item's current list.
-  const blankOpts = useRef<{ blanks?: string[] }>({});
-  blankOpts.current = blanks ? { blanks: [...blanks.ids] } : {};
-  const [loaded, setLoaded] = useState(() => markupToDoc(value, blankOpts.current));
+  const opts: { blanks?: string[] } = blanks ? { blanks: [...blanks.ids] } : {};
+  const blankOpts = useLatest(opts);
+  const [loaded, setLoaded] = useState(() => markupToDoc(value, opts));
   const [exact, setExact] = useState(true);
   const [droppedImages, setDroppedImages] = useState(0);
   const [showSource, setShowSource] = useState(false);
@@ -156,7 +156,7 @@ export function RichTextField({ value, onChange, label, disabled = false, single
     setLoaded(next);
     setExact(true);
     if (editor && !editor.isDestroyed) editor.commands.setContent(next.doc, { emitUpdate: false });
-  }, [value, editor]);
+  }, [value, editor, blankOpts]);
 
   const editable = !disabled && loaded.representable;
   useEffect(() => {

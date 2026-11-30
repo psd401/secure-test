@@ -108,23 +108,25 @@ export function AssignmentsPanel({
   }
 
   useEffect(() => {
+    // Sets state only after its first await (the rule cannot tell).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [base]);
 
-  // Name search, a beat after typing stops.
+  // Name search, a beat after typing stops. A chosen student or a query too
+  // short to search shows no hits (cleared during render, not in the effect).
+  const searching = !student && query.trim().length >= 2;
+  if (!searching && hits.length > 0) setHits([]);
   useEffect(() => {
-    if (student || query.trim().length < 2) {
-      setHits([]);
-      return;
-    }
+    if (!searching) return;
     const q = query.trim();
     const t = setTimeout(async () => {
       const res = await fetch(`${base}/students?q=${encodeURIComponent(q)}`);
       if (res.ok) setHits(((await res.json()) as { students: StudentHit[] }).students);
     }, 250);
     return () => clearTimeout(t);
-  }, [base, query, student]);
+  }, [base, query, searching]);
 
   async function assign() {
     if (!student || !optionId || !proctor.trim()) return;
@@ -253,7 +255,7 @@ export function AssignmentsPanel({
           <p className="text-sm text-muted-foreground">You see and assign students at your school only.</p>
         ) : null}
         <p className="text-sm text-muted-foreground">
-          Each student takes one option, with one proctor who runs their sittings. To change a student's option, use
+          Each student takes one option, with one proctor who runs their sittings. To change a student&apos;s option, use
           Switch option; nothing carries over.
         </p>
       </div>

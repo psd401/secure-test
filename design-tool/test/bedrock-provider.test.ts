@@ -23,7 +23,7 @@ import { setLogSink } from "../lib/log";
 // convention as test/server-error-record.test.ts — the sink is process-wide,
 // so it is installed once here and restored on process exit rather than per
 // test. `ai_usage` tests below reset the array themselves.
-let logLines: Record<string, unknown>[] = [];
+const logLines: Record<string, unknown>[] = [];
 const restoreLogSink = setLogSink((line) => logLines.push(JSON.parse(line)));
 process.on("exit", () => setLogSink(restoreLogSink));
 

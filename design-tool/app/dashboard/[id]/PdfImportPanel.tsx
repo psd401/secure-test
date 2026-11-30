@@ -608,7 +608,7 @@ export function PdfImportPanel({
     if (!result) return false;
     setBusy(true);
     setError(null);
-    let postedIds: string[] = [];
+    const postedIds: string[] = [];
     try {
       // Slice 5: one upload per figure, shared between the introduction and
       // the source texts that place it. The alt is the printed caption (the
@@ -950,7 +950,7 @@ export function PdfImportPanel({
   }
   /** Beta feedback 2026-10-08: put a figure with a question — the set that
    * holds it, or a new stimulus card of one. */
-  function useFigureWith(n: number, index: number) {
+  function applyFigureWith(n: number, index: number) {
     setSets((prev) =>
       attachFigure(prev, n, index, (i, figures) => ({
         id: `local-${Date.now()}-${i}`,
@@ -1151,7 +1151,7 @@ export function PdfImportPanel({
                   {formChoice === "split" && result.forms.groups ? (
                     <p className="mt-1">
                       Add all puts Form 1 here and creates {result.forms.groups.length - 1} new draft
-                      {result.forms.groups.length - 1 === 1 ? "" : "s"} — "{assessmentName} — Form 2"
+                      {result.forms.groups.length - 1 === 1 ? "" : "s"} — &quot;{assessmentName} — Form 2&quot;
                       {result.forms.groups.length > 2 ? ` … Form ${result.forms.groups.length}` : ""} — one per remaining form.
                       The list below shows Form 1.
                     </p>
@@ -1250,7 +1250,7 @@ export function PdfImportPanel({
                             value=""
                             disabled={disabled || busy}
                             onChange={(e) => {
-                              if (e.target.value !== "") useFigureWith(f.n, Number(e.target.value));
+                              if (e.target.value !== "") applyFigureWith(f.n, Number(e.target.value));
                             }}
                             aria-label={`Use figure ${f.n} with an item`}
                             className="mt-1 w-full rounded border border-border bg-background px-0.5 py-0.5 text-[11px]"
@@ -1389,7 +1389,7 @@ export function PdfImportPanel({
                                 value=""
                                 disabled={disabled || busy}
                                 onChange={(e) => {
-                                  if (e.target.value !== "") useFigureWith(Number(e.target.value), set.item_indexes[0]!);
+                                  if (e.target.value !== "") applyFigureWith(Number(e.target.value), set.item_indexes[0]!);
                                 }}
                                 aria-label="Add a figure to this stimulus"
                                 className="mt-1 block rounded border border-border bg-background px-1 py-0.5 text-[11px]"

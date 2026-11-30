@@ -65,6 +65,10 @@ export function RescoreControl({
       const raw = window.sessionStorage.getItem(key);
       if (raw) {
         window.sessionStorage.removeItem(key);
+        // Read once from the browser's storage after mount: it does not exist
+        // on the server, and the read consumes the entry, so it cannot run
+        // during render.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setDone(JSON.parse(raw) as RescoreDone);
       }
     } catch {

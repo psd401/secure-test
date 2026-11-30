@@ -101,6 +101,10 @@ export function SendToGoogleDocsControl({
     if (!saved) return;
     url.searchParams.delete("gdrive");
     window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    // Read once from the URL and the browser's storage after mount: neither
+    // exists on the server, and the read consumes the entry, so it cannot run
+    // during render.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setState(saved);
     setNotice(authOutcomeCopy(gdrive));
     setOpen(true);
@@ -289,7 +293,7 @@ export function SendToGoogleDocsControl({
 
               <fieldset>
                 <legend className="text-xs text-muted-foreground">
-                  In the Doc (the student's answers are always included)
+                  In the Doc (the student&apos;s answers are always included)
                 </legend>
                 <div className="mt-1 grid grid-cols-2 gap-1">
                   {CONTENT_OPTIONS.map(({ key: k, label }) => (

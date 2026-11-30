@@ -18,6 +18,12 @@ interface School {
   students: number;
 }
 
+async function fetchCounselors(): Promise<{ counselors: Counselor[]; schools: School[] } | null> {
+  const res = await fetch("/api/competency/counselors");
+  if (!res.ok) return null;
+  return (await res.json()) as { counselors: Counselor[]; schools: School[] };
+}
+
 /** What each refusal from the counselor routes means to Assessment staff. */
 export function counselorErrorCopy(code: string): string {
   switch (code) {
@@ -45,15 +51,26 @@ export function CounselorsPanel() {
   const [error, setError] = useState<string | null>(null);
 
   async function load() {
-    const res = await fetch("/api/competency/counselors");
-    if (!res.ok) return;
-    const body = (await res.json()) as { counselors: Counselor[]; schools: School[] };
-    setCounselors(body.counselors);
-    setSchools(body.schools);
+    const body = await fetchCounselors();
+    if (body) {
+      setCounselors(body.counselors);
+      setSchools(body.schools);
+    }
   }
 
+  // The first load sets state only in the fetch's callback, and not after
+  // the panel has gone.
   useEffect(() => {
-    void load();
+    let live = true;
+    void fetchCounselors().then((body) => {
+      if (live && body) {
+        setCounselors(body.counselors);
+        setSchools(body.schools);
+      }
+    });
+    return () => {
+      live = false;
+    };
   }, []);
 
   async function add() {

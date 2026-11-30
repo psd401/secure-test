@@ -252,13 +252,13 @@ export function SittingsPanel({
     setArchivedSittings(body.test_sessions);
   }, [assessmentId]);
 
-  const loadAll = useCallback(async () => {
+  // The fetch itself. The first load starts in "loading" already; a retry
+  // resets through `loadAll` below, from the button's click.
+  const fetchAll = useCallback(async () => {
     // Breadcrumb for the stall investigation: a stuck "Loading" with this
     // line present in the console means the fetch hung; absent means the
     // effect never ran (hydration casualty).
     console.info("sittings: loadAll start");
-    setLoadState("loading");
-    setLoadError(null);
     try {
       const secRes = await fetch(`/api/roster/sections`, {
         signal: AbortSignal.timeout(FIRST_LOAD_TIMEOUT_MS),
@@ -275,9 +275,17 @@ export function SittingsPanel({
     }
   }, [loadSittings, loadArchivedSittings]);
 
+  const loadAll = useCallback(async () => {
+    setLoadState("loading");
+    setLoadError(null);
+    await fetchAll();
+  }, [fetchAll]);
+
   useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
+    // fetchAll sets state only after its first await (the rule cannot tell).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void fetchAll();
+  }, [fetchAll]);
 
   // The roster is only fetched when the teacher asks to pick students.
   useEffect(() => {

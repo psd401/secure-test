@@ -507,9 +507,9 @@ export function ScoringQueue({
   // Per-response bare points for non-rubric items.
   const [rawPoints, setRawPoints] = useState<Record<string, string>>({});
 
-  const refetch = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  // The fetch itself. A refetch from an action resets through `refetch`
+  // below; another assessment or section resets during render.
+  const fetchQueue = useCallback(async () => {
     try {
       const res = await fetch(reviewQueueUrl(assessmentId, section));
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -541,9 +541,25 @@ export function ScoringQueue({
     }
   }, [assessmentId, section]);
 
+  const refetch = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    await fetchQueue();
+  }, [fetchQueue]);
+
+  const queueKey = `${assessmentId}|${section ?? ""}`;
+  const [seenQueueKey, setSeenQueueKey] = useState(queueKey);
+  if (seenQueueKey !== queueKey) {
+    setSeenQueueKey(queueKey);
+    setLoading(true);
+    setError(null);
+  }
+
   useEffect(() => {
-    void refetch();
-  }, [refetch]);
+    // Sets state only after its first await (the rule cannot tell).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void fetchQueue();
+  }, [fetchQueue]);
 
   useEffect(() => {
     if (loading || scrolledToHash.current) return;

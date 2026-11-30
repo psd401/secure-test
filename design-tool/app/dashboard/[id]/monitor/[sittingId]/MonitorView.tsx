@@ -215,14 +215,19 @@ export function MonitorView({
   }, [sittingId]);
 
   useEffect(() => {
+    // Sets state only after its first await (the rule cannot tell).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
 
   // A row that stops being eligible after a reload (handed in, deleted) drops
   // out of the selection, so the button's count is always what would be sent.
-  useEffect(() => {
+  // Pruned during render when a new payload arrives, not in an effect.
+  const [seenData, setSeenData] = useState(data);
+  if (seenData !== data) {
+    setSeenData(data);
     if (data) setSelected((prev) => pruneSelection(prev, data.rows));
-  }, [data]);
+  }
   const eligibleIds = useMemo(() => selectableAttemptIds(data?.rows ?? []), [data]);
   const allState = selectAllState(selected.size, eligibleIds.length);
   const toggleSelected = useCallback((attemptId: string) => {
