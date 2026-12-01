@@ -195,6 +195,25 @@ line: `SECURE_TEST_SIMULATE_LOCKDOWN= SECURE_TEST_SERVER=<origin> bun
 
 ## Released
 
+- **v2.0.4 — 2026-11-30** (built from `a8b976439fca`, the #276 merge on
+  `main`; tag on that commit via `--target <full sha>`, since `main` moved
+  on before release): the rejoin wait (#260, "Your teacher needs to let you
+  back in", auto-retry every 10 s for 10 min), Back to your tests on the
+  no-session notices (#261), and the dark-ground danger colour (#275).
+  psd-sign 0.6.1: pre-flight clean (HEAD = `origin/main`; 2.0.4 > v2.0.3),
+  archive-only Developer ID + hardened runtime (no re-sign), entitlements =
+  `expected-entitlements.txt`, `PSDBuildCommit` = HEAD. App and pkg notarized
+  (Accepted) and stapled; `latest` resolves to v2.0.4. Before publishing,
+  two real-session hand-runs on production with `<demo-student-A>` from
+  `~/Applications` (no-admin smoke):
+  - The first found the server's rejoin gate bypassed about 14 s after each
+    refusal; held for server fixes #277/#278 (gate) and #279 (waiting time
+    counted as test time), deployed the same day. No client change.
+  - The second: waiting notice held 19 min; the 10-minute give-up notice and
+    its button worked; Let back in opened the test on its own; weighted
+    instant feedback read 1.5 of 3 on a half-answered two-blank question.
+  - Not run: the corrections note in Reverse Contrast (needs a pass back
+    with marks).
 - **v2.0.3 — 2026-11-09** (built from `33cf8b5d3e44`, the #205 merge on
   `main`; tag on that commit via `--target <full sha>`): the answer-spool
   fix (#182). A sent row is deleted only if it still holds what was sent,
