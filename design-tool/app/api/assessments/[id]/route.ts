@@ -22,6 +22,7 @@ import {
 import { UUID_RE } from "@/lib/uuid";
 import { authorizeAssessment } from "@/lib/api/access";
 import { validateSectionAccommodations } from "@/lib/accommodations/sections";
+import { sectionsTaughtForAssessment } from "@/lib/accommodations/coTeacherRecords";
 import { JSON_BODY_LIMITS, readJsonBody } from "@/lib/api/jsonBody";
 
 interface RouteContext {
@@ -219,6 +220,24 @@ export async function PATCH(req: Request, ctx: RouteContext) {
         { ok: false, error: check.error, section_ps_id: check.section_ps_id, tool_id: check.tool_id },
         { status: 400 },
       );
+    }
+    // A period key names a class list the preview reads, so a NEW key must
+    // be a period the owner or a co-teacher teaches now — the set the picker
+    // offers (section-options). A key already stored stays editable, so a
+    // period that has left the roster can still be changed or removed.
+    const stored = new Set(Object.keys(access.assessment.section_accommodations ?? {}));
+    const added = Object.keys(body.section_accommodations).filter((psId) => !stored.has(psId));
+    if (added.length > 0) {
+      const taught = new Set(
+        (await sectionsTaughtForAssessment(getDb(), access.assessment)).map((s) => s.ps_id),
+      );
+      const untaught = added.find((psId) => !taught.has(psId));
+      if (untaught !== undefined) {
+        return NextResponse.json(
+          { ok: false, error: "section_not_taught", section_ps_id: untaught },
+          { status: 400 },
+        );
+      }
     }
   }
 

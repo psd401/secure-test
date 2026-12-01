@@ -1960,6 +1960,12 @@ export const access_grants = pgTable(
     /** First time the grantee opened the assessment (docs/share-notifications-design.md).
      * null = the home list shows "New" on the co-teach row. */
     seen_at: timestamp("seen_at", { withTimezone: true }),
+    /** When the grantee accepted the grant (their home list's Accept). null =
+     * pending: an `assessment` grant still opens the assessment at its level,
+     * but its holder is NOT a co-teacher — their class periods, class lists
+     * and records stay out of the granter's view (`coTeacherEmailsFor`,
+     * `relatedTeacherEmails`) until they accept. */
+    accepted_at: timestamp("accepted_at", { withTimezone: true }),
     created_at: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

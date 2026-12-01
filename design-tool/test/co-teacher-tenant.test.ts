@@ -250,6 +250,8 @@ describe("a student in a co-teacher's class sitting (co-teacher tenant fix)", ()
       note: "co-teacher",
       granted_by_sub: OWNER,
       granted_by_email: TEACHER_EMAIL,
+      // Records count only for a co-teacher who has accepted the grant.
+      accepted_at: new Date(),
     });
     const [coRow] = await db
       .insert(students)

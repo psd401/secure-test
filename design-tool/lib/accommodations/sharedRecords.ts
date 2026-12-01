@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, isNull, lte, ne, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNotNull, isNull, lte, ne, or, sql } from "drizzle-orm";
 import {
   access_grants,
   assessments,
@@ -23,14 +23,33 @@ type Db = ReturnType<typeof getDb>;
  *
  * Related teachers of the caller = their roster co-teachers, the grantees of
  * live assessment grants on the caller's own tests, and the owners of tests
- * the caller holds a live grant on. Like delivery (13.1), a related teacher's
- * record shows only for a child they currently teach.
+ * the caller holds a live grant on — in both directions only once the
+ * grantee has ACCEPTED the grant (a pending one is not co-teaching). Like
+ * delivery (13.1), a related teacher's record shows only for a child they
+ * currently teach.
  */
 export async function relatedTeacherEmails(db: Db, sub: string, email: string | null): Promise<string[]> {
+  const { consented, rosterOnly } = await relatedTeacherSources(db, sub, email);
+  return [...new Set([...consented, ...rosterOnly])].sort();
+}
+
+/**
+ * The related teachers split by how they became one: `consented` through an
+ * accepted grant in either direction, `rosterOnly` a roster co-teacher with no
+ * accepted grant. A roster co-teacher never agreed to share, and shares only
+ * some periods with the caller, so their records are shown only for children
+ * the caller also currently teaches.
+ */
+async function relatedTeacherSources(
+  db: Db,
+  sub: string,
+  email: string | null,
+): Promise<{ consented: string[]; rosterOnly: string[] }> {
   const me = normalizeEmail(email);
   const now = new Date();
   const live = and(
     eq(access_grants.scope_kind, "assessment"),
+    isNotNull(access_grants.accepted_at),
     isNull(access_grants.revoked_at),
     lte(access_grants.starts_at, now),
     or(isNull(access_grants.ends_at), gt(access_grants.ends_at, now)),
@@ -48,12 +67,17 @@ export async function relatedTeacherEmails(db: Db, sub: string, email: string | 
         .where(and(live, eq(access_grants.grantee_email, me)))
     : [];
   const roster = me ? await coTeachersOf(db, me) : [];
-  const out = new Set<string>();
-  for (const e of [...mine.map((r) => r.email), ...theirs.map((r) => r.email), ...roster.map((r) => r.email)]) {
+  const consented = new Set<string>();
+  for (const e of [...mine.map((r) => r.email), ...theirs.map((r) => r.email)]) {
     const n = normalizeEmail(e);
-    if (n && n !== me) out.add(n);
+    if (n && n !== me) consented.add(n);
   }
-  return [...out].sort();
+  const rosterOnly = new Set<string>();
+  for (const r of roster) {
+    const n = normalizeEmail(r.email);
+    if (n && n !== me && !consented.has(n)) rosterOnly.add(n);
+  }
+  return { consented: [...consented].sort(), rosterOnly: [...rosterOnly].sort() };
 }
 
 export interface OtherRecord {
@@ -70,9 +94,16 @@ export async function otherTeachersRecords(
 ): Promise<Map<string, OtherRecord[]>> {
   const out = new Map<string, OtherRecord[]>();
   if (psIds.length === 0) return out;
-  const related = await relatedTeacherEmails(db, caller.sub, caller.email);
+  const { consented, rosterOnly } = await relatedTeacherSources(db, caller.sub, caller.email);
+  const related = [...new Set([...consented, ...rosterOnly])].sort();
   if (related.length === 0) return out;
   const teaching = await teachersCurrentlyTeaching(db, related, psIds);
+  const rosterOnlySet = new Set(rosterOnly);
+  const me = normalizeEmail(caller.email);
+  const callerTeaches =
+    rosterOnly.length > 0 && me
+      ? new Set((await teachersCurrentlyTeaching(db, [me], psIds)).keys())
+      : new Set<string>();
   const teachingPs = [...teaching.keys()];
   if (teachingPs.length === 0) return out;
 
@@ -134,6 +165,7 @@ export async function otherTeachersRecords(
     const email = row.owner_email!;
     const tools = byRow.get(row.id) ?? [];
     if (!psId || tools.length === 0 || !teaching.get(psId)?.has(email)) continue;
+    if (rosterOnlySet.has(email) && !callerTeaches.has(psId)) continue;
     const list = out.get(psId) ?? [];
     list.push({ email, tools: tools.sort((a, b) => a.tool_id.localeCompare(b.tool_id)) });
     out.set(psId, list.sort((a, b) => a.email.localeCompare(b.email)));

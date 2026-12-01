@@ -540,6 +540,13 @@
       "when": 1796075389839,
       "tag": "0076_rejoin_last_join_at",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796149025027,
+      "tag": "0077_access_grant_accepted",
+      "breakpoints": true
     }
   ]
 }
