@@ -11,6 +11,7 @@ import {
   assets,
   attempt_feedback,
   attempts,
+  competency_assignments,
   feedback_release_prefs,
   google_doc_folders,
   google_doc_releases,
@@ -1569,5 +1570,61 @@ describe("POST /api/assessments/[id]/google-docs", () => {
     expect((res.body.outcomes as Array<{ status: string }>).map((o) => o.status)).toEqual(["sent", "sent"]);
     expect(seen.filter((x) => x.startsWith("POST https://www.googleapis.com/upload/")).length).toBe(2);
     expect(seen.filter((x) => x.includes("/permissions")).length).toBe(2);
+  });
+});
+
+describe("F58: a district assessment's Doc", () => {
+  test("carries only the student's own option: another option's prompt and sources never reach it", async () => {
+    const db = getDb();
+    const [a] = await db
+      .insert(assessments)
+      .values({ owner_sub: OWNER, owner_email: TEACHER_EMAIL, name: "CBA", assigned_scope: "district" })
+      .returning();
+    const [s1, s2] = await db
+      .insert(item_sets)
+      .values([
+        { assessment_id: a!.id, stimulus_text: "Prompt one.", sources: [{ label: "Source 1", text: "Option one source." }] },
+        { assessment_id: a!.id, stimulus_text: "Prompt two.", sources: [{ label: "Source 2", text: "Option two source." }] },
+      ])
+      .returning();
+    const [e1] = await db
+      .insert(items)
+      .values([
+        { assessment_id: a!.id, item_set_id: s1!.id, position: 0, type: "essay", stem: "Essay one." },
+        { assessment_id: a!.id, item_set_id: s2!.id, position: 1, type: "essay", stem: "Essay two." },
+      ])
+      .returning();
+    await db.insert(competency_assignments).values({
+      assessment_id: a!.id,
+      student_ps_id: STUDENT.ps_id,
+      item_set_id: s1!.id,
+      proctor_email: "cba-proctor@psd401.net",
+      assigned_by_sub: OWNER,
+      assigned_by_email: TEACHER_EMAIL,
+    });
+    const ada = await bindStudent(STUDENT, "Ada Fixture");
+    const [at] = await db
+      .insert(attempts)
+      .values({ assessment_id: a!.id, student_id: ada.id, status: "submitted", submitted_at: new Date() })
+      .returning();
+    await db.insert(responses).values({ attempt_id: at!.id, item_id: e1!.id, response: { type: "essay", text: "Ada writes." } });
+    for (const wholeTest of [false, true]) {
+      const drive = new FakeDrive();
+      const r = await releaseToGoogleDocs(db, {
+        assessment: a!,
+        senderSub: OWNER,
+        scope: { attemptId: at!.id },
+        options: { ...OPTS, mode: "new", contents: ALL, wholeTest },
+        drive,
+      });
+      if (!r.ok) throw new Error(r.error);
+      expect(drive.docs.length).toBe(1);
+      const html = drive.docs[0]!.html;
+      expect(html).toContain("Essay one.");
+      expect(html).toContain("Option one source.");
+      expect(html).not.toContain("Essay two.");
+      expect(html).not.toContain("Prompt two.");
+      expect(html).not.toContain("Option two source.");
+    }
   });
 });

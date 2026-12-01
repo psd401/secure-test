@@ -5,22 +5,28 @@
 
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { getDb } from "@/db/client";
-import { attempt_events, items, responses, scores } from "@/db/schema";
+import { assessments, attempt_events, items, responses, scores, students } from "@/db/schema";
+import { inStudentOption, optionByStudent } from "@/lib/competency/studentItems";
 import { answersShown, buildFeedback, type Feedback, type FeedbackSettings } from "./buildFeedback";
 
 type Db = ReturnType<typeof getDb>;
 
 export async function feedbackForAttempt(
   db: Db,
-  attempt: { id: string; assessment_id: string },
+  attempt: { id: string; assessment_id: string; student_id: string },
   settings: FeedbackSettings,
 ): Promise<Feedback | null> {
   if (settings.student_feedback === "off") return null;
-  const itemRows = await db
+  const allItemRows = await db
     .select()
     .from(items)
     .where(eq(items.assessment_id, attempt.assessment_id))
     .orderBy(asc(items.position));
+  // F-2 / D-4 (CBA): on a district assessment the student was given ONE
+  // option, so feedback covers only its questions (and questions in no set),
+  // as delivery and results do — never another option's keys.
+  const option = await districtOptionFor(db, attempt);
+  const itemRows = allItemRows.filter((i) => inStudentOption(i, option));
   const responseRows = await db
     .select()
     .from(responses)
@@ -56,6 +62,25 @@ export async function feedbackForAttempt(
     ),
     finals,
   });
+}
+
+async function districtOptionFor(
+  db: Db,
+  attempt: { assessment_id: string; student_id: string },
+): Promise<string | undefined> {
+  const [scope] = await db
+    .select({ assigned_scope: assessments.assigned_scope })
+    .from(assessments)
+    .where(eq(assessments.id, attempt.assessment_id))
+    .limit(1);
+  if (scope?.assigned_scope !== "district") return undefined;
+  const [owner] = await db
+    .select({ ps: students.roster_ps_id })
+    .from(students)
+    .where(eq(students.id, attempt.student_id))
+    .limit(1);
+  if (!owner?.ps) return undefined;
+  return (await optionByStudent(db, attempt.assessment_id, [owner.ps])).get(owner.ps);
 }
 
 /** D-5: record what was shown — one `feedback_shown` row per shown feedback. */

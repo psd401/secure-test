@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db/client";
-import { competency_assignments, roster_students } from "@/db/schema";
+import { competency_assignments, items, responses, roster_students } from "@/db/schema";
 import { requireStaff } from "@/lib/api/requireSession";
 import { UUID_RE } from "@/lib/uuid";
 import { notFoundResponse } from "@/lib/api/access";
@@ -54,10 +54,13 @@ const PatchAssignmentBody = z.discriminatedUnion("action", [
  * it back through the ordinary pass back (old scores kept as superseded, a
  * `passed_back` event), so the student can start the new option. A counselor
  * may switch their school's students: this is the one pass back they can
- * cause, and only as part of a switch (D-15 stands everywhere else). A timed
- * attempt needs `ends_at`, as the pass-back route does.
+ * cause, and only as part of a switch to an option the student has not
+ * held or answered once the test has been handed in or passed back (D-15 stands
+ * everywhere else). A timed attempt needs `ends_at`, as the pass-back route
+ * does.
  */
 class SwitchConflict extends Error {}
+class OptionAlreadyAnswered extends Error {}
 export async function PATCH(req: Request, ctx: RouteContext) {
   const auth = await requireStaff();
   if (!auth.ok) return auth.response;
@@ -137,6 +140,40 @@ export async function PATCH(req: Request, ctx: RouteContext) {
           .where(and(eq(competency_assignments.id, current.id), eq(competency_assignments.status, current.status)))
           .returning();
         if (!old) throw new SwitchConflict();
+        // D-15 / D-10: a counselor's switch may reopen a test only so the
+        // student can start a DIFFERENT option. Once the test has been handed
+        // in or passed back, switching back to an option the student already
+        // held (an earlier, now withdrawn case on it) or answered would let
+        // them sit it again with their earlier answers and any scorer feedback
+        // on them — a pass back on the same option, which is Assessment's
+        // alone. A handed-in option left blank counts: holding it is enough.
+        // A test still in progress and never handed in or passed back may
+        // switch back (undoing a mistaken switch). Checked after the
+        // withdrawal above, so a concurrent switch of this case has already
+        // lost.
+        if (access.schools && attempt && (attempt.status === "submitted" || attempt.pass_back_count > 0)) {
+          const [held] = await tx
+            .select({ id: competency_assignments.id })
+            .from(competency_assignments)
+            .where(
+              and(
+                eq(competency_assignments.assessment_id, id),
+                eq(competency_assignments.student_ps_id, current.student_ps_id),
+                eq(competency_assignments.item_set_id, body.item_set_id),
+                eq(competency_assignments.status, "withdrawn"),
+              ),
+            )
+            .limit(1);
+          const [answered] = held
+            ? [held]
+            : await tx
+                .select({ id: responses.id })
+                .from(responses)
+                .innerJoin(items, eq(items.id, responses.item_id))
+                .where(and(eq(responses.attempt_id, attempt.id), eq(items.item_set_id, body.item_set_id)))
+                .limit(1);
+          if (answered) throw new OptionAlreadyAnswered();
+        }
         const [row] = await tx
           .insert(competency_assignments)
           .values({
@@ -157,6 +194,9 @@ export async function PATCH(req: Request, ctx: RouteContext) {
       });
       return NextResponse.json({ assignment: created, reopened: reopen });
     } catch (err) {
+      if (err instanceof OptionAlreadyAnswered) {
+        return NextResponse.json({ ok: false, error: "option_already_answered" }, { status: 409 });
+      }
       if (err instanceof SwitchConflict) {
         return NextResponse.json({ ok: false, error: "assignment_changed" }, { status: 409 });
       }

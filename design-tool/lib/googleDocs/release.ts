@@ -277,7 +277,15 @@ export async function releaseToGoogleDocs(
     const questions: Array<FeedbackQuestionInput<ScoreRow>> = [];
     const setShown = new Set<string>();
     let anyText = false;
+    // F-2 / D-4 (CBA): on a district assessment a student's Doc carries only
+    // their own option's questions (and questions in no set) — buildResults
+    // already marks the other options' cells `not_assigned`, by the same rule
+    // delivery uses.
+    const notAssigned = new Set(
+      results.items.filter((_, i) => row.cells[i]?.status === "not_assigned").map((it) => it.id),
+    );
     for (const item of docItems) {
+      if (notAssigned.has(item.id)) continue;
       const resp = responseByCell.get(`${row.attempt_id}:${item.id}`);
       // The answer must be the item's own type: one left from before a type
       // change is no answer, as before FR D-5.

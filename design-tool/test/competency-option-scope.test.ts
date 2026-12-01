@@ -19,6 +19,7 @@ import {
 import { buildResults } from "../lib/scoring/results";
 import { attendanceForSitting } from "../lib/api/sittingAttendance";
 import { inStudentOption, optionByStudent } from "../lib/competency/studentItems";
+import { feedbackForAttempt } from "../lib/feedback/attemptFeedback";
 import { OTHER_STUDENT, STUDENT, clearRoster, seedRoster } from "./helpers/roster";
 
 const OWNER = "assessment-office-sub";
@@ -189,5 +190,55 @@ describe("optionByStudent", () => {
     const after = await optionByStudent(db, a.id, [STUDENT.ps_id]);
     expect(after.get(STUDENT.ps_id)).toBe(before.get(STUDENT.ps_id));
     expect(after.has(STUDENT.ps_id)).toBe(true);
+  });
+});
+
+describe("F63: instant feedback", () => {
+  const ANSWERS = { student_feedback: "answers", answers_release: "at_hand_in", answers_released_at: null };
+  async function keyedOptions(scope: "district" | "teacher") {
+    const db = getDb();
+    const [a] = await db
+      .insert(assessments)
+      .values({ owner_sub: OWNER, name: "CBA", assigned_scope: scope, ...ANSWERS })
+      .returning();
+    const [s1, s2] = await db
+      .insert(item_sets)
+      .values([{ assessment_id: a!.id }, { assessment_id: a!.id }])
+      .returning();
+    const its = await db
+      .insert(items)
+      .values([
+        { assessment_id: a!.id, item_set_id: s1!.id, position: 0, type: "short_text", stem: "mine", correct_answer: "KEY-1" },
+        { assessment_id: a!.id, item_set_id: s2!.id, position: 1, type: "short_text", stem: "other", correct_answer: "KEY-2" },
+      ])
+      .returning();
+    await db.insert(competency_assignments).values({
+      assessment_id: a!.id,
+      student_ps_id: STUDENT.ps_id,
+      item_set_id: s1!.id,
+      proctor_email: "cba-proctor@psd401.net",
+      assigned_by_sub: OWNER,
+      assigned_by_email: "assessment-office@psd401.net",
+    });
+    const [stu] = await db.insert(students).values({ owner_sub: OWNER, roster_ps_id: STUDENT.ps_id, name: "x" }).returning();
+    const [att] = await db
+      .insert(attempts)
+      .values({ assessment_id: a!.id, student_id: stu!.id, status: "submitted", submitted_at: new Date() })
+      .returning();
+    return { attempt: att!, mine: its[0]!, other: its[1]! };
+  }
+
+  test("a district student's feedback covers only their option: another option's key never appears", async () => {
+    const { attempt, mine } = await keyedOptions("district");
+    const fb = await feedbackForAttempt(getDb(), attempt, ANSWERS);
+    expect(fb?.items?.map((i) => i.item_id)).toEqual([mine.id]);
+    expect(JSON.stringify(fb)).not.toContain("KEY-2");
+    expect(fb?.items?.[0]?.correct_answer).toBe("KEY-1");
+  });
+
+  test("a classroom assessment is unchanged: every question counts", async () => {
+    const { attempt } = await keyedOptions("teacher");
+    const fb = await feedbackForAttempt(getDb(), attempt, ANSWERS);
+    expect(fb?.items?.length).toBe(2);
   });
 });
