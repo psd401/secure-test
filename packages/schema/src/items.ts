@@ -192,6 +192,11 @@ export const EssayItemSchema = z.object({
   // U-22 (beta teachers, 2026-10-13): show the student a running word count
   // with no maximum. A maximum always shows its count. Emitted only when true.
   show_word_count: z.boolean().optional(),
+  // P-3 (docs/cba-page-flow-design.md): a planning or notes essay that earns
+  // no points and never needs scoring. Teacher bundle only (never the
+  // delivery bundle); emitted only when true. Never with a rubric or an
+  // ai / hybrid scoring method — the import drops the flag if it meets one.
+  unscored: z.boolean().optional(),
 });
 
 // Phase 4 slice 47: matching item. `pairs` is the answer key — each left

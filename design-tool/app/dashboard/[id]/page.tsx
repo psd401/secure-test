@@ -139,6 +139,7 @@ export default async function AssessmentEditorPage({ params }: PageProps) {
             placeholder: r.config?.placeholder ?? null,
             rich_text: r.config?.rich_text ? true : null,
             show_word_count: r.config?.show_word_count ? true : null,
+            unscored: r.config?.unscored ? true : null,
             no_calculator: r.config?.no_calculator ? true : null,
             graph: r.config?.graph ?? null,
             board: r.config?.graph_board ?? null,

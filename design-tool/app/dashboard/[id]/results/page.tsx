@@ -63,6 +63,9 @@ function cellText(cell: ResultsCell): string {
       return "·";
     case "not_assigned":
       return "";
+    case "no_points":
+      // P-3: answered, but the question is unscored (planning or notes).
+      return "✓";
   }
 }
 
@@ -72,6 +75,7 @@ const CELL_TITLE: Record<ResultsCell["status"], string> = {
   unscored: "Awaiting scoring",
   no_response: "No response",
   not_assigned: "Another option — not given to this student",
+  no_points: "Answered — unscored question, no points",
 };
 
 // Slice 40 + R1 (docs/reporting-design.md): teacher-facing results matrix.

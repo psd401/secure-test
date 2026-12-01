@@ -13,7 +13,7 @@
 
 import type { ItemConfig, ItemRow, ItemType } from "@/db/schema";
 import { effectiveScoringMethod } from "@/lib/api/items";
-import { itemMaxPoints } from "@/lib/scoring/results";
+import { isUnscoredItem, itemMaxPoints } from "@/lib/scoring/results";
 import { fillBlankAnswer, filledBlankAnswerText } from "@/lib/items/fillBlankAnswer";
 import { describeObject, type GraphObject } from "@secure-test/graphing/server";
 
@@ -321,7 +321,10 @@ function resultFor(points: number, max: number): FeedbackResult {
  *     teacher" would be untrue;
  *   - everything else — essays, drawings, keyless items, `human` / `ai` /
  *     `hybrid` methods, and an answered auto item without a final — is
- *     `pending` and counted in `pending_count`.
+ *     `pending` and counted in `pending_count`;
+ *   - an UNSCORED question (P-3, planning or notes) is left out: no line, no
+ *     points and no pending count. The other lines keep their question
+ *     numbers (`number` is the position in the test, not in this list).
  */
 export function buildFeedback(input: FeedbackInput): Feedback | null {
   const level = input.settings.student_feedback;
@@ -335,6 +338,7 @@ export function buildFeedback(input: FeedbackInput): Feedback | null {
   const lines: FeedbackItem[] = [];
 
   ordered.forEach((item, index) => {
+    if (isUnscoredItem(item)) return;
     const response = input.responses.get(item.id);
     const final = input.finals.get(item.id);
     const isAuto = effectiveScoringMethod(item.type as ItemType, item.config) === "auto";

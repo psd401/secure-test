@@ -10,7 +10,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { attempts, items, responses, scores, type ItemRow } from "@/db/schema";
-import { itemMaxPoints } from "@/lib/scoring/results";
+import { isUnscoredItem, itemMaxPoints } from "@/lib/scoring/results";
 import {
   buildItemAnalytics,
   type AnalyticsItem,
@@ -24,6 +24,7 @@ function toAnalyticsItem(item: ItemRow): AnalyticsItem {
     position: item.position,
     type: item.type,
     max_points: itemMaxPoints(item),
+    unscored: isUnscoredItem(item),
     choices: item.choices as Array<{ id: string; text: string }>,
     correct_choice_ids: item.correct_choice_ids as string[],
   };

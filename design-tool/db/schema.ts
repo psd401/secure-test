@@ -241,6 +241,11 @@ export type ItemConfig = {
   // U-22: essay only — show a running word count without a maximum. Stored
   // only when true.
   show_word_count?: boolean;
+  // P-3 (docs/cba-page-flow-design.md): essay only — a planning or notes
+  // question worth no points that never enters the scoring queue
+  // (isUnscoredItem in lib/scoring/maxPoints.ts). Stored only when true;
+  // never alongside a rubric or an ai / hybrid scoring method.
+  unscored?: boolean;
   // Graphing calculator (D-7): any type — the test's calculator is hidden on
   // this question's page (paged layout). Stored only when true.
   no_calculator?: boolean;

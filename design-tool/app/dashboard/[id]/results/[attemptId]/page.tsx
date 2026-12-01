@@ -34,7 +34,7 @@ import { buildTimeline } from "@/lib/reporting/timeline";
 import { noScoreLabel } from "@/lib/scoring/competencyResult";
 import { inStudentOption, optionByStudent } from "@/lib/competency/studentItems";
 import { tableCellMatches, fillBlankHandScored } from "@/lib/scoring/auto";
-import { attemptOneDisplay, buildResults, itemMaxPoints } from "@/lib/scoring/results";
+import { attemptOneDisplay, buildResults, isUnscoredItem, itemMaxPoints } from "@/lib/scoring/results";
 import { listSupersededScores } from "@/lib/scoring/supersededScores";
 import { formatWhen } from "@/lib/ui/format";
 import { UUID_RE } from "@/lib/uuid";
@@ -937,7 +937,12 @@ export default async function AttemptResultPage({ params }: PageProps) {
                   so this whole section is a no-op noise floor until then. */}
               {row.status === "in_progress" ? null : (
                 <div className="mt-3 border-t border-border pt-2 text-sm">
-                  {final ? (
+                  {isUnscoredItem(item) ? (
+                    // P-3 (docs/cba-page-flow-design.md): a planning or notes
+                    // question — the answer is above; there is no score to
+                    // show or give.
+                    <p className="text-muted-foreground">Unscored question — no points.</p>
+                  ) : final ? (
                     <p className="flex flex-wrap items-center gap-2">
                       <span>
                         <strong>

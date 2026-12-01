@@ -53,7 +53,7 @@ import {
 import { effectiveScoringMethod } from "@/lib/api/items";
 import { sectionLabel } from "@/lib/roster/teacherRoster";
 import { scoreResponse } from "@/lib/scoring/auto";
-import { itemMaxPoints } from "@/lib/scoring/maxPoints";
+import { isUnscoredItem, itemMaxPoints } from "@/lib/scoring/maxPoints";
 import { applyWeight } from "@/lib/scoring/weight";
 
 type Db = ReturnType<typeof getDb>;
@@ -154,7 +154,9 @@ export function planRescore(
     // B1 D2: a non-auto final on a question whose maximum moved keeps its
     // fraction on the new maximum, whatever the question's method.
     const question = itemById.get(response.item_id);
-    if (question && final && final.method !== "auto" && final.max_points > 0) {
+    // P-3: an unscored question's maximum is 0 — a stray final on one is
+    // left alone rather than rescaled to an impossible 0-point score row.
+    if (question && final && final.method !== "auto" && final.max_points > 0 && !isUnscoredItem(question)) {
       const max = itemMaxPoints(question);
       if (final.max_points !== max) {
         const scaled = applyWeight(final.points, final.max_points, max);
