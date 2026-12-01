@@ -264,4 +264,58 @@ describe("switch_option", () => {
     const [att] = await getDb().select().from(attempts).where(eq(attempts.id, attemptId!));
     expect(att?.status).toBe("in_progress");
   });
+
+  test("F57: a counselor cannot switch back to an option the student already answered; Assessment can", async () => {
+    const { a, s1, s2, assignment, attemptId } = await seed();
+    const [me] = await getDb().select().from(roster_students).where(eq(roster_students.ps_id, STUDENT.ps_id));
+    await getDb().insert(access_grants).values({
+      grantee_email: COUNSELOR.email,
+      scope_kind: "school",
+      scope_id: me!.school_id!,
+      level: "run",
+      granted_by_sub: STAFF.sub,
+      granted_by_email: STAFF.email,
+    });
+    principal = COUNSELOR;
+    const away = await patch(a.id, assignment.id, { action: "switch_option", item_set_id: s2.id });
+    expect(away.status).toBe(200);
+    const onB = ((await away.json()) as { assignment: { id: string } }).assignment;
+    const back = await patch(a.id, onB.id, { action: "switch_option", item_set_id: s1.id });
+    expect(back.status).toBe(409);
+    expect(((await back.json()) as { error: string }).error).toBe("option_already_answered");
+    expect((await liveCases(a.id)).map((r) => r.item_set_id)).toEqual([s2.id]);
+    const [att] = await getDb().select().from(attempts).where(eq(attempts.id, attemptId!));
+    expect(att?.pass_back_count).toBe(1);
+
+    principal = STAFF;
+    expect((await patch(a.id, onB.id, { action: "switch_option", item_set_id: s1.id })).status).toBe(200);
+    expect((await liveCases(a.id)).map((r) => r.item_set_id)).toEqual([s1.id]);
+  });
+
+  test("F57: a counselor may switch back while the test is in progress and was never handed in or passed back", async () => {
+    const { a, s1, s2, assignment, attemptId } = await seed();
+    await getDb()
+      .update(attempts)
+      .set({ status: "in_progress", submitted_at: null })
+      .where(eq(attempts.id, attemptId!));
+    const [me] = await getDb().select().from(roster_students).where(eq(roster_students.ps_id, STUDENT.ps_id));
+    await getDb().insert(access_grants).values({
+      grantee_email: COUNSELOR.email,
+      scope_kind: "school",
+      scope_id: me!.school_id!,
+      level: "run",
+      granted_by_sub: STAFF.sub,
+      granted_by_email: STAFF.email,
+    });
+    principal = COUNSELOR;
+    const away = await patch(a.id, assignment.id, { action: "switch_option", item_set_id: s2.id });
+    expect(away.status).toBe(200);
+    const onB = ((await away.json()) as { assignment: { id: string }; reopened: boolean });
+    expect(onB.reopened).toBe(false);
+    expect((await patch(a.id, onB.assignment.id, { action: "switch_option", item_set_id: s1.id })).status).toBe(200);
+    expect((await liveCases(a.id)).map((r) => r.item_set_id)).toEqual([s1.id]);
+    const [att] = await getDb().select().from(attempts).where(eq(attempts.id, attemptId!));
+    expect(att?.pass_back_count).toBe(0);
+  });
 });
+
