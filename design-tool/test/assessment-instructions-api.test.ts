@@ -214,6 +214,7 @@ describe("export / import / duplicate", () => {
       `See [the map](asset:${uuid}) first.`, // a link, not a picture
       `Look. ![a]b](asset:${uuid})`, // an alt text containing "]"
       `Bare asset:${uuid} ref.`,
+      `Nested asset:asset:${uuid}${uuid} ref.`, // removing one token forms another
     ]) {
       const imported = await importBundleForOwner({ ...built.bundle, instructions }, TEACHER, TEACHER_EMAIL);
       if (isImportBundleError(imported)) throw new Error(imported.error);

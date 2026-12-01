@@ -45,9 +45,17 @@ export const ASSET_REF_ONE_RE =
  * save. Import uses it so a hand-built or older file still imports.
  */
 export function stripAssetImages(text: string): string {
-  return text
-    .replace(/!?\[[^\]]*\]\(asset:[^)]*\)/gi, "")
-    .replace(new RegExp(ASSET_REF_ONE_RE.source, "gi"), "");
+  // Repeated to a fixpoint: removing one token can join its neighbours into
+  // a new one ("asset:asset:<uuid><uuid>"). Each pass shortens the text, so
+  // the loop ends.
+  let current = text;
+  for (;;) {
+    const next = current
+      .replace(/!?\[[^\]]*\]\(asset:[^)]*\)/gi, "")
+      .replace(new RegExp(ASSET_REF_ONE_RE.source, "gi"), "");
+    if (next === current) return next;
+    current = next;
+  }
 }
 
 // Asset ids referenced from items.config (slice 49 hotspot image, slice 50
