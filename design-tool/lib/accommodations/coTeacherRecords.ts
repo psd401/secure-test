@@ -90,16 +90,22 @@ export async function coTeacherSourcesFor(
 }
 
 /**
- * U-18 (13.9): the class periods the owner or a co-teacher currently teaches
- * — what the Allowed tab's picker offers, the only periods a PATCH may add to
- * `section_accommodations`, and the only class lists the preview reads.
+ * U-18 (13.9): the class periods the owner or an ACCEPTED co-teacher currently
+ * teaches — what the Allowed tab's picker offers, the only periods a PATCH may
+ * add to `section_accommodations`, and the only class lists the preview reads.
+ *
+ * A roster-only co-teacher (no accepted grant) adds none of their own
+ * periods: the periods they share with the owner are already the owner's, and
+ * their other periods' class lists are not the owner's to see until they
+ * agree by accepting a grant.
  */
 export async function sectionsTaughtForAssessment(
   db: Db,
   assessment: Pick<AssessmentRow, "id">,
 ): Promise<RosterSectionRow[]> {
   const { ownerEmail } = await assessmentOwner(db, assessment.id);
-  const emails = [...(ownerEmail ? [ownerEmail] : []), ...(await coTeacherEmailsFor(db, assessment))];
+  const { granted } = await coTeacherSourcesFor(db, assessment);
+  const emails = [...(ownerEmail ? [ownerEmail] : []), ...granted];
   const byPs = new Map<string, RosterSectionRow>();
   for (const email of emails) {
     for (const s of await sectionsCurrentlyTaughtBy(db, email)) {

@@ -12,6 +12,7 @@ import {
   assessment_student_overrides,
   assessments,
   roster_enrollments,
+  roster_section_teachers,
   student_accommodations,
   students,
   test_sessions,
@@ -496,6 +497,45 @@ describe("periods nobody on the test teaches", () => {
       section_accommodations: { "9999": { allowed: null, grants: [{ tool_id: "zoom", value: "3X" }] }, "5001": ZOOM_GRANT },
     });
     expect(kept.status).toBe(200);
+  });
+
+  test("a roster co-teacher adds only the shared periods until they accept a grant", async () => {
+    // teacher.two becomes Co-Teacher on teacher.one's 5003, so they are a roster
+    // co-teacher of this test's owner. Their own 5002 (Cy) is not shared.
+    await getDb().insert(roster_section_teachers).values({
+      section_ps_id: "5003",
+      teacher_ps_id: "roster-co-shared",
+      teacher_email: OTHER_TEACHER_EMAIL,
+      role_name: "Co-Teacher",
+      start_date: "2000-01-01",
+      end_date: "2999-12-31",
+      last_seen_snapshot_id: "roster-co-test",
+    });
+    try {
+      const a = await seed({});
+      principal = { sub: TEACHER, role: "staff", email: TEACHER_EMAIL };
+      const offered = await sectionOptions(a.id);
+      expect(offered).toContain("5003");
+      expect(offered).not.toContain("5002");
+      expect((await patch(a.id, { section_accommodations: { "5002": ZOOM_GRANT } })).status).toBe(400);
+      expect((await buildAccommodationsPreview(getDb(), a, { section: "5002" })).others_count).toBe(0);
+
+      await getDb().insert(access_grants).values({
+        grantee_email: OTHER_TEACHER_EMAIL,
+        scope_kind: "assessment",
+        scope_id: a.id,
+        level: "edit",
+        granted_by_sub: TEACHER,
+        granted_by_email: TEACHER_EMAIL,
+        accepted_at: new Date(),
+      });
+      expect(await sectionOptions(a.id)).toContain("5002");
+      expect((await buildAccommodationsPreview(getDb(), a, { section: "5002" })).others_count).toBe(1);
+    } finally {
+      await getDb()
+        .delete(roster_section_teachers)
+        .where(eq(roster_section_teachers.teacher_ps_id, "roster-co-shared"));
+    }
   });
 
   test("a grantee who has not accepted adds no periods; once accepted, theirs count", async () => {

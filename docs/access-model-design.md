@@ -122,7 +122,12 @@ access_grants
     records still apply at delivery. Because they never agreed to share and
     share only some periods with the owner, staff are shown their record only
     for a child the owner (preview) or the viewer ("Also on X's record") also
-    currently teaches.
+    currently teaches. Likewise their periods: the picker, the PATCH check
+    and the preview's class lists (`sectionsTaughtForAssessment`) take only
+    the owner's and accepted grantees' sections, so a roster co-teacher's
+    other periods (e.g. a support teacher's homeroom) appear only after they
+    accept a grant on the test. Their periods already stored on a test keep
+    working at delivery.
   - **No backfill, on purpose.** A backfill would also accept any grant made
     without the grantee's agreement. So at deploy every existing co-teach
     grant becomes pending. A grant-only co-teacher's records stop applying on
