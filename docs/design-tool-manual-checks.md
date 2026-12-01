@@ -2431,3 +2431,20 @@ wrap inside their cell and the proctor email may break. Browser check at
 1024 px (local, synthetic district assessment, three assignments, a long
 proctor email): table 846 px in an 846 px box (970 px with the old no-wrap
 cell); the three buttons stack in the last column.
+
+## Co-teach acceptance (PR #282, 2026-12-01)
+
+A co-teach grant makes a co-teacher only once the grantee presses **Accept
+co-teaching** (migration 0077 `accepted_at`, docs/access-model-design.md
+D-2). Run on local `_demo` (branch `fix/coteach-grant-acceptance`, the demo
+roster seeded the same day), with minted staff sessions for the demo teacher
+(owner) and the demo co-teacher (roster co-teacher on English 10). Fixture
+`PR282 co-teach hand-check 2026-12-01`.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| 977 | As the owner, open **Share** and press **Co-teach** on the roster-suggested co-teacher | The row moves to "Current co-teachers"; the grant is stored pending (`accepted_at` null) | ✅ 2026-12-01 local `_demo`: demo.coteacher under Current co-teachers with Remove; the row reads level `edit`, `accepted_at` null. The "From your roster" list rendered a moment after the dialog opened (typing in the email field during that moment was lost). The dialog shows no "pending" label (known gap) |
+| 978 | As the co-teacher, open the shared test before accepting | The editor opens as before (a pending grant still opens the test at its level) | ✅ 2026-12-01: editor opens with the "Co-teaching (owner: demo.teacher@psd401.net)" badge |
+| 979 | As the co-teacher, open the Assessments home and press **Accept co-teaching** on the row; reload | The button shows "Accepting…", then is gone, and stays gone after a reload | ✅ 2026-12-01: "Accepting…" → gone; after reload gone; `accepted_at` set. The demo's three older co-teach grants (made before 0077) also showed **Accept**: the no-backfill behaviour |
+| 980 | As the owner, open "Allowed on this test" → By class period → Settings for | Only the owner's periods (and an accepted co-teacher's own periods) are offered | ✅ 2026-12-01: AP Biology · 1(A), Biology · 3(A), English 10 · 5(A) — the owner's three; the demo co-teacher has no other period, so the roster-co-teacher-period rule is covered by `section-accommodations.test.ts`, not this row. "Who gets what" renders; no console errors |
+| 981 | As a system admin acting as the co-teacher, press Accept on a pending row | Refused (`403 not_while_acting_as`); the grant stays pending | NOT run (needs the admin act-as flow); covered by `coteach-accommodations.test.ts` |
