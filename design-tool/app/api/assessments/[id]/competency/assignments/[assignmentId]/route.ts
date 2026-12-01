@@ -56,10 +56,11 @@ const PatchAssignmentBody = z.discriminatedUnion("action", [
  * may switch their school's students: this is the one pass back they can
  * cause, and only as part of a switch to an option the student has not
  * answered once the test has been handed in or passed back (D-15 stands
- * everywhere else). A timed
- * attempt needs `ends_at`, as the pass-back route does.
+ * everywhere else). A timed attempt needs `ends_at`, as the pass-back route
+ * does.
  */
 class SwitchConflict extends Error {}
+class OptionAlreadyAnswered extends Error {}
 export async function PATCH(req: Request, ctx: RouteContext) {
   const auth = await requireStaff();
   if (!auth.ok) return auth.response;
@@ -120,23 +121,6 @@ export async function PATCH(req: Request, ctx: RouteContext) {
       proctor = next;
     }
     const attempt = await attemptForStudent(db, access.assessment, current.student_ps_id);
-    // D-15 / D-10: a counselor's switch may reopen a test only so the student
-    // can start a DIFFERENT option. Switching back to an option the student
-    // has already answered would hand them their earlier answers (and any
-    // scorer feedback on them) again — a pass back on the same option, which
-    // is Assessment's alone. A test still in progress and never handed in
-    // or passed back may switch back (undoing a mistaken switch).
-    if (access.schools && attempt && (attempt.status === "submitted" || attempt.pass_back_count > 0)) {
-      const [answered] = await db
-        .select({ id: responses.id })
-        .from(responses)
-        .innerJoin(items, eq(items.id, responses.item_id))
-        .where(and(eq(responses.attempt_id, attempt.id), eq(items.item_set_id, body.item_set_id)))
-        .limit(1);
-      if (answered) {
-        return NextResponse.json({ ok: false, error: "option_already_answered" }, { status: 409 });
-      }
-    }
     const reopen = attempt?.status === "submitted";
     let endsAt: Date | null = null;
     if (attempt && reopen && reopenNeedsEndTime(attempt, access.assessment)) {
@@ -156,6 +140,23 @@ export async function PATCH(req: Request, ctx: RouteContext) {
           .where(and(eq(competency_assignments.id, current.id), eq(competency_assignments.status, current.status)))
           .returning();
         if (!old) throw new SwitchConflict();
+        // D-15 / D-10: a counselor's switch may reopen a test only so the
+        // student can start a DIFFERENT option. Switching back to an option
+        // the student has already answered would hand them their earlier
+        // answers (and any scorer feedback on them) again — a pass back on the
+        // same option, which is Assessment's alone. A test still in progress
+        // and never handed in or passed back may switch back (undoing a
+        // mistaken switch). Checked after the withdrawal above, so a
+        // concurrent switch of this case has already lost.
+        if (access.schools && attempt && (attempt.status === "submitted" || attempt.pass_back_count > 0)) {
+          const [answered] = await tx
+            .select({ id: responses.id })
+            .from(responses)
+            .innerJoin(items, eq(items.id, responses.item_id))
+            .where(and(eq(responses.attempt_id, attempt.id), eq(items.item_set_id, body.item_set_id)))
+            .limit(1);
+          if (answered) throw new OptionAlreadyAnswered();
+        }
         const [row] = await tx
           .insert(competency_assignments)
           .values({
@@ -176,6 +177,9 @@ export async function PATCH(req: Request, ctx: RouteContext) {
       });
       return NextResponse.json({ assignment: created, reopened: reopen });
     } catch (err) {
+      if (err instanceof OptionAlreadyAnswered) {
+        return NextResponse.json({ ok: false, error: "option_already_answered" }, { status: 409 });
+      }
       if (err instanceof SwitchConflict) {
         return NextResponse.json({ ok: false, error: "assignment_changed" }, { status: 409 });
       }

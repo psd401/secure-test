@@ -318,4 +318,3 @@ describe("switch_option", () => {
     expect(att?.pass_back_count).toBe(0);
   });
 });
-

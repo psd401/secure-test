@@ -229,12 +229,11 @@ describe("F63: instant feedback", () => {
   }
 
   test("a district student's feedback covers only their option: another option's key never appears", async () => {
-    const { attempt, mine, other } = await keyedOptions("district");
+    const { attempt, mine } = await keyedOptions("district");
     const fb = await feedbackForAttempt(getDb(), attempt, ANSWERS);
     expect(fb?.items?.map((i) => i.item_id)).toEqual([mine.id]);
     expect(JSON.stringify(fb)).not.toContain("KEY-2");
     expect(fb?.items?.[0]?.correct_answer).toBe("KEY-1");
-    expect(other.id).not.toBe(mine.id);
   });
 
   test("a classroom assessment is unchanged: every question counts", async () => {
