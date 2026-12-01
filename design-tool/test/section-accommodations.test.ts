@@ -517,6 +517,9 @@ describe("periods nobody on the test teaches", () => {
     await getDb().update(access_grants).set({ accepted_at: new Date() }).where(eq(access_grants.scope_id, a.id));
     expect(await sectionOptions(a.id)).toContain("5002");
     expect((await patch(a.id, { section_accommodations: { "5002": ZOOM_GRANT } })).status).toBe(200);
+    // Once accepted, the grantee's period is read: Cy (5002) is counted, so the
+    // 0 above came from the pending gate, not from an empty period.
+    expect((await buildAccommodationsPreview(getDb(), a, { section: "5002" })).others_count).toBe(1);
   });
 
   test("the preview names nobody from a stored one, and ?section= counts nobody", async () => {
