@@ -698,8 +698,9 @@ export function isImportBundleError(
 
 /**
  * Graphing calculator (D-7): the per-question "no calculator" mark rides
- * every item type (as do the stimulus graph and the CBA page break), so it is added to each built row's config here rather
- * than in every type's branch above.
+ * every item type (as do the stimulus graph and the CBA page break), so it
+ * is added to each built row's config here rather than in every type's
+ * branch above.
  */
 function withNoCalculator<R extends { config: ItemConfig }>(
   src: readonly { no_calculator?: true; page_break_before?: true; graph?: StimulusGraph }[],

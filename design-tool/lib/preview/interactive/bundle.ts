@@ -28,14 +28,11 @@ import type { ItemRow } from "@/db/schema";
 import { deliveredItem, type DeliverableRow } from "@/lib/api/deliveryItem";
 import { assetIdsFromItemConfig, extractAssetRefsFromMany } from "@/lib/items/extractAssetRefs";
 import { blanksForSave } from "@/lib/items/fillBlankEditor";
+import { SOURCE_ITEM_TYPES as ANSWER_SOURCE_TYPES } from "@/lib/items/sourceItemTypes";
 import type { AssessmentView, ItemSetView, ItemView } from "@/app/dashboard/[id]/editorModel";
 
 export type SealSide = "left" | "right" | "order";
 
-// CBA page flow: the question types whose answer can be shown as a source
-// tab — SOURCE_ITEM_TYPES in lib/api/itemSets.ts, repeated here because this
-// module runs in the editor page and that one loads the database client.
-const ANSWER_SOURCE_TYPES: ReadonlySet<string> = new Set(["essay", "short_text"]);
 
 export interface PreviewSealer {
   seal(itemId: string, realId: string, side: SealSide): string;

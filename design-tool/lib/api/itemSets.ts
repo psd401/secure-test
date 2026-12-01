@@ -76,7 +76,8 @@ export const UpdateItemSetBody = z
 export type UpdateItemSetBody = z.infer<typeof UpdateItemSetBody>;
 
 /** Item types whose saved answer can seed a later stimulus (E12). */
-export const SOURCE_ITEM_TYPES = new Set(["essay", "short_text"]);
+export { SOURCE_ITEM_TYPES } from "@/lib/items/sourceItemTypes";
+import { SOURCE_ITEM_TYPES } from "@/lib/items/sourceItemTypes";
 
 export type SourceItemCheck =
   | { ok: true }
