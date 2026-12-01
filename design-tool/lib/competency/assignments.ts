@@ -1,10 +1,11 @@
-import { and, asc, eq, ne } from "drizzle-orm";
+import { and, asc, eq, isNotNull, min, ne } from "drizzle-orm";
 import type { NextResponse } from "next/server";
 import type { getDb } from "@/db/client";
 import {
   assessments,
   competency_assignments,
   item_sets,
+  items,
   type AssessmentRow,
   type CompetencyAssignmentStatus,
 } from "@/db/schema";
@@ -102,21 +103,76 @@ export interface CompetencyOption {
   label: string;
 }
 
+const OPTION_TITLE_MAX = 120;
+
 /**
- * The assessment's options in authoring order, labelled "Option N" plus the
- * first source's label when there is one — the name a counselor and the
- * student agreed on is usually the prompt's topic, which is that label.
+ * An option's title: the first line of its introduction with emphasis marks
+ * and a leading "Option N:" removed (the number is added back from the
+ * option's place). Empty when the introduction is empty. An introduction
+ * that opens with prose rather than a title line gives that sentence, cut at
+ * 120 characters with an ellipsis.
  */
+export function optionTitle(stimulus: string): string {
+  const line = stimulus.split("\n").map((l) => l.trim()).find((l) => l.length > 0) ?? "";
+  const plain = line
+    .replace(/\*\*/g, "")
+    .replace(/^#+\s*/, "")
+    .replace(/^option\s+\d+\s*[:.\-–—]\s*/i, "")
+    .trim();
+  return plain.length > OPTION_TITLE_MAX ? `${plain.slice(0, OPTION_TITLE_MAX - 1).trimEnd()}…` : plain;
+}
+
+export interface OptionSetRow {
+  id: string;
+  stimulus_text: string;
+  sources: { label?: string }[];
+  /** The smallest position of the set's questions; null when it has none. */
+  first_position: number | null;
+}
+
+/**
+ * Options in the order the student and the editor see them — by where each
+ * set's questions sit in the test — labelled "Option N" plus the option's
+ * title (the first line of its introduction), else its first source's label.
+ * The title wins on purpose: with several sources per option the first
+ * source is a document, not the option (the first imported CBAs showed
+ * "Source 1: <document>" as the option's name), and the introduction is
+ * where an option's name is written.
+ * Rows arrive in creation order, which breaks ties and places sets that have
+ * no questions last. (Ordering by creation alone numbered an imported test's
+ * options at random: an import creates them all in one statement.)
+ */
+export function orderAndLabelOptions(rows: readonly OptionSetRow[]): CompetencyOption[] {
+  const ordered = rows
+    .map((r, i) => ({ r, i }))
+    .sort((x, y) => {
+      const px = x.r.first_position ?? Number.POSITIVE_INFINITY;
+      const py = y.r.first_position ?? Number.POSITIVE_INFINITY;
+      return px === py ? x.i - y.i : px - py;
+    })
+    .map(({ r }) => r);
+  return ordered.map((s, i) => {
+    const name = optionTitle(s.stimulus_text) || s.sources[0]?.label?.trim() || "";
+    return { item_set_id: s.id, label: name ? `Option ${i + 1}: ${name}` : `Option ${i + 1}` };
+  });
+}
+
+/** The assessment's options, ordered and labelled by orderAndLabelOptions. */
 export async function competencyOptions(db: Db, assessmentId: string): Promise<CompetencyOption[]> {
   const sets = await db
-    .select({ id: item_sets.id, sources: item_sets.sources })
+    .select({ id: item_sets.id, stimulus_text: item_sets.stimulus_text, sources: item_sets.sources })
     .from(item_sets)
     .where(eq(item_sets.assessment_id, assessmentId))
     .orderBy(asc(item_sets.created_at), asc(item_sets.id));
-  return sets.map((s, i) => {
-    const first = s.sources[0]?.label?.trim();
-    return { item_set_id: s.id, label: first ? `Option ${i + 1}: ${first}` : `Option ${i + 1}` };
-  });
+  const positions = await db
+    .select({ set: items.item_set_id, first: min(items.position) })
+    .from(items)
+    .where(and(eq(items.assessment_id, assessmentId), isNotNull(items.item_set_id)))
+    .groupBy(items.item_set_id);
+  const firstBySet = new Map(positions.map((p) => [p.set, p.first] as const));
+  return orderAndLabelOptions(
+    sets.map((s) => ({ ...s, first_position: firstBySet.get(s.id) ?? null })),
+  );
 }
 
 /** True when the set is one of this assessment's options. */

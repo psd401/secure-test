@@ -6,7 +6,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, mock, test } from "bun:test";
 import { eq, sql } from "drizzle-orm";
 import { closeDb, getDb } from "../db/client";
-import { assessments, competency_assignments, item_sets } from "../db/schema";
+import { assessments, competency_assignments, item_sets, items } from "../db/schema";
 import { SESSION_COOKIE_NAME } from "../lib/auth/session";
 import * as headersMod from "next/headers";
 import * as sessionMod from "../lib/auth/session";
@@ -161,6 +161,45 @@ describe("competency assignment routes", () => {
     expect(list.assignments[0]!.proctor_email).toBe(PROCTOR);
     expect(list.assignments[0]!.status).toBe("assigned");
     expect(list.assignments[0]!.student_name).not.toBe("");
+  });
+
+  test("an imported test's options are numbered in question order and named by their title", async () => {
+    const db = getDb();
+    const [a] = await db
+      .insert(assessments)
+      .values({ owner_sub: STAFF.sub, owner_email: ASSESSMENT_STAFF, name: "CBA", assigned_scope: "district" })
+      .returning();
+    // One statement, as an import does: every set shares created_at, so only
+    // the id would order them.
+    const [one, two] = await db
+      .insert(item_sets)
+      .values([
+        {
+          assessment_id: a!.id,
+          stimulus_text: "**Option 1: Some topic**\n\nmore",
+          sources: [{ label: "Source 1: A doc", text: "x" }],
+        },
+        {
+          assessment_id: a!.id,
+          stimulus_text: "**Option 2: Some topic**",
+          sources: [{ label: "Source 1: B doc", text: "x" }],
+        },
+      ])
+      .returning();
+    // Whichever set sorts first by id gets the LATER questions, so the id
+    // order and the question order disagree.
+    const [early, late] = one!.id < two!.id ? [two!, one!] : [one!, two!];
+    await db.insert(items).values([
+      { assessment_id: a!.id, item_set_id: early.id, position: 0, type: "essay", stem: "e" },
+      { assessment_id: a!.id, item_set_id: late.id, position: 1, type: "essay", stem: "l" },
+    ]);
+    const list = (await (await call("GET", a!.id, "assignments")).json()) as {
+      options: { item_set_id: string; label: string }[];
+    };
+    expect(list.options).toEqual([
+      { item_set_id: early.id, label: "Option 1: Some topic" },
+      { item_set_id: late.id, label: "Option 2: Some topic" },
+    ]);
   });
 
   test("the gate: not listed, act-as, a teacher's own assessment, someone else's — all 404", async () => {
