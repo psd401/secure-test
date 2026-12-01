@@ -181,6 +181,9 @@ export async function buildDeliveryBundle(
           },
         }
       : {}),
+    // CBA page flow (P-1): only when there is some. No version floor — an
+    // older client ignores the key and shows no instructions page.
+    ...(assessment.instructions !== "" ? { instructions: assessment.instructions } : {}),
     // Client paging: emitted only as "paged"; absence means one scrolling
     // page, which is what every client before the field did anyway.
     ...(assessment.student_layout === "paged" ? { layout: "paged" as const } : {}),

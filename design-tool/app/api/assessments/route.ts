@@ -66,6 +66,7 @@ export async function POST(req: Request) {
       allow_highlighting: body.allow_highlighting,
       calculator_mode: body.calculator_mode,
       calculator_preset: body.calculator_preset,
+      instructions: body.instructions,
       allowed_accommodations: body.allowed_accommodations,
       construct_altering: body.construct_altering,
     })

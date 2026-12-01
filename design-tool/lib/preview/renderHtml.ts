@@ -213,6 +213,9 @@ export interface PreviewAssessment {
   // Tier-1 toolbar above the items. Tier-2+ entries are ignored at
   // preview time — they need runtime work the iframe can't host.
   allowed_accommodations: string[];
+  // CBA page flow (P-1): the "Before you begin" text, shown above the first
+  // question. Absent or "" = none.
+  instructions?: string;
 }
 
 // Slice 22: render a visual Tier-1 toolbar that mirrors what the
@@ -718,6 +721,13 @@ export function renderAssessmentHtml(
       return opener + renderItem(item, idx, resolvedAssets, printMode, speech);
     })
     .join("");
+  // CBA page flow (P-1): the "Before you begin" text, rendered like a stem.
+  const instructionsHtml = assessment.instructions?.trim()
+    ? `<section class="instructions" aria-label="Before you begin">` +
+      `<h2 class="instructions-title">Before you begin</h2>` +
+      `<div class="instructions-body">${renderItemContent(assessment.instructions, resolvedAssets)}</div>` +
+      `</section>`
+    : "";
   // Banner + Tier-1 toolbar are teacher-facing; omit them on a paper test.
   const toolbarHtml = printMode
     ? ""
@@ -750,6 +760,9 @@ export function renderAssessmentHtml(
     .item { padding: 16px 0; border-bottom: 1px solid #eee; }
     /* E5 slice 1: the stimulus block above a set. */
     .stimulus { margin: 20px 0 4px; padding: 12px 14px; background: #f5f7fb; border: 1px solid #d6dce8; border-left: 4px solid #0b5cd6; border-radius: 4px; }
+    .instructions { margin: 12px 0 20px; padding: 12px 14px; border: 1px solid #d6dce8; border-radius: 4px; }
+    .instructions-title { margin: 0 0 6px; font-size: 16px; }
+    .instructions-body { white-space: pre-wrap; }
     .stimulus-label { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: #3a4a6a; }
     /* Multi-source stimulus slice 1 (2026-09-09): keep authored line breaks —
        a poem or a paragraphed passage collapsed into prose before. */
@@ -894,6 +907,7 @@ export function renderAssessmentHtml(
   ${bannerHtml}
   ${toolbarHtml}
   <h1>${title}</h1>
+  ${instructionsHtml}
   ${itemsHtml || '<p class="unsupported">No items yet.</p>'}
 </body></html>`;
 }

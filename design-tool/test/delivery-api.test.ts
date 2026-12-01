@@ -802,6 +802,33 @@ describe("graphing calculator on the wire", () => {
   });
 });
 
+// CBA page flow (P-1): the "Before you begin" text rides the bundle only
+// when non-empty, with no version floor (an older client ignores the key).
+describe("instructions on the wire", () => {
+  async function seedWithInstructions(text: string) {
+    const id = await seedAllTypes();
+    await getDb().update(assessments).set({ instructions: text }).where(eq(assessments.id, id));
+    await admitStudent(id);
+    return id;
+  }
+
+  test("set → carried verbatim, to a current and an older client alike", async () => {
+    const id = await seedWithInstructions("Read **both** sources.\nThen answer.");
+    for (const version of ["2.0.0", "1.6.3", null]) {
+      const res = await getDelivery(id, version);
+      expect(res.status).toBe(200);
+      expect((await res.json()).instructions).toBe("Read **both** sources.\nThen answer.");
+    }
+  });
+
+  test("empty → no field", async () => {
+    const id = await seedWithInstructions("");
+    const res = await getDelivery(id, "2.0.0");
+    expect(res.status).toBe(200);
+    expect(await res.json()).not.toHaveProperty("instructions");
+  });
+});
+
 // E5 slice 1: stimuli are student-facing — the delivery bundle carries the
 // sets with the same item ids the items use, and nothing key-shaped.
 describe("item sets on the delivery bundle (E5 slice 1)", () => {

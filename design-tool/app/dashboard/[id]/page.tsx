@@ -112,6 +112,7 @@ export default async function AssessmentEditorPage({ params }: PageProps) {
               ? assessment.answers_released_at.toISOString()
               : null,
             allow_highlighting: assessment.allow_highlighting,
+            instructions: assessment.instructions,
             calculator_mode: assessment.calculator_mode as "none" | "four_function" | "scientific" | "graphing",
             calculator_preset: assessment.calculator_preset as "full" | "state_wa",
             allowed_accommodations: (assessment.allowed_accommodations ??

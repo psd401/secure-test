@@ -11,6 +11,11 @@ const AccommodationId = z
 const AllowedAccommodations = z.array(AccommodationId).max(MAX_ASSESSMENT_LIST);
 const ConstructAltering = z.array(AccommodationId).max(MAX_ASSESSMENT_LIST);
 // The column also holds "none"; the bundle schema leaves the field out instead.
+// CBA page flow (P-1): the test-level "Before you begin" text. Stem content
+// rules (bold, italics, line breaks, KaTeX); the same 20 000-character cap as
+// a stimulus. The bundle schemas carry the same cap.
+export const MAX_INSTRUCTIONS_CHARS = 20000;
+const Instructions = z.string().max(MAX_INSTRUCTIONS_CHARS);
 const CalculatorModeColumn = z.union([z.literal("none"), CalculatorModeSchema]);
 
 export const CreateAssessmentBody = z
@@ -30,6 +35,8 @@ export const CreateAssessmentBody = z
     // Graphing calculator (docs/graphing-calculator-design.md D-7).
     calculator_mode: CalculatorModeColumn.optional().default("none"),
     calculator_preset: CalculatorPresetSchema.optional().default("full"),
+    // CBA page flow (P-1): the "Before you begin" text. "" = none.
+    instructions: Instructions.optional().default(""),
     allowed_accommodations: AllowedAccommodations.optional().default([]),
     construct_altering: ConstructAltering.optional().default([]),
   })
@@ -71,6 +78,10 @@ export const UpdateAssessmentBody = z
     // settings a Published assessment still accepts (unlike highlighting).
     calculator_mode: CalculatorModeColumn.optional(),
     calculator_preset: CalculatorPresetSchema.optional(),
+    // CBA page flow (P-1): student-facing content, so NOT among the settings
+    // a Published assessment still accepts — isUnlockOnlyPatch and
+    // isFeedbackSettingsOnlyPatch both refuse a change to it.
+    instructions: Instructions.optional(),
     allowed_accommodations: AllowedAccommodations.optional(),
     construct_altering: ConstructAltering.optional(),
     // U-18: the whole per-period value, replaced on every PATCH (the Allowed

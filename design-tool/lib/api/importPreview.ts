@@ -51,6 +51,8 @@ export interface ImportPreview {
   calculator_mode: "none" | "four_function" | "scientific" | "graphing";
   calculator_preset: "full" | "state_wa";
   allow_highlighting: boolean;
+  /** CBA page flow (P-1): the "Before you begin" text, "" = none. */
+  instructions: string;
   accommodation_count: number;
   warnings: ImportPreviewWarning[];
   /** The code the import would refuse this file with, or null: Create stays off. */
@@ -179,6 +181,7 @@ export function buildImportPreview(
     calculator_mode: bundle.calculator?.mode ?? "none",
     calculator_preset: bundle.calculator?.preset ?? "full",
     allow_highlighting: bundle.allow_highlighting ?? false,
+    instructions: bundle.instructions ?? "",
     accommodation_count: plan.allowedValid.length,
     warnings,
     error: assetError(bundle) ?? plan.error?.error ?? null,

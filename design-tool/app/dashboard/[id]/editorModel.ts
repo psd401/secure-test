@@ -160,6 +160,8 @@ export interface AssessmentView {
   answers_released_at: string | null;
   /** Passage highlighting (docs/passage-highlighting-design.md). */
   allow_highlighting: boolean;
+  /** CBA page flow (P-1): the "Before you begin" text; "" = none. */
+  instructions: string;
   /** Graphing calculator (docs/graphing-calculator-design.md D-7). */
   calculator_mode: "none" | "four_function" | "scientific" | "graphing";
   calculator_preset: "full" | "state_wa";

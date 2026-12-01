@@ -237,6 +237,8 @@ export async function importBundleForOwner(
         // Graphing calculator: absent reads as none.
         calculator_mode: bundle.calculator?.mode ?? "none",
         calculator_preset: bundle.calculator?.preset ?? "full",
+        // CBA page flow (P-1): absent reads as none.
+        instructions: bundle.instructions ?? "",
       })
       .returning();
     // E5 slice 1: the new item ids come back by position (position = index
