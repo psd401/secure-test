@@ -199,7 +199,7 @@ export function SettingsTab(props: SettingsTabProps) {
         <span className="block text-xs text-muted-foreground">
           One question at a time shows this as its own first page; one scrolling page shows it
           above the first question. **bold**, _italics_, line breaks and math work as in a
-          question. Leave blank for none.
+          question; pictures do not. Leave blank for none.
         </span>
       </label>
       {/* Graphing calculator (docs/graphing-calculator-design.md D-7):

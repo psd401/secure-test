@@ -136,6 +136,17 @@ describe("create / PATCH", () => {
     expect((await stored(a.id)).instructions).toBe("x".repeat(20000));
   });
 
+  test("a picture is refused (instructions carry no assets)", async () => {
+    const a = await seed();
+    asTeacher();
+    const res = await patch(a.id, {
+      instructions: "Read this. ![A map](asset:0b6f3a1e-2c4d-4e5f-8a9b-0c1d2e3f4a5b)",
+    });
+    // The route answers a schema refusal as invalid_body (no field detail).
+    expect(res.status).toBe(400);
+    expect((await stored(a.id)).instructions).toBe("");
+  });
+
   test("locked once Published: a change is refused, even beside an allowed setting", async () => {
     const a = await seed({ status: "published", instructions: TEXT });
     asTeacher();
@@ -179,6 +190,19 @@ describe("export / import / duplicate", () => {
     const imported = await importBundleForOwner(built.bundle, TEACHER, TEACHER_EMAIL);
     if (isImportBundleError(imported)) throw new Error(imported.error);
     expect((await stored(imported.assessment_id)).instructions).toBe("");
+  });
+
+  test("import drops a picture from the instructions and keeps the text", async () => {
+    const source = await seed({ instructions: TEXT });
+    const built = await buildExportBundle(getDb(), source, TEACHER, true);
+    if (!built.ok) throw new Error("export failed");
+    const withPicture = {
+      ...built.bundle,
+      instructions: `${TEXT}![A map](asset:0b6f3a1e-2c4d-4e5f-8a9b-0c1d2e3f4a5b)`,
+    };
+    const imported = await importBundleForOwner(withPicture, TEACHER, TEACHER_EMAIL);
+    if (isImportBundleError(imported)) throw new Error(imported.error);
+    expect((await stored(imported.assessment_id)).instructions).toBe(TEXT);
   });
 
   test("the bundle schema caps the field at 20 000 characters", async () => {

@@ -32,6 +32,15 @@ const UUID_ONLY_RE =
 // the uuid back out of the markdown ImagePicker inserts. The strict
 // per-group shape, NOT a loose [0-9a-f-]{36} run; every asset-ref pattern
 // in the app lives in this file.
+/**
+ * CBA page flow: picture markdown (`![alt](asset:<uuid>)`) removed from a text
+ * that carries no assets — the test-level instructions. Import uses it so a
+ * hand-built or older file with a picture there imports instead of failing.
+ */
+export function stripAssetImages(text: string): string {
+  return text.replace(/!\[[^\]]*\]\(asset:[^)]*\)/gi, "");
+}
+
 export const ASSET_REF_ONE_RE =
   /asset:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
 
