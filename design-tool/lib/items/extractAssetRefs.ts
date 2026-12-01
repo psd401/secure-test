@@ -35,6 +35,29 @@ const UUID_ONLY_RE =
 export const ASSET_REF_ONE_RE =
   /asset:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
 
+/**
+ * CBA page flow: picture or link markdown pointing at an asset
+ * (`![alt](asset:<uuid>)`, `[text](asset:<uuid>)`) removed from a text that
+ * carries no assets — the test-level instructions — and then any
+ * `asset:<uuid>` token left over (an alt text containing "]", a bare ref).
+ * The second pass uses the same strict shape the instructions refusal tests
+ * (ASSET_REF_ONE_RE), so an imported value always passes a later settings
+ * save. Import uses it so a hand-built or older file still imports.
+ */
+export function stripAssetImages(text: string): string {
+  // Repeated to a fixpoint: removing one token can join its neighbours into
+  // a new one ("asset:asset:<uuid><uuid>"). Each pass shortens the text, so
+  // the loop ends.
+  let current = text;
+  for (;;) {
+    const next = current
+      .replace(/!?\[[^\]]*\]\(asset:[^)]*\)/gi, "")
+      .replace(new RegExp(ASSET_REF_ONE_RE.source, "gi"), "");
+    if (next === current) return next;
+    current = next;
+  }
+}
+
 // Asset ids referenced from items.config (slice 49 hotspot image, slice 50
 // drawing reference) — the single source for which config fields carry
 // asset refs, shared by export bundling and preview resolution. Non-uuid

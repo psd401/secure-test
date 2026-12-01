@@ -583,6 +583,10 @@ export const ItemBundleSchema = z.object({
   allow_highlighting: z.boolean().optional(),
   // Graphing calculator: emitted only when the test has one.
   calculator: CalculatorSettingSchema.optional(),
+  // CBA page flow (P-1): the test-level "Before you begin" text (stem
+  // content rules). Emitted only when non-empty, keeping older bundles
+  // byte-stable; absent reads as none.
+  instructions: z.string().max(20000).optional(),
   // E5 slice 1: optional so every bundle written before it parses unchanged.
   item_sets: z.array(TeacherItemSetSchema).max(MAX_ASSESSMENT_LIST).optional(),
   // Map<uuid, asset>. Optional — bundles without image refs omit this.

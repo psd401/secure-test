@@ -302,6 +302,9 @@ export async function buildExportBundle(
       : {}),
     // Passage highlighting: only when on, so older bundles stay byte-stable.
     ...(assessmentRow.allow_highlighting ? { allow_highlighting: true } : {}),
+    // CBA page flow (P-1): only when there is some, so older bundles stay
+    // byte-stable. Duplicate and shares ride this path, so they copy it.
+    ...(assessmentRow.instructions !== "" ? { instructions: assessmentRow.instructions } : {}),
     // Graphing calculator: only when the test has one.
     ...(assessmentRow.calculator_mode !== "none"
       ? {

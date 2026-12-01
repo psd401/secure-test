@@ -273,6 +273,13 @@ export const DeliveryBundleSchema = z
     // the delivery route refuses a client older than 2.0.0 such a bundle
     // (the calculator is part of what the test measures).
     calculator: CalculatorSettingSchema.optional(),
+    // CBA page flow (P-1): the test-level "Before you begin" text, stem
+    // content rules. Emitted only when non-empty. Paged mode shows it as the
+    // first page, scroll mode above the first question. Optional with no
+    // version floor: the client's DeliveryBundle decoder and every older
+    // renderer ignore a key they have not heard of, so an older client
+    // simply shows no instructions page.
+    instructions: z.string().max(20000).optional(),
     // Client paging (docs/client-paging-design.md): emitted only as "paged".
     // Absent means one scrolling page — a client that predates the field
     // renders as it always has.

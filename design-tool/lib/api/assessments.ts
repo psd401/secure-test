@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ASSET_REF_ONE_RE } from "@/lib/items/extractAssetRefs";
 import { CalculatorModeSchema, CalculatorPresetSchema, StudentLayoutSchema } from "@secure-test/schema";
 import { ANSWERS_RELEASE_MODES, ITEM_TYPES, STUDENT_FEEDBACK_LEVELS, TIME_LIMIT_MODES } from "@/db/schema";
 import { isValidAccommodationId } from "@/lib/accommodations/catalog";
@@ -10,6 +11,16 @@ const AccommodationId = z
   .refine(isValidAccommodationId, { message: "unknown_accommodation_id" });
 const AllowedAccommodations = z.array(AccommodationId).max(MAX_ASSESSMENT_LIST);
 const ConstructAltering = z.array(AccommodationId).max(MAX_ASSESSMENT_LIST);
+// CBA page flow (P-1): the test-level "Before you begin" text. Stem content
+// rules (bold, italics, line breaks, KaTeX) but NO pictures: an `asset:` ref
+// would need the asset map, export bundling and import remapping that stems
+// have, and nothing carries it (review of #289). The same 20 000-character
+// cap as a stimulus; the bundle schemas carry the same cap.
+export const MAX_INSTRUCTIONS_CHARS = 20000;
+const Instructions = z
+  .string()
+  .max(MAX_INSTRUCTIONS_CHARS)
+  .refine((s) => !ASSET_REF_ONE_RE.test(s), { message: "instructions_no_pictures" });
 // The column also holds "none"; the bundle schema leaves the field out instead.
 const CalculatorModeColumn = z.union([z.literal("none"), CalculatorModeSchema]);
 
@@ -30,6 +41,8 @@ export const CreateAssessmentBody = z
     // Graphing calculator (docs/graphing-calculator-design.md D-7).
     calculator_mode: CalculatorModeColumn.optional().default("none"),
     calculator_preset: CalculatorPresetSchema.optional().default("full"),
+    // CBA page flow (P-1): the "Before you begin" text. "" = none.
+    instructions: Instructions.optional().default(""),
     allowed_accommodations: AllowedAccommodations.optional().default([]),
     construct_altering: ConstructAltering.optional().default([]),
   })
@@ -71,6 +84,10 @@ export const UpdateAssessmentBody = z
     // settings a Published assessment still accepts (unlike highlighting).
     calculator_mode: CalculatorModeColumn.optional(),
     calculator_preset: CalculatorPresetSchema.optional(),
+    // CBA page flow (P-1): student-facing content, so NOT among the settings
+    // a Published assessment still accepts — isUnlockOnlyPatch and
+    // isFeedbackSettingsOnlyPatch both refuse a change to it.
+    instructions: Instructions.optional(),
     allowed_accommodations: AllowedAccommodations.optional(),
     construct_altering: ConstructAltering.optional(),
     // U-18: the whole per-period value, replaced on every PATCH (the Allowed

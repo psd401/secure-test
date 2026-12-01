@@ -169,7 +169,10 @@ export interface PreviewBundleInput {
   assessment: Pick<
     AssessmentView,
     "id" | "name" | "calculator_mode" | "calculator_preset" | "allow_highlighting"
-  >;
+  > &
+    // CBA page flow (P-1): optional so a caller with no instructions (and
+    // every test written before them) need not name the field.
+    Partial<Pick<AssessmentView, "instructions">>;
   items: readonly ItemView[];
   sets: readonly ItemSetView[];
   layout: "scroll" | "paged";
@@ -253,6 +256,8 @@ export function buildPreviewBundle(input: PreviewBundleInput): {
           },
         }
       : {}),
+    // CBA page flow (P-1): the same rule as the student's bundle.
+    ...(input.assessment.instructions ? { instructions: input.assessment.instructions } : {}),
     ...(input.layout === "paged" ? { layout: "paged" as const } : {}),
     ...(answered.length > 0 ? { answered_item_ids: answered, saved_responses: saved } : {}),
   };

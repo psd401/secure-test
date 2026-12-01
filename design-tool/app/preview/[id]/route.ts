@@ -96,6 +96,7 @@ export async function GET(req: Request, ctx: RouteContext) {
       name: assessmentRow.name,
       allowed_accommodations: (assessmentRow.allowed_accommodations ??
         []) as string[],
+      instructions: assessmentRow.instructions,
     },
     itemRows.map((r) => ({
       id: r.id,

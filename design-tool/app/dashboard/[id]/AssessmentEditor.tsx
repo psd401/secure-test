@@ -189,6 +189,7 @@ export function AssessmentEditor({ assessment, access, initialItems, initialItem
   const [studentLayout, setStudentLayout] = useState<"scroll" | "paged">(assessment.student_layout);
   const [calculatorMode, setCalculatorMode] = useState(assessment.calculator_mode);
   const [calculatorPreset, setCalculatorPreset] = useState(assessment.calculator_preset);
+  const [instructions, setInstructions] = useState(assessment.instructions);
   const [settingsSave, setSettingsSave] = useState<SaveState>({ kind: "idle" });
   const [allowHighlighting, setAllowHighlighting] = useState(assessment.allow_highlighting);
   const [highlightSave, setHighlightSave] = useState<SaveState>({ kind: "idle" });
@@ -483,6 +484,7 @@ export function AssessmentEditor({ assessment, access, initialItems, initialItem
           student_layout: studentLayout,
           calculator_mode: calculatorMode,
           calculator_preset: calculatorPreset,
+          instructions,
         }),
       });
       setSettingsSave({ kind: "saved", at: new Date() });
@@ -1516,6 +1518,8 @@ export function AssessmentEditor({ assessment, access, initialItems, initialItem
         setCalculatorMode={setCalculatorMode}
         calculatorPreset={calculatorPreset}
         setCalculatorPreset={setCalculatorPreset}
+        instructions={instructions}
+        setInstructions={setInstructions}
         settingsSave={settingsSave}
         saveMetadata={saveMetadata}
         allowHighlighting={allowHighlighting}

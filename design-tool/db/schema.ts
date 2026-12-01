@@ -149,6 +149,13 @@ export const assessments = pgTable(
     // "none", and the delivery route refuses it to a client older than 2.0.
     calculator_mode: text("calculator_mode").notNull().default("none"),
     calculator_preset: text("calculator_preset").notNull().default("full"),
+    // CBA page flow (P-1): the test-level "Before you begin" text a student
+    // reads before the first question — paged mode's first page, scroll
+    // mode's opening section. Stem content rules (bold, italics, line breaks,
+    // KaTeX). "" = none, and every test before the column. Student-facing, so
+    // locked once Published like every other piece of content; rides both
+    // bundles only when non-empty.
+    instructions: text("instructions").notNull().default(""),
     created_at: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

@@ -32,6 +32,8 @@ export interface SettingsTabProps {
   setCalculatorMode: Dispatch<SetStateAction<AssessmentView["calculator_mode"]>>;
   calculatorPreset: AssessmentView["calculator_preset"];
   setCalculatorPreset: Dispatch<SetStateAction<AssessmentView["calculator_preset"]>>;
+  instructions: string;
+  setInstructions: Dispatch<SetStateAction<string>>;
   settingsSave: SaveState;
   saveMetadata: () => Promise<void>;
   allowHighlighting: boolean;
@@ -69,6 +71,8 @@ export function SettingsTab(props: SettingsTabProps) {
     setCalculatorMode,
     calculatorPreset,
     setCalculatorPreset,
+    instructions,
+    setInstructions,
     settingsSave,
     saveMetadata,
     allowHighlighting,
@@ -178,6 +182,24 @@ export function SettingsTab(props: SettingsTabProps) {
           One question at a time gives each question its own page with Previous / Next; a
           stimulus set to &ldquo;On its own page&rdquo; becomes a passage page. The print view is
           unaffected.
+        </span>
+      </label>
+      {/* CBA page flow (P-1): the test-level instructions. Student-facing,
+          so saved with the settings above and locked once Published. */}
+      <label className="block">
+        <span className="block text-sm font-medium">Before you begin (shown to students first)</span>
+        <textarea
+          value={instructions}
+          onChange={(e) => setInstructions(e.target.value)}
+          disabled={isLocked}
+          rows={5}
+          maxLength={20000}
+          className="mt-1 w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm disabled:opacity-60"
+        />
+        <span className="block text-xs text-muted-foreground">
+          One question at a time shows this as its own first page; one scrolling page shows it
+          above the first question. **bold**, _italics_, line breaks and math work as in a
+          question; pictures do not. Leave blank for none.
         </span>
       </label>
       {/* Graphing calculator (docs/graphing-calculator-design.md D-7):

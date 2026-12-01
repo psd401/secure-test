@@ -255,6 +255,23 @@ describe("the posted bundle (ADR 0019 risk 7: no key reaches the frame)", () => 
     expect(bundle.answered_item_ids).toEqual(["q1"]);
   });
 
+  test("instructions ride the preview bundle only when non-empty (CBA page flow P-1)", () => {
+    const build = (instructions?: string) =>
+      buildPreviewBundle({
+        assessment: { ...ASSESSMENT, ...(instructions !== undefined ? { instructions } : {}) },
+        items: [view("q1", "short_text", {})],
+        sets: [],
+        layout: "paged",
+        tts: false,
+        assets: {},
+        saved: {},
+        sealer: createPreviewSealer(),
+      }).bundle;
+    expect(build("Read **both** sources.").instructions).toBe("Read **both** sources.");
+    expect(build("")).not.toHaveProperty("instructions");
+    expect(build()).not.toHaveProperty("instructions");
+  });
+
   test("the read-aloud and paged views mirror what the student's bundle carries", () => {
     const sealer = createPreviewSealer();
     const result = buildPreviewBundle({

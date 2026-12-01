@@ -1,4 +1,5 @@
 import { randomUUID, createHash } from "node:crypto";
+import { stripAssetImages } from "@/lib/items/extractAssetRefs";
 import { and, eq, inArray } from "drizzle-orm";
 import type { ItemBundle, ScoringMethod, StimulusGraph } from "@secure-test/schema";
 import { getDb } from "@/db/client";
@@ -237,6 +238,9 @@ export async function importBundleForOwner(
         // Graphing calculator: absent reads as none.
         calculator_mode: bundle.calculator?.mode ?? "none",
         calculator_preset: bundle.calculator?.preset ?? "full",
+        // CBA page flow (P-1): absent reads as none.
+        // Instructions carry no pictures (lib/api/assessments.ts); drop any.
+        instructions: stripAssetImages(bundle.instructions ?? ""),
       })
       .returning();
     // E5 slice 1: the new item ids come back by position (position = index

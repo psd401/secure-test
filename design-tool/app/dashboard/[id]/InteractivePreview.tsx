@@ -78,7 +78,8 @@ export function InteractivePreview({
   assessment: Pick<
     AssessmentView,
     "id" | "name" | "calculator_mode" | "calculator_preset" | "allow_highlighting" | "student_layout"
-  >;
+  > &
+    Partial<Pick<AssessmentView, "instructions">>;
   items: ItemView[];
   itemSets: ItemSetView[];
   /** Show this question in the editor. `frame`: a click on its text in the

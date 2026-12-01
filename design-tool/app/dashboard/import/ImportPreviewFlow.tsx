@@ -85,6 +85,7 @@ export function ImportPreviewFlow() {
             calculator_mode: preview.calculator_mode,
             calculator_preset: preview.calculator_preset,
             allow_highlighting: preview.allow_highlighting,
+            instructions: preview.instructions,
             student_layout: preview.student_layout,
           }
         : null,

@@ -1123,3 +1123,23 @@ describe("preview — speech controls (speech-tools slice 4)", () => {
     expect(html).not.toContain("controls appear only for students granted them");
   });
 });
+
+describe("renderAssessmentHtml — instructions (CBA page flow P-1)", () => {
+  const assessment = { id: "a1", name: "Unit test", allowed_accommodations: [] };
+
+  test("shown above the first question, with stem markup", () => {
+    const out = renderAssessmentHtml(
+      { ...assessment, instructions: "Read **both** sources.\nUse _notes_." },
+      items,
+    );
+    expect(out).toContain("Before you begin");
+    expect(out).toContain("<strong>both</strong>");
+    expect(out).toContain("<em>notes</em>");
+    expect(out.indexOf("Before you begin")).toBeLessThan(out.indexOf("Capital of WA?"));
+  });
+
+  test("absent or blank → no section", () => {
+    expect(renderAssessmentHtml(assessment, items)).not.toContain("Before you begin");
+    expect(renderAssessmentHtml({ ...assessment, instructions: "  " }, items)).not.toContain("Before you begin");
+  });
+});
