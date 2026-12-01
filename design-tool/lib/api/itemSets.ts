@@ -115,25 +115,41 @@ export async function checkSourceItem(
  * CBA page flow: every answer source must name an essay or short-text
  * question of THIS assessment. A question elsewhere reads exactly like a
  * missing one (no existence leak across assessments).
+ *
+ * `stored` is the set's current list. An entry already stored whose question
+ * has since been deleted or retyped (there is no foreign key) is dropped
+ * quietly, so a save that only edits the stimulus never fails on it; only a
+ * NEW entry that does not qualify is refused. Returns the list to store.
  */
-export async function checkAnswerSources(
+export async function checkAnswerSources<T extends { item_id: string }>(
   db: ReturnType<typeof getDb>,
   assessmentId: string,
-  sources: readonly { item_id: string }[],
-): Promise<{ ok: true } | { ok: false; error: "answer_source_not_found" | "answer_source_type_not_allowed" }> {
-  if (sources.length === 0) return { ok: true };
+  sources: readonly T[],
+  stored: readonly { item_id: string }[] = [],
+): Promise<
+  | { ok: true; kept: T[] }
+  | { ok: false; error: "answer_source_not_found" | "answer_source_type_not_allowed" }
+> {
+  if (sources.length === 0) return { ok: true, kept: [] };
   const ids = [...new Set(sources.map((s) => s.item_id))];
   const rows = await db
     .select({ id: items.id, type: items.type })
     .from(items)
     .where(and(eq(items.assessment_id, assessmentId), inArray(items.id, ids)));
   const typeOf = new Map(rows.map((r) => [r.id, r.type]));
-  for (const id of ids) {
-    const type = typeOf.get(id);
-    if (type === undefined) return { ok: false, error: "answer_source_not_found" };
-    if (!SOURCE_ITEM_TYPES.has(type)) return { ok: false, error: "answer_source_type_not_allowed" };
+  const wasStored = new Set(stored.map((s) => s.item_id));
+  const kept: T[] = [];
+  for (const source of sources) {
+    const type = typeOf.get(source.item_id);
+    const qualifies = type !== undefined && SOURCE_ITEM_TYPES.has(type);
+    if (qualifies) {
+      kept.push(source);
+      continue;
+    }
+    if (wasStored.has(source.item_id)) continue;
+    return { ok: false, error: type === undefined ? "answer_source_not_found" : "answer_source_type_not_allowed" };
   }
-  return { ok: true };
+  return { ok: true, kept };
 }
 
 export const AttachItemBody = z.object({ item_id: z.string().uuid() });

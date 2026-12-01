@@ -198,6 +198,32 @@ describe("answer_sources on the item-set PATCH", () => {
     const [row] = await getDb().select().from(item_sets).where(eq(item_sets.id, set.id));
     expect(row!.answer_sources).toEqual([]);
   });
+
+  test("a stored entry whose question was deleted or retyped never blocks a save; it is dropped", async () => {
+    const { a, set, plan, short, mc } = await seed();
+    const db = getDb();
+    asTeacher();
+    const stored = [
+      { item_id: plan.id, label: "Your plan" },
+      { item_id: short.id, label: "Your claim" },
+      { item_id: mc.id, label: "Was an essay" },
+    ];
+    // The mc entry stands for a question retyped after it was added; then the
+    // plan question is deleted. Neither has a foreign key to stop it.
+    await db.update(item_sets).set({ answer_sources: stored }).where(eq(item_sets.id, set.id));
+    await db.delete(items).where(eq(items.id, plan.id));
+    // The editor resends the stored list with a stimulus edit.
+    const res = await setPatch(a.id, set.id, { stimulus_text: "Edited", answer_sources: stored });
+    expect(res.status).toBe(200);
+    const [row] = await db.select().from(item_sets).where(eq(item_sets.id, set.id));
+    expect(row!.stimulus_text).toBe("Edited");
+    expect(row!.answer_sources).toEqual([{ item_id: short.id, label: "Your claim" }]);
+    // A NEW entry that does not qualify is still refused.
+    const refused = await setPatch(a.id, set.id, {
+      answer_sources: [{ item_id: short.id, label: "Your claim" }, { item_id: mc.id, label: "New" }],
+    });
+    expect(refused.status).toBe(400);
+  });
 });
 
 describe("export / import", () => {
