@@ -7,6 +7,7 @@
 import { describe, expect, test } from "bun:test";
 import { DrizzleQueryError } from "drizzle-orm";
 import { restoreAnswerVersion } from "../lib/api/restoreAnswer";
+import { dbErrorCode } from "../lib/db/errorCode";
 import { applyRescore } from "../lib/scoring/rescore";
 
 const SENTINEL = "placeholder-student-text-d14";
@@ -39,6 +40,30 @@ function expectScrubbed(err: Error, message: string) {
   expect(String(err.stack)).not.toContain(SENTINEL);
   expect(String(err.stack)).not.toContain("Failed query");
 }
+
+describe("dbErrorCode", () => {
+  test("reads the code off the cause chain, never the message", () => {
+    const err = new DrizzleQueryError(
+      "insert …",
+      [SENTINEL],
+      Object.assign(new Error(SENTINEL), { code: "22P05" }),
+    );
+    expect(dbErrorCode(err)).toBe("22P05");
+    expect(dbErrorCode(Object.assign(new Error("x"), { code: "CONNECTION_CLOSED" }))).toBe(
+      "CONNECTION_CLOSED",
+    );
+  });
+
+  test("anything that is not an identifier-shaped code is unknown", () => {
+    expect(dbErrorCode(new Error(SENTINEL))).toBe("unknown");
+    expect(dbErrorCode(Object.assign(new Error("x"), { code: `a ${SENTINEL}` }))).toBe("unknown");
+    expect(dbErrorCode("a thrown string")).toBe("unknown");
+    expect(dbErrorCode(null)).toBe("unknown");
+    const loop: { cause?: unknown } = {};
+    loop.cause = loop;
+    expect(dbErrorCode(loop)).toBe("unknown");
+  });
+});
 
 describe("failed writes carry none of the student's text", () => {
   test("restoreAnswerVersion", async () => {

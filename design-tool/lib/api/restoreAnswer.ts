@@ -15,7 +15,7 @@
 // Who may, and when, is the route's business (edit level; refused while an
 // open sitting holds the attempt).
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { getDb } from "@/db/client";
 import {
   attempt_events,
@@ -98,7 +98,13 @@ async function restoreInTransaction(
       })
       .onConflictDoUpdate({
         target: [responses.attempt_id, responses.item_id],
-        set: { response: revision.response, updated_at: now },
+        // Never backwards (F77): `now` was taken before the row lock, so a
+        // save that committed in between can be later; the screened-version
+        // marker relies on every write moving `updated_at` forward.
+        set: {
+          response: revision.response,
+          updated_at: sql`greatest(${now.toISOString()}::timestamptz, ${responses.updated_at} + interval '1 microsecond')`,
+        },
       })
       .returning();
 

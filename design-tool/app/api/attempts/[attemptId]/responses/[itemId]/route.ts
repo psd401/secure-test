@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { ItemResponseSchema } from "@secure-test/schema";
 import { getDb } from "@/db/client";
 import { responses } from "@/db/schema";
@@ -168,7 +168,14 @@ export async function PUT(req: Request, ctx: RouteContext) {
         .values({ attempt_id: access.attempt.id, item_id: item.id, response: stored })
         .onConflictDoUpdate({
           target: [responses.attempt_id, responses.item_id],
-          set: { response: stored, updated_at: new Date() },
+          // Never backwards (F77): a save whose timestamp was taken earlier
+          // but commits later (an offline retry waiting on the row lock)
+          // would otherwise land at or under the screened-version marker
+          // and never be screened.
+          set: {
+            response: stored,
+            updated_at: sql`greatest(${new Date().toISOString()}::timestamptz, ${responses.updated_at} + interval '1 microsecond')`,
+          },
         })
         .returning();
       return written;

@@ -112,7 +112,7 @@ export async function POST(_req: Request, ctx: RouteContext) {
   // the AI's rationale, which can quote the student's essay — and
   // lib/observability/serverError.ts logs and stores an unhandled error's
   // message and stack.
-  let created;
+  let created: typeof scores.$inferSelect | undefined;
   try {
     [created] = await db
       .insert(scores)

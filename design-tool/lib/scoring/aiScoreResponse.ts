@@ -35,6 +35,7 @@ import {
   withholdFeedback,
   type WithheldFeedback,
 } from "@/lib/scoring/withheldFeedback";
+import { dbErrorCode } from "@/lib/db/errorCode";
 
 // Slice 39 refactor: the score-one-response core shared by the attempt-wide
 // score-ai route (slice 38) and the per-response re-run action (slice 39).
@@ -351,25 +352,8 @@ async function scoreClaimed(opts: {
     // student's essay (it can quote the essay).
     log.error("essay_score_insert_failed", {
       response_id: response.id,
-      code: insertErrorCode(err),
+      code: dbErrorCode(err),
     });
     return { kind: "provider_error" };
   }
-}
-
-/**
- * The failed insert's error code, for the log: a Postgres SQLSTATE or a
- * driver/socket code, read off the error or its `.cause` chain — Drizzle
- * wraps the driver error in a DrizzleQueryError that carries no code of its
- * own (see lib/db/isUniqueViolation.ts). Only an identifier-shaped code is
- * returned, never free text.
- */
-function insertErrorCode(err: unknown): string {
-  for (let cur: unknown = err, depth = 0; cur && depth < 5; depth++) {
-    if (typeof cur !== "object") break;
-    const code = (cur as { code?: unknown }).code;
-    if (typeof code === "string" && /^[A-Z0-9_]{1,32}$/.test(code)) return code;
-    cur = (cur as { cause?: unknown }).cause;
-  }
-  return "unknown";
 }

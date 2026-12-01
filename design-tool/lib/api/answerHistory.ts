@@ -19,6 +19,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import type { ItemResponse } from "@secure-test/schema";
 import type { getDb } from "@/db/client";
+import { dbErrorCode } from "@/lib/db/errorCode";
 import { log } from "@/lib/log";
 import {
   response_revisions,
@@ -108,25 +109,10 @@ export async function captureBeforeWrite(
     log.error("answer_history_capture_failed", {
       attempt_id: attemptId,
       item_id: item.id,
-      code: errorCode(err),
+      code: dbErrorCode(err),
     });
     return null;
   }
-}
-
-/**
- * The SQLSTATE (or the driver's connection code) behind a failed query, read
- * from the error or its `cause` chain, and nothing else from it. "unknown"
- * when there is none.
- */
-function errorCode(err: unknown): string {
-  let current: unknown = err;
-  for (let depth = 0; depth < 5 && current && typeof current === "object"; depth++) {
-    const code = (current as { code?: unknown }).code;
-    if (typeof code === "string" && /^[A-Z0-9_]{1,40}$/.test(code)) return code;
-    current = (current as { cause?: unknown }).cause;
-  }
-  return "unknown";
 }
 
 async function captureInner(

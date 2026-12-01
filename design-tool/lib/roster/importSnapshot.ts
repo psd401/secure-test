@@ -38,6 +38,7 @@ import {
   type RefusalReason,
   type RosterTable,
 } from "./extract";
+import { dbErrorCode } from "@/lib/db/errorCode";
 
 type Db = ReturnType<typeof getDb>;
 
@@ -108,7 +109,7 @@ export async function importSnapshot(
       counts[table] = await importTable(db, table, snapshot);
     } catch (err) {
       // SQLSTATE only — a Postgres message can quote the offending row.
-      const reason = `write_failed:${table}:${sqlState(err)}`;
+      const reason = `write_failed:${table}:${dbErrorCode(err)}`;
       await db
         .update(roster_sync_runs)
         .set({
@@ -276,23 +277,6 @@ const TABLE_FOR = {
   section_teachers: roster_section_teachers,
   enrollments: roster_enrollments,
 } as const;
-
-/**
- * The SQLSTATE (or driver code) of a failed write. Drizzle wraps the
- * postgres.js error in `DrizzleQueryError`, which has no `code` of its own —
- * it sits on `.cause` — so this walks a few levels of `.cause`, as
- * lib/db/isUniqueViolation.ts does. Only a code-shaped string is returned:
- * it is written to the run row and into the error thrown above.
- */
-function sqlState(err: unknown): string {
-  for (let cur: unknown = err, depth = 0; cur && depth < 5; depth++) {
-    if (typeof cur !== "object") break;
-    const code = (cur as { code?: unknown }).code;
-    if (typeof code === "string" && /^[A-Z0-9_]{1,40}$/.test(code)) return code;
-    cur = (cur as { cause?: unknown }).cause;
-  }
-  return "unknown";
-}
 
 function readSnapshotIdLoosely(manifest: unknown): string | null {
   if (typeof manifest !== "object" || manifest === null) return null;

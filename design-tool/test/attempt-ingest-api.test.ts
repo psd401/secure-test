@@ -492,6 +492,38 @@ describe("PUT /api/attempts/:id/responses/:itemId", () => {
     expect(rows).toHaveLength(0);
   });
 
+  // F77: screening marks the version (updated_at) it screened, so every write
+  // must move updated_at forward. A save stamped earlier that commits after a
+  // later one (an offline retry waiting on the row lock) must still land
+  // above the marker, or its text is never screened.
+  test("a save never moves updated_at backwards", async () => {
+    const s = await started();
+    const db = getDb();
+    expect((await put(s.attempt.id, s.essay.id, { type: "essay", text: "first" })).status).toBe(200);
+    // The row as a later-stamped save (and a screen of it) left it: an hour
+    // ahead of this request's clock, and marked screened at that version.
+    await db.execute(sql`
+      update responses
+         set updated_at = now() + interval '1 hour',
+             safeguarding_screened_at = now() + interval '1 hour'
+       where attempt_id = ${s.attempt.id} and item_id = ${s.essay.id}`);
+    const [before] = await db
+      .select({ v: sql<string>`${responses.updated_at}::text` })
+      .from(responses)
+      .where(and(eq(responses.attempt_id, s.attempt.id), eq(responses.item_id, s.essay.id)));
+
+    expect((await put(s.attempt.id, s.essay.id, { type: "essay", text: "second" })).status).toBe(200);
+
+    const [after] = await db
+      .select({
+        forward: sql<boolean>`${responses.updated_at} > ${before!.v}::timestamptz`,
+        stale: sql<boolean>`${responses.safeguarding_screened_at} < ${responses.updated_at}`,
+      })
+      .from(responses)
+      .where(and(eq(responses.attempt_id, s.attempt.id), eq(responses.item_id, s.essay.id)));
+    expect(after).toEqual({ forward: true, stale: true });
+  });
+
   // The (attempt, item) unique constraint makes the upsert the natural
   // idempotency key, which is what the offline retry path needs.
   test("answering the same item again replaces, never duplicates", async () => {

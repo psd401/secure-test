@@ -12,6 +12,7 @@ import {
   type SafeguardingAlertKind,
 } from "@/db/schema";
 import { sendSafeguardingEmail } from "@/lib/email/safeguardingNotifications";
+import { dbErrorCode } from "@/lib/db/errorCode";
 import { log, truncate } from "@/lib/log";
 import { getGuardrailProvider } from "@/lib/safeguarding/provider";
 import type { GuardrailProvider } from "@/lib/safeguarding/types";
@@ -85,23 +86,6 @@ function resolveDeps(deps: ScreeningDeps): {
 
 function errorMessage(err: unknown): string {
   return truncate(err instanceof Error ? err.message : String(err));
-}
-
-// A failed alert write must not log its message: the insert's params carry
-// `evidence` (the student's own sentence) and the student id, and Drizzle's
-// `DrizzleQueryError` message lists the params (a Postgres error's `detail`
-// can quote the failing row too). So that path logs only the driver's code —
-// the SQLSTATE, or postgres.js's connection code — found on the error or, as
-// Drizzle wraps it, on `.cause` (the lib/db/isUniqueViolation.ts walk). A
-// `code` that is not a plain token is not logged either.
-function errorCode(err: unknown): string {
-  for (let cur: unknown = err, depth = 0; cur && depth < 5; depth++) {
-    if (typeof cur !== "object") break;
-    const code = (cur as { code?: unknown }).code;
-    if (typeof code === "string" && /^[A-Za-z0-9_]{1,64}$/.test(code)) return code;
-    cur = (cur as { cause?: unknown }).cause;
-  }
-  return "unknown";
 }
 
 /** Screen every eligible answer on one attempt. Practice attempts are skipped. */
@@ -379,7 +363,9 @@ async function screenOne(
     log.error("safeguarding_check_failed", {
       response_id: response.id,
       attempt_id: attempt.id,
-      code: errorCode(err),
+      // A failed alert write logs only the code: the insert's params carry
+      // `evidence` (the student's own sentence) and the student id.
+      code: dbErrorCode(err),
     });
     return { ok: false, alerts: written };
   }
