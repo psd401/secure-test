@@ -171,17 +171,24 @@ describe("competency assignment routes", () => {
       .returning();
     // One statement, as an import does: every set shares created_at, so only
     // the id would order them.
-    const sets = await db
+    const [one, two] = await db
       .insert(item_sets)
       .values([
-        { assessment_id: a!.id, stimulus_text: "**Option 1: First topic**\n\nmore", sources: [{ label: "Source 1: A doc", text: "x" }] },
-        { assessment_id: a!.id, stimulus_text: "**Option 2: Second topic**", sources: [{ label: "Source 1: B doc", text: "x" }] },
+        {
+          assessment_id: a!.id,
+          stimulus_text: "**Option 1: Some topic**\n\nmore",
+          sources: [{ label: "Source 1: A doc", text: "x" }],
+        },
+        {
+          assessment_id: a!.id,
+          stimulus_text: "**Option 2: Some topic**",
+          sources: [{ label: "Source 1: B doc", text: "x" }],
+        },
       ])
       .returning();
-    const [first, second] = sets;
-    // Whichever set sorts first by id, give the OTHER one the first questions
-    // so the id order and the question order disagree.
-    const [early, late] = first!.id < second!.id ? [second!, first!] : [first!, second!];
+    // Whichever set sorts first by id gets the LATER questions, so the id
+    // order and the question order disagree.
+    const [early, late] = one!.id < two!.id ? [two!, one!] : [one!, two!];
     await db.insert(items).values([
       { assessment_id: a!.id, item_set_id: early.id, position: 0, type: "essay", stem: "e" },
       { assessment_id: a!.id, item_set_id: late.id, position: 1, type: "essay", stem: "l" },
@@ -189,10 +196,9 @@ describe("competency assignment routes", () => {
     const list = (await (await call("GET", a!.id, "assignments")).json()) as {
       options: { item_set_id: string; label: string }[];
     };
-    const title = (s: typeof early) => (s.stimulus_text.includes("First") ? "First topic" : "Second topic");
     expect(list.options).toEqual([
-      { item_set_id: early.id, label: `Option 1: ${title(early)}` },
-      { item_set_id: late.id, label: `Option 2: ${title(late)}` },
+      { item_set_id: early.id, label: "Option 1: Some topic" },
+      { item_set_id: late.id, label: "Option 2: Some topic" },
     ]);
   });
 

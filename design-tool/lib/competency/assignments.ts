@@ -108,7 +108,9 @@ const OPTION_TITLE_MAX = 120;
 /**
  * An option's title: the first line of its introduction with emphasis marks
  * and a leading "Option N:" removed (the number is added back from the
- * option's place). Empty when the introduction is empty.
+ * option's place). Empty when the introduction is empty. An introduction
+ * that opens with prose rather than a title line gives that sentence, cut at
+ * 120 characters with an ellipsis.
  */
 export function optionTitle(stimulus: string): string {
   const line = stimulus.split("\n").map((l) => l.trim()).find((l) => l.length > 0) ?? "";
@@ -132,6 +134,10 @@ export interface OptionSetRow {
  * Options in the order the student and the editor see them — by where each
  * set's questions sit in the test — labelled "Option N" plus the option's
  * title (the first line of its introduction), else its first source's label.
+ * The title wins on purpose: with several sources per option the first
+ * source is a document, not the option (the first imported CBAs showed
+ * "Source 1: <document>" as the option's name), and the introduction is
+ * where an option's name is written.
  * Rows arrive in creation order, which breaks ties and places sets that have
  * no questions last. (Ordering by creation alone numbered an imported test's
  * options at random: an import creates them all in one statement.)
