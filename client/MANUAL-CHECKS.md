@@ -2910,3 +2910,31 @@ Core logic (`NoticeHomeButton`) is covered by `NoticeHomeButtonTests`.
 | **Keyboard.** On the same notice, press Return without touching the mouse | Same as the press: the button has focus on arrival | Not confirmed 2026-11-30 — asked for in the run, not reported |
 | **Could not be opened.** Stop the dev server after the join, before the test loads (or otherwise make the bundle fetch fail), then press the button | "This test could not be opened." shows the button; the press lands on Your tests | |
 | **Not during a session.** Watch "Loading your test…" and "Still starting the secure session…" | No button on either | |
+
+## CBA page flow — page break and answer sources (2026-12-01)
+
+Branch `feat/cba-page-break-answer-sources`. A question in an inline or
+side_by_side set can start a new page (paged layout), the set's stimulus and
+sources showing on every page; a set can show the student's own answers to
+other essay / short-text questions of the test as extra, read-only source
+tabs. Served-renderer change only — no new client field, no version floor.
+The harness (`RendererPageFlowTests`) covers the page split, labels, the
+single travelling pane, the Beside / Above choice across pages, the answer
+tabs' order and keyboard model, live text from another page, plain / rich
+essays, escaping and "Nothing written yet."; it cannot prove layout, focus as
+WebKit draws it, or VoiceOver. Needs the dev server (or staging) at this
+branch's server commit and a paged test with a side_by_side set over three
+questions, the third ticked "Start a new page here", and the set's stimulus
+card listing question 1 (short answer) and the set's first essay as answer
+sources.
+
+| Check | Expected | Result |
+|---|---|---|
+| **Two pages, one stimulus.** Wide window (≥ 1100 px); open the set's first page, then Next | The strip shows "2–3" then "4"; both pages show the sources on the left and only their own questions on the right; the stimulus does not flash or scroll oddly on the turn | |
+| **Inline set.** Same test with the set switched to "Shown above its questions" | The stimulus sits above the question on both pages of the set; nothing is duplicated | |
+| **Narrow window.** Below 1100 px | Unchanged from before: a passage page, then a page per question with "Show the sources" | |
+| **Answer tab, live.** Type in question 1 (no Tab-out), go to the set's second page, open the answer tab | The tab shows what was just typed, as plain text; a rich essay's paragraphs and list items show one per line | |
+| **Empty.** Open the answer tab of a question not yet answered | "Nothing written yet." in the muted italic style | |
+| **VoiceOver on the tabs.** VO on (quit or hide Claude first — see the VoiceOver testing method); move through the strip with the arrow keys, then into the answer panel | Each answer tab is announced as a tab "n of m" after the content sources; the panel reads the answer text; Tab still makes the strip one stop | |
+| **Autosave unaffected.** Write in the set's essay for over 30 s without leaving the field, watch the host log | Autosave posts on its usual 5 s / 30 s rhythm; switching answer tabs posts nothing | |
+| **Hand-in.** Finish the test | Every answer (including those shown in answer tabs) is saved once; the review page lists the set's pages under their own labels | |

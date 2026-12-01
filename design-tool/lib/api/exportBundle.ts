@@ -96,6 +96,8 @@ export async function buildExportBundle(
       ...(row.points != null ? { points: row.points } : {}),
       // Graphing calculator (D-7): any type; only when set.
       ...(row.config?.no_calculator ? { no_calculator: true as const } : {}),
+      // CBA page flow: any type; only when set.
+      ...(row.config?.page_break_before ? { page_break_before: true as const } : {}),
       // Stimulus graph (D-8): any type; only when present.
       ...(row.config?.graph ? { graph: row.config.graph } : {}),
     };

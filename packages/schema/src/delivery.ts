@@ -67,6 +67,10 @@ const baseDeliveryItem = {
   no_calculator: z.literal(true).optional(),
   // Stimulus graph (D-8): content, so it rides to the student too.
   graph: StimulusGraphSchema.optional(),
+  // CBA page flow: start a new page here inside an inline / side_by_side
+  // set (paged layout only). Emitted only when true; an older renderer
+  // ignores it and keeps the set on one page.
+  page_break_before: z.literal(true).optional(),
 };
 
 export const DeliverySingleSelectMCItemSchema = z.object({

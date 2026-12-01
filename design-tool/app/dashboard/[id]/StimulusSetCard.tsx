@@ -37,7 +37,12 @@ export interface StimulusSetCardProps {
   setSource: (setId: string, source: SourceSummary | null) => Promise<void>;
   setError: Dispatch<SetStateAction<string | null>>;
   describe: (e: unknown) => string;
+  /** CBA page flow: this test's essay / short-text questions, by number. */
+  answerSourceChoices?: { item_id: string; title: string }[];
 }
+
+/** CBA page flow: at most this many answer tabs (the wire schema's bound). */
+const MAX_ANSWER_SOURCES = 4;
 
 export function StimulusSetCard(props: StimulusSetCardProps) {
   // 2026-10-28: a page group shows as a slim "Same page" bar until the
@@ -63,7 +68,11 @@ export function StimulusSetCard(props: StimulusSetCardProps) {
     setSource,
     setError,
     describe,
+    answerSourceChoices = [],
   } = props;
+  const answerSources = set.answer_sources ?? [];
+  const setAnswerSources = (next: NonNullable<ItemSetView["answer_sources"]>) =>
+    updateSet(set.id, (sv) => ({ ...sv, answer_sources: next }));
   if (!writing && !setDirty && isPageGroup(set, bounds.last - bounds.first + 1)) {
     return (
       <li
@@ -302,6 +311,91 @@ export function StimulusSetCard(props: StimulusSetCardProps) {
               </li>
             ))}
           </ol>
+        )}
+      </div>
+      {/* CBA page flow: the student's own answers to other questions of
+          this test, shown read-only as extra tabs of the source pane. Saved
+          with the stimulus. */}
+      <div className="mt-4 border-t border-border pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Show the student&apos;s own answers as sources
+          </span>
+          {!isLocked && answerSourceChoices.length > 0 && answerSources.length < MAX_ANSWER_SOURCES ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() =>
+                setAnswerSources([
+                  ...answerSources,
+                  { item_id: answerSourceChoices[0]!.item_id, label: "Your notes" },
+                ])
+              }
+            >
+              <ListPlus aria-hidden />
+              Add an answer tab
+            </Button>
+          ) : null}
+        </div>
+        {answerSources.length === 0 ? (
+          <p className="mt-1 text-xs text-muted-foreground">
+            {answerSourceChoices.length === 0
+              ? "Add an essay or short-answer question to this test to show its answer here."
+              : "A tab beside the sources that shows what the student wrote for another question of this test (read-only)."}
+          </p>
+        ) : (
+          <ul className="mt-2 space-y-2">
+            {answerSources.map((a, ai) => (
+              <li key={ai} className="flex flex-wrap items-center gap-2">
+                <NativeSelect
+                  size="sm"
+                  aria-label="Question whose answer this tab shows"
+                  value={a.item_id}
+                  disabled={isLocked}
+                  onChange={(e) =>
+                    setAnswerSources(
+                      answerSources.map((x, xi) => (xi === ai ? { ...x, item_id: e.target.value } : x)),
+                    )
+                  }
+                >
+                  {answerSourceChoices.some((c) => c.item_id === a.item_id) ? null : (
+                    <NativeSelectOption value={a.item_id}>(question no longer available)</NativeSelectOption>
+                  )}
+                  {answerSourceChoices.map((c) => (
+                    <NativeSelectOption key={c.item_id} value={c.item_id}>
+                      {c.title}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+                <input
+                  type="text"
+                  aria-label="Tab label"
+                  value={a.label}
+                  disabled={isLocked}
+                  maxLength={80}
+                  onChange={(e) =>
+                    setAnswerSources(
+                      answerSources.map((x, xi) => (xi === ai ? { ...x, label: e.target.value } : x)),
+                    )
+                  }
+                  className="w-48 rounded-md border border-border bg-transparent px-2 py-1 text-sm"
+                />
+                {a.label.trim().length === 0 ? <Badge variant="warning">Needs a label</Badge> : null}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  className="text-destructive hover:text-destructive"
+                  onClick={() => setAnswerSources(answerSources.filter((_, xi) => xi !== ai))}
+                  disabled={isLocked}
+                  aria-label={`Remove the ${a.label || "answer"} tab`}
+                >
+                  <X aria-hidden />
+                </Button>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
       {set.source ? (

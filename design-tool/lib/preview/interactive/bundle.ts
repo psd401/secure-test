@@ -28,9 +28,11 @@ import type { ItemRow } from "@/db/schema";
 import { deliveredItem, type DeliverableRow } from "@/lib/api/deliveryItem";
 import { assetIdsFromItemConfig, extractAssetRefsFromMany } from "@/lib/items/extractAssetRefs";
 import { blanksForSave } from "@/lib/items/fillBlankEditor";
+import { SOURCE_ITEM_TYPES as ANSWER_SOURCE_TYPES } from "@/lib/items/sourceItemTypes";
 import type { AssessmentView, ItemSetView, ItemView } from "@/app/dashboard/[id]/editorModel";
 
 export type SealSide = "left" | "right" | "order";
+
 
 export interface PreviewSealer {
   seal(itemId: string, realId: string, side: SealSide): string;
@@ -110,6 +112,7 @@ export function viewToRow(
     rich_text: item.rich_text ? true : null,
     show_word_count: item.show_word_count ? true : null,
     no_calculator: item.no_calculator ? true : null,
+    page_break_before: item.page_break_before ? true : null,
     graph: item.graph,
     graph_board: item.board,
     graph_key: item.graph_key,
@@ -205,12 +208,19 @@ export function buildPreviewBundle(input: PreviewBundleInput): {
     const members = input.items.filter((i) => i.item_set_id === set.id);
     const itemIds = members.map((i) => i.id).filter((id) => shown.has(id));
     if (itemIds.length === 0) continue;
+    // CBA page flow: the same rule as the student's bundle — an answer
+    // source survives only while its question is shown and is still an
+    // essay or short-text question.
+    const answerSources = (set.answer_sources ?? []).filter(
+      (a) => shown.has(a.item_id) && ANSWER_SOURCE_TYPES.has(input.items.find((i) => i.id === a.item_id)?.type ?? ""),
+    );
     const parsed = DeliveryItemSetSchema.safeParse({
       id: set.id,
       stimulus: set.stimulus_text,
       sources: set.sources,
       layout: set.layout,
       item_ids: itemIds,
+      ...(answerSources.length > 0 ? { answer_sources: answerSources } : {}),
     });
     if (parsed.success) sets.push(parsed.data);
     else skipped.push({ itemId: members[0]!.id, what: "stimulus" });

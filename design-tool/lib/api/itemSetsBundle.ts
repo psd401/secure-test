@@ -2,6 +2,7 @@ import { eq, inArray } from "drizzle-orm";
 import type { TeacherItemSet } from "@secure-test/schema";
 import type { getDb } from "@/db/client";
 import { item_sets, items, type ItemRow, type ItemSetLayout } from "@/db/schema";
+import { SOURCE_ITEM_TYPES } from "@/lib/api/itemSets";
 
 type Db = ReturnType<typeof getDb>;
 
@@ -45,12 +46,20 @@ export async function exportItemSets(
       .where(inArray(items.id, sourceIds));
     for (const r of src) sourceAssessment.set(r.id, r.assessment_id);
   }
+  // CBA page flow: an answer source is kept only while its question is in
+  // `itemRows` (so a competency delivery, which bundles one option's
+  // questions, never names a question it did not ship) and is still an
+  // essay or short-text question (a deleted or retyped one drops out).
+  const answerable = new Set(
+    itemRows.filter((r) => SOURCE_ITEM_TYPES.has(r.type)).map((r) => r.id),
+  );
   return rows
     .map((set) => ({ set, members: membersOf.get(set.id) ?? [] }))
     .filter(({ members }) => members.length > 0)
     .sort((a, b) => a.members[0]!.position - b.members[0]!.position)
     .map(({ set, members }) => {
       const srcAssessment = set.source_item_id ? sourceAssessment.get(set.source_item_id) : undefined;
+      const answerSources = (set.answer_sources ?? []).filter((a) => answerable.has(a.item_id));
       return {
         id: set.id,
         stimulus: set.stimulus_text,
@@ -60,6 +69,10 @@ export async function exportItemSets(
         sources: set.sources ?? [],
         layout: set.layout as ItemSetLayout,
         item_ids: members.map((m) => m.id),
+        // Emitted only when non-empty, so a set without any is unchanged.
+        ...(answerSources.length > 0
+          ? { answer_sources: answerSources.map((a) => ({ item_id: a.item_id, label: a.label })) }
+          : {}),
         ...(opts.withSource && set.source_item_id && srcAssessment
           ? { source: { assessment_id: srcAssessment, item_id: set.source_item_id } }
           : {}),

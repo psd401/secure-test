@@ -6,6 +6,7 @@ import { requireStaff } from "@/lib/api/requireSession";
 import { requireDraftStatus } from "@/lib/api/requireDraft";
 import {
   UpdateItemSetBody,
+  checkAnswerSources,
   checkSourceItem,
   loadItemSetForSession,
 } from "@/lib/api/itemSets";
@@ -48,6 +49,16 @@ export async function PATCH(req: Request, ctx: RouteContext) {
     const check = await checkSourceItem(db, body.source_item_id, auth.session, id);
     if (!check.ok) return NextResponse.json({ ok: false, error: check.error }, { status: check.status });
   }
+  // CBA page flow: answer sources are essay / short-text questions of THIS
+  // assessment.
+  // An entry already stored whose question was since deleted or retyped is
+  // dropped rather than refused, so a stimulus-only save never fails on it.
+  let answerSources = body.answer_sources;
+  if (answerSources !== undefined) {
+    const check = await checkAnswerSources(db, id, answerSources, owned.set.answer_sources ?? []);
+    if (!check.ok) return NextResponse.json({ ok: false, error: check.error }, { status: 400 });
+    answerSources = check.kept;
+  }
   const updated = await db.transaction(async (tx) => {
     const [row] = await tx
       .update(item_sets)
@@ -58,6 +69,7 @@ export async function PATCH(req: Request, ctx: RouteContext) {
         ...(body.sources !== undefined ? { sources: body.sources } : {}),
         ...(body.layout !== undefined ? { layout: body.layout } : {}),
         ...(body.source_item_id !== undefined ? { source_item_id: body.source_item_id } : {}),
+        ...(answerSources !== undefined ? { answer_sources: answerSources } : {}),
         updated_at: new Date(),
       })
       .where(eq(item_sets.id, setId))

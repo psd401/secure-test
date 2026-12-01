@@ -99,6 +99,7 @@ import {
   type ItemView,
   type AssessmentView,
   type StimulusSourceView,
+  type AnswerSourceView,
   type ItemSetView,
   type EditorAccess,
   isOwnerAccess,
@@ -408,7 +409,13 @@ export function AssessmentEditor({ assessment, access, initialItems, initialItem
       const res = await call(`${apiBase}/items`);
       const body = (await res.json()) as {
         items: ItemRow[];
-        item_sets: { id: string; stimulus_text: string; sources?: StimulusSourceView[]; layout: string }[];
+        item_sets: {
+          id: string;
+          stimulus_text: string;
+          sources?: StimulusSourceView[];
+          answer_sources?: AnswerSourceView[];
+          layout: string;
+        }[];
       };
       const fresh = body.items.map(rowToView);
       setItems((prev) => {
@@ -427,6 +434,7 @@ export function AssessmentEditor({ assessment, access, initialItems, initialItem
         id: s.id,
         stimulus_text: s.stimulus_text,
         sources: s.sources ?? [],
+        answer_sources: s.answer_sources ?? [],
         layout: s.layout as ItemSetView["layout"],
       }));
       setItemSets((prev) => {
@@ -1138,6 +1146,16 @@ export function AssessmentEditor({ assessment, access, initialItems, initialItem
       .map((s) => s.id),
   );
 
+  // CBA page flow: the questions whose answers a stimulus may show as source
+  // tabs — this test's essay and short-text questions, by number.
+  const answerSourceChoices = items
+    .map((it, i) => ({ item: it, n: i + 1 }))
+    .filter(({ item }) => item.type === "essay" || item.type === "short_text")
+    .map(({ item, n }) => ({
+      item_id: item.id,
+      title: `Question ${n}${item.stem.trim() ? `: ${item.stem.trim().slice(0, 60)}` : ""}`,
+    }));
+
   /** First and last list index of a set's block, or null if it has no questions here. */
   function setBounds(setId: string): { first: number; last: number } | null {
     const idxs = items.map((it, i) => (it.item_set_id === setId ? i : -1)).filter((i) => i >= 0);
@@ -1267,6 +1285,8 @@ export function AssessmentEditor({ assessment, access, initialItems, initialItem
           // Multi-source stimulus slice 2: sources go whole, in order.
           sources: set.sources,
           layout: set.layout,
+          // CBA page flow: the answer sources go whole, like the sources.
+          answer_sources: set.answer_sources ?? [],
         }),
       );
       const body = (await res.json()) as { item_set: ItemSetView };
@@ -1274,6 +1294,7 @@ export function AssessmentEditor({ assessment, access, initialItems, initialItem
         ...set,
         stimulus_text: body.item_set.stimulus_text,
         sources: body.item_set.sources ?? [],
+        answer_sources: body.item_set.answer_sources ?? [],
         layout: body.item_set.layout,
       };
       setItemSets((prev) => prev.map((s) => (s.id === setId ? saved : s)));
@@ -1726,6 +1747,7 @@ export function AssessmentEditor({ assessment, access, initialItems, initialItem
                   setSource={setSource}
                   setError={setError}
                   describe={describe}
+                  answerSourceChoices={answerSourceChoices}
                 />
               ) : null}
               <li
@@ -2042,6 +2064,29 @@ export function AssessmentEditor({ assessment, access, initialItems, initialItem
                   onChange={(graph) => updateItem(item.id, (i) => ({ ...i, graph }))}
                   disabled={isLocked}
                 />
+                {/* CBA page flow: a set's later question may start a new page;
+                    the stimulus shows on every page of the set. Meaningless
+                    on a set's first question or a question in no set. */}
+                {set && bounds && idx > bounds.first ? (
+                  <label className="mt-2 flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={item.page_break_before === true}
+                      onChange={(e) =>
+                        updateItem(item.id, (i) => ({ ...i, page_break_before: e.target.checked ? true : null }))
+                      }
+                      disabled={isLocked}
+                    />
+                    <span>
+                      Start a new page here
+                      <span className="block text-xs text-muted-foreground">
+                        {studentLayout === "scroll"
+                          ? "Takes effect only when students see one question at a time."
+                          : "The stimulus and its sources show again on the new page."}
+                      </span>
+                    </span>
+                  </label>
+                ) : null}
                 {/* Graphing calculator (D-7): only when the test has one. */}
                 {calculatorMode !== "none" ? (
                   <label className="mt-2 flex items-center gap-2 text-sm">

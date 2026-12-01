@@ -286,6 +286,15 @@ export async function importBundleForOwner(
             })),
             layout: set.layout,
             source_item_id: sourceItemId,
+            // CBA page flow: bundle item ids → the copy's new ids; an entry
+            // whose question did not survive the import, or is not an essay
+            // or short-text question, is dropped.
+            answer_sources: (set.answer_sources ?? []).flatMap((a) => {
+              const idx = indexOf.get(a.item_id);
+              const newId = idx === undefined ? undefined : insertedIds.get(idx);
+              if (newId === undefined || !SOURCE_ITEM_TYPES.has(importable[idx!]!.type)) return [];
+              return [{ item_id: newId, label: a.label }];
+            }),
           })
           .returning({ id: item_sets.id });
         await tx
@@ -689,21 +698,24 @@ export function isImportBundleError(
 
 /**
  * Graphing calculator (D-7): the per-question "no calculator" mark rides
- * every item type, so it is added to each built row's config here rather
- * than in every type's branch above.
+ * every item type (as do the stimulus graph and the CBA page break), so it
+ * is added to each built row's config here rather than in every type's
+ * branch above.
  */
 function withNoCalculator<R extends { config: ItemConfig }>(
-  src: readonly { no_calculator?: true; graph?: StimulusGraph }[],
+  src: readonly { no_calculator?: true; page_break_before?: true; graph?: StimulusGraph }[],
   rows: R[],
 ): R[] {
   return rows.map((r, i) => {
     const s = src[i];
-    if (!s?.no_calculator && !s?.graph) return r;
+    if (!s?.no_calculator && !s?.page_break_before && !s?.graph) return r;
     return {
       ...r,
       config: {
         ...r.config,
         ...(s.no_calculator ? { no_calculator: true } : {}),
+        // CBA page flow: any type, carried the same way.
+        ...(s.page_break_before ? { page_break_before: true } : {}),
         // Stimulus graph (D-8): any type, carried the same way.
         ...(s.graph ? { graph: s.graph } : {}),
       },

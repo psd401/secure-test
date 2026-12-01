@@ -1,5 +1,5 @@
 // Page groups (2026-10-28, James; Route B of the page-break request): an
-// item set with no stimulus text, no sources and no source link, over two or
+// item set with no stimulus text, no sources (content or answer) and no source link, over two or
 // more questions, is not an unfinished stimulus but questions the teacher
 // keeps on one student page. No column marks it — decided 2026-10-28 to infer
 // it, accepting that a stimulus stretched over two questions before its text
@@ -18,6 +18,8 @@ export interface PageGroupShape {
   source_item_id?: string | null;
   /** The preview's resolved E12 source. */
   source?: unknown;
+  /** CBA page flow: the student's own answers shown as source tabs. */
+  answer_sources?: readonly unknown[] | null;
 }
 
 export function isPageGroup(set: PageGroupShape, memberCount: number): boolean {
@@ -26,6 +28,7 @@ export function isPageGroup(set: PageGroupShape, memberCount: number): boolean {
     memberCount >= 2 &&
     text === "" &&
     (set.sources ?? []).length === 0 &&
+    (set.answer_sources ?? []).length === 0 &&
     !set.source_item_id &&
     !set.source
   );

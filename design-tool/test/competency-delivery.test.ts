@@ -206,4 +206,54 @@ describe("competency delivery: only the assigned option", () => {
     const text = await res.text();
     for (const m of [...OPT1, ...OPT2, "SHARED-REFLECTION"]) expect(text).toContain(m);
   });
+
+  // CBA page flow: the page break rides the delivered item, and an answer
+  // source survives only while its question is in the delivered bundle — the
+  // option filter must not let a set name a question of another option.
+  test("page breaks ride the bundle; answer sources outside the assigned option are dropped", async () => {
+    const { a, one, two, shared } = await seedCba();
+    const db = getDb();
+    await db.update(items).set({ config: { page_break_before: true } }).where(eq(items.id, two.qs[1]!.id));
+    await db
+      .update(item_sets)
+      .set({
+        answer_sources: [
+          { item_id: two.qs[0]!.id, label: "Your plan" },
+          { item_id: one.qs[0]!.id, label: "Other option's plan" },
+          { item_id: shared.id, label: "Your reflection" },
+        ],
+      })
+      .where(eq(item_sets.id, two.set.id));
+    await assign(a.id, two.set.id);
+    const res = await getDelivery(a.id);
+    expect(res.status).toBe(200);
+    const text = await res.text();
+    expect(text).not.toContain(one.qs[0]!.id);
+    expect(text).not.toContain("Other option's plan");
+    const body = JSON.parse(text) as {
+      items: { id: string; page_break_before?: true }[];
+      item_sets: { id: string; answer_sources?: { item_id: string; label: string }[] }[];
+    };
+    expect(body.items.find((i) => i.id === two.qs[1]!.id)!.page_break_before).toBe(true);
+    expect("page_break_before" in body.items.find((i) => i.id === two.qs[0]!.id)!).toBe(false);
+    expect(body.item_sets[0]!.answer_sources).toEqual([
+      { item_id: two.qs[0]!.id, label: "Your plan" },
+      { item_id: shared.id, label: "Your reflection" },
+    ]);
+  });
+
+  test("a teacher's own assessment delivers every answer source of the test", async () => {
+    const { a, one, two } = await seedCba("teacher");
+    await getDb()
+      .update(item_sets)
+      .set({ answer_sources: [{ item_id: one.qs[0]!.id, label: "Earlier plan" }] })
+      .where(eq(item_sets.id, two.set.id));
+    const body = (await (await getDelivery(a.id)).json()) as {
+      item_sets: { id: string; answer_sources?: { item_id: string; label: string }[] }[];
+    };
+    expect(body.item_sets.find((s) => s.id === two.set.id)!.answer_sources).toEqual([
+      { item_id: one.qs[0]!.id, label: "Earlier plan" },
+    ]);
+    expect("answer_sources" in body.item_sets.find((s) => s.id === one.set.id)!).toBe(false);
+  });
 });

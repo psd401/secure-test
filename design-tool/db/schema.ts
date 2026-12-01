@@ -249,6 +249,10 @@ export type ItemConfig = {
   // Graphing calculator (D-7): any type — the test's calculator is hidden on
   // this question's page (paged layout). Stored only when true.
   no_calculator?: boolean;
+  // CBA page flow: any type — in paged mode this question starts a new page
+  // inside its inline / side_by_side set. Stored only when true; ignored on
+  // a set's first question and on a question in no set.
+  page_break_before?: boolean;
   // Stimulus graph (graphing calculator D-8): any type, a teacher-authored
   // graph shown with the question. Validated at the write boundary by
   // StimulusGraphSchema; stored only when present.
@@ -330,6 +334,9 @@ export type ItemSetLayout = (typeof ITEM_SET_LAYOUTS)[number];
 // identity outside its set and nothing ever references one. `stimulus_text`
 // stays and reads as the introduction above them.
 export type StimulusSourceRow = { label: string; text: string };
+// CBA page flow: a question of the same assessment (essay or short text)
+// whose answer the student sees as an extra tab of the set's source pane.
+export type AnswerSourceRow = { item_id: string; label: string };
 
 export const item_sets = pgTable(
   "item_sets",
@@ -343,6 +350,11 @@ export const item_sets = pgTable(
     // (label 1–80, text 20 000, at most 12) live at the write boundary in
     // lib/api/itemSets.ts, same posture as stimulus_text's own bound.
     sources: jsonb("sources").$type<StimulusSourceRow[]>().notNull().default(sql`'[]'::jsonb`),
+    // CBA page flow (migration 0078): ordered {item_id, label} entries, at
+    // most 4. Validated at the write boundary (lib/api/itemSets.ts: same
+    // assessment, essay or short text). No foreign key — a deleted or retyped
+    // question is dropped when the bundles are built (itemSetsBundle.ts).
+    answer_sources: jsonb("answer_sources").$type<AnswerSourceRow[]>().notNull().default(sql`'[]'::jsonb`),
     layout: text("layout").notNull().default("inline"),
     // E12 slice 1 (docs/e12-per-student-stimulus-design.md): an essay or
     // short-text question in ANOTHER assessment of the same owner whose

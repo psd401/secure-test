@@ -215,5 +215,8 @@ export function deliveredItem(
     ...mapped,
     ...(hasCalculator && row.config?.no_calculator === true ? { no_calculator: true as const } : {}),
     ...(row.config?.graph ? { graph: row.config.graph } : {}),
+    // CBA page flow: layout only, every type; the renderer acts on it inside
+    // an inline / side_by_side set in paged mode.
+    ...(row.config?.page_break_before === true ? { page_break_before: true as const } : {}),
   };
 }

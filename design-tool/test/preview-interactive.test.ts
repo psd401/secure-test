@@ -514,3 +514,43 @@ describe("read-aloud: segments → one utterance → word ranges", () => {
     expect(wordAt(u, 0, 2)).toEqual({ segment: 1, offset: 0, length: 2 });
   });
 });
+
+// CBA page flow: the preview carries the page break and the answer sources
+// exactly as the student's bundle does — a source whose question is not
+// shown, or is not an essay / short-text question, is left out.
+describe("CBA page flow in the preview bundle", () => {
+  test("page_break_before rides the item; answer_sources keep only shown essay / short-text questions", () => {
+    const items = [
+      view("plan", "essay", { item_set_id: "s1" }),
+      view("final", "essay", { item_set_id: "s1", page_break_before: true }),
+      view("mc", "multiple_choice_single", {
+        choices: [{ id: "c1", text: "x" }, { id: "c2", text: "y" }],
+      }),
+    ];
+    const sets: ItemSetView[] = [
+      {
+        id: "s1",
+        stimulus_text: "Task",
+        sources: [],
+        layout: "side_by_side",
+        answer_sources: [
+          { item_id: "plan", label: "Your plan" },
+          { item_id: "mc", label: "Not an answer source" },
+          { item_id: "gone", label: "Deleted question" },
+        ],
+      },
+    ];
+    const { bundle } = build(items, { sets });
+    expect(bundle.items.find((i) => i.id === "final")!.page_break_before).toBe(true);
+    expect("page_break_before" in bundle.items.find((i) => i.id === "plan")!).toBe(false);
+    expect(bundle.item_sets![0]!.answer_sources).toEqual([{ item_id: "plan", label: "Your plan" }]);
+  });
+
+  test("a set with no answer sources carries no field", () => {
+    const items = [view("a", "essay", { item_set_id: "s1" })];
+    const { bundle } = build(items, {
+      sets: [{ id: "s1", stimulus_text: "Task", sources: [], layout: "inline", answer_sources: [] }],
+    });
+    expect("answer_sources" in bundle.item_sets![0]!).toBe(false);
+  });
+});
