@@ -10,10 +10,14 @@ import { runAutoScoringPass } from "@/lib/scoring/runAutoScoring";
 import { scheduleAttemptScreening } from "@/lib/safeguarding/screening/screen";
 import {
   feedbackForAttempt,
-  feedbackWasShown,
+  feedbackShownDetail,
   recordFeedbackShown,
 } from "@/lib/feedback/attemptFeedback";
-import type { Feedback, FeedbackSettings } from "@/lib/feedback/buildFeedback";
+import {
+  retryFeedbackSettings,
+  type Feedback,
+  type FeedbackSettings,
+} from "@/lib/feedback/buildFeedback";
 import { UUID_RE } from "@/lib/uuid";
 
 interface RouteContext {
@@ -47,13 +51,19 @@ export async function POST(_req: Request, ctx: RouteContext) {
     // event exists, so the first response was built) gets it again — the
     // first answer may have been lost on the wire. No second event. A
     // teacher's hand-in never wrote one, so D-6 holds on this path too.
+    // D-5: never more than that event recorded — a Release or a raised
+    // level after the hand-in must not reach this student (D-4).
     let feedback: Feedback | null = null;
-    if (access.attempt.pass_back_count === 0 && (await feedbackWasShown(db, access.attempt.id))) {
+    const shown =
+      access.attempt.pass_back_count === 0
+        ? await feedbackShownDetail(db, access.attempt.id)
+        : null;
+    if (shown) {
       try {
         feedback = await feedbackForAttempt(
           db,
           access.attempt,
-          await feedbackSettings(db, access.attempt.assessment_id),
+          retryFeedbackSettings(shown, await feedbackSettings(db, access.attempt.assessment_id)),
         );
       } catch (err) {
         console.error("submit: feedback rebuild failed", err);
