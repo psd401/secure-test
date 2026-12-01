@@ -7,9 +7,12 @@ import { afterAll, afterEach, beforeAll, describe, expect, mock, test } from "bu
 import { eq, sql } from "drizzle-orm";
 import { closeDb, getDb } from "../db/client";
 import {
+  access_grants,
   assessment_shares,
   assessment_student_overrides,
   assessments,
+  roster_enrollments,
+  roster_section_teachers,
   student_accommodations,
   students,
   test_sessions,
@@ -30,7 +33,15 @@ import { buildExportBundle } from "../lib/api/exportBundle";
 import { duplicateAssessment } from "../lib/api/duplicateAssessment";
 import { acceptShare } from "../lib/api/shares";
 import type { SessionPayload } from "../lib/auth/session";
-import { OTHER_STUDENT, STUDENT, TEACHER_EMAIL, clearRoster, seedRoster } from "./helpers/roster";
+import {
+  BIOLOGY_STUDENT,
+  OTHER_STUDENT,
+  OTHER_TEACHER_EMAIL,
+  STUDENT,
+  TEACHER_EMAIL,
+  clearRoster,
+  seedRoster,
+} from "./helpers/roster";
 
 const TEACHER = "section-acc-teacher";
 let principal: { sub: string; role: string; email?: string } | null = null;
@@ -59,6 +70,7 @@ afterEach(async () => {
   const db = getDb();
   await db.execute(sql`truncate table assessments restart identity cascade`);
   await db.execute(sql`truncate table students restart identity cascade`);
+  await db.execute(sql`truncate table access_grants restart identity cascade`);
 });
 
 afterAll(async () => {
@@ -457,3 +469,135 @@ describe("preview lists a granted period's students who have no record", () => {
   });
 });
 
+
+// A period key names a class list the preview reads: only a period the owner
+// or a co-teacher teaches may be added, and the preview names only students
+// who are in one of those periods. teacher.two (5002: Cy) is not on this test
+// unless they accept a grant.
+const ZOOM_GRANT = { allowed: null, grants: [{ tool_id: "zoom", value: "2X" }] };
+
+async function sectionOptions(id: string) {
+  const { GET } = await import("../app/api/assessments/[id]/section-options/route");
+  const res = await GET(new Request("http://localhost/x"), { params: Promise.resolve({ id }) });
+  return ((await res.json()) as { sections: { ps_id: string }[] }).sections.map((s) => s.ps_id);
+}
+
+describe("periods nobody on the test teaches", () => {
+  test("PATCH refuses a new one; a stored one stays editable", async () => {
+    const a = await seed({});
+    principal = { sub: TEACHER, role: "staff", email: TEACHER_EMAIL };
+    const refused = await patch(a.id, { section_accommodations: { "5001": ZOOM_GRANT, "5002": ZOOM_GRANT } });
+    expect(refused.status).toBe(400);
+    expect(await refused.json()).toMatchObject({ error: "section_not_taught", section_ps_id: "5002" });
+    const [row] = await getDb().select().from(assessments).where(eq(assessments.id, a.id));
+    expect(row!.section_accommodations).toEqual({});
+
+    const stored = await seed({ "9999": ZOOM_GRANT });
+    const kept = await patch(stored.id, {
+      section_accommodations: { "9999": { allowed: null, grants: [{ tool_id: "zoom", value: "3X" }] }, "5001": ZOOM_GRANT },
+    });
+    expect(kept.status).toBe(200);
+  });
+
+  test("a roster co-teacher adds only the shared periods until they accept a grant", async () => {
+    // teacher.two becomes Co-Teacher on teacher.one's 5003, so they are a roster
+    // co-teacher of this test's owner. Their own 5002 (Cy) is not shared.
+    await getDb().insert(roster_section_teachers).values({
+      section_ps_id: "5003",
+      teacher_ps_id: "roster-co-shared",
+      teacher_email: OTHER_TEACHER_EMAIL,
+      role_name: "Co-Teacher",
+      start_date: "2000-01-01",
+      end_date: "2999-12-31",
+      last_seen_snapshot_id: "roster-co-test",
+    });
+    try {
+      const a = await seed({});
+      principal = { sub: TEACHER, role: "staff", email: TEACHER_EMAIL };
+      const offered = await sectionOptions(a.id);
+      expect(offered).toContain("5003");
+      expect(offered).not.toContain("5002");
+      expect((await patch(a.id, { section_accommodations: { "5002": ZOOM_GRANT } })).status).toBe(400);
+      expect((await buildAccommodationsPreview(getDb(), a, { section: "5002" })).others_count).toBe(0);
+
+      await getDb().insert(access_grants).values({
+        grantee_email: OTHER_TEACHER_EMAIL,
+        scope_kind: "assessment",
+        scope_id: a.id,
+        level: "edit",
+        granted_by_sub: TEACHER,
+        granted_by_email: TEACHER_EMAIL,
+        accepted_at: new Date(),
+      });
+      expect(await sectionOptions(a.id)).toContain("5002");
+      expect((await buildAccommodationsPreview(getDb(), a, { section: "5002" })).others_count).toBe(1);
+    } finally {
+      await getDb()
+        .delete(roster_section_teachers)
+        .where(eq(roster_section_teachers.teacher_ps_id, "roster-co-shared"));
+    }
+  });
+
+  test("a grantee who has not accepted adds no periods; once accepted, theirs count", async () => {
+    const a = await seed({});
+    await getDb().insert(access_grants).values({
+      grantee_email: OTHER_TEACHER_EMAIL,
+      scope_kind: "assessment",
+      scope_id: a.id,
+      level: "view",
+      granted_by_sub: TEACHER,
+      granted_by_email: TEACHER_EMAIL,
+    });
+    principal = { sub: TEACHER, role: "staff", email: TEACHER_EMAIL };
+    expect(await sectionOptions(a.id)).not.toContain("5002");
+    const refused = await patch(a.id, { section_accommodations: { "5002": ZOOM_GRANT } });
+    expect(refused.status).toBe(400);
+    expect((await buildAccommodationsPreview(getDb(), a, { section: "5002" })).others_count).toBe(0);
+
+    await getDb().update(access_grants).set({ accepted_at: new Date() }).where(eq(access_grants.scope_id, a.id));
+    expect(await sectionOptions(a.id)).toContain("5002");
+    expect((await patch(a.id, { section_accommodations: { "5002": ZOOM_GRANT } })).status).toBe(200);
+    // Once accepted, the grantee's period is read: Cy (5002) is counted, so the
+    // 0 above came from the pending gate, not from an empty period.
+    expect((await buildAccommodationsPreview(getDb(), a, { section: "5002" })).others_count).toBe(1);
+  });
+
+  test("the preview names nobody from a stored one, and ?section= counts nobody", async () => {
+    const a = await seed({ "5002": ZOOM_GRANT });
+    const all = await buildAccommodationsPreview(getDb(), a);
+    expect(all.students.some((s) => s.roster_ps_id === BIOLOGY_STUDENT.ps_id)).toBe(false);
+    const one = await buildAccommodationsPreview(getDb(), a, { section: "5002" });
+    expect(one.students).toEqual([]);
+    expect(one.others_count).toBe(0);
+
+    // A period the owner teaches is unchanged: both its students counted.
+    const plain = await seed({});
+    expect((await buildAccommodationsPreview(getDb(), plain, { section: "5001" })).others_count).toBe(2);
+  });
+
+  test("a taught student also enrolled in one is still listed with its grant (delivery applies it)", async () => {
+    const db = getDb();
+    // Ben (5001, taught) also enrolled in 5002 (not taught here).
+    await db.insert(roster_enrollments).values({
+      ps_id: "f2-test-enrolment",
+      student_ps_id: OTHER_STUDENT.ps_id,
+      section_ps_id: "5002",
+      dateenrolled: "2000-01-01",
+      dateleft: "2999-12-31",
+      last_seen_snapshot_id: "f2-test",
+    });
+    try {
+      const a = await seed({ "5002": ZOOM_GRANT });
+      const all = await buildAccommodationsPreview(db, a);
+      expect(all.students.map((s) => s.roster_ps_id)).toEqual([OTHER_STUDENT.ps_id]);
+      expect(all.students[0]!.tools).toEqual([
+        { tool_id: "zoom", value: "2X", exception: false, construct_altering: false, from_record_of: null, from_section: true },
+      ]);
+      const one = await buildAccommodationsPreview(db, a, { section: "5002" });
+      expect(one.students.map((s) => s.roster_ps_id)).toEqual([OTHER_STUDENT.ps_id]);
+      expect(one.others_count).toBe(0);
+    } finally {
+      await db.delete(roster_enrollments).where(eq(roster_enrollments.ps_id, "f2-test-enrolment"));
+    }
+  });
+});

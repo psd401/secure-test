@@ -110,6 +110,32 @@ access_grants
   The session carries both.
 - Time-boxed by `starts_at` / `ends_at`; a sub's grant expires on its own.
   Revoke sets `revoked_at`; the row stays as the audit record.
+- **Acceptance (2026-12-01, James; migration 0077 `accepted_at`).** An
+  `assessment` grant opens the test at its level as soon as it is made, but
+  it makes the grantee a **co-teacher** only once the grantee accepts it
+  (`POST /api/assessments/[id]/grants/accept`, the grantee's own email, never
+  an act-as session). Only a co-teacher's records, class periods and class
+  lists are shared with the owner, so the owner alone can no longer decide to
+  share the grantee's students. `coTeacherEmailsFor` and
+  `relatedTeacherEmails` count accepted grants only.
+  - A **roster** co-teacher (`coTeachersOf`) needs no grant, and their
+    records still apply at delivery. Because they never agreed to share and
+    share only some periods with the owner, staff are shown their record only
+    for a child the owner (preview) or the viewer ("Also on X's record") also
+    currently teaches. Likewise their periods: the picker, the PATCH check
+    and the preview's class lists (`sectionsTaughtForAssessment`) take only
+    the owner's and accepted grantees' sections, so a roster co-teacher's
+    other periods (e.g. a support teacher's homeroom) appear only after they
+    accept a grant on the test. Their periods already stored on a test keep
+    working at delivery.
+  - **No backfill, on purpose.** A backfill would also accept any grant made
+    without the grantee's agreement. So at deploy every existing co-teach
+    grant becomes pending. A grant-only co-teacher's records stop applying on
+    the owner's tests, delivery included, until they press Accept. A grantee
+    who is also the owner's roster co-teacher keeps delivery through the
+    roster path.
+  - **Deploy gate:** James tells current grant-based co-teachers to press
+    Accept, and that heads-up goes out before the deploy window.
 
 ### Enforcement: one helper replaces 36 inline checks (D-3)
 

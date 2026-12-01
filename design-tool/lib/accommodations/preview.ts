@@ -9,7 +9,11 @@ import {
 } from "@/db/schema";
 import type { getDb } from "@/db/client";
 import { explainAccommodations, isEnabledValue, type ToolSetting } from "@/lib/accommodations/effective";
-import { coTeacherEmailsFor, teachersCurrentlyTeaching } from "@/lib/accommodations/coTeacherRecords";
+import {
+  coTeacherSourcesFor,
+  sectionsTaughtForAssessment,
+  teachersCurrentlyTeaching,
+} from "@/lib/accommodations/coTeacherRecords";
 import { configuredSectionsOf, ruleForSections } from "@/lib/accommodations/sections";
 import { enrollmentIsCurrent, studentsInTeachersSections } from "@/lib/roster/queries";
 import { assessmentOwner } from "@/lib/scoring/results";
@@ -72,7 +76,17 @@ export async function buildAccommodationsPreview(
   const section = opts.section ?? null;
   // U-17: co-teachers (D-2) whose records count for the children they
   // currently teach (13.1).
-  const coEmails = await coTeacherEmailsFor(db, assessment);
+  const { granted, rosterOnly } = await coTeacherSourcesFor(db, assessment);
+  const coEmails = [...new Set([...granted, ...rosterOnly])].sort();
+  const rosterOnlySet = new Set(rosterOnly);
+  const { ownerEmail } = await assessmentOwner(db, assessment.id);
+  // A roster co-teacher never agreed to share their records, and shares only
+  // some periods with the owner: their record is shown only for a child the
+  // owner also currently teaches, never for one in their other periods.
+  const ownerClassList =
+    ownerEmail && (rosterOnly.length > 0 || !opts.section)
+      ? new Set((await studentsInTeachersSections(db, ownerEmail)).map((r) => r.student.ps_id))
+      : new Set<string>();
 
   const people = await db
     .select({
@@ -135,17 +149,47 @@ export async function buildAccommodationsPreview(
     }
   }
 
+  const grantSections = Object.entries(assessment.section_accommodations ?? {})
+    .filter(([psId, c]) => c.grants.length > 0 && (!section || psId === section))
+    .map(([psId]) => psId);
+  // The class lists below are read only for students currently enrolled in a
+  // period the owner or a co-teacher teaches: a period key is not proof that
+  // anyone here teaches it (it may be stored from before that check, or have
+  // left their roster), and the preview must not name a class nobody here
+  // teaches. A taught student in such a period is still listed — delivery
+  // still applies its grant to them.
+  let taughtStudents: string[] = [];
+  if (section || grantSections.length > 0) {
+    const taughtSections = (await sectionsTaughtForAssessment(db, assessment)).map((s) => s.ps_id);
+    if (taughtSections.length > 0) {
+      taughtStudents = (
+        await db
+          .selectDistinct({ ps_id: roster_enrollments.student_ps_id })
+          .from(roster_enrollments)
+          .where(and(enrollmentIsCurrent, inArray(roster_enrollments.section_ps_id, taughtSections)))
+      ).map((r) => r.ps_id);
+    }
+  }
+
   // U-18: with a period chosen, only its current students; without, each
   // child under their configured periods (D-8's no-sitting case).
   let sectionRoster: Set<string> | null = null;
   if (section) {
     sectionRoster = new Set(
-      (
-        await db
-          .select({ ps_id: roster_enrollments.student_ps_id })
-          .from(roster_enrollments)
-          .where(and(enrollmentIsCurrent, eq(roster_enrollments.section_ps_id, section)))
-      ).map((r) => r.ps_id),
+      taughtStudents.length === 0
+        ? []
+        : (
+            await db
+              .select({ ps_id: roster_enrollments.student_ps_id })
+              .from(roster_enrollments)
+              .where(
+                and(
+                  enrollmentIsCurrent,
+                  eq(roster_enrollments.section_ps_id, section),
+                  inArray(roster_enrollments.student_ps_id, taughtStudents),
+                ),
+              )
+          ).map((r) => r.ps_id),
     );
     for (const [key, child] of children) {
       if (!child.psId || !sectionRoster.has(child.psId)) children.delete(key);
@@ -153,11 +197,8 @@ export async function buildAccommodationsPreview(
   }
   // A class-period grant reaches every student in the period, including those
   // with no record anywhere (the join creates the owner's row) — so those
-  // periods' current students are listed too, named from the roster.
-  const grantSections = Object.entries(assessment.section_accommodations ?? {})
-    .filter(([psId, c]) => c.grants.length > 0 && (!section || psId === section))
-    .map(([psId]) => psId);
-  if (grantSections.length > 0) {
+  // periods' current (taught) students are listed too, named from the roster.
+  if (grantSections.length > 0 && taughtStudents.length > 0) {
     const enrolled = await db
       .selectDistinct({
         ps_id: roster_students.ps_id,
@@ -167,7 +208,13 @@ export async function buildAccommodationsPreview(
       })
       .from(roster_enrollments)
       .innerJoin(roster_students, eq(roster_students.ps_id, roster_enrollments.student_ps_id))
-      .where(and(enrollmentIsCurrent, inArray(roster_enrollments.section_ps_id, grantSections)));
+      .where(
+        and(
+          enrollmentIsCurrent,
+          inArray(roster_enrollments.section_ps_id, grantSections),
+          inArray(roster_enrollments.student_ps_id, taughtStudents),
+        ),
+      );
     for (const r of enrolled) {
       if (children.has(r.ps_id)) continue;
       children.set(r.ps_id, {
@@ -211,6 +258,7 @@ export async function buildAccommodationsPreview(
     const teachers = child.psId ? (teaching.get(child.psId) ?? new Set<string>()) : new Set<string>();
     const co = child.co
       .filter((p) => p.owner_email && teachers.has(p.owner_email))
+      .filter((p) => !rosterOnlySet.has(p.owner_email!) || (!!child.psId && ownerClassList.has(child.psId)))
       .sort((a, b) => (a.owner_email ?? "").localeCompare(b.owner_email ?? ""));
     if (!child.owner && co.length === 0 && !child.roster) continue;
 
@@ -269,13 +317,9 @@ export async function buildAccommodationsPreview(
       others_count: [...sectionRoster].filter((psId) => !getting.has(psId)).length,
     };
   }
-  const { ownerEmail } = await assessmentOwner(db, assessment.id);
   let othersCount: number | null = null;
   if (ownerEmail) {
-    const classList = new Set(
-      (await studentsInTeachersSections(db, ownerEmail)).map((r) => r.student.ps_id),
-    );
-    othersCount = [...classList].filter((psId) => !getting.has(psId)).length;
+    othersCount = [...ownerClassList].filter((psId) => !getting.has(psId)).length;
   }
 
   return { students: listed, others_count: othersCount };

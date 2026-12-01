@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, inArray, isNull, lte, ne, or, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNotNull, isNull, lte, ne, or, sql } from "drizzle-orm";
 import {
   access_grants,
   roster_enrollments,
@@ -7,10 +7,16 @@ import {
   roster_students,
   students,
   type AssessmentRow,
+  type RosterSectionRow,
 } from "@/db/schema";
 import type { getDb } from "@/db/client";
 import { coTeachersOf } from "@/lib/roster/coTeachers";
-import { enrollmentIsCurrent, normalizeEmail, teacherAssignmentIsCurrent } from "@/lib/roster/queries";
+import {
+  enrollmentIsCurrent,
+  normalizeEmail,
+  sectionsCurrentlyTaughtBy,
+  teacherAssignmentIsCurrent,
+} from "@/lib/roster/queries";
 import { assessmentOwner } from "@/lib/scoring/results";
 
 type Db = ReturnType<typeof getDb>;
@@ -21,7 +27,10 @@ type Db = ReturnType<typeof getDb>;
  * owner's.
  *
  * D-2: a co-teacher is a holder of a LIVE `assessment`-scoped grant on this
- * assessment, or one of the owner's roster co-teachers (`coTeachersOf`).
+ * assessment that they have ACCEPTED, or one of the owner's roster
+ * co-teachers (`coTeachersOf`). A pending grant still opens the assessment,
+ * but the owner alone can make one, so it must not put the grantee's periods
+ * and class lists in front of the owner until the grantee agrees.
  * 13.1: their record counts for a child only while they currently teach that
  * child on the roster — a co-teacher of the owner's 3rd period must not reach
  * into the 5th.
@@ -33,6 +42,23 @@ export async function coTeacherEmailsFor(
   db: Db,
   assessment: Pick<AssessmentRow, "id">,
 ): Promise<string[]> {
+  const { granted, rosterOnly } = await coTeacherSourcesFor(db, assessment);
+  return [...new Set([...granted, ...rosterOnly])].sort();
+}
+
+/**
+ * The co-teachers of `coTeacherEmailsFor`, split by how they became one:
+ * `granted` holds an accepted grant on this assessment (they agreed to share);
+ * `rosterOnly` is a roster co-teacher of the owner with no accepted grant. A
+ * roster co-teacher never agreed to share anything, and shares only some of
+ * their sections with the owner, so callers that SHOW records to staff limit
+ * a roster-only co-teacher's records to children the owner (or the viewer)
+ * currently teaches.
+ */
+export async function coTeacherSourcesFor(
+  db: Db,
+  assessment: Pick<AssessmentRow, "id">,
+): Promise<{ granted: string[]; rosterOnly: string[] }> {
   const { ownerEmail } = await assessmentOwner(db, assessment.id);
   const now = new Date();
   const grants = await db
@@ -42,6 +68,7 @@ export async function coTeacherEmailsFor(
       and(
         eq(access_grants.scope_kind, "assessment"),
         eq(access_grants.scope_id, assessment.id),
+        isNotNull(access_grants.accepted_at),
         isNull(access_grants.revoked_at),
         lte(access_grants.starts_at, now),
         or(isNull(access_grants.ends_at), gt(access_grants.ends_at, now)),
@@ -49,12 +76,43 @@ export async function coTeacherEmailsFor(
     );
   const roster = ownerEmail ? await coTeachersOf(db, ownerEmail) : [];
   const owner = normalizeEmail(ownerEmail);
-  const emails = new Set<string>();
-  for (const e of [...grants.map((g) => g.email), ...roster.map((c) => c.email)]) {
-    const n = normalizeEmail(e);
-    if (n && n !== owner) emails.add(n);
+  const granted = new Set<string>();
+  for (const g of grants) {
+    const n = normalizeEmail(g.email);
+    if (n && n !== owner) granted.add(n);
   }
-  return [...emails].sort();
+  const rosterOnly = new Set<string>();
+  for (const c of roster) {
+    const n = normalizeEmail(c.email);
+    if (n && n !== owner && !granted.has(n)) rosterOnly.add(n);
+  }
+  return { granted: [...granted].sort(), rosterOnly: [...rosterOnly].sort() };
+}
+
+/**
+ * U-18 (13.9): the class periods the owner or an ACCEPTED co-teacher currently
+ * teaches — what the Allowed tab's picker offers, the only periods a PATCH may
+ * add to `section_accommodations`, and the only class lists the preview reads.
+ *
+ * A roster-only co-teacher (no accepted grant) adds none of their own
+ * periods: the periods they share with the owner are already the owner's, and
+ * their other periods' class lists are not the owner's to see until they
+ * agree by accepting a grant.
+ */
+export async function sectionsTaughtForAssessment(
+  db: Db,
+  assessment: Pick<AssessmentRow, "id">,
+): Promise<RosterSectionRow[]> {
+  const { ownerEmail } = await assessmentOwner(db, assessment.id);
+  const { granted } = await coTeacherSourcesFor(db, assessment);
+  const emails = [...(ownerEmail ? [ownerEmail] : []), ...granted];
+  const byPs = new Map<string, RosterSectionRow>();
+  for (const email of emails) {
+    for (const s of await sectionsCurrentlyTaughtBy(db, email)) {
+      if (!byPs.has(s.ps_id)) byPs.set(s.ps_id, s);
+    }
+  }
+  return [...byPs.values()];
 }
 
 /** Roster student ps_id → the emails (of those given) currently teaching them. */

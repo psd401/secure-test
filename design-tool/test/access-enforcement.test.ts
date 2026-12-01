@@ -430,6 +430,7 @@ describe("ownership enforcement across every teacher route", () => {
       [join("google", "drive", "callback"), "an act-as session may not grant Drive (GD slice 2)"],
       [join("assessments", "[id]", "google-docs"), "an act-as session may not send to Drive (GD slice 3)"],
       [join("me", "preferences"), "an act-as session may not change the teacher's editor opt-in (R-12)"],
+      [join("assessments", "[id]", "grants", "accept"), "an act-as session may not accept co-teaching for the teacher"],
     ]);
     const wrong: string[] = [];
     for (const { path, source } of staffRoutes) {

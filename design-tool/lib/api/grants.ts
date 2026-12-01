@@ -246,6 +246,60 @@ export async function unseenAssessmentGrantIds(
   return new Set(rows.map((r) => r.scope_id.toLowerCase()));
 }
 
+/** Assessment ids with a live assessment-scope grant this email has not accepted yet. */
+export async function pendingAssessmentGrantIds(
+  db: Db,
+  email: string | null | undefined,
+): Promise<Set<string>> {
+  const grantee = normalizeEmail(email);
+  if (!grantee) return new Set();
+  const rows = await db
+    .select({ scope_id: access_grants.scope_id })
+    .from(access_grants)
+    .where(
+      and(
+        eq(access_grants.grantee_email, grantee),
+        eq(access_grants.scope_kind, "assessment"),
+        isNull(access_grants.accepted_at),
+        isNull(access_grants.revoked_at),
+        lte(access_grants.starts_at, sql`now()`),
+        or(isNull(access_grants.ends_at), gt(access_grants.ends_at, sql`now()`)),
+      ),
+    );
+  return new Set(rows.map((r) => r.scope_id.toLowerCase()));
+}
+
+/**
+ * The grantee accepts their live grant on one assessment: from now on it
+ * makes them a co-teacher (`coTeacherEmailsFor`, `relatedTeacherEmails`).
+ * Keyed on the grantee's OWN email, so nobody can accept for somebody else.
+ * Idempotent — accepting twice keeps the first time. Null when this email
+ * holds no live grant on the assessment.
+ */
+export async function acceptAssessmentGrant(
+  db: Db,
+  email: string | null | undefined,
+  assessmentId: string,
+): Promise<AccessGrantRow | null> {
+  const grantee = normalizeEmail(email);
+  if (!grantee) return null;
+  const [row] = await db
+    .update(access_grants)
+    .set({ accepted_at: sql`coalesce(${access_grants.accepted_at}, now())` })
+    .where(
+      and(
+        eq(access_grants.grantee_email, grantee),
+        eq(access_grants.scope_kind, "assessment"),
+        eq(access_grants.scope_id, assessmentId.toLowerCase()),
+        isNull(access_grants.revoked_at),
+        lte(access_grants.starts_at, sql`now()`),
+        or(isNull(access_grants.ends_at), gt(access_grants.ends_at, sql`now()`)),
+      ),
+    )
+    .returning();
+  return row ?? null;
+}
+
 /**
  * Finding OE-1: the New assessment form never wrote `owner_email` before the
  * fix, so the owner opening such an assessment fills it from their own

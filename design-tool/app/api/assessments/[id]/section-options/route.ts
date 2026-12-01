@@ -3,10 +3,8 @@ import { getDb } from "@/db/client";
 import { requireStaff } from "@/lib/api/requireSession";
 import { UUID_RE } from "@/lib/uuid";
 import { authorizeAssessment } from "@/lib/api/access";
-import { coTeacherEmailsFor } from "@/lib/accommodations/coTeacherRecords";
-import { sectionsCurrentlyTaughtBy } from "@/lib/roster/queries";
+import { sectionsTaughtForAssessment } from "@/lib/accommodations/coTeacherRecords";
 import { sectionLabel } from "@/lib/roster/teacherRoster";
-import { assessmentOwner } from "@/lib/scoring/results";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -29,13 +27,9 @@ export async function GET(_req: Request, ctx: RouteContext) {
   const access = await authorizeAssessment(db, auth.session, id, "edit", "read");
   if (!access.ok) return access.response;
 
-  const { ownerEmail } = await assessmentOwner(db, id);
-  const emails = [...(ownerEmail ? [ownerEmail] : []), ...(await coTeacherEmailsFor(db, access.assessment))];
   const byPs = new Map<string, { ps_id: string; label: string; on_roster: boolean }>();
-  for (const email of emails) {
-    for (const s of await sectionsCurrentlyTaughtBy(db, email)) {
-      if (!byPs.has(s.ps_id)) byPs.set(s.ps_id, { ps_id: s.ps_id, label: sectionLabel(s), on_roster: true });
-    }
+  for (const s of await sectionsTaughtForAssessment(db, access.assessment)) {
+    byPs.set(s.ps_id, { ps_id: s.ps_id, label: sectionLabel(s), on_roster: true });
   }
   const configured = Object.keys(access.assessment.section_accommodations ?? {});
   for (const psId of configured) {

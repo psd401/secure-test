@@ -6,8 +6,9 @@ import { FilePlus2 } from "lucide-react";
 import { getDb } from "@/db/client";
 import { assessments, items, test_sessions } from "@/db/schema";
 import { listSharesForRecipient } from "@/lib/api/shares";
-import { unseenAssessmentGrantIds } from "@/lib/api/grants";
+import { pendingAssessmentGrantIds, unseenAssessmentGrantIds } from "@/lib/api/grants";
 import { visibleAssessmentScope } from "@/lib/api/visibleAssessments";
+import { AcceptGrantButton } from "@/components/app/AcceptGrantButton";
 import { AcceptShareButton } from "@/components/app/AcceptShareButton";
 import { ArchiveAssessmentButton } from "./ArchiveAssessmentButton";
 import { DeleteDraftButton } from "./DeleteDraftButton";
@@ -231,6 +232,11 @@ export default async function DashboardPage({ searchParams }: PageProps) {
   // Share notifications (docs/share-notifications-design.md): a co-teach grant
   // the teacher has not opened yet carries "New" on its row.
   const unseenGrants = await unseenAssessmentGrantIds(db, session.email);
+  // A grant makes its holder a co-teacher only once they accept it — the
+  // holder's own act, so not offered to an admin acting as them.
+  const pendingGrants = session.actor_sub
+    ? new Set<string>()
+    : await pendingAssessmentGrantIds(db, session.email);
   // Editor redesign Phase 8 (D-5): with the R-12 flag on, a teacher with no
   // assessments yet gets the start screen in place of the empty state.
   const startScreenHere =
@@ -569,6 +575,9 @@ export default async function DashboardPage({ searchParams }: PageProps) {
                         offering it as a live action. */}
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
+                        {rowAccess?.via === "grant" && pendingGrants.has(a.id.toLowerCase()) ? (
+                          <AcceptGrantButton assessmentId={a.id} />
+                        ) : null}
                         {!a.archived_at && a.status === "published" ? (
                           <Button asChild variant="outline" size="sm">
                             <Link href={`/dashboard/${a.id}/results`}>Results</Link>
