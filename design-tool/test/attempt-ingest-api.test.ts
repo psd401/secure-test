@@ -749,6 +749,39 @@ describe("sealed option ids round-trip", () => {
     expect(row!.response).toEqual({ type: "order", ordered_ids: ["e3", "e1", "e2"] });
   });
 
+  // The write's reply must not undo the sealing: the stored row holds the
+  // authoring ids, and echoing it would show which real id each sealed one
+  // stands for — the match pairs and the authored order, i.e. the key.
+  test("the PUT reply echoes sealed ids, never the authoring ids", async () => {
+    const s = await scenario();
+    asStudent();
+    const { attempt } = await (await start(s.sitting.id)).json();
+    const bundle = await deliver(s.assessment.id);
+    const matchItem = bundle.items.find((i: { type: string }) => i.type === "match");
+    const orderItem = bundle.items.find((i: { type: string }) => i.type === "order");
+
+    const sentMatches = {
+      [matchItem.lefts[0].id]: matchItem.rights[0].id,
+      [matchItem.lefts[1].id]: matchItem.rights[1].id,
+    };
+    const matchRes = await put(attempt.id, s.match.id, { type: "match", matches: sentMatches });
+    expect(matchRes.status).toBe(200);
+    const matchText = await matchRes.text();
+    expect(JSON.parse(matchText).response.response).toEqual({ type: "match", matches: sentMatches });
+
+    const sentOrder = orderItem.entries.map((e: { id: string }) => e.id).reverse();
+    const orderRes = await put(attempt.id, s.order.id, { type: "order", ordered_ids: sentOrder });
+    expect(orderRes.status).toBe(200);
+    const orderText = await orderRes.text();
+    expect(JSON.parse(orderText).response.response).toEqual({ type: "order", ordered_ids: sentOrder });
+
+    for (const text of [matchText, orderText]) {
+      for (const authoring of ["p1", "p2", "e1", "e2", "e3"]) {
+        expect(text).not.toContain(`"${authoring}"`);
+      }
+    }
+  });
+
   test("an authoring id submitted directly is refused", async () => {
     const s = await scenario();
     asStudent();

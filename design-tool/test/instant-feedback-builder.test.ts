@@ -8,6 +8,7 @@ import {
   buildFeedback,
   correctAnswerText,
   plainText,
+  retryFeedbackSettings,
   yourAnswerText,
   type FeedbackInput,
   type FeedbackItemInput,
@@ -191,6 +192,51 @@ describe("buildFeedback — levels", () => {
     expect(answersShown(settings({ student_feedback: "answers" }))).toBe(false);
     expect(answersShown(settings({ student_feedback: "answers", answers_release: "at_hand_in" }))).toBe(true);
     expect(answersShown(settings({ student_feedback: "answers", answers_released_at: "2026-10-03T20:00:00Z" }))).toBe(true);
+  });
+});
+
+describe("retryFeedbackSettings — a retry re-sends the snapshot (D-5)", () => {
+  const released = settings({ student_feedback: "answers", answers_released_at: "2026-10-03T20:00:00Z" });
+  const atHandIn = settings({ student_feedback: "answers", answers_release: "at_hand_in" });
+  const retry = (shown: unknown, live: FeedbackSettings) =>
+    buildFeedback({ ...input({}), settings: retryFeedbackSettings(shown, live) });
+
+  test("handed in before the Release: the note again, never the key", () => {
+    const fb = retry({ level: "answers", answers_shown: false }, released)!;
+    expect(fb).toEqual(buildFeedback(input({ student_feedback: "answers" }))!);
+    expect(fb.answers_note).toBe(ANSWERS_NOTE);
+    expect(JSON.stringify(fb)).not.toContain("correct_answer");
+  });
+
+  test("a level raised after the hand-in does not raise the retry", () => {
+    expect(retry({ level: "score", answers_shown: false }, atHandIn)).toEqual(
+      buildFeedback(input({ student_feedback: "score" })),
+    );
+    const rw = retry({ level: "right_wrong", answers_shown: false }, atHandIn)!;
+    expect(rw.level).toBe("right_wrong");
+    expect(JSON.stringify(rw)).not.toContain("correct_answer");
+  });
+
+  test("a key that was shown is re-sent while the settings still allow it", () => {
+    const fb = retry({ level: "answers", answers_shown: true }, atHandIn)!;
+    expect(fb).toEqual(buildFeedback(input({ student_feedback: "answers", answers_release: "at_hand_in" }))!);
+  });
+
+  test("a level lowered after the hand-in still applies", () => {
+    expect(retry({ level: "answers", answers_shown: true }, settings({ student_feedback: "off" }))).toBeNull();
+    expect(retry({ level: "answers", answers_shown: true }, settings({ student_feedback: "score" }))!.level).toBe(
+      "score",
+    );
+    const noteOnly = retry({ level: "answers", answers_shown: true }, settings({ student_feedback: "answers" }))!;
+    expect(noteOnly.answers_note).toBe(ANSWERS_NOTE);
+    expect(JSON.stringify(noteOnly)).not.toContain("correct_answer");
+  });
+
+  test("a detail without a known level shows nothing", () => {
+    expect(retry({}, atHandIn)).toBeNull();
+    expect(retry(null, atHandIn)).toBeNull();
+    expect(retry({ level: "everything", answers_shown: true }, atHandIn)).toBeNull();
+    expect(retry({ level: "constructor", answers_shown: true }, atHandIn)).toBeNull();
   });
 });
 

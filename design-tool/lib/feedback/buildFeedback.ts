@@ -77,6 +77,33 @@ export function answersShown(settings: FeedbackSettings): boolean {
   );
 }
 
+/** The levels from least to most shown. */
+const LEVELS: readonly FeedbackLevel[] = ["score", "right_wrong", "answers"];
+
+/**
+ * D-5 (feedback is a snapshot): the settings a submit RETRY rebuilds with,
+ * from `shown` — the detail its `feedback_shown` event recorded — and the
+ * assessment's settings now. Never more than the first response showed (its
+ * level, and a key only if `answers_shown` was true), so a Release or a
+ * raised level after the hand-in never reaches a student who handed in
+ * earlier (D-4); and never more than `live` allows, so a lowered level
+ * still applies as before. A detail with no known level shows nothing.
+ */
+export function retryFeedbackSettings(shown: unknown, live: FeedbackSettings): FeedbackSettings {
+  const detail = (shown !== null && typeof shown === "object" ? shown : {}) as {
+    level?: unknown;
+    answers_shown?: unknown;
+  };
+  const rank = (level: unknown) => LEVELS.indexOf(level as FeedbackLevel);
+  const r = Math.min(rank(detail.level), rank(live.student_feedback));
+  const showKey = detail.answers_shown === true && answersShown(live);
+  return {
+    student_feedback: r < 0 ? "off" : LEVELS[r]!,
+    answers_release: showKey ? "at_hand_in" : "on_release",
+    answers_released_at: null,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Text rendering. Plain text the client renders with the test's KaTeX rules:
 // no HTML, no asset ids. An image ref becomes its alt text, or "[image]".

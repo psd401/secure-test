@@ -102,12 +102,20 @@ export async function recordFeedbackShown(
   });
 }
 
-/** Has this attempt's hand-in already been shown feedback? */
-export async function feedbackWasShown(db: Db, attemptId: string): Promise<boolean> {
+/**
+ * What this attempt's hand-in was shown (D-5): the `detail` of its first
+ * `feedback_shown` event ({} if that row has none), or null when it was
+ * shown no feedback.
+ */
+export async function feedbackShownDetail(
+  db: Db,
+  attemptId: string,
+): Promise<Record<string, unknown> | null> {
   const [row] = await db
-    .select({ id: attempt_events.id })
+    .select({ detail: attempt_events.detail })
     .from(attempt_events)
     .where(and(eq(attempt_events.attempt_id, attemptId), eq(attempt_events.kind, "feedback_shown")))
+    .orderBy(asc(attempt_events.at))
     .limit(1);
-  return row !== undefined;
+  return row ? (row.detail ?? {}) : null;
 }

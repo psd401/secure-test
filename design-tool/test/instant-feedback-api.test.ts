@@ -282,6 +282,31 @@ describe("submit — the event, the retry, and the paths with no feedback", () =
     expect(await feedbackEvents(s.attemptId)).toHaveLength(1);
   });
 
+  test("D-4/D-5: a retry after a later Release re-sends what was shown, never the key", async () => {
+    const s = await scenario({ level: "answers" });
+    const first = await (await submit(s.attemptId)).json();
+    expect(first.feedback.answers_note).toBe("Your teacher will go over the correct answers.");
+    asTeacher();
+    expect((await release(s.assessment.id)).status).toBe(200);
+    asStudent();
+    const retry = await (await submit(s.attemptId)).json();
+    expect(retry.already_submitted).toBe(true);
+    expect(retry.feedback).toEqual(first.feedback);
+    expect(JSON.stringify(retry)).not.toContain("correct_answer");
+  });
+
+  test("D-5: a retry after the level is raised to answers at hand-in keeps the level shown", async () => {
+    const s = await scenario({ level: "score" });
+    const first = await (await submit(s.attemptId)).json();
+    await getDb()
+      .update(assessments)
+      .set({ student_feedback: "answers", answers_release: "at_hand_in" })
+      .where(eq(assessments.id, s.assessment.id));
+    const retry = await (await submit(s.attemptId)).json();
+    expect(retry.feedback).toEqual(first.feedback);
+    expect(JSON.stringify(retry)).not.toContain("correct_answer");
+  });
+
   test("feedback earned equals the results matrix's total for the same attempt", async () => {
     const s = await scenario({ level: "score" });
     const body = await (await submit(s.attemptId)).json();

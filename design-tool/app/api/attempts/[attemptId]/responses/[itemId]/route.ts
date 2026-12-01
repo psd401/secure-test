@@ -11,6 +11,7 @@ import {
   loadItemForAttempt,
   loadOwnAttempt,
   notFound,
+  sealResponseIds,
   unsealResponseIds,
 } from "@/lib/api/studentAttempt";
 import { refuseIfPastDeadline } from "@/lib/api/attemptDeadline";
@@ -163,7 +164,17 @@ export async function PUT(req: Request, ctx: RouteContext) {
     return written;
   });
 
-  return NextResponse.json({ response: row });
+  // The stored row holds authoring ids; echoed as is, it would tell the
+  // student which real id each sealed one they sent stands for — for match the
+  // left and right sharing one are a correct pair, for order the ids number
+  // the authored sequence. Re-seal before it leaves, as the bundle's
+  // saved_responses does.
+  return NextResponse.json({
+    response: row && {
+      ...row,
+      response: sealResponseIds(access.attempt.id, item, row.response),
+    },
+  });
 }
 
 /**
