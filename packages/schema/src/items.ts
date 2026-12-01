@@ -69,6 +69,11 @@ const baseItem = {
   // calculator is hidden on this question's page. Emitted only when true.
   no_calculator: z.literal(true).optional(),
   graph: StimulusGraphSchema.optional(),
+  // CBA page flow: in paged mode this question
+  // starts a new page inside its inline / side_by_side set, and every page of
+  // the set shows the same stimulus. Ignored on a set's first question, on a
+  // question in no set, and in scroll mode. Emitted only when true.
+  page_break_before: z.literal(true).optional(),
 };
 
 export const SingleSelectMCItemSchema = z.object({
@@ -449,6 +454,18 @@ export type StimulusSource = z.infer<typeof StimulusSourceSchema>;
 // D-2: `side_by_side` is a third value the teacher picks, never inferred
 // from the source count. A client that predates it falls back to inline.
 export const ItemSetLayoutSchema = z.enum(["inline", "own_page", "side_by_side"]);
+// CBA page flow: a question OF THE SAME TEST whose answer the student sees
+// as an extra, read-only tab of this set's source pane — their own planning
+// notes beside the task that uses them. `item_id` is a bundle item id (an
+// essay or short-text question); the label names the tab. Both bundles carry
+// it: it names a question and a label, never a key.
+export const AnswerSourceSchema = z.object({
+  item_id: z.string().min(1),
+  label: z.string().trim().min(1).max(80),
+});
+export type AnswerSource = z.infer<typeof AnswerSourceSchema>;
+export const MAX_ANSWER_SOURCES = 4;
+
 export const ItemSetSchema = z.object({
   id: z.string().min(1),
   stimulus: z.string().max(20000),
@@ -458,6 +475,9 @@ export const ItemSetSchema = z.object({
   // student-facing by definition, like the stimulus itself. Bundles written
   // before this slice parse with `sources: []`.
   sources: z.array(StimulusSourceSchema).max(12).default([]),
+  // CBA page flow: emitted only when non-empty, so older bundles stay
+  // byte-stable; a renderer that predates it shows no extra tabs.
+  answer_sources: z.array(AnswerSourceSchema).max(MAX_ANSWER_SOURCES).optional(),
   item_ids: z.array(z.string().min(1)).max(MAX_ASSESSMENT_LIST).min(1),
 });
 export type ItemSet = z.infer<typeof ItemSetSchema>;

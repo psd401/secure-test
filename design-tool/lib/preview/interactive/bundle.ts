@@ -32,6 +32,11 @@ import type { AssessmentView, ItemSetView, ItemView } from "@/app/dashboard/[id]
 
 export type SealSide = "left" | "right" | "order";
 
+// CBA page flow: the question types whose answer can be shown as a source
+// tab — SOURCE_ITEM_TYPES in lib/api/itemSets.ts, repeated here because this
+// module runs in the editor page and that one loads the database client.
+const ANSWER_SOURCE_TYPES: ReadonlySet<string> = new Set(["essay", "short_text"]);
+
 export interface PreviewSealer {
   seal(itemId: string, realId: string, side: SealSide): string;
   /** The real id behind a sealed one this sealer minted, or null. */
@@ -110,6 +115,7 @@ export function viewToRow(
     rich_text: item.rich_text ? true : null,
     show_word_count: item.show_word_count ? true : null,
     no_calculator: item.no_calculator ? true : null,
+    page_break_before: item.page_break_before ? true : null,
     graph: item.graph,
     graph_board: item.board,
     graph_key: item.graph_key,
@@ -205,12 +211,19 @@ export function buildPreviewBundle(input: PreviewBundleInput): {
     const members = input.items.filter((i) => i.item_set_id === set.id);
     const itemIds = members.map((i) => i.id).filter((id) => shown.has(id));
     if (itemIds.length === 0) continue;
+    // CBA page flow: the same rule as the student's bundle — an answer
+    // source survives only while its question is shown and is still an
+    // essay or short-text question.
+    const answerSources = (set.answer_sources ?? []).filter(
+      (a) => shown.has(a.item_id) && ANSWER_SOURCE_TYPES.has(input.items.find((i) => i.id === a.item_id)?.type ?? ""),
+    );
     const parsed = DeliveryItemSetSchema.safeParse({
       id: set.id,
       stimulus: set.stimulus_text,
       sources: set.sources,
       layout: set.layout,
       item_ids: itemIds,
+      ...(answerSources.length > 0 ? { answer_sources: answerSources } : {}),
     });
     if (parsed.success) sets.push(parsed.data);
     else skipped.push({ itemId: members[0]!.id, what: "stimulus" });

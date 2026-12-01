@@ -15,7 +15,7 @@ import {
   notFoundResponse,
   type AccessLevel,
 } from "@/lib/api/access";
-import { MAX_ASSESSMENT_LIST } from "@secure-test/schema";
+import { MAX_ANSWER_SOURCES, MAX_ASSESSMENT_LIST } from "@secure-test/schema";
 
 // E5 slice 1 (docs/stimulus-design.md): item sets — one stimulus shared by
 // one or more contiguous items. Write shapes, the contiguity rules, and the
@@ -36,6 +36,14 @@ export const StimulusSources = z
   .array(z.object({ label: z.string().trim().min(1).max(80), text: StimulusText }))
   .max(12);
 
+// CBA page flow: questions of THIS assessment whose answers the student sees
+// as extra tabs of the set's source pane. Same bounds as the wire schema
+// (AnswerSourceSchema); replaced whole on write, like `sources`. Which
+// questions qualify is checked against the database (checkAnswerSources).
+export const AnswerSources = z
+  .array(z.object({ item_id: z.string().uuid(), label: z.string().trim().min(1).max(80) }))
+  .max(MAX_ANSWER_SOURCES);
+
 export const CreateItemSetBody = z.object({
   /** The items to group, in any order; they must be contiguous in the
    * assessment order and in no other set. */
@@ -54,13 +62,15 @@ export const UpdateItemSetBody = z
     // E12 slice 1: the essay / short-text question elsewhere whose saved
     // answer each student sees as this stimulus; null clears it.
     source_item_id: z.string().uuid().nullable().optional(),
+    answer_sources: AnswerSources.optional(),
   })
   .refine(
     (b) =>
       b.stimulus_text !== undefined ||
       b.sources !== undefined ||
       b.layout !== undefined ||
-      b.source_item_id !== undefined,
+      b.source_item_id !== undefined ||
+      b.answer_sources !== undefined,
     { message: "nothing to update" },
   );
 export type UpdateItemSetBody = z.infer<typeof UpdateItemSetBody>;
@@ -97,6 +107,31 @@ export async function checkSourceItem(
   if (!access.ok) return { ok: false, status: 404, error: "source_not_found" };
   if (!SOURCE_ITEM_TYPES.has(row.type)) return { ok: false, status: 400, error: "source_type_not_allowed" };
   if (row.assessment_id === assessmentId) return { ok: false, status: 400, error: "source_in_this_assessment" };
+  return { ok: true };
+}
+
+/**
+ * CBA page flow: every answer source must name an essay or short-text
+ * question of THIS assessment. A question elsewhere reads exactly like a
+ * missing one (no existence leak across assessments).
+ */
+export async function checkAnswerSources(
+  db: ReturnType<typeof getDb>,
+  assessmentId: string,
+  sources: readonly { item_id: string }[],
+): Promise<{ ok: true } | { ok: false; error: "answer_source_not_found" | "answer_source_type_not_allowed" }> {
+  if (sources.length === 0) return { ok: true };
+  const ids = [...new Set(sources.map((s) => s.item_id))];
+  const rows = await db
+    .select({ id: items.id, type: items.type })
+    .from(items)
+    .where(and(eq(items.assessment_id, assessmentId), inArray(items.id, ids)));
+  const typeOf = new Map(rows.map((r) => [r.id, r.type]));
+  for (const id of ids) {
+    const type = typeOf.get(id);
+    if (type === undefined) return { ok: false, error: "answer_source_not_found" };
+    if (!SOURCE_ITEM_TYPES.has(type)) return { ok: false, error: "answer_source_type_not_allowed" };
+  }
   return { ok: true };
 }
 

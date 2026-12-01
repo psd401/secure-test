@@ -130,6 +130,9 @@ export interface ItemView {
   // Graphing calculator (D-7): hide the test's calculator on this question's
   // page; null = off. Optional so the per-type draft factories need not name it.
   no_calculator?: boolean | null;
+  // CBA page flow: start a new page here inside an inline / side_by_side set
+  // (paged layout); null = off. Optional like no_calculator.
+  page_break_before?: boolean | null;
   // Graphing calculator D-8: a teacher-authored graph shown with the
   // question; null = none. Optional like no_calculator.
   graph?: StimulusGraph | null;
@@ -185,11 +188,20 @@ export interface StimulusSourceView {
   text: string;
 }
 
+export interface AnswerSourceView {
+  item_id: string;
+  label: string;
+}
+
 export interface ItemSetView {
   id: string;
   stimulus_text: string;
   sources: StimulusSourceView[];
   layout: "inline" | "own_page" | "side_by_side";
+  /** CBA page flow: questions of this test whose answers the student sees
+   * as extra tabs of the source pane (saved with the stimulus). Optional so
+   * older call sites need not name it; absent = none. */
+  answer_sources?: AnswerSourceView[];
   /** E12: the source question this stimulus pulls each student's answer from. */
   source?: {
     item_id: string;
@@ -258,6 +270,7 @@ export interface ItemRow {
     show_word_count?: boolean | null;
     unscored?: boolean | null;
     no_calculator?: boolean | null;
+    page_break_before?: boolean | null;
     graph?: StimulusGraph | null;
     graph_board?: GraphBoard | null;
     graph_key?: GraphKey | null;
@@ -304,6 +317,7 @@ export function rowToView(r: ItemRow): ItemView {
     show_word_count: r.config?.show_word_count ? true : null,
     unscored: r.config?.unscored ? true : null,
     no_calculator: r.config?.no_calculator ? true : null,
+    page_break_before: r.config?.page_break_before ? true : null,
     graph: r.config?.graph ?? null,
     board: r.config?.graph_board ?? null,
     graph_key: r.config?.graph_key ?? null,
@@ -794,6 +808,8 @@ export function itemPatchBody(item: ItemView): Record<string, unknown> {
     correct_answer: item.correct_answer,
     // Graphing calculator (D-7): sent both ways so unticking clears it.
     no_calculator: item.no_calculator === true,
+    // CBA page flow: sent both ways so unticking clears it.
+    page_break_before: item.page_break_before === true,
     // Graphing calculator D-8: null removes it, so send it both ways.
     graph: item.graph ?? null,
   };

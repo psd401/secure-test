@@ -92,6 +92,8 @@ export default async function AssessmentEditorPage({ params }: PageProps) {
             stimulus_text: s.stimulus_text,
             // Multi-source stimulus slice 2: the set's labelled sources.
             sources: s.sources ?? [],
+            // CBA page flow: the student's own answers shown as source tabs.
+            answer_sources: s.answer_sources ?? [],
             layout: s.layout as "inline" | "own_page" | "side_by_side",
             source: s.source,
           }))}
@@ -141,6 +143,7 @@ export default async function AssessmentEditorPage({ params }: PageProps) {
             show_word_count: r.config?.show_word_count ? true : null,
             unscored: r.config?.unscored ? true : null,
             no_calculator: r.config?.no_calculator ? true : null,
+            page_break_before: r.config?.page_break_before ? true : null,
             graph: r.config?.graph ?? null,
             board: r.config?.graph_board ?? null,
             graph_key: r.config?.graph_key ?? null,

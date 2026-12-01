@@ -186,7 +186,7 @@ export function changeItemType<T extends TypeChangeItem>(
 }
 
 /** Not type-specific: a type change never touches these. */
-const KEPT_ACROSS_TYPES = ["id", "position", "item_set_id", "standards", "no_calculator", "graph"] as const;
+const KEPT_ACROSS_TYPES = ["id", "position", "item_set_id", "standards", "no_calculator", "page_break_before", "graph"] as const;
 
 const KEY_PHRASE: Record<ItemType, string> = {
   multiple_choice_single: "the correct answer",

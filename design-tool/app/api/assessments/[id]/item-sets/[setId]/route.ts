@@ -6,6 +6,7 @@ import { requireStaff } from "@/lib/api/requireSession";
 import { requireDraftStatus } from "@/lib/api/requireDraft";
 import {
   UpdateItemSetBody,
+  checkAnswerSources,
   checkSourceItem,
   loadItemSetForSession,
 } from "@/lib/api/itemSets";
@@ -48,6 +49,12 @@ export async function PATCH(req: Request, ctx: RouteContext) {
     const check = await checkSourceItem(db, body.source_item_id, auth.session, id);
     if (!check.ok) return NextResponse.json({ ok: false, error: check.error }, { status: check.status });
   }
+  // CBA page flow: answer sources are essay / short-text questions of THIS
+  // assessment.
+  if (body.answer_sources !== undefined) {
+    const check = await checkAnswerSources(db, id, body.answer_sources);
+    if (!check.ok) return NextResponse.json({ ok: false, error: check.error }, { status: 400 });
+  }
   const updated = await db.transaction(async (tx) => {
     const [row] = await tx
       .update(item_sets)
@@ -58,6 +65,7 @@ export async function PATCH(req: Request, ctx: RouteContext) {
         ...(body.sources !== undefined ? { sources: body.sources } : {}),
         ...(body.layout !== undefined ? { layout: body.layout } : {}),
         ...(body.source_item_id !== undefined ? { source_item_id: body.source_item_id } : {}),
+        ...(body.answer_sources !== undefined ? { answer_sources: body.answer_sources } : {}),
         updated_at: new Date(),
       })
       .where(eq(item_sets.id, setId))
