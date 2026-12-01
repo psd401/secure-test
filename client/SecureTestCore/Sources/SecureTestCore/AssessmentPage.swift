@@ -329,6 +329,8 @@ public enum AssessmentPage {
     .source-panel[hidden] { display: none; }
     .source-panel:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .source-body { margin: 0; line-height: 1.5; white-space: pre-line; }
+    .answer-source-body p { margin: 0 0 8px; }
+    .answer-source-empty { color: var(--ink-soft); font-style: italic; }
     .source-body img { max-width: 100%; max-height: 480px; display: block; margin: 8px 0; border: 1px solid var(--line); border-radius: 4px; }
     /* side_by_side: the sources left, the question(s) right, each column
        scrolling on its own. The columns are chosen at build time (>= 1100 px);
@@ -948,6 +950,41 @@ public enum AssessmentPage {
       ((BUNDLE && BUNDLE.answered_item_ids) || []).forEach(function (id) {
         if (typeof id === 'string') ANSWERED[id] = true;
       });
+
+      // CBA page flow: the student's own answers shown as source tabs.
+      // ANSWER_READERS maps an essay / short-text item id to a function that
+      // reads its field's CURRENT text (registered by the field builders);
+      // ANSWER_PANELS is every answer tab's body. A body is refilled when its
+      // tab is selected, when a page is shown, and when its question posts —
+      // always from the field itself, never from what was saved.
+      var ANSWER_READERS = {};
+      var ANSWER_PANELS = [];
+      function fillAnswerPanel(entry) {
+        var body = entry.body;
+        while (body.firstChild) body.removeChild(body.firstChild);
+        var read = ANSWER_READERS[entry.itemId];
+        var text = typeof read === 'function' ? String(read() || '') : '';
+        var lines = text.split('\n').map(function (line) { return line.trim(); })
+          .filter(function (line) { return line.length > 0; });
+        if (lines.length === 0) {
+          var empty = document.createElement('p');
+          empty.className = 'answer-source-empty';
+          empty.textContent = 'Nothing written yet.';
+          body.appendChild(empty);
+          return;
+        }
+        // Text nodes only: what the student typed is never parsed as markup.
+        lines.forEach(function (line) {
+          var para = document.createElement('p');
+          para.textContent = line;
+          body.appendChild(para);
+        });
+      }
+      function refreshAnswerSources(itemId) {
+        ANSWER_PANELS.forEach(function (entry) {
+          if (itemId === undefined || entry.itemId === itemId) fillAnswerPanel(entry);
+        });
+      }
       // Findings HS-1 / ME-1 (2026-09-23, a district Mac, real session):
       // macOS "Keyboard navigation" is OFF by default on the fleet, and with
       // it off WebKit's Tab reaches only text fields and elements carrying an
@@ -1025,6 +1062,8 @@ public enum AssessmentPage {
         } catch (e) {
           console.log('response post failed: ' + (e && e.message));
         }
+        // CBA page flow: a source tab showing this answer follows it.
+        refreshAnswerSources(itemId);
       }
 
       // Client-fixes batch 1b (#3, 2026-09-03): the mirror of markAnswered —
@@ -2715,6 +2754,8 @@ public enum AssessmentPage {
           post(item.id, { type: 'short_text', text: input.value });
         }
         input.onchange = sendShortText;
+        // CBA page flow: what a source tab showing this answer reads.
+        ANSWER_READERS[item.id] = function () { return input.value; };
         wrap.appendChild(input);
         // The hint only where the question itself carries math or a formula.
         if (/\$/.test(item.stem || '')) {
@@ -3378,6 +3419,9 @@ public enum AssessmentPage {
 
         // STT slice 3 over the box: a phrase goes in at the caret as typing.
         box.__richText = function () { return richText(blocks()); };
+        // CBA page flow: a source tab showing this answer reads it as text,
+        // one line per paragraph or list item.
+        ANSWER_READERS[item.id] = box.__richText;
         // Slice 4: the spacing context at the caret (richCaretContext); with
         // no caret in the box, the end of the answer — where __richInsert
         // then puts the phrase.
@@ -3470,6 +3514,8 @@ public enum AssessmentPage {
           post(item.id, { type: 'essay', text: area.value });
         }
         area.onchange = sendEssay;
+        // CBA page flow: what a source tab showing this answer reads.
+        ANSWER_READERS[item.id] = function () { return area.value; };
         // P-1: before the counter runs, so a restored response shows its own
         // word count rather than 0 / 400.
         var savedEssay = savedFor(item);
@@ -6330,14 +6376,32 @@ public enum AssessmentPage {
       // tabs — the WAI-ARIA tab pattern, with the roving-tabindex model the
       // math keypad already uses (D-3.1), so the strip is ONE Tab stop. One
       // source is a labelled panel: a strip of one tab is furniture.
+      // CBA page flow: the set's answer sources a tab can show — each names
+      // an essay or short-text question of THIS bundle (the server keeps only
+      // those; checked again so a stray entry costs a tab, never the page).
+      function answerSourcesOf(set) {
+        return (set.answer_sources || []).filter(function (a) {
+          if (!a || typeof a.item_id !== 'string' || typeof a.label !== 'string' || !a.label.trim()) return false;
+          return ITEMS.some(function (item) {
+            return item.id === a.item_id && (item.type === 'essay' || item.type === 'short_text');
+          });
+        });
+      }
+
       function sourcePane(set) {
         var sources = (set.sources || []).filter(function (source) {
           return source && typeof source.label === 'string' && typeof source.text === 'string';
+        });
+        // CBA page flow: one more tab per answer source, after the content
+        // sources, in the same strip and the same keyboard model.
+        answerSourcesOf(set).forEach(function (a) {
+          sources.push({ label: a.label, answerOf: a.item_id });
         });
         if (sources.length === 0) return null;
         var pane = document.createElement('div');
         pane.className = 'source-pane';
         var panels = [];
+        var answerAt = {};   // tab index → its ANSWER_PANELS entry
         var single = sources.length === 1;
         sources.forEach(function (source, i) {
           var panel = document.createElement('div');
@@ -6358,6 +6422,20 @@ public enum AssessmentPage {
             panel.setAttribute('role', 'tabpanel');
           }
           var body = document.createElement('div');
+          if (typeof source.answerOf === 'string') {
+            // CBA page flow: the student's own answer, read-only, filled from
+            // its field whenever it is shown. No highlighting and no read-aloud
+            // of its own: it is the student's writing, which the question's
+            // own field already reads.
+            body.className = 'source-body answer-source-body';
+            var entry = { itemId: source.answerOf, body: body };
+            ANSWER_PANELS.push(entry);
+            answerAt[i] = entry;
+            fillAnswerPanel(entry);
+            panel.appendChild(body);
+            panels.push(panel);
+            return;
+          }
           body.className = 'source-body';
           if (ALLOW_HIGHLIGHTING) hlOptIn(body);
           // C-4: a picture inside a source carries its source's label into the
@@ -6392,6 +6470,8 @@ public enum AssessmentPage {
             if (i === index) panels[i].removeAttribute('hidden');
             else panels[i].setAttribute('hidden', '');
           }
+          // CBA page flow: an answer tab shows the answer as it is now.
+          if (answerAt[index]) fillAnswerPanel(answerAt[index]);
         };
         sources.forEach(function (source, i) {
           var tab = document.createElement('button');
@@ -6438,6 +6518,8 @@ public enum AssessmentPage {
       function isPageGroup(set) {
         return !(typeof set.stimulus === 'string' && set.stimulus.trim()) &&
           (set.sources || []).length === 0 &&
+          // CBA page flow: a set whose only sources are answers has a pane.
+          answerSourcesOf(set).length === 0 &&
           !(typeof set.inline_item_id === 'string' && set.inline_item_id);
       }
 
@@ -6657,6 +6739,9 @@ public enum AssessmentPage {
       // between the passage page and the open question's disclosure (never
       // duplicated), so an E12 writing area inside it stays a single
       // textarea with a single post path. A last page reviews and hands in.
+      // CBA page flow: an inline / side_by_side set may span several shared
+      // pages (`page_break_before` on a later member); its block then travels
+      // between them the same way (sharedPage below).
       function buildPaged() {
         var total = ITEMS.length;
         var pages = [];
@@ -6758,6 +6843,76 @@ public enum AssessmentPage {
             : 'questions ' + (set.__first + 1) + '\u2013' + (set.__last + 1);
         }
 
+        // CBA page flow: a member after a set's first that carries
+        // `page_break_before` starts a new shared page. The flag on the first
+        // member, or on a question in no set, changes nothing; own_page sets
+        // (and side_by_side on a narrow screen) already give each question
+        // its own page; scroll mode never reads it.
+        function breaksAt(set, index) {
+          return index > set.__first && index <= set.__last &&
+            !!ITEMS[index] && ITEMS[index].page_break_before === true;
+        }
+        function isBroken(set) {
+          for (var i = set.__first + 1; i <= set.__last; i++) if (breaksAt(set, i)) return true;
+          return false;
+        }
+        // The last question on the shared page that starts at `first`.
+        function pageEnd(set, first) {
+          for (var i = first + 1; i <= set.__last; i++) if (breaksAt(set, i)) return i - 1;
+          return set.__last;
+        }
+
+        // One shared page of an inline / side_by_side set, over questions
+        // first..last (indices in ITEMS). An unbroken set has exactly one and
+        // owns its block outright, as before. A broken set's block is ONE
+        // element (`__block`, like an own_page set's passage) that travels to
+        // whichever of its pages is shown, so every page shows the same
+        // stimulus and sources and the open source tab is kept.
+        function sharedPage(set, mode, first, last, block, travelling) {
+          var shared = newPage(
+            'questions',
+            (first === last ? 'Question ' + (first + 1) : 'Questions ' + (first + 1) + '\u2013' + (last + 1)) +
+              ' of ' + total,
+            String(first + 1) + (first === last ? '' : '\u2013' + (last + 1))
+          );
+          var holder;
+          if (mode === 'side_by_side') {
+            // The sources left, the member(s) right, each column scrolling
+            // on its own; the members of this page share it.
+            var split = document.createElement('div');
+            split.className = 'side-by-side';
+            var left = document.createElement('div');
+            left.className = 'side-source';
+            var right = document.createElement('div');
+            right.className = 'side-questions';
+            split.appendChild(left);
+            split.appendChild(right);
+            // C-1: the student's own "beside / above" choice, above the
+            // split it governs. Only a real two-column page gets one — the
+            // narrow fallback is already the stacked presentation. Every
+            // page of a broken set gets one; setToggles keeps them agreeing.
+            shared.el.appendChild(layoutToggle(set.id, function (stacked) {
+              split.className = stacked ? 'side-by-side stacked' : 'side-by-side';
+            }));
+            shared.el.appendChild(split);
+            shared.body = right;
+            holder = left;
+          } else {
+            holder = shared.el;
+            if (travelling) {
+              holder = document.createElement('div');
+              holder.className = 'passage-holder';
+              shared.el.appendChild(holder);
+            }
+          }
+          if (travelling) {
+            shared.holder = holder;
+            shared.set = set;
+          }
+          if (block) holder.appendChild(block);
+          return shared;
+        }
+
         ITEMS.forEach(function (item, index) {
           var opener = setAtFirst[item.id];
           var set = setOfItem[item.id];
@@ -6775,37 +6930,16 @@ public enum AssessmentPage {
               // when that member is open, and back here when this page is.
               passage.holder.appendChild(block);
             } else {
-              var shared = newPage(
-                'questions',
-                (opener.__first === opener.__last ? 'Question ' : 'Questions ') +
-                  rangeOf(opener).replace(/^questions? /, '') + ' of ' + total,
-                String(opener.__first + 1) + (opener.__first === opener.__last ? '' : '\u2013' + (opener.__last + 1))
+              var broken = isBroken(opener);
+              if (broken) opener.__block = block;
+              setPages[opener.id] = sharedPage(
+                opener, mode, opener.__first, broken ? pageEnd(opener, opener.__first) : opener.__last, block, broken
               );
-              if (mode === 'side_by_side') {
-                // The sources left, the member(s) right, each column scrolling
-                // on its own; every member of the set shares this one page.
-                var split = document.createElement('div');
-                split.className = 'side-by-side';
-                var left = document.createElement('div');
-                left.className = 'side-source';
-                left.appendChild(block);
-                var right = document.createElement('div');
-                right.className = 'side-questions';
-                split.appendChild(left);
-                split.appendChild(right);
-                // C-1: the student's own "beside / above" choice, above the
-                // split it governs. Only a real two-column page gets one — the
-                // narrow fallback is already the stacked presentation.
-                shared.el.appendChild(layoutToggle(opener.id, function (stacked) {
-                  split.className = stacked ? 'side-by-side stacked' : 'side-by-side';
-                }));
-                shared.el.appendChild(split);
-                shared.body = right;
-              } else {
-                shared.el.appendChild(block);
-              }
-              setPages[opener.id] = shared;
             }
+          } else if (set && layoutOf(set) !== 'own_page' && setPages[set.id] && breaksAt(set, index)) {
+            // CBA page flow: this member starts the set's next shared page;
+            // the block reaches it when it is shown.
+            setPages[set.id] = sharedPage(set, layoutOf(set), index, pageEnd(set, index), null, true);
           }
           if (set && layoutOf(set) !== 'own_page' && setPages[set.id]) {
             setPages[set.id].body.appendChild(itemBlock(item));
@@ -6955,6 +7089,9 @@ public enum AssessmentPage {
           if (CALCULATOR) calculatorForPage(page.items);
           // The passage travels to whichever page is open (one element).
           if (page.holder && page.set && page.set.__block) page.holder.appendChild(page.set.__block);
+          // CBA page flow: an answer tab on this page shows the answer as it
+          // is now — it may have been written on another page.
+          refreshAnswerSources();
           current.textContent = page.label;
           prev.disabled = n === 0;
           next.disabled = n === pages.length - 1;
@@ -6998,6 +7135,9 @@ public enum AssessmentPage {
           root.appendChild(itemBlock(item));
         });
         root.appendChild(buildFinish());
+        // CBA page flow: the answer tabs were built before the fields they
+        // read; fill them now that every field (and its restored answer) is.
+        refreshAnswerSources();
       }
 
       // Row DC (D-8 / D-9): draw the stimulus graphs and the graph answers
