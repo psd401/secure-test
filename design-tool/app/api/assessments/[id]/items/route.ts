@@ -99,7 +99,8 @@ export async function POST(req: Request, ctx: RouteContext) {
         correct_answer: body.correct_answer ?? null,
         config: itemConfigForWrite(body),
         standards: body.standards ?? [],
-        points: body.points ?? null,
+        // P-3 review nit: an unscored essay never stores a weight (it is worth 0).
+        points: body.type === "essay" && body.unscored === true ? null : (body.points ?? null),
       })
       .returning();
     await tx

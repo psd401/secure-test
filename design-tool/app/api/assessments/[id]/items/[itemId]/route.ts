@@ -161,7 +161,13 @@ export async function PATCH(req: Request, ctx: RouteContext) {
         // older caller must not wipe them); an array replaces them.
         ...(body.standards !== undefined ? { standards: body.standards } : {}),
         // B1: omitted = keep the stored weight; null = back to the natural max.
-        ...(body.points !== undefined ? { points: body.points } : {}),
+        // P-3 review nit: turning Unscored on clears a stored weight (an
+        // unscored essay is worth 0, so a kept weight would only mislead).
+        ...(body.type === "essay" && body.unscored === true
+          ? { points: null }
+          : body.points !== undefined
+            ? { points: body.points }
+            : {}),
         updated_at: new Date(),
       })
       .where(eq(items.id, itemId))

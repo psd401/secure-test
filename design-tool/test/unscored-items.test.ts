@@ -164,7 +164,7 @@ async function importBundle(body: unknown) {
 }
 
 const itemOf = async (res: Response) =>
-  ((await res.json()) as { item: { id: string; config: Record<string, unknown> } }).item;
+  ((await res.json()) as { item: { id: string; config: Record<string, unknown>; points?: number | null } }).item;
 
 async function rowsOf(aid: string) {
   return getDb().select().from(items).where(eq(items.assessment_id, aid)).orderBy(asc(items.position));
@@ -327,6 +327,20 @@ describe("the item API", () => {
     const on = await patchItem(aid, created.id, { ...ESSAY, unscored: true });
     expect(on.status).toBe(200);
     expect((await itemOf(on)).config).toEqual({ unscored: true });
+  });
+
+  test("an unscored essay never keeps a point weight", async () => {
+    const aid = await createAssessment("unscored weight");
+    const created = await createItem(aid, { ...ESSAY, unscored: true, points: 5 });
+    expect(created.status).toBe(201);
+    expect((await itemOf(created)).points).toBeNull();
+
+    const weighted = await itemOf(await createItem(aid, { ...ESSAY, points: 5 }));
+    expect(weighted.points).toBe(5);
+    // Turning Unscored on with points omitted clears the stored weight.
+    const on = await patchItem(aid, weighted.id, { ...ESSAY, unscored: true });
+    expect(on.status).toBe(200);
+    expect((await itemOf(on)).points).toBeNull();
   });
 
   test("a non-essay item never stores it", async () => {
