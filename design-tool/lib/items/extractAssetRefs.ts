@@ -32,17 +32,23 @@ const UUID_ONLY_RE =
 // the uuid back out of the markdown ImagePicker inserts. The strict
 // per-group shape, NOT a loose [0-9a-f-]{36} run; every asset-ref pattern
 // in the app lives in this file.
-/**
- * CBA page flow: picture markdown (`![alt](asset:<uuid>)`) removed from a text
- * that carries no assets — the test-level instructions. Import uses it so a
- * hand-built or older file with a picture there imports instead of failing.
- */
-export function stripAssetImages(text: string): string {
-  return text.replace(/!\[[^\]]*\]\(asset:[^)]*\)/gi, "");
-}
-
 export const ASSET_REF_ONE_RE =
   /asset:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+
+/**
+ * CBA page flow: picture or link markdown pointing at an asset
+ * (`![alt](asset:<uuid>)`, `[text](asset:<uuid>)`) removed from a text that
+ * carries no assets — the test-level instructions — and then any
+ * `asset:<uuid>` token left over (an alt text containing "]", a bare ref).
+ * The second pass uses the same strict shape the instructions refusal tests
+ * (ASSET_REF_ONE_RE), so an imported value always passes a later settings
+ * save. Import uses it so a hand-built or older file still imports.
+ */
+export function stripAssetImages(text: string): string {
+  return text
+    .replace(/!?\[[^\]]*\]\(asset:[^)]*\)/gi, "")
+    .replace(new RegExp(ASSET_REF_ONE_RE.source, "gi"), "");
+}
 
 // Asset ids referenced from items.config (slice 49 hotspot image, slice 50
 // drawing reference) — the single source for which config fields carry

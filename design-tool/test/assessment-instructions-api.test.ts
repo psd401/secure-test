@@ -205,6 +205,26 @@ describe("export / import / duplicate", () => {
     expect((await stored(imported.assessment_id)).instructions).toBe(TEXT);
   });
 
+  test("import removes every asset ref, so a later settings save of the value is never refused", async () => {
+    const source = await seed();
+    const built = await buildExportBundle(getDb(), source, TEACHER, true);
+    if (!built.ok) throw new Error("export failed");
+    const uuid = "0b6f3a1e-2c4d-4e5f-8a9b-0c1d2e3f4a5b";
+    for (const instructions of [
+      `See [the map](asset:${uuid}) first.`, // a link, not a picture
+      `Look. ![a]b](asset:${uuid})`, // an alt text containing "]"
+      `Bare asset:${uuid} ref.`,
+    ]) {
+      const imported = await importBundleForOwner({ ...built.bundle, instructions }, TEACHER, TEACHER_EMAIL);
+      if (isImportBundleError(imported)) throw new Error(imported.error);
+      const value = (await stored(imported.assessment_id)).instructions;
+      expect(value).not.toContain("asset:");
+      // The editor resends the value on every settings save.
+      asTeacher();
+      expect((await patch(imported.assessment_id, { instructions: value })).status).toBe(200);
+    }
+  });
+
   test("the bundle schema caps the field at 20 000 characters", async () => {
     const { ItemBundleSchema } = await import("@secure-test/schema");
     const ok = ItemBundleSchema.safeParse({ test_id: "t", title: "T", items: [], instructions: "x".repeat(20000) });
