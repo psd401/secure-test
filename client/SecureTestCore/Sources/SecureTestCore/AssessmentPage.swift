@@ -313,6 +313,12 @@ public enum AssessmentPage {
     .stimulus { margin: 24px 0 8px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--panel-line); border-left: 4px solid var(--accent); border-radius: 6px; }
     .stimulus-label { margin: 0 0 6px; font-family: var(--font-heading); font-size: 0.75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); }
     .stimulus-body { margin: 0; line-height: 1.5; white-space: pre-line; }
+    /* CBA page flow (P-1): the test-level "Before you begin" text. A stem in
+       all but name (the .stem class it carries), on tokens only, so contrast,
+       zoom and font reach it with no rule of their own. */
+    .instructions { margin: 0 0 16px; }
+    .instructions-heading { margin: 0 0 8px; font-family: var(--font-heading); font-size: 1.0625rem; font-weight: 600; }
+    .instructions-body { margin: 0; line-height: 1.5; }
     .stimulus-body img { max-width: 100%; max-height: 480px; display: block; margin: 8px 0; border: 1px solid var(--line); border-radius: 4px; }
     /* Multi-source stimulus slice 4: the labelled sources under a set's
        introduction. Tokens only, so the eight contrast sets and the zoom levels
@@ -5438,6 +5444,13 @@ public enum AssessmentPage {
       // tree it did before the flag existed.
       var PAGED = !!(BUNDLE && BUNDLE.layout === 'paged');
 
+      // CBA page flow (P-1): the test-level "Before you begin" text. Absent
+      // or blank — every bundle before the field — is no instructions at all,
+      // and both builds below are then exactly what they were.
+      var INSTRUCTIONS = BUNDLE && typeof BUNDLE.instructions === 'string' && BUNDLE.instructions.trim()
+        ? BUNDLE.instructions
+        : '';
+
       // Multi-source stimulus slice 4: `side_by_side` is two columns only when
       // there is room for them. Read ONCE, at build time — re-paging on a
       // resize would rebuild the tree and take unsaved typing and unsaved
@@ -6594,6 +6607,33 @@ public enum AssessmentPage {
         return block;
       }
 
+      // CBA page flow (P-1): the instructions, through the stem path — the
+      // same `.stem` element and textWithAssets (bold, italics, line breaks,
+      // pictures), the math pass over the whole tree, and the question's
+      // read-aloud control when the student has read-aloud for items. Paged
+      // mode's page label already says "Before you begin"; scroll mode's
+      // section carries its own heading.
+      function instructionsBlock(withHeading) {
+        var block = document.createElement('section');
+        block.className = 'instructions';
+        if (withHeading) {
+          var heading = document.createElement('h2');
+          heading.className = 'instructions-heading';
+          heading.id = 'instructions-heading';
+          heading.textContent = 'Before you begin';
+          block.setAttribute('aria-labelledby', heading.id);
+          block.appendChild(heading);
+        } else {
+          block.setAttribute('aria-label', 'Before you begin');
+        }
+        var body = document.createElement('p');
+        body.className = 'stem instructions-body';
+        body.appendChild(textWithAssets(INSTRUCTIONS, { caption: '' }));
+        if (TTS.items === true) block.appendChild(ttsBar(body, 'the instructions'));
+        block.appendChild(body);
+        return block;
+      }
+
       function itemBlock(item) {
         var wrap = document.createElement('div');
         var inSet = setOfItem[item.id];
@@ -6913,6 +6953,13 @@ public enum AssessmentPage {
           return shared;
         }
 
+        // CBA page flow (P-1): the instructions are the first page — no
+        // questions on it, so no answered mark; Next goes to question 1.
+        if (INSTRUCTIONS) {
+          var intro = newPage('intro', 'Before you begin', 'Start');
+          intro.el.appendChild(instructionsBlock(false));
+        }
+
         ITEMS.forEach(function (item, index) {
           var opener = setAtFirst[item.id];
           var set = setOfItem[item.id];
@@ -7108,7 +7155,10 @@ public enum AssessmentPage {
           button.onclick = function () { show(i); };
           stripButtons.push(button);
           strip.appendChild(button);
-          if (page.el.getAttribute('data-kind') !== 'review') {
+          // The review page lists questions to go back to: not itself, and
+          // not the instructions page (still in the strip).
+          var kind = page.el.getAttribute('data-kind');
+          if (kind !== 'review' && kind !== 'intro') {
             var li = document.createElement('li');
             var jump = document.createElement('button');
             jump.type = 'button';
@@ -7129,6 +7179,8 @@ public enum AssessmentPage {
       if (PAGED) {
         buildPaged();
       } else {
+        // CBA page flow (P-1): the instructions above the first question.
+        if (INSTRUCTIONS) root.appendChild(instructionsBlock(true));
         ITEMS.forEach(function (item) {
           var opener = setAtFirst[item.id];
           if (opener) root.appendChild(stimulusBlock(opener));
