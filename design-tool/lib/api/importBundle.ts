@@ -467,6 +467,17 @@ function importItemValues(
     };
   }
   if (it.type === "essay") {
+    const scoring = clampAndCount(it.type, it.scoring_method, it.rubric != null);
+    // P-3: the API refuses unscored with a rubric or an ai / hybrid method;
+    // the import is lenient like its other clamps and keeps the scoring the
+    // file asked for, dropping the `unscored` flag instead — dropping the
+    // rubric would silently lose teacher content, dropping the flag only
+    // means the question is scored as before.
+    const unscored =
+      it.unscored === true &&
+      it.rubric == null &&
+      scoring.scoring_method !== "ai" &&
+      scoring.scoring_method !== "hybrid";
     return {
       ...base,
       type: it.type,
@@ -481,8 +492,10 @@ function importItemValues(
         // RT slice 1 (D-1): stored only when on.
         ...(it.rich_text ? { rich_text: true } : {}),
         ...(it.show_word_count ? { show_word_count: true } : {}),
+        ...(unscored ? { unscored: true } : {}),
         ...(it.rubric ? { rubric: it.rubric } : {}),
-        ...clampAndCount(it.type, it.scoring_method, it.rubric != null),
+        // An unscored row keeps no method, the same as itemConfigForWrite.
+        ...(unscored ? {} : scoring),
       },
     };
   }

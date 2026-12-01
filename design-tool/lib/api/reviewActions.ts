@@ -5,7 +5,7 @@ import { responses, items, scores } from "@/db/schema";
 import type { SessionPayload } from "@/lib/auth/session";
 import { authorizeAttempt } from "@/lib/api/access";
 import { scoringView, validateAgainstRubric } from "@/lib/ai/essayScorer/scoreCore";
-import { entryMaxPoints } from "@/lib/scoring/results";
+import { entryMaxPoints, isUnscoredItem } from "@/lib/scoring/results";
 import { NO_SCORE_REASONS } from "@/lib/scoring/competencyResult";
 
 // Slice 39: shared plumbing for the review actions (manual score, approve,
@@ -111,7 +111,7 @@ export async function loadResponseChain(
 
 export type ManualScoreCheck =
   | { ok: true }
-  | { ok: false; status: 400; body: Record<string, unknown> };
+  | { ok: false; status: 400 | 409; body: Record<string, unknown> };
 
 /**
  * The two rules a hand-given score must satisfy, shared by the score route and
@@ -135,6 +135,13 @@ export function checkManualScore(
   body: ManualScoreBody,
   opts: { competency?: boolean } = {},
 ): ManualScoreCheck {
+  // P-3 (docs/cba-page-flow-design.md): an unscored question is worth 0 and
+  // never scored — there is no valid score to give it (and `scores.max_points
+  // > 0` would refuse the row anyway). 409: the request is well formed, the
+  // question's state forbids it.
+  if (isUnscoredItem(item)) {
+    return { ok: false, status: 409, body: { ok: false, error: "item_unscored" } };
+  }
   const rubric = item.config.rubric;
   // A No Score is OSPI's, for a competency assessment's rubric-scored
   // response; anywhere else it is a request this score cannot mean.

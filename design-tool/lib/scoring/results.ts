@@ -44,7 +44,16 @@ import { inStudentOption, optionByStudent } from "@/lib/competency/studentItems"
 
 // F-2 (CBA): `not_assigned` — a question from another option of a district
 // assessment, never given to this student; never counted.
-export type CellStatus = "final" | "proposed_pending" | "unscored" | "no_response" | "not_assigned";
+// P-3 (docs/cba-page-flow-design.md): `no_points` — an answered question the
+// teacher marked unscored (planning or notes). Never counted, never awaiting
+// a score; distinct from `unscored`, which means "awaiting scoring".
+export type CellStatus =
+  | "final"
+  | "proposed_pending"
+  | "unscored"
+  | "no_response"
+  | "not_assigned"
+  | "no_points";
 
 export interface ResultsCell {
   status: CellStatus;
@@ -176,8 +185,14 @@ export function sectionFilterOptions(results: Pick<AssessmentResults, "rows" | "
 // B1: the maximum rules live in a client-safe module (the editor and the
 // outline rail run them on an ItemView); re-exported here for the callers
 // that already import them from results.
-export { entryMaxPoints, itemMaxPoints, naturalMaxPoints, scaleEntry } from "@/lib/scoring/maxPoints";
-import { itemMaxPoints } from "@/lib/scoring/maxPoints";
+export {
+  entryMaxPoints,
+  isUnscoredItem,
+  itemMaxPoints,
+  naturalMaxPoints,
+  scaleEntry,
+} from "@/lib/scoring/maxPoints";
+import { isUnscoredItem, itemMaxPoints } from "@/lib/scoring/maxPoints";
 
 /**
  * The assessment owner's sub and email. `owner_email` is nullable (0038
@@ -586,6 +601,13 @@ export async function buildResults(
         return { status: "no_response", points: null, max_points: null };
       }
       answered++;
+      // P-3: an unscored question's answer is counted as answered and
+      // nothing else — not in the total, the max (itemMaxPoints is 0) or
+      // unscored_count, so it never holds `percent` back. A stray score row
+      // (one written before the teacher marked it unscored) is ignored.
+      if (isUnscoredItem(item)) {
+        return { status: "no_points", points: null, max_points: null };
+      }
       // An unfinished attempt has no scores to show even if a stray one
       // exists: nothing has been through the auto-scoring pass, which runs on
       // hand-in. Every answered cell reads "unscored" until it does.

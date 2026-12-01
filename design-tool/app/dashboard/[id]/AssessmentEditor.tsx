@@ -2081,6 +2081,9 @@ export function AssessmentEditor({ assessment, access, initialItems, initialItem
                   moveChoice={moveChoice}
                 />
 
+                {/* P-3: an unscored essay has no scoring method or points. */}
+                {item.type === "essay" && item.unscored ? null : (
+                <>
                 <label className="mt-3 block">
                   <span className="block text-sm font-medium">
                     Scoring method{" "}
@@ -2137,6 +2140,8 @@ export function AssessmentEditor({ assessment, access, initialItems, initialItem
                     item={item}
                     onChange={(points) => updateItem(item.id, (i) => ({ ...i, points }))}
                   />
+                )}
+                </>
                 )}
 
                 {itemError ? (

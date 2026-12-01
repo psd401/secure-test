@@ -66,6 +66,9 @@ function markText(cell: ResultsCell): string {
       return "—";
     case "not_assigned":
       return "";
+    case "no_points":
+      // P-3: an unscored question (planning or notes) has no mark.
+      return "✓";
   }
 }
 

@@ -438,6 +438,33 @@ export function ItemTypeFields(props: ItemTypeFieldsProps) {
               className="mt-1 w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm"
             />
           </label>
+          {/* P-3 (docs/cba-page-flow-design.md): a planning or notes
+              essay. Ticking it clears the rubric, scoring method and
+              points (the server refuses an unscored essay with a rubric
+              or an AI method), and the editor hides those controls. */}
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={item.unscored === true}
+              onChange={(e) =>
+                updateItem(item.id, (i) =>
+                  e.target.checked
+                    ? {
+                        ...i,
+                        unscored: true,
+                        rubric: null,
+                        rubric_id: null,
+                        scoring_method: null,
+                        points: null,
+                      }
+                    : { ...i, unscored: null },
+                )
+              }
+              disabled={isLocked}
+            />
+            <span>Unscored (planning or notes — no points, not scored)</span>
+          </label>
+          {item.unscored ? null : (
           <div>
             <span className="block text-sm font-medium">
               Scoring rubric{" "}
@@ -460,6 +487,7 @@ export function ItemTypeFields(props: ItemTypeFieldsProps) {
               assessmentId={assessment.id}
             />
           </div>
+          )}
         </div>
       ) : (
         <div className="mt-3 space-y-2">

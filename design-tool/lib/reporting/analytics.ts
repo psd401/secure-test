@@ -21,6 +21,9 @@ export interface AnalyticsItem {
   type: string;
   /** The item's constant maximum — the same denominator `buildResults` sums. */
   max_points: number;
+  /** P-3: an unscored question (planning or notes) — its answers are never
+   * scored, so none of them counts in `unscored_count`. */
+  unscored?: boolean;
   choices?: Array<{ id: string; text: string }>;
   correct_choice_ids?: string[];
 }
@@ -122,7 +125,7 @@ export function buildItemAnalytics(
       answered_percent:
         submittedCount > 0 ? Math.round((100 * itemRows.length) / submittedCount) : null,
       scored_count: scored.length,
-      unscored_count: itemRows.length - scored.length,
+      unscored_count: item.unscored ? 0 : itemRows.length - scored.length,
       mean_points: mean,
       p_value:
         mean !== null && item.max_points > 0

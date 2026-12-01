@@ -143,6 +143,10 @@ const EssayItem = z.object({
   rich_text: z.boolean().optional(),
   // U-22: a running word count with no maximum. Essay only, like rich_text.
   show_word_count: z.boolean().optional(),
+  // P-3 (docs/cba-page-flow-design.md): a planning or notes essay that earns
+  // no points and is never scored. Essay only, like show_word_count; refused
+  // with a rubric or an ai / hybrid method (validateUnscored).
+  unscored: z.boolean().optional(),
   // Slice 33: reuse the shared wire schema so the rubric shape has a single
   // source of truth across API body and bundle.
   rubric: RubricSchema.optional(),
@@ -404,6 +408,32 @@ const validateScoring = (
       code: z.ZodIssueCode.custom,
       path: ["scoring_method"],
       message: `scoring_method "${method}" requires a rubric`,
+    });
+  }
+};
+
+// P-3 (docs/cba-page-flow-design.md): an unscored essay earns no points and is
+// never scored, so it cannot carry what scoring reads — a rubric (which would
+// also make it the competency final response, the set's item with a rubric)
+// or an AI method (which needs one). Refused rather than silently dropped, so
+// the teacher sees why; the import is lenient instead (importBundle.ts).
+const validateUnscored = (
+  body: { type: ItemType; scoring_method?: ScoringMethod | null; rubric?: unknown; unscored?: boolean },
+  ctx: z.RefinementCtx,
+) => {
+  if (body.type !== "essay" || body.unscored !== true) return;
+  if (body.rubric != null) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["unscored"],
+      message: "an unscored question cannot have a rubric — remove the rubric or turn off Unscored",
+    });
+  }
+  if (body.scoring_method === "ai" || body.scoring_method === "hybrid") {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["unscored"],
+      message: `an unscored question cannot be scored with "${body.scoring_method}" — turn off Unscored first`,
     });
   }
 };
@@ -721,6 +751,7 @@ export const CreateItemBody = z
     GraphItem,
   ])
   .superRefine(validateScoring)
+  .superRefine(validateUnscored)
   .superRefine(validateUniqueIds)
   .superRefine(validateHotspot)
   .superRefine(validateTable)
@@ -839,6 +870,17 @@ export function itemConfigForWrite(
   // U-22: stored only when ON, the same as rich_text; student-facing, so the
   // publish lock refuses a change to it with the rest of config.
   if (body.show_word_count) config.show_word_count = true;
+  if (body.unscored) {
+    // P-3: stored only when ON. validateUnscored refused a rubric or an AI
+    // method in the body; a method PRESERVED from the stored row (PATCH
+    // omitted it) is dropped too, so an unscored row never keeps one —
+    // human is the essay default and nothing reads it for this item.
+    // Changes points, so the publish lock refuses it (isAnswerKeyOnlyPatch
+    // compares config).
+    config.unscored = true;
+    delete config.scoring_method;
+    return config;
+  }
   if (body.rubric !== undefined) config.rubric = body.rubric;
   const rubricId = resolveRubricId(body, existing);
   if (rubricId) config.rubric_id = rubricId;

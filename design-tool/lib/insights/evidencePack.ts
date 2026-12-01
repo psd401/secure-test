@@ -26,7 +26,7 @@ import type { getDb } from "@/db/client";
 import { assessments, items, responses, safeguarding_alerts, scores } from "@/db/schema";
 import { buildItemAnalytics } from "@/lib/reporting/analytics";
 import { overallRationale, rubricScoreRows } from "@/lib/reporting/rubricScoreView";
-import { buildResults, itemMaxPoints } from "@/lib/scoring/results";
+import { buildResults, isUnscoredItem, itemMaxPoints } from "@/lib/scoring/results";
 import { lookupTags } from "@/lib/standards/search";
 import { chipLabel, shortText } from "@/lib/standards/tags";
 import { fillBlankAnswer } from "@/lib/items/fillBlankAnswer";
@@ -49,6 +49,8 @@ export interface EvidenceItemInput {
   type: string;
   stem: string;
   max_points: number;
+  /** P-3: an unscored question (planning or notes) — left out of the pack. */
+  unscored?: boolean;
   standards: string[];
   choices?: Array<{ id: string; text: string }>;
   correct_choice_ids?: string[];
@@ -299,7 +301,13 @@ function compareStrings(a: string, b: string): number {
 // The pure transform
 
 export function buildEvidencePackFromData(input: EvidencePackInput): EvidencePackResult {
-  const itemList = [...input.assessment.items].sort((a, b) => a.position - b.position);
+  // P-3: an unscored question earns nothing and is never scored, so it is
+  // left out entirely — its answers drop with it (the `itemById` scope
+  // below), and nothing counts them as "not yet scored". Labels stay Q<n>
+  // by position, so the questions around it keep their numbers.
+  const itemList = input.assessment.items
+    .filter((i) => !i.unscored)
+    .sort((a, b) => a.position - b.position);
   const labelOf = new Map(itemList.map((i) => [i.id, `Q${i.position + 1}`]));
   const itemById = new Map(itemList.map((i) => [i.id, i]));
   const assessmentMax = itemList.reduce((s, i) => s + i.max_points, 0);
@@ -707,6 +715,7 @@ export async function buildEvidencePack(
         type: i.type,
         stem: i.stem,
         max_points: itemMaxPoints(i),
+        unscored: isUnscoredItem(i),
         standards: i.standards ?? [],
         choices: i.choices as Array<{ id: string; text: string }>,
         correct_choice_ids: i.correct_choice_ids as string[],

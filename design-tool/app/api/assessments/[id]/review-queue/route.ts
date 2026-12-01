@@ -21,7 +21,7 @@ import { resolveSourceText } from "@/lib/api/setSources";
 import { renderShortTextAnswer } from "@/lib/reporting/shortTextView";
 import { essayRichHtml, renderEssayAnswerHtml } from "@/lib/richText/renderEssayAnswer";
 import { renderFillBlankAnswerHtml } from "@/lib/reporting/fillBlankView";
-import { entryMaxPoints } from "@/lib/scoring/results";
+import { entryMaxPoints, isUnscoredItem } from "@/lib/scoring/results";
 import { fillBlankHandScored } from "@/lib/scoring/auto";
 import { UUID_RE } from "@/lib/uuid";
 import { inStudentOption, optionByStudent } from "@/lib/competency/studentItems";
@@ -227,6 +227,9 @@ export async function GET(req: Request, ctx: RouteContext) {
   for (const response of responseRows) {
     const item = itemsById.get(response.item_id);
     if (!item) continue;
+    // P-3 (docs/cba-page-flow-design.md): an unscored question never needs a
+    // score, so it never enters any of the queue's lists.
+    if (isUnscoredItem(item)) continue;
     const method = effectiveScoringMethod(item.type as ItemType, item.config);
     const final = finalByResponse.get(response.id) ?? null;
     if (final ? !isAiUnreviewed(final) : method === "auto") continue;

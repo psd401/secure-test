@@ -24,10 +24,21 @@ export function itemMaxPoints(
   item: Pick<ItemRow, "type" | "config"> & { points: number | null },
 ): number {
   // B1 (docs/point-weighting-design.md): the teacher's weight wins; NULL =
-  // natural max. `points` is required so a caller that selects a narrow
+  // natural max. P-3: an unscored question is worth nothing, whatever weight
+  // a row may still carry. `points` is required so a caller that selects a narrow
   // column set fails typecheck instead of silently disagreeing with the
   // stored (weighted) scores; an ItemView goes through `viewMaxInput`.
+  if (isUnscoredItem(item)) return 0;
   return item.points ?? naturalMaxPoints(item);
+}
+
+/**
+ * P-3 (docs/cba-page-flow-design.md): a planning or notes essay the teacher
+ * marked unscored — worth 0, never in the scoring queue, and left out of
+ * every total and "awaiting scoring" count rather than counted as pending.
+ */
+export function isUnscoredItem(item: Pick<ItemRow, "type" | "config">): boolean {
+  return item.type === "essay" && item.config?.unscored === true;
 }
 
 /**
@@ -59,6 +70,7 @@ export function scaleEntry(
 
 /** B1: an item's maximum before any teacher weight — the D-R1 rule above. */
 export function naturalMaxPoints(item: Pick<ItemRow, "type" | "config">): number {
+  if (isUnscoredItem(item)) return 0;
   if (item.config.rubric) return rubricMaxPoints(item.config.rubric);
   if (item.type === "table") return tableMaxPoints(item.config);
   // FB slice 1: one point per keyed blank (D-2), every blank when keyless.

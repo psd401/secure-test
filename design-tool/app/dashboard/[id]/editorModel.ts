@@ -75,6 +75,10 @@ export interface ItemView {
   // U-22: essay only — true shows the student a running word count with no
   // maximum; null = off. Optional like rich_text.
   show_word_count?: boolean | null;
+  // P-3 (docs/cba-page-flow-design.md): essay only — a planning or notes
+  // question worth no points and never scored; null = off. Optional like
+  // rich_text.
+  unscored?: boolean | null;
   // Essay rubric (slice 33), or an AI short answer's key (2026-10-27); null
   // when unset / for other types.
   rubric: Rubric | null;
@@ -252,6 +256,7 @@ export interface ItemRow {
     placeholder?: string | null;
     rich_text?: boolean | null;
     show_word_count?: boolean | null;
+    unscored?: boolean | null;
     no_calculator?: boolean | null;
     graph?: StimulusGraph | null;
     graph_board?: GraphBoard | null;
@@ -297,6 +302,7 @@ export function rowToView(r: ItemRow): ItemView {
     placeholder: r.config?.placeholder ?? null,
     rich_text: r.config?.rich_text ? true : null,
     show_word_count: r.config?.show_word_count ? true : null,
+    unscored: r.config?.unscored ? true : null,
     no_calculator: r.config?.no_calculator ? true : null,
     graph: r.config?.graph ?? null,
     board: r.config?.graph_board ?? null,
@@ -800,6 +806,9 @@ export function itemPatchBody(item: ItemView): Record<string, unknown> {
     if (item.rich_text) body.rich_text = true;
     // U-22: only when on — absence is off.
     if (item.show_word_count) body.show_word_count = true;
+    // P-3: only when on. Ticking it clears the rubric, method and points in
+    // the view (ItemTypeFields), so the body never pairs it with a rubric.
+    if (item.unscored) body.unscored = true;
     if (item.rubric) body.rubric = item.rubric;
     // Rubric library slice 3 (D-4): send the provenance EXPLICITLY both
     // ways. The server detaches an omitted rubric_id whenever the rubric
@@ -882,6 +891,8 @@ export function viewMaxInput(item: ItemView): MaxPointsInput {
     type: item.type,
     points: item.points ?? null,
     config: {
+      // P-3: an unscored essay is worth 0 here as on the server.
+      unscored: item.unscored ? true : undefined,
       rubric: item.rubric ?? undefined,
       cell_keys: item.cell_keys ?? undefined,
       columns: item.columns ?? undefined,

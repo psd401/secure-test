@@ -46,7 +46,7 @@ import {
   type PacketScoreBlock,
 } from "@/lib/reporting/workPacket";
 import { tableCellMatches, fillBlankHandScored } from "@/lib/scoring/auto";
-import { buildResults, sectionEnrolment, type ResultsRow } from "@/lib/scoring/results";
+import { buildResults, isUnscoredItem, sectionEnrolment, type ResultsRow } from "@/lib/scoring/results";
 import { formatDate, formatDateTime } from "@/lib/ui/format";
 import { UUID_RE } from "@/lib/uuid";
 import { pageAssessment } from "@/lib/api/access";
@@ -1012,13 +1012,17 @@ export default async function StudentWorkPacketPage({ params, searchParams }: Pa
                     const blocks = release.questions[itemIndex] ?? [];
                     // Student copy: the builder's score block (D-3, D-13, D-17);
                     // teacher copy: today's, each with its own levels (D-16).
-                    const scoreBlocks = packetScoreBlocks(
-                      contents,
-                      query.teacherCopy,
-                      rowsFor(item),
-                      blocks,
-                      rubricFor(item),
-                    );
+                    // P-3: an unscored question prints its answer and no
+                    // score box (a "not scored" placeholder would be untrue).
+                    const scoreBlocks = isUnscoredItem(item)
+                      ? []
+                      : packetScoreBlocks(
+                          contents,
+                          query.teacherCopy,
+                          rowsFor(item),
+                          blocks,
+                          rubricFor(item),
+                        );
                     const otherBlocks = blocks.filter((b) => b.kind !== "score");
                     // U-23: a hidden answer has nothing to paginate.
                     const isText = view.kind === "text" && !hideAnswers;
