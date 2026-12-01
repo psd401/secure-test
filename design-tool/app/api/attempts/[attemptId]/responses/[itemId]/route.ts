@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { ItemResponseSchema } from "@secure-test/schema";
 import { getDb } from "@/db/client";
 import { responses } from "@/db/schema";
@@ -140,6 +140,15 @@ export async function PUT(req: Request, ctx: RouteContext) {
   // html is re-cleaned and its text derived from it here, before history or
   // the upsert see it; a plain essay drops any html the client sent.
   const stored = essayResponseForStorage(item, unsealed);
+  // The caps above were checked on what the client sent, but a formatted
+  // essay's stored html is the re-cleaned one (escaping and canonical tags can
+  // grow it) and its text is derived from that html, not the text that was
+  // checked. Check the schema again on what is about to be stored: a row that
+  // fails it is dropped by every reader that parses it — safeguarding
+  // screening included, which would skip the answer unscreened.
+  if (!ItemResponseSchema.safeParse(stored).success) {
+    return NextResponse.json({ ok: false, error: "invalid_body" }, { status: 400 });
+  }
 
   // Slice 73: a student who redraws leaves the previous file referenced by
   // nothing. Pruned here rather than by a sweep, because this is the only moment
@@ -151,18 +160,35 @@ export async function PUT(req: Request, ctx: RouteContext) {
   // Answer history (docs/answer-history-design.md, D-2): the value this write
   // replaces is kept first when the rule says so — same transaction, so a
   // failed upsert keeps no phantom version.
-  const row = await db.transaction(async (tx) => {
-    await captureBeforeWrite(tx, access.attempt.id, item, stored);
-    const [written] = await tx
-      .insert(responses)
-      .values({ attempt_id: access.attempt.id, item_id: item.id, response: stored })
-      .onConflictDoUpdate({
-        target: [responses.attempt_id, responses.item_id],
-        set: { response: stored, updated_at: new Date() },
-      })
-      .returning();
-    return written;
-  });
+  let row;
+  try {
+    row = await db.transaction(async (tx) => {
+      await captureBeforeWrite(tx, access.attempt.id, item, stored);
+      const [written] = await tx
+        .insert(responses)
+        .values({ attempt_id: access.attempt.id, item_id: item.id, response: stored })
+        .onConflictDoUpdate({
+          target: [responses.attempt_id, responses.item_id],
+          // Never backwards (F77): a save whose timestamp was taken earlier
+          // but commits later (an offline retry waiting on the row lock)
+          // would otherwise land at or under the screened-version marker
+          // and never be screened.
+          set: {
+            response: stored,
+            updated_at: sql`greatest(${new Date().toISOString()}::timestamptz, ${responses.updated_at} + interval '1 microsecond')`,
+          },
+        })
+        .returning();
+      return written;
+    });
+  } catch {
+    // A failure is rethrown bare (the D-14 precedent in
+    // lib/teacherFeedback/write.ts): Drizzle's `DrizzleQueryError` message
+    // lists the query's params — the student's answer — and
+    // lib/observability/serverError.ts logs and stores an unhandled error's
+    // message and stack.
+    throw new Error("student answer write failed");
+  }
 
   // The stored row holds authoring ids; echoed as is, it would tell the
   // student which real id each sealed one they sent stands for — for match the

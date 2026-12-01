@@ -106,20 +106,31 @@ export async function POST(_req: Request, ctx: RouteContext) {
   // Review fix (2026-08-14): onConflictDoNothing closes the race between
   // the hasFinal check above and this insert (concurrent approve/score
   // would otherwise 500 on the one-final partial unique index).
-  const [created] = await db
-    .insert(scores)
-    .values({
-      response_id: proposal.response_id,
-      method: "ai",
-      points: numbers.points,
-      max_points: numbers.max_points,
-      rationale,
-      scorer: proposal.scorer,
-      status: "final",
-      reviewed_by_sub: auth.session.sub,
-    })
-    .onConflictDoNothing()
-    .returning();
+  //
+  // D-14 (lib/teacherFeedback/write.ts): a failed insert is rethrown bare.
+  // Drizzle's `DrizzleQueryError` message lists the query's params — here
+  // the AI's rationale, which can quote the student's essay — and
+  // lib/observability/serverError.ts logs and stores an unhandled error's
+  // message and stack.
+  let created: typeof scores.$inferSelect | undefined;
+  try {
+    [created] = await db
+      .insert(scores)
+      .values({
+        response_id: proposal.response_id,
+        method: "ai",
+        points: numbers.points,
+        max_points: numbers.max_points,
+        rationale,
+        scorer: proposal.scorer,
+        status: "final",
+        reviewed_by_sub: auth.session.sub,
+      })
+      .onConflictDoNothing()
+      .returning();
+  } catch {
+    throw new Error("score approve write failed");
+  }
   if (!created) {
     return NextResponse.json(
       { ok: false, error: "final_exists" },

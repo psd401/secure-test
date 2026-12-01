@@ -467,6 +467,63 @@ describe("PUT /api/attempts/:id/responses/:itemId", () => {
     expect(response.response).toEqual(PICK);
   });
 
+  // lib/log.ts / D-14 (lib/teacherFeedback/write.ts): a failed write must not
+  // hand lib/observability/serverError.ts an error whose message (Drizzle's
+  // lists the query params) or stack carries the student's answer.
+  test("a failed write throws an error that carries none of the answer", async () => {
+    const s = await started();
+    const SENTINEL = "placeholder-answer-text-f76";
+    // Postgres refuses a NUL escape in jsonb, so the upsert itself fails.
+    let caught: unknown;
+    try {
+      await put(s.attempt.id, s.essay.id, { type: "essay", text: `${SENTINEL}\u0000` });
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeInstanceOf(Error);
+    const err = caught as Error;
+    expect(err.message).toBe("student answer write failed");
+    expect(err.cause).toBeUndefined();
+    expect(String(err.stack)).not.toContain(SENTINEL);
+    const rows = await getDb()
+      .select()
+      .from(responses)
+      .where(eq(responses.attempt_id, s.attempt.id));
+    expect(rows).toHaveLength(0);
+  });
+
+  // F77: screening marks the version (updated_at) it screened, so every write
+  // must move updated_at forward. A save stamped earlier that commits after a
+  // later one (an offline retry waiting on the row lock) must still land
+  // above the marker, or its text is never screened.
+  test("a save never moves updated_at backwards", async () => {
+    const s = await started();
+    const db = getDb();
+    expect((await put(s.attempt.id, s.essay.id, { type: "essay", text: "first" })).status).toBe(200);
+    // The row as a later-stamped save (and a screen of it) left it: an hour
+    // ahead of this request's clock, and marked screened at that version.
+    await db.execute(sql`
+      update responses
+         set updated_at = now() + interval '1 hour',
+             safeguarding_screened_at = now() + interval '1 hour'
+       where attempt_id = ${s.attempt.id} and item_id = ${s.essay.id}`);
+    const [before] = await db
+      .select({ v: sql<string>`${responses.updated_at}::text` })
+      .from(responses)
+      .where(and(eq(responses.attempt_id, s.attempt.id), eq(responses.item_id, s.essay.id)));
+
+    expect((await put(s.attempt.id, s.essay.id, { type: "essay", text: "second" })).status).toBe(200);
+
+    const [after] = await db
+      .select({
+        forward: sql<boolean>`${responses.updated_at} > ${before!.v}::timestamptz`,
+        stale: sql<boolean>`${responses.safeguarding_screened_at} < ${responses.updated_at}`,
+      })
+      .from(responses)
+      .where(and(eq(responses.attempt_id, s.attempt.id), eq(responses.item_id, s.essay.id)));
+    expect(after).toEqual({ forward: true, stale: true });
+  });
+
   // The (attempt, item) unique constraint makes the upsert the natural
   // idempotency key, which is what the offline retry path needs.
   test("answering the same item again replaces, never duplicates", async () => {
@@ -1108,6 +1165,50 @@ describe("PUT a formatted essay (RT slice 1)", () => {
         .status,
     ).toBe(200);
     expect(await stored(s.attempt.id, s.essay.id)).toEqual({ type: "essay", text: "my words" });
+  });
+
+  // The caps were checked on the body as sent, before the html was re-cleaned
+  // and `text` derived from it. A stored row past either cap is dropped by
+  // every reader that parses it, safeguarding screening included, so the
+  // route checks again on what it would store.
+  test("rich_text on: html whose derived text is past the text cap is refused and the earlier answer stands", async () => {
+    const { ESSAY_HTML_MAX_LENGTH, ESSAY_TEXT_MAX_LENGTH } = await import("@secure-test/schema");
+    const s = await started(true);
+    expect((await put(s.attempt.id, s.essay.id, { type: "essay", text: "", html: "<p>first draft</p>" })).status).toBe(200);
+    const html = `<p>${"a".repeat(ESSAY_TEXT_MAX_LENGTH + 50_000)}</p>`;
+    expect(html.length).toBeLessThanOrEqual(ESSAY_HTML_MAX_LENGTH);
+    const res = await put(s.attempt.id, s.essay.id, { type: "essay", text: "", html });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ ok: false, error: "invalid_body" });
+    expect(await stored(s.attempt.id, s.essay.id)).toEqual({
+      type: "essay",
+      text: "first draft",
+      html: "<p>first draft</p>",
+    });
+  });
+
+  test("rich_text on: html that grows past the html cap when re-cleaned is refused and nothing is stored", async () => {
+    const { ESSAY_HTML_MAX_LENGTH } = await import("@secure-test/schema");
+    const s = await started(true);
+    // Each bare "&" is re-escaped to "&amp;": 50,000 characters sent, 250,000+ stored.
+    const html = `<p>${"&".repeat(50_000)}</p>`;
+    expect(html.length).toBeLessThanOrEqual(ESSAY_HTML_MAX_LENGTH);
+    const res = await put(s.attempt.id, s.essay.id, { type: "essay", text: "", html });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ ok: false, error: "invalid_body" });
+    expect(await stored(s.attempt.id, s.essay.id)).toBeUndefined();
+  });
+
+  test("rich_text on: an essay whose derived text is exactly at the text cap still saves", async () => {
+    const { ESSAY_TEXT_MAX_LENGTH } = await import("@secure-test/schema");
+    const s = await started(true);
+    const res = await put(s.attempt.id, s.essay.id, {
+      type: "essay",
+      text: "",
+      html: `<p>${"a".repeat(ESSAY_TEXT_MAX_LENGTH)}</p>`,
+    });
+    expect(res.status).toBe(200);
+    expect(((await stored(s.attempt.id, s.essay.id)) as { text: string }).text).toHaveLength(ESSAY_TEXT_MAX_LENGTH);
   });
 
   test("answer history keeps the html with the version it replaced", async () => {

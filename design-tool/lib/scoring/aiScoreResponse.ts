@@ -35,6 +35,7 @@ import {
   withholdFeedback,
   type WithheldFeedback,
 } from "@/lib/scoring/withheldFeedback";
+import { dbErrorCode } from "@/lib/db/errorCode";
 
 // Slice 39 refactor: the score-one-response core shared by the attempt-wide
 // score-ai route (slice 38) and the per-response re-run action (slice 39).
@@ -346,9 +347,12 @@ async function scoreClaimed(opts: {
     }
     return { kind: "scored", status };
   } catch (err) {
+    // The code only, never the message: a DrizzleQueryError's message lists
+    // the insert's params, and `rationale` is the AI's feedback on the
+    // student's essay (it can quote the essay).
     log.error("essay_score_insert_failed", {
       response_id: response.id,
-      message: truncate(err instanceof Error ? err.message : String(err)),
+      code: dbErrorCode(err),
     });
     return { kind: "provider_error" };
   }

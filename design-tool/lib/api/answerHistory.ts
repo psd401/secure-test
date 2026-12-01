@@ -19,6 +19,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import type { ItemResponse } from "@secure-test/schema";
 import type { getDb } from "@/db/client";
+import { dbErrorCode } from "@/lib/db/errorCode";
 import { log } from "@/lib/log";
 import {
   response_revisions,
@@ -102,10 +103,13 @@ export async function captureBeforeWrite(
     // history step, and the caller's write can still commit.
     return await tx.transaction((sp) => captureInner(sp, attemptId, item.id, next, now));
   } catch (err) {
+    // Never the message: Drizzle's `DrizzleQueryError` lists the query's
+    // params — here the student's answer — and Postgres's own message can
+    // quote the failing row (lib/log.ts; D-14 in lib/teacherFeedback/write.ts).
     log.error("answer_history_capture_failed", {
       attempt_id: attemptId,
       item_id: item.id,
-      error: err instanceof Error ? err.message : String(err),
+      code: dbErrorCode(err),
     });
     return null;
   }

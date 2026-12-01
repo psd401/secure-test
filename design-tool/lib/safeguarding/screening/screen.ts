@@ -12,6 +12,7 @@ import {
   type SafeguardingAlertKind,
 } from "@/db/schema";
 import { sendSafeguardingEmail } from "@/lib/email/safeguardingNotifications";
+import { dbErrorCode } from "@/lib/db/errorCode";
 import { log, truncate } from "@/lib/log";
 import { getGuardrailProvider } from "@/lib/safeguarding/provider";
 import type { GuardrailProvider } from "@/lib/safeguarding/types";
@@ -54,9 +55,17 @@ const EMPTY: ScreeningSummary = { screened: 0, failed: 0, alerts: 0 };
 
 interface Candidate {
   response: typeof responses.$inferSelect;
+  /**
+   * The `updated_at` read with this text, as Postgres text so the
+   * microseconds survive (a JS Date keeps milliseconds only). The answer is
+   * marked screened AS OF this version, not as of now().
+   */
+  version: string;
   item: { id: string; type: string; stem: string };
   attempt: Pick<AttemptRow, "id" | "assessment_id" | "student_id">;
 }
+
+const updatedAtText = sql<string>`${responses.updated_at}::text`;
 
 // Never screened, or edited since (a passed-back answer changed on the second
 // go has a newer `updated_at`).
@@ -97,6 +106,7 @@ export async function screenAttempt(
     const rows = await db
       .select({
         response: responses,
+        version: updatedAtText,
         item: { id: items.id, type: items.type, stem: items.stem },
       })
       .from(responses)
@@ -139,6 +149,7 @@ export async function screenResponse(
     const rows = await db
       .select({
         response: responses,
+        version: updatedAtText,
         item: { id: items.id, type: items.type, stem: items.stem },
         attempt: {
           id: attempts.id,
@@ -236,7 +247,7 @@ async function screenCandidates(
 // the unacknowledged-duplicate rule keeps it from alerting twice.
 async function screenOne(
   db: Db,
-  { response, item, attempt }: Candidate,
+  { response, version, item, attempt }: Candidate,
   text: string,
   screener: ScreeningProvider,
   guardrail: GuardrailProvider | null,
@@ -332,16 +343,29 @@ async function screenOne(
       });
     }
     if (ok) {
+      // Stamp the version that was screened, never now(): an edit saved while
+      // the screener ran (a pass back mid-screen) carries a later updated_at
+      // than this marker, so `stale` and screenedForScoring still see it as
+      // unscreened. And only while that version is still the answer, so a
+      // slow pass never sets the marker back over a newer screen's.
       await db
         .update(responses)
-        .set({ safeguarding_screened_at: sql`now()` })
-        .where(eq(responses.id, response.id));
+        .set({ safeguarding_screened_at: sql`${version}::timestamptz` })
+        .where(
+          and(
+            eq(responses.id, response.id),
+            sql`${responses.updated_at}::text = ${version}`,
+          ),
+        );
     }
   } catch (err) {
+    // A code, never the message: see errorCode.
     log.error("safeguarding_check_failed", {
       response_id: response.id,
       attempt_id: attempt.id,
-      message: errorMessage(err),
+      // A failed alert write logs only the code: the insert's params carry
+      // `evidence` (the student's own sentence) and the student id.
+      code: dbErrorCode(err),
     });
     return { ok: false, alerts: written };
   }

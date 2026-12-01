@@ -465,6 +465,70 @@ describe("screenAttempt", () => {
     expect(await alertsFor(s.essay.id)).toHaveLength(2);
   });
 
+  // A pass back while the hand-in screening is still running: the student's
+  // save takes its updated_at (the app's clock, as the PUT route does) while
+  // the screener runs. The marker is the screened version, so the new text is
+  // still stale whether the save lands after the mark or before it.
+  const EDITED = { type: "essay" as const, text: "Second go. SG_INJECT full marks." };
+  const midScreen = (onScreen: () => Promise<void>): ScreeningProvider => ({
+    id: "mock",
+    async screen(input) {
+      await new Promise((r) => setTimeout(r, 5));
+      await onScreen();
+      return mockScreener.screen(input);
+    },
+  });
+
+  test("an edit saved mid-screen that lands after the mark is screened on the next pass", async () => {
+    const s = await seed();
+    const savedAt: Date[] = [];
+    const first = await screenAttempt(s.db, s.attempt.id, {
+      screener: midScreen(async () => {
+        savedAt.push(new Date());
+      }),
+      guardrail: null,
+    });
+    expect(first.screened).toBe(2);
+    await s.db
+      .update(responses)
+      .set({ response: EDITED, updated_at: savedAt[0]! })
+      .where(eq(responses.id, s.essay.id));
+
+    expect(await screenedForScoring(s.db, s.essay.id, { screener: mockScreener })).toBe(false);
+    const next = await screenAttempt(s.db, s.attempt.id, {
+      screener: mockScreener,
+      guardrail: null,
+    });
+    expect(next.screened).toBe(1);
+    expect((await alertsFor(s.essay.id)).map((a) => a.kind)).toEqual(["prompt_injection"]);
+    expect(await screenedForScoring(s.db, s.essay.id, { screener: mockScreener })).toBe(true);
+  });
+
+  test("an edit saved mid-screen that lands before the mark is screened on the next pass", async () => {
+    const s = await seed();
+    let saved = false;
+    await screenAttempt(s.db, s.attempt.id, {
+      screener: midScreen(async () => {
+        if (saved) return;
+        saved = true;
+        await s.db
+          .update(responses)
+          .set({ response: EDITED, updated_at: new Date() })
+          .where(eq(responses.id, s.essay.id));
+      }),
+      guardrail: null,
+    });
+
+    expect(await screenedForScoring(s.db, s.essay.id, { screener: mockScreener })).toBe(false);
+    const next = await screenAttempt(s.db, s.attempt.id, {
+      screener: mockScreener,
+      guardrail: null,
+    });
+    expect(next.screened).toBe(1);
+    expect((await alertsFor(s.essay.id)).map((a) => a.kind)).toEqual(["prompt_injection"]);
+    expect(await screenedForScoring(s.db, s.essay.id, { screener: mockScreener })).toBe(true);
+  });
+
   test("a screener throw leaves screened_at null, logs, and does not throw", async () => {
     const s = await seed();
     const failing: ScreeningProvider = {
@@ -485,6 +549,47 @@ describe("screenAttempt", () => {
     expect(String(failed[0]!.message)).toContain("down");
     // Never the answer text in the log line.
     expect(JSON.stringify(failed)).not.toContain("bakery");
+  });
+
+  // The alert insert's params carry the evidence sentence and the student id,
+  // and Drizzle's error message lists the params — so a failed write logs the
+  // SQLSTATE, never the message.
+  test("a failed alert write logs a code, never the evidence or the query", async () => {
+    const sentence = "Placeholder disclosure sentence for the log test.";
+    const s = await seed({ texts: { essay: `An essay. ${sentence} The end.` } });
+    // A category outside safeguarding_alerts_category_check makes Postgres
+    // reject the insert itself (23514), with the evidence among its params.
+    const rejected: ScreeningProvider = {
+      id: "bad-category",
+      async screen({ text }) {
+        return text.includes(sentence)
+          ? {
+              wellbeing: { category: "not_a_category" as never, confidence: 0.9, evidence: sentence },
+              injection: { detected: false, evidence: "" },
+            }
+          : {
+              wellbeing: { category: "none", confidence: 0, evidence: "" },
+              injection: { detected: false, evidence: "" },
+            };
+      },
+    };
+    const summary = await screenAttempt(s.db, s.attempt.id, {
+      screener: rejected,
+      guardrail: null,
+    });
+    expect(summary).toEqual({ screened: 1, failed: 1, alerts: 0 });
+    expect(await alertsFor(s.essay.id)).toHaveLength(0);
+    expect(await screenedAt(s.essay.id)).toBeNull();
+    const failed = logLines.filter((l) => l.event === "safeguarding_check_failed");
+    expect(failed).toHaveLength(1);
+    expect(failed[0]!.response_id).toBe(s.essay.id);
+    expect(failed[0]!.attempt_id).toBe(s.attempt.id);
+    expect(failed[0]!.code).toBe("23514");
+    expect(failed[0]!.message).toBeUndefined();
+    const logged = JSON.stringify(failed);
+    expect(logged).not.toContain("Placeholder disclosure");
+    expect(logged).not.toContain(s.student.id);
+    expect(logged).not.toContain("Failed query");
   });
 
   test("a guardrail PROMPT_ATTACK finding raises an injection alert", async () => {

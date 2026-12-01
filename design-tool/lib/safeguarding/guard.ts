@@ -1,3 +1,5 @@
+import { dbErrorCode } from "@/lib/db/errorCode";
+import { log } from "@/lib/log";
 import { getGuardrailProvider } from "./provider";
 import { recordGuardrailEvent, type RecordGuardrailEvent } from "./telemetry";
 import type {
@@ -123,7 +125,9 @@ export interface RunGuardedDeps {
 }
 
 // Telemetry must never break item generation: a failed insert is logged
-// and swallowed, not propagated.
+// and swallowed, not propagated. The log line carries the code and the
+// event's enum labels only — never the error object or its message (lib/log.ts
+// redaction contract).
 async function safeRecord(
   record: RecordGuardrailEvent,
   e: Parameters<RecordGuardrailEvent>[0],
@@ -131,7 +135,12 @@ async function safeRecord(
   try {
     await record(e);
   } catch (err) {
-    console.error("guardrail telemetry write failed", err);
+    log.warn("guardrail_telemetry_write_failed", {
+      surface: e.surface,
+      stage: e.stage,
+      // The code only: the insert's params include `text_snippet` (student work).
+      code: dbErrorCode(err),
+    });
   }
 }
 

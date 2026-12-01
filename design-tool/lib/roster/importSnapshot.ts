@@ -38,6 +38,7 @@ import {
   type RefusalReason,
   type RosterTable,
 } from "./extract";
+import { dbErrorCode } from "@/lib/db/errorCode";
 
 type Db = ReturnType<typeof getDb>;
 
@@ -107,17 +108,22 @@ export async function importSnapshot(
     try {
       counts[table] = await importTable(db, table, snapshot);
     } catch (err) {
+      // SQLSTATE only — a Postgres message can quote the offending row.
+      const reason = `write_failed:${table}:${dbErrorCode(err)}`;
       await db
         .update(roster_sync_runs)
         .set({
           status: "failed",
-          // SQLSTATE only — a Postgres message can quote the offending row.
-          reason: `write_failed:${table}:${sqlState(err)}`,
+          reason,
           counts,
           finished_at: new Date(),
         })
         .where(eq(roster_sync_runs.id, runId));
-      throw err;
+      // Invariant 4: the original error is neither rethrown nor attached as a
+      // `cause`. Drizzle's `DrizzleQueryError` message lists every bound
+      // parameter of the batch — names, emails, SSIDs — and whatever leaves
+      // here is logged by the Lambda runtime to CloudWatch.
+      throw new Error(reason);
     }
   }
 
@@ -271,14 +277,6 @@ const TABLE_FOR = {
   section_teachers: roster_section_teachers,
   enrollments: roster_enrollments,
 } as const;
-
-function sqlState(err: unknown): string {
-  if (typeof err === "object" && err !== null && "code" in err) {
-    const code = (err as { code?: unknown }).code;
-    if (typeof code === "string") return code;
-  }
-  return "unknown";
-}
 
 function readSnapshotIdLoosely(manifest: unknown): string | null {
   if (typeof manifest !== "object" || manifest === null) return null;

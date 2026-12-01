@@ -15,7 +15,7 @@
 // Who may, and when, is the route's business (edit level; refused while an
 // open sitting holds the attempt).
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { getDb } from "@/db/client";
 import {
   attempt_events,
@@ -45,6 +45,23 @@ export async function restoreAnswerVersion(
   options: { now?: Date } = {},
 ): Promise<RestoreAnswerResult> {
   const now = options.now ?? new Date();
+  // D-14 (lib/teacherFeedback/write.ts): a failed query is rethrown bare.
+  // Drizzle's `DrizzleQueryError` message lists the query's params — here the
+  // student's answer — and lib/observability/serverError.ts logs and stores
+  // an unhandled error's message and stack.
+  try {
+    return await restoreInTransaction(db, attempt, revision, now);
+  } catch {
+    throw new Error("answer restore write failed");
+  }
+}
+
+async function restoreInTransaction(
+  db: Db,
+  attempt: AttemptRow,
+  revision: ResponseRevisionRow,
+  now: Date,
+): Promise<RestoreAnswerResult> {
   return db.transaction(async (tx) => {
     const [current] = await tx
       .select()
@@ -81,7 +98,13 @@ export async function restoreAnswerVersion(
       })
       .onConflictDoUpdate({
         target: [responses.attempt_id, responses.item_id],
-        set: { response: revision.response, updated_at: now },
+        // Never backwards (F77): `now` was taken before the row lock, so a
+        // save that committed in between can be later; the screened-version
+        // marker relies on every write moving `updated_at` forward.
+        set: {
+          response: revision.response,
+          updated_at: sql`greatest(${now.toISOString()}::timestamptz, ${responses.updated_at} + interval '1 microsecond')`,
+        },
       })
       .returning();
 
