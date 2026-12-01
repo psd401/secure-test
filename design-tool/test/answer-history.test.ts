@@ -1,10 +1,11 @@
 // Answer history (docs/answer-history-design.md): the D-2 capture rule, the
 // per-student page's words, and the D-3 sweep.
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
-import { sql } from "drizzle-orm";
+import { DrizzleQueryError, sql } from "drizzle-orm";
 import { closeDb, getDb } from "../db/client";
 import { assessments, attempts, items, response_revisions, responses, students } from "../db/schema";
 import { answerLength, captureBeforeWrite, captureReason } from "../lib/api/answerHistory";
+import { setLogSink } from "../lib/log";
 import {
   revisionMeasure,
   revisionReasonNote,
@@ -72,6 +73,67 @@ describe("the per-student page's words", () => {
     const response = { type: "table", cells: { r1: { c1: "4", c2: "2" }, r2: { c1: "6" } } };
     expect(revisionText(response, config)).toBe("\tMass\tVolume\nTrial 1\t4\t2\nTrial 2\t6\t");
     expect(revisionMeasure(response)).toBe("3 cells filled");
+  });
+});
+
+// lib/log.ts: a log line never carries response text. Drizzle's query error
+// lists the query's params (the kept answer) and Postgres's own message can
+// quote the failing row, so the capture's error line carries only the code.
+describe("a failed capture's log line", () => {
+  const SENTINEL = "placeholder-answer-text-f76";
+  const ITEM = { id: "33333333-3333-4333-8333-333333333333", type: "essay" };
+  const ATTEMPT = "22222222-2222-4222-8222-222222222222";
+
+  async function capturedLines(thrown: unknown): Promise<string[]> {
+    const lines: string[] = [];
+    const restore = setLogSink((line) => lines.push(line));
+    try {
+      const tx = {
+        transaction: async () => {
+          throw thrown;
+        },
+      };
+      const kept = await captureBeforeWrite(
+        tx as unknown as Parameters<typeof captureBeforeWrite>[0],
+        ATTEMPT,
+        ITEM,
+        essay(`${SENTINEL} (new)`) as Parameters<typeof captureBeforeWrite>[3],
+        NOW,
+      );
+      expect(kept).toBeNull();
+    } finally {
+      setLogSink(restore);
+    }
+    return lines;
+  }
+
+  test("a query error logs its SQLSTATE and none of the answer", async () => {
+    const pgError = Object.assign(new Error(`Failing row contains (${SENTINEL}).`), {
+      code: "23503",
+    });
+    const lines = await capturedLines(
+      new DrizzleQueryError(
+        'insert into "response_revisions" ("response") values ($1)',
+        [JSON.stringify(essay(SENTINEL))],
+        pgError,
+      ),
+    );
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).not.toContain(SENTINEL);
+    const line = JSON.parse(lines[0]!) as Record<string, unknown>;
+    expect(line.level).toBe("error");
+    expect(line.event).toBe("answer_history_capture_failed");
+    expect(line.attempt_id).toBe(ATTEMPT);
+    expect(line.item_id).toBe(ITEM.id);
+    expect(line.code).toBe("23503");
+    expect(line.error).toBeUndefined();
+  });
+
+  test("an error with no code logs `unknown`, never its message", async () => {
+    const lines = await capturedLines(new Error(`boom: ${SENTINEL}`));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).not.toContain(SENTINEL);
+    expect((JSON.parse(lines[0]!) as Record<string, unknown>).code).toBe("unknown");
   });
 });
 

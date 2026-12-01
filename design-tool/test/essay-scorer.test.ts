@@ -26,6 +26,7 @@ import {
 import { SESSION_COOKIE_NAME } from "../lib/auth/session";
 import * as headersMod from "next/headers";
 import * as sessionMod from "../lib/auth/session";
+import { setLogSink } from "../lib/log";
 import { mockEssayScorer } from "../lib/ai/essayScorer/mockProvider";
 import {
   ESSAY_SCORE_SYSTEM_PROMPT,
@@ -794,6 +795,71 @@ describe("POST /api/responses/:id/rescore-ai body", () => {
       expect(await db.select().from(scores)).toHaveLength(0);
     } finally {
       spy.mockRestore();
+    }
+  });
+});
+
+// F66: a failed write whose params carry the AI's feedback (the scores row's
+// rationale, the guardrail_events text_snippet) logs a code, never the error's
+// message — a DrizzleQueryError's message lists the insert's params.
+describe("failed AI score writes log codes only", () => {
+  test("the scores and guardrail_events inserts fail; neither log carries the feedback", async () => {
+    process.env.GUARDRAIL_PROVIDER = "mock";
+    const feedback = "Placeholder feedback quoting the placeholder essay.";
+    const original = mockEssayScorer.scoreEssay.bind(mockEssayScorer);
+    // A NUL Postgres refuses in a text param (guardrail_events.text_snippet)
+    // and as a jsonb escape (scores.rationale): both inserts fail for real,
+    // with the feedback among their params.
+    const scorer = spyOn(mockEssayScorer, "scoreEssay").mockImplementation(
+      async (...args: Parameters<typeof original>) => ({
+        ...(await original(...args)),
+        overall_rationale: `${feedback}\u0000`,
+      }),
+    );
+    const lines: string[] = [];
+    const previousSink = setLogSink((line) => lines.push(line));
+    const consoles = [
+      spyOn(console, "error").mockImplementation(() => {}),
+      spyOn(console, "warn").mockImplementation(() => {}),
+      spyOn(console, "log").mockImplementation(() => {}),
+    ];
+    try {
+      const { db, itemRows } = await seedAiScenario();
+      const ai = itemRows[0]!;
+      const [response] = await db
+        .select()
+        .from(responses)
+        .where(eq(responses.item_id, ai.id));
+      const { aiScoreResponse } = await import("../lib/scoring/aiScoreResponse");
+
+      const outcome = await aiScoreResponse({ item: ai, response: response!, ownerSub: OWNER });
+      expect(outcome).toEqual({ kind: "provider_error" });
+      expect(await db.select().from(scores)).toHaveLength(0);
+
+      // Nothing bypassed the structured log, and no line carries the text.
+      expect(consoles.flatMap((c) => c.mock.calls)).toEqual([]);
+      for (const line of lines) {
+        expect(line).not.toContain("Placeholder");
+        expect(line).not.toContain("Failed query");
+      }
+      const parsed = lines.map((l) => JSON.parse(l) as Record<string, unknown>);
+      expect(parsed).toContainEqual({
+        level: "warn",
+        event: "guardrail_telemetry_write_failed",
+        surface: "essay-score",
+        stage: "output",
+        code: "22021",
+      });
+      expect(parsed).toContainEqual({
+        level: "error",
+        event: "essay_score_insert_failed",
+        response_id: response!.id,
+        code: "22P05",
+      });
+    } finally {
+      for (const c of consoles) c.mockRestore();
+      setLogSink(previousSink);
+      scorer.mockRestore();
     }
   });
 });

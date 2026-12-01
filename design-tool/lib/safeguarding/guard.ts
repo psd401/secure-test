@@ -1,3 +1,4 @@
+import { log } from "@/lib/log";
 import { getGuardrailProvider } from "./provider";
 import { recordGuardrailEvent, type RecordGuardrailEvent } from "./telemetry";
 import type {
@@ -122,8 +123,28 @@ export interface RunGuardedDeps {
   record?: RecordGuardrailEvent;
 }
 
+/**
+ * The failed write's error code, for the log: a Postgres SQLSTATE ("08006",
+ * "23505") or a driver/socket code ("ECONNREFUSED"), read off the error or its
+ * `.cause` chain — Drizzle wraps the driver error in a DrizzleQueryError that
+ * carries no code of its own (see lib/db/isUniqueViolation.ts). Only an
+ * identifier-shaped code is returned, never a message: the DrizzleQueryError
+ * message lists the insert's params, `text_snippet` (student work) included.
+ */
+function telemetryErrorCode(err: unknown): string {
+  for (let cur: unknown = err, depth = 0; cur && depth < 5; depth++) {
+    if (typeof cur !== "object") break;
+    const code = (cur as { code?: unknown }).code;
+    if (typeof code === "string" && /^[A-Z0-9_]{1,32}$/.test(code)) return code;
+    cur = (cur as { cause?: unknown }).cause;
+  }
+  return "unknown";
+}
+
 // Telemetry must never break item generation: a failed insert is logged
-// and swallowed, not propagated.
+// and swallowed, not propagated. The log line carries the code and the
+// event's enum labels only — never the error object or its message (lib/log.ts
+// redaction contract).
 async function safeRecord(
   record: RecordGuardrailEvent,
   e: Parameters<RecordGuardrailEvent>[0],
@@ -131,7 +152,11 @@ async function safeRecord(
   try {
     await record(e);
   } catch (err) {
-    console.error("guardrail telemetry write failed", err);
+    log.warn("guardrail_telemetry_write_failed", {
+      surface: e.surface,
+      stage: e.stage,
+      code: telemetryErrorCode(err),
+    });
   }
 }
 

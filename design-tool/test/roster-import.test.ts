@@ -6,6 +6,7 @@
 // the tables untouched and is recorded with its reason; the run log carries
 // counts and codes only.
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
+import { inspect } from "node:util";
 import { asc, eq, sql } from "drizzle-orm";
 import { closeDb, getDb } from "../db/client";
 import {
@@ -379,5 +380,49 @@ describe("importSnapshot — refusals preserve last-known-good", () => {
     const [run] = await getDb().select().from(roster_sync_runs);
     expect(run?.status).toBe("refused");
     expect(run?.snapshot_id).toBe("(unreadable)");
+  });
+});
+
+describe("importSnapshot — a failed write names no student", () => {
+  // The error thrown from a failed write is what the roster-sync Lambda's
+  // runtime logs to CloudWatch. Drizzle's own error lists every bound
+  // parameter of the batch, so it must not be the one that escapes.
+  test("throws, and records, the table and SQLSTATE only", async () => {
+    await importFixture("night-1");
+    const ex = withSnapshotId(await loadExtract(), "night-2");
+    const csv = new TextDecoder().decode(ex.files.get(ex.manifest.files.students!.path)!);
+    // Any integer passes validation; this one overflows the int4 column, so
+    // the students upsert itself fails (22003) with the batch's names,
+    // emails and SSIDs bound as its parameters.
+    const overflowing = csv.replace(",0,81001", ",99999999999,81001");
+    expect(overflowing).not.toBe(csv);
+    replaceFile(ex, "students", overflowing);
+
+    let thrown: unknown;
+    try {
+      await importSnapshot(getDb(), { manifest: ex.manifest, readFile: ex.readFile });
+    } catch (err) {
+      thrown = err;
+    }
+    expect(thrown).toBeInstanceOf(Error);
+    const err = thrown as Error;
+    expect(err.message).toBe("write_failed:students:22003");
+    expect(err.cause).toBeUndefined();
+    const logged = `${err.message}\n${inspect(err)}`;
+    for (const value of ["Fixture", "Sample", "edtools", "WA-FIX", "99999999999", "params"]) {
+      expect(logged).not.toContain(value);
+    }
+
+    const runs = await getDb().select().from(roster_sync_runs).orderBy(asc(roster_sync_runs.started_at));
+    expect(runs.map((r) => r.status)).toEqual(["succeeded", "failed"]);
+    expect(runs[1]?.reason).toBe("write_failed:students:22003");
+
+    // Students are the first table written, so nothing of night-2 landed.
+    const [ada] = await getDb()
+      .select()
+      .from(roster_students)
+      .where(eq(roster_students.ps_id, "1001"));
+    expect(ada?.last_seen_snapshot_id).toBe("night-1");
+    expect(ada?.enroll_status).toBe(0);
   });
 });

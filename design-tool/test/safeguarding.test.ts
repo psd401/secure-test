@@ -7,8 +7,10 @@ import {
   beforeAll,
   describe,
   expect,
+  spyOn,
   test,
 } from "bun:test";
+import { setLogSink } from "../lib/log";
 import { mockGuardrail } from "../lib/safeguarding/mockProvider";
 import { getGuardrailProvider } from "../lib/safeguarding/provider";
 import { runGuarded } from "../lib/safeguarding/guard";
@@ -298,6 +300,112 @@ describe("runGuarded", () => {
       { provider: mockGuardrail, record: throwingRecord },
     );
     expect(outcome).toEqual({ ok: true, result: "also fine" });
+  });
+
+  // F65: a DrizzleQueryError's message lists the insert's params, the
+  // text_snippet (a student's essay on essay-score) included. The failure log
+  // must carry the code only, never the error object or its message.
+  describe("telemetry failure log carries no checked text", () => {
+    const essay = "Placeholder essay sentence about a lighthouse keeper.";
+    const aiOutput = "Placeholder AI feedback about the lighthouse essay.";
+
+    // Shaped like Drizzle's wrapper: params (snippet included) in the
+    // message, the driver error with its SQLSTATE on `.cause`.
+    function drizzleLikeError(e: GuardrailEventInput, cause: unknown): Error {
+      return new Error(
+        `Failed query: insert into "guardrail_events" ... params: ${e.owner_sub},${e.text_snippet}`,
+        { cause },
+      );
+    }
+
+    async function runWithFailingRecord(cause: unknown) {
+      const lines: string[] = [];
+      const previousSink = setLogSink((line) => lines.push(line));
+      const consoleError = spyOn(console, "error").mockImplementation(() => {});
+      const consoleWarn = spyOn(console, "warn").mockImplementation(() => {});
+      const consoleLog = spyOn(console, "log").mockImplementation(() => {});
+      try {
+        const outcome = await runGuarded(
+          {
+            surface: "essay-score",
+            ownerSub: "teacher-1",
+            inputText: essay,
+            inputMode: "record",
+            run: async () => aiOutput,
+            outputText: (r) => r,
+          },
+          {
+            provider: mockGuardrail,
+            record: async (e) => {
+              throw drizzleLikeError(e, cause);
+            },
+          },
+        );
+        return {
+          outcome,
+          lines,
+          consoleCalls: [
+            ...consoleError.mock.calls,
+            ...consoleWarn.mock.calls,
+            ...consoleLog.mock.calls,
+          ],
+        };
+      } finally {
+        consoleError.mockRestore();
+        consoleWarn.mockRestore();
+        consoleLog.mockRestore();
+        setLogSink(previousSink);
+      }
+    }
+
+    test("logs the SQLSTATE from .cause and none of the snippet", async () => {
+      const cause = Object.assign(
+        new Error(`connection failure while writing ${essay}`),
+        { code: "08006" },
+      );
+      const { outcome, lines, consoleCalls } = await runWithFailingRecord(cause);
+
+      expect(outcome).toEqual({ ok: true, result: aiOutput });
+      // Nothing bypassed the structured log.
+      expect(consoleCalls).toEqual([]);
+      expect(lines.length).toBe(2); // input stage + output stage
+      for (const line of lines) {
+        expect(line).not.toContain("lighthouse");
+        expect(line).not.toContain("Placeholder");
+        expect(line).not.toContain("Failed query");
+      }
+      expect(lines.map((l) => JSON.parse(l))).toEqual([
+        {
+          level: "warn",
+          event: "guardrail_telemetry_write_failed",
+          surface: "essay-score",
+          stage: "input",
+          code: "08006",
+        },
+        {
+          level: "warn",
+          event: "guardrail_telemetry_write_failed",
+          surface: "essay-score",
+          stage: "output",
+          code: "08006",
+        },
+      ]);
+    });
+
+    test("a missing or non-code-shaped code logs as unknown", async () => {
+      for (const cause of [
+        new Error(`no code here ${essay}`),
+        Object.assign(new Error("x"), { code: `text in code ${essay}` }),
+      ]) {
+        const { lines, consoleCalls } = await runWithFailingRecord(cause);
+        expect(consoleCalls).toEqual([]);
+        expect(lines.length).toBe(2);
+        for (const line of lines) {
+          expect(line).not.toContain("lighthouse");
+          expect(JSON.parse(line).code).toBe("unknown");
+        }
+      }
+    });
   });
 
   test("persists a truncated snippet for long text", async () => {

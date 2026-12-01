@@ -107,17 +107,22 @@ export async function importSnapshot(
     try {
       counts[table] = await importTable(db, table, snapshot);
     } catch (err) {
+      // SQLSTATE only — a Postgres message can quote the offending row.
+      const reason = `write_failed:${table}:${sqlState(err)}`;
       await db
         .update(roster_sync_runs)
         .set({
           status: "failed",
-          // SQLSTATE only — a Postgres message can quote the offending row.
-          reason: `write_failed:${table}:${sqlState(err)}`,
+          reason,
           counts,
           finished_at: new Date(),
         })
         .where(eq(roster_sync_runs.id, runId));
-      throw err;
+      // Invariant 4: the original error is neither rethrown nor attached as a
+      // `cause`. Drizzle's `DrizzleQueryError` message lists every bound
+      // parameter of the batch — names, emails, SSIDs — and whatever leaves
+      // here is logged by the Lambda runtime to CloudWatch.
+      throw new Error(reason);
     }
   }
 
@@ -272,10 +277,19 @@ const TABLE_FOR = {
   enrollments: roster_enrollments,
 } as const;
 
+/**
+ * The SQLSTATE (or driver code) of a failed write. Drizzle wraps the
+ * postgres.js error in `DrizzleQueryError`, which has no `code` of its own —
+ * it sits on `.cause` — so this walks a few levels of `.cause`, as
+ * lib/db/isUniqueViolation.ts does. Only a code-shaped string is returned:
+ * it is written to the run row and into the error thrown above.
+ */
 function sqlState(err: unknown): string {
-  if (typeof err === "object" && err !== null && "code" in err) {
-    const code = (err as { code?: unknown }).code;
-    if (typeof code === "string") return code;
+  for (let cur: unknown = err, depth = 0; cur && depth < 5; depth++) {
+    if (typeof cur !== "object") break;
+    const code = (cur as { code?: unknown }).code;
+    if (typeof code === "string" && /^[A-Z0-9_]{1,40}$/.test(code)) return code;
+    cur = (cur as { cause?: unknown }).cause;
   }
   return "unknown";
 }

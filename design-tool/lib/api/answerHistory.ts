@@ -102,13 +102,31 @@ export async function captureBeforeWrite(
     // history step, and the caller's write can still commit.
     return await tx.transaction((sp) => captureInner(sp, attemptId, item.id, next, now));
   } catch (err) {
+    // Never the message: Drizzle's `DrizzleQueryError` lists the query's
+    // params — here the student's answer — and Postgres's own message can
+    // quote the failing row (lib/log.ts; D-14 in lib/teacherFeedback/write.ts).
     log.error("answer_history_capture_failed", {
       attempt_id: attemptId,
       item_id: item.id,
-      error: err instanceof Error ? err.message : String(err),
+      code: errorCode(err),
     });
     return null;
   }
+}
+
+/**
+ * The SQLSTATE (or the driver's connection code) behind a failed query, read
+ * from the error or its `cause` chain, and nothing else from it. "unknown"
+ * when there is none.
+ */
+function errorCode(err: unknown): string {
+  let current: unknown = err;
+  for (let depth = 0; depth < 5 && current && typeof current === "object"; depth++) {
+    const code = (current as { code?: unknown }).code;
+    if (typeof code === "string" && /^[A-Z0-9_]{1,40}$/.test(code)) return code;
+    current = (current as { cause?: unknown }).cause;
+  }
+  return "unknown";
 }
 
 async function captureInner(

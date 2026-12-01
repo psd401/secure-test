@@ -45,6 +45,23 @@ export async function restoreAnswerVersion(
   options: { now?: Date } = {},
 ): Promise<RestoreAnswerResult> {
   const now = options.now ?? new Date();
+  // D-14 (lib/teacherFeedback/write.ts): a failed query is rethrown bare.
+  // Drizzle's `DrizzleQueryError` message lists the query's params — here the
+  // student's answer — and lib/observability/serverError.ts logs and stores
+  // an unhandled error's message and stack.
+  try {
+    return await restoreInTransaction(db, attempt, revision, now);
+  } catch {
+    throw new Error("answer restore write failed");
+  }
+}
+
+async function restoreInTransaction(
+  db: Db,
+  attempt: AttemptRow,
+  revision: ResponseRevisionRow,
+  now: Date,
+): Promise<RestoreAnswerResult> {
   return db.transaction(async (tx) => {
     const [current] = await tx
       .select()

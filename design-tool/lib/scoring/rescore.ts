@@ -304,7 +304,7 @@ export async function applyRescore(
   options: { now?: Date } = {},
 ): Promise<RescoreResult> {
   const now = options.now ?? new Date();
-  const outcome = await db.transaction(async (tx) => {
+  const outcome = await scrubbed(() => db.transaction(async (tx) => {
     const plan = await loadRescorePlan(tx, assessmentId);
     let written = 0;
     let skipped = 0;
@@ -389,7 +389,7 @@ export async function applyRescore(
       writtenAttempts.add(change.attempt_id);
     }
     return { plan, written, skipped, writtenAttempts };
-  });
+  }));
 
   return {
     plan: outcome.plan,
@@ -400,6 +400,22 @@ export async function applyRescore(
 }
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+/**
+ * D-14 (lib/teacherFeedback/write.ts): a failed write is rethrown bare.
+ * Drizzle's `DrizzleQueryError` message lists the query's params — a
+ * rescale copies the replaced score's rationale, which can be the AI's
+ * feedback quoting the student's essay — and
+ * lib/observability/serverError.ts logs and stores an unhandled error's
+ * message and stack.
+ */
+async function scrubbed<T>(write: () => Promise<T>): Promise<T> {
+  try {
+    return await write();
+  } catch {
+    throw new Error("rescore write failed");
+  }
+}
 
 /**
  * B1 D2: one rescale, with the rescore's flip-is-the-read guard (the id, still

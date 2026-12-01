@@ -54,9 +54,17 @@ const EMPTY: ScreeningSummary = { screened: 0, failed: 0, alerts: 0 };
 
 interface Candidate {
   response: typeof responses.$inferSelect;
+  /**
+   * The `updated_at` read with this text, as Postgres text so the
+   * microseconds survive (a JS Date keeps milliseconds only). The answer is
+   * marked screened AS OF this version, not as of now().
+   */
+  version: string;
   item: { id: string; type: string; stem: string };
   attempt: Pick<AttemptRow, "id" | "assessment_id" | "student_id">;
 }
+
+const updatedAtText = sql<string>`${responses.updated_at}::text`;
 
 // Never screened, or edited since (a passed-back answer changed on the second
 // go has a newer `updated_at`).
@@ -79,6 +87,23 @@ function errorMessage(err: unknown): string {
   return truncate(err instanceof Error ? err.message : String(err));
 }
 
+// A failed alert write must not log its message: the insert's params carry
+// `evidence` (the student's own sentence) and the student id, and Drizzle's
+// `DrizzleQueryError` message lists the params (a Postgres error's `detail`
+// can quote the failing row too). So that path logs only the driver's code —
+// the SQLSTATE, or postgres.js's connection code — found on the error or, as
+// Drizzle wraps it, on `.cause` (the lib/db/isUniqueViolation.ts walk). A
+// `code` that is not a plain token is not logged either.
+function errorCode(err: unknown): string {
+  for (let cur: unknown = err, depth = 0; cur && depth < 5; depth++) {
+    if (typeof cur !== "object") break;
+    const code = (cur as { code?: unknown }).code;
+    if (typeof code === "string" && /^[A-Za-z0-9_]{1,64}$/.test(code)) return code;
+    cur = (cur as { cause?: unknown }).cause;
+  }
+  return "unknown";
+}
+
 /** Screen every eligible answer on one attempt. Practice attempts are skipped. */
 export async function screenAttempt(
   db: Db,
@@ -97,6 +122,7 @@ export async function screenAttempt(
     const rows = await db
       .select({
         response: responses,
+        version: updatedAtText,
         item: { id: items.id, type: items.type, stem: items.stem },
       })
       .from(responses)
@@ -139,6 +165,7 @@ export async function screenResponse(
     const rows = await db
       .select({
         response: responses,
+        version: updatedAtText,
         item: { id: items.id, type: items.type, stem: items.stem },
         attempt: {
           id: attempts.id,
@@ -236,7 +263,7 @@ async function screenCandidates(
 // the unacknowledged-duplicate rule keeps it from alerting twice.
 async function screenOne(
   db: Db,
-  { response, item, attempt }: Candidate,
+  { response, version, item, attempt }: Candidate,
   text: string,
   screener: ScreeningProvider,
   guardrail: GuardrailProvider | null,
@@ -332,16 +359,27 @@ async function screenOne(
       });
     }
     if (ok) {
+      // Stamp the version that was screened, never now(): an edit saved while
+      // the screener ran (a pass back mid-screen) carries a later updated_at
+      // than this marker, so `stale` and screenedForScoring still see it as
+      // unscreened. And only while that version is still the answer, so a
+      // slow pass never sets the marker back over a newer screen's.
       await db
         .update(responses)
-        .set({ safeguarding_screened_at: sql`now()` })
-        .where(eq(responses.id, response.id));
+        .set({ safeguarding_screened_at: sql`${version}::timestamptz` })
+        .where(
+          and(
+            eq(responses.id, response.id),
+            sql`${responses.updated_at}::text = ${version}`,
+          ),
+        );
     }
   } catch (err) {
+    // A code, never the message: see errorCode.
     log.error("safeguarding_check_failed", {
       response_id: response.id,
       attempt_id: attempt.id,
-      message: errorMessage(err),
+      code: errorCode(err),
     });
     return { ok: false, alerts: written };
   }

@@ -346,10 +346,30 @@ async function scoreClaimed(opts: {
     }
     return { kind: "scored", status };
   } catch (err) {
+    // The code only, never the message: a DrizzleQueryError's message lists
+    // the insert's params, and `rationale` is the AI's feedback on the
+    // student's essay (it can quote the essay).
     log.error("essay_score_insert_failed", {
       response_id: response.id,
-      message: truncate(err instanceof Error ? err.message : String(err)),
+      code: insertErrorCode(err),
     });
     return { kind: "provider_error" };
   }
+}
+
+/**
+ * The failed insert's error code, for the log: a Postgres SQLSTATE or a
+ * driver/socket code, read off the error or its `.cause` chain — Drizzle
+ * wraps the driver error in a DrizzleQueryError that carries no code of its
+ * own (see lib/db/isUniqueViolation.ts). Only an identifier-shaped code is
+ * returned, never free text.
+ */
+function insertErrorCode(err: unknown): string {
+  for (let cur: unknown = err, depth = 0; cur && depth < 5; depth++) {
+    if (typeof cur !== "object") break;
+    const code = (cur as { code?: unknown }).code;
+    if (typeof code === "string" && /^[A-Z0-9_]{1,32}$/.test(code)) return code;
+    cur = (cur as { cause?: unknown }).cause;
+  }
+  return "unknown";
 }
