@@ -9,7 +9,7 @@
 // with throwaway test credentials and a placeholder bucket. The SDK is loaded
 // under a query-suffixed path because test/s3-provider.test.ts replaces
 // `@aws-sdk/client-s3` for the whole process. What this cannot prove: that
-// S3 refuses a second PUT — the staging hand-check
+// S3 refuses a second PUT — the post-deploy hand-check
 // (docs/design-tool-manual-checks.md rows 985–988).
 import { expect, test } from "bun:test";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";

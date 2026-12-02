@@ -2469,12 +2469,13 @@ The presigned drawing-upload PUT now signs `If-None-Match: *` and returns
 onward) sends on its PUT (`APIClient.uploadBytes`). A unit test proves the
 header is signed (`test/s3-presign-create-only.test.ts`). Only a real S3
 upload can prove the client still sends it and that S3 refuses a second
-write, so these rows run on **staging before the deploy**. A failure on row
-985 means every drawing upload is failing: hold the deploy.
+write, so these rows run **right after the deploy** (James, 2026-12-01),
+row 985 first. A failure on row 985 means every drawing upload is failing:
+roll back at once by redeploying the previous commit, then investigate.
 
 | # | Do | Expect | Result |
 |---|---|---|---|
-| 985 | On staging, as `<demo-student-A>` in the shipped client (v2.0.4), open a test with a drawing item, draw, and save | The drawing saves ("saved" in the client log); the teacher's review shows it | |
+| 985 | Right after the deploy, as `<demo-student-A>` in the shipped client (v2.0.4), open a test with a drawing item, draw, and save | The drawing saves ("saved" in the client log); the teacher's review shows it | |
 | 986 | Redraw the same item and save again | The new drawing saves and replaces the first in the teacher's review | |
 | 987 | From a terminal, mint a slot with the student's token (`POST …/responses/<item>/upload-url`, `content_length` 8), PUT 8 bytes to the returned URL with `If-None-Match: *` and `Content-Type: image/png`, then PUT 8 different bytes to the same URL again | The first PUT is 200; the second is **412 Precondition Failed** | |
 | 988 | PUT to the same URL with no `If-None-Match` header | 403 (signature mismatch): the header cannot be left off | |
