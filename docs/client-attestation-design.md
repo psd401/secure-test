@@ -103,54 +103,43 @@ It goes in `APIClient`'s transport (every request goes through `sendRaw`)
 and the sign-in exchange call. Testable under `swift test` with a fake
 trust evaluator; the real refusal is a hand-check (row 1 below).
 
-### 1b. Server: mark attempts that do not look like the app (report only)
+### 1b. Mark answers that were not written inside a session (report only)
 
-The server already sees what the genuine client does in every attempt:
-`lockdown_begin` after the delivery fetch, the `peek/pending` poll that
-drives the working clock, `X-SecureTest-Version`, and the attempt's events.
-A browser tab or a curl script that only fetches the bundle and PUTs
-answers leaves a different trace. Phase 1 records, per attempt, a
-**client-shape mark** and shows it on the monitor's attendance view
-(`app/dashboard/[id]/attendanceView.ts`, which already derives alerts from
-`lockdown_begin`):
+The obvious signal — "answers with no `lockdown_begin` event" — misfires on
+the genuine app. `AttemptEventReporter` tries `lockdown_begin` 4 times over
+about 14 s and then drops it (the 2026-08-29 hand-run lost exactly this
+event: `client/MANUAL-CHECKS.md`, finding 10.8), and every event that could
+explain the drop (`lockdown_end`, `focus_loss`, the `event_not_delivered`
+client error) travels over the same failing network or waits for the error
+drain, which runs only at the next sign-in. So events are not used.
 
-- **Delivery fetched, no `lockdown_begin` within N seconds** (N from hand-run
-  timings; the real app begins straight after the fetch).
-- **Answers saved with no `lockdown_begin` before them** in this attempt.
+Instead the mark rides on the one thing the genuine app always gets to the
+server: **its answers.** Answers are spooled and retried until they land
+(the same hand-run: all 6 answers spooled through the outage and delivered
+after `DID END`), and a hand-in is refused until every one has.
+
+- **Client (next release):** each spooled answer records whether it was
+  written while a secure session was active (`real`, `simulated`, or
+  `none`), taken when the student typed it, not when it is sent. The answer
+  PUT carries it as `X-SecureTest-Session: <state>`, so an answer written
+  in a session and delivered after `DID END` still says `real`.
+- **Server:** stores the state on the response write and marks the attempt
+  **"answers saved outside a secure session"** on the monitor's attendance
+  view (`app/dashboard/[id]/attendanceView.ts`) when an answer arrives
+  saying `none` or `simulated`, or with no header at all from a client whose
+  `X-SecureTest-Version` is the release that sends it. Older clients
+  (v2.0.x) send no header and get no mark. The mark can show live: the
+  state travels with each answer, so there is nothing to wait for.
 - **Not a new mark: long silences.** #292 already writes a `clock_gap`
   event when a write follows a gap of more than 2 minutes, counts the gap as
-  working time, and shows it on the monitor's timeline ("Offline during the
-  test", `attendanceView.ts`). A client that never polls produces those
-  events already, so Phase 1 adds no poll signal of its own — it would
-  double-count the same silence. What Phase 1 adds is only the two
-  `lockdown_begin` marks above (and the optional off-network one).
+  working time, and shows it on the monitor ("Offline during the test").
+  Phase 1 adds no poll signal of its own, so nothing double-counts.
 - **Requests from outside the district network** (the ALB sees the source
   address; the egress range is already in the identifier sweep, so it lives
   in config, not source). Optional — see D-3.
 
-**The genuine app can lose `lockdown_begin` too.** `AttemptEventReporter`
-tries it 4 times over about 14 s and then drops it; the drop is recorded
-as an `event_not_delivered` client error carrying the event kind and the
-attempt id, which reaches the server through the error drain, possibly
-after the session. The 2026-08-29 hand-run lost exactly this event
-(`client/MANUAL-CHECKS.md`, finding 10.8 — the dev server's database
-outage, not the client's network, but the shape is the same). So the two
-marks above are:
-
-- **Evaluated once the attempt has ended** (handed in, timed out or closed)
-  and its client errors have had a chance to drain — not live during the
-  sitting, where a dropped begin and a missing one look identical.
-- **Suppressed when the genuine app's own trail explains the gap:** an
-  `event_not_delivered` for `lockdown_begin` on this attempt, or any other
-  in-session event the app sends only after `begin()` (`lockdown_end`,
-  `lockdown_interrupted`, `focus_loss`).
-
-What is left — answers or a delivery fetch with no begin, no other session
-event and no recorded drop — is the trace of a client that never ran a
-session.
-
-**Honest limit:** every one of these is forgeable by a script that sends
-the same calls in the same order — including a forged `lockdown_begin`.
+**Honest limit:** this is forgeable by a script that sends the header —
+a one-line change for anyone who has read this public note.
 They catch the cheap paths (a browser tab, a naive script) and tell the
 teacher to look; they prove nothing. The mark says "unusual client
 activity", never "cheating". No refusal in Phase 1.
@@ -289,12 +278,12 @@ Phase 1 (with the next client release):
 1b. **Managed inspection root:** on a fleet Mac with the district's web-filter
    profile installed (if it inspects TLS — D-10), sign-in and a test work
    through the filter: an MDM-installed root is not refused.
-2. **Monitor marks:** sit a test in the Release app — no mark. Fetch the
-   bundle and PUT one answer with curl using a student session, then hand
-   in — the attempt shows "unusual client activity" with the reason.
-   Then a genuine Release session whose `lockdown_begin` is dropped (block
-   the events route for the first 20 s, e.g. with a server-side test switch
-   on staging) — after hand-in and the error drain, **no mark**.
+2. **Monitor marks:** sit a test in the Release app — no mark. PUT one
+   answer with curl using a student session and no header — the attempt is
+   marked live, with the reason. Then a genuine Release session with the
+   network cut for the first minute after `begin()` (so `lockdown_begin` is
+   dropped and answers spool): after the answers land, **no mark**, and the
+   stored state on each is `real`.
 3. **Real AAC session** (THE MAC LOCKS — the maintainer drives): the Release app,
    real `begin()`, answer, submit, exit; no false mark.
 
@@ -316,10 +305,10 @@ Phase 2 (with the attesting release):
 
 ## Decisions for James
 
-- **D-1 — Phase 1 marks: which signals.** Recommend the two
-  `lockdown_begin` signals (none after the delivery fetch; answers before
-  it), with N from a hand-run. Silences are already covered by #292's
-  `clock_gap`.
+- **D-1 — Phase 1 mark.** Recommend the single answer-borne mark
+  (`X-SecureTest-Session` on each answer, taken when it was written), not
+  event-based marks, which misfire when `lockdown_begin` is dropped.
+  Silences are already covered by #292's `clock_gap`.
 - **D-2 — Phase 1 shipping.** System-roots trust rides the next client
   release; the server marks ride an ordinary server PR. Recommend both.
 - **D-3 — Off-network requests.** Flag answers from outside the district's
