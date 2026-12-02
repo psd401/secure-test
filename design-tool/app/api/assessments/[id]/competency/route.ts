@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { and, eq, isNotNull } from "drizzle-orm";
+import { and, count, eq, isNotNull, ne } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db/client";
-import { assessments, items } from "@/db/schema";
+import { assessments, competency_assignments, items } from "@/db/schema";
 import { requireStaff } from "@/lib/api/requireSession";
 import { UUID_RE } from "@/lib/uuid";
 import { authorizeAssessment, notFoundResponse } from "@/lib/api/access";
@@ -101,4 +101,62 @@ export async function PUT(req: Request, ctx: RouteContext) {
   }
   const updated = outcome.row;
   return NextResponse.json({ assessment: updated });
+}
+
+/**
+ * Turn a competency assessment back into a teacher's own test (James
+ * 2026-12-02, 2.1/2.2): `assigned_scope` returns to "teacher" and the pass
+ * rule is cleared. Same door as PUT — Assessment staff, on an assessment they
+ * own.
+ *
+ * Refused with 409 `has_live_assignments` while any case is not withdrawn:
+ * delivery on a district assessment is filtered to the student's assigned
+ * option, so a live case would quietly turn into "every option, to anyone in
+ * the teacher's sections". Withdrawn cases stay as the record (D-21) and do
+ * not block. Decided under the same row lock as PUT, so an assignment made
+ * in between is either counted or made after the scope changed (and then
+ * refused by authorizeCompetency, which needs a district assessment).
+ */
+export async function DELETE(_req: Request, ctx: RouteContext) {
+  const auth = await requireStaff();
+  if (!auth.ok) return auth.response;
+  const { id } = await ctx.params;
+  if (!UUID_RE.test(id)) {
+    return NextResponse.json({ ok: false, error: "invalid_id" }, { status: 400 });
+  }
+  if (!isCompetencyAdmin(auth.session)) return notFoundResponse();
+  const db = getDb();
+  const access = await authorizeAssessment(db, auth.session, id, "own", "write");
+  if (!access.ok) return access.response;
+  if (access.assessment.assigned_scope !== "district") {
+    return NextResponse.json({ ok: false, error: "not_competency" }, { status: 409 });
+  }
+
+  const outcome = await db.transaction(async (tx) => {
+    if ((await lockAssessmentForPoints(tx, id)) === null) return { kind: "gone" as const };
+    const [live] = await tx
+      .select({ n: count() })
+      .from(competency_assignments)
+      .where(and(eq(competency_assignments.assessment_id, id), ne(competency_assignments.status, "withdrawn")));
+    if ((live?.n ?? 0) > 0) return { kind: "live" as const, n: live!.n };
+    const [row] = await tx
+      .update(assessments)
+      .set({ assigned_scope: "teacher", competency_pass_min_points: null, updated_at: new Date() })
+      .where(eq(assessments.id, id))
+      .returning();
+    return { kind: "ok" as const, row: row! };
+  });
+  if (outcome.kind === "gone") return notFoundResponse();
+  if (outcome.kind === "live") {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "has_live_assignments",
+        live_assignments: outcome.n,
+        hint: "Withdraw every assignment on this assessment first.",
+      },
+      { status: 409 },
+    );
+  }
+  return NextResponse.json({ assessment: outcome.row });
 }

@@ -8,6 +8,7 @@ import { plural } from "@/lib/ui/format";
 import { StatusLine, type SaveState } from "@/components/app/StatusLine";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { DuplicateAssessmentButton } from "../DuplicateAssessmentButton";
+import { CompetencySetting } from "./CompetencySetting";
 import type { ItemView, AssessmentView } from "./editorModel";
 import type { TimeLimitMode } from "@/db/schema";
 
@@ -49,6 +50,8 @@ export interface SettingsTabProps {
   toggleArchive: () => Promise<void>;
   setDeleteDraftOpen: Dispatch<SetStateAction<boolean>>;
   setDeleteDraftError: Dispatch<SetStateAction<string | null>>;
+  /** CBA hub (2026-12-02): the viewer is Assessment staff (COMPETENCY_ADMIN_EMAILS). */
+  canManageCompetency?: boolean;
 }
 
 export function SettingsTab(props: SettingsTabProps) {
@@ -321,6 +324,17 @@ export function SettingsTab(props: SettingsTabProps) {
           that PATCH is `edit`, which a co-teacher does have. */}
       {isOwner ? (
         <>
+          {/* CBA hub (2026-12-02): the competency switch is `own`-level and
+              Assessment staff's alone, like the PUT/DELETE it calls. */}
+          {props.canManageCompetency ? (
+            <CompetencySetting
+              assessmentId={assessment.id}
+              isCompetency={assessment.assigned_scope === "district"}
+              initialPassMin={assessment.competency_pass_min_points ?? null}
+              onChanged={refresh}
+            />
+          ) : null}
+
           {/* Duplicate (2026-09-16): beside the backup download in spirit — the
               other "take a copy of this" action — but in the Settings tab's
               bordered-block pattern. NOT gated by isLocked or by archived_at:
