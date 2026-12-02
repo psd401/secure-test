@@ -7,9 +7,14 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { setLogSink } from "../lib/log";
 import {
+  SERVER_ERROR_PER_KEY_LIMIT,
+  SERVER_ERROR_TOTAL_LIMIT,
+  SERVER_ERROR_WINDOW_MS,
+  createServerErrorThrottle,
   hashStack,
   recordServerError,
   requestIdFrom,
+  resetServerErrorThrottle,
   type ServerErrorRequest,
 } from "../lib/observability/serverError";
 import { REQUEST_ID_HEADER } from "../lib/observability/requestId";
@@ -30,6 +35,7 @@ const noSub = async () => null;
 afterEach(() => {
   lines = [];
   rows = [];
+  resetServerErrorThrottle();
 });
 
 function request(over: Partial<ServerErrorRequest> = {}): ServerErrorRequest {
@@ -228,3 +234,52 @@ describe("the principal on an act-as session", () => {
     expect("actor_sub" in lines[0]!).toBe(false);
   });
 });
+
+// Security scan 2026-12-01, F29: an anonymous caller could produce a 500 at
+// will, and each wrote an error line (paging the alarm) and a row.
+describe("the F29 throttle", () => {
+  test("one flood of the same stack records PER_KEY_LIMIT per window, then one warn", async () => {
+    const err = new Error("Failed to parse body as FormData.");
+    for (let i = 0; i < 50; i++) {
+      await recordServerError(err, request({ path: `/x${i}`, method: "POST" }), {}, { writeRow, resolveSub: noSub });
+    }
+    expect(rows).toHaveLength(SERVER_ERROR_PER_KEY_LIMIT);
+    expect(lines.filter((l) => l.level === "error")).toHaveLength(SERVER_ERROR_PER_KEY_LIMIT);
+    const warns = lines.filter((l) => l.event === "request_error_throttled");
+    expect(warns).toHaveLength(1);
+    expect(warns[0]!.level).toBe("warn");
+  });
+
+  test("a different stack is still recorded during a flood", async () => {
+    const flood = new Error("flood");
+    for (let i = 0; i < 20; i++) {
+      await recordServerError(flood, request(), {}, { writeRow, resolveSub: noSub });
+    }
+    const real = new Error("a real outage");
+    real.stack = "Error: a real outage\n    at somewhere/else.ts:1:1";
+    await recordServerError(real, request(), {}, { writeRow, resolveSub: noSub });
+    expect(rows.map((r) => r.message)).toContain("a real outage");
+  });
+
+  test("the window total caps rows across stacks", async () => {
+    for (let i = 0; i < SERVER_ERROR_TOTAL_LIMIT + 20; i++) {
+      const err = new Error(`distinct ${i}`);
+      err.stack = `Error: distinct ${i}\n    at f${i} (x.ts:${i}:1)`;
+      await recordServerError(err, request(), {}, { writeRow, resolveSub: noSub });
+    }
+    expect(rows).toHaveLength(SERVER_ERROR_TOTAL_LIMIT);
+  });
+
+  test("a new window records again and carries the count it dropped", () => {
+    const t = createServerErrorThrottle(2, 100, SERVER_ERROR_WINDOW_MS);
+    const at = 1_000_000;
+    expect(t.admit("k", at).record).toBe(true);
+    expect(t.admit("k", at).record).toBe(true);
+    const dropped = t.admit("k", at);
+    expect(dropped).toEqual({ record: false, suppressedBefore: 0, firstSuppressed: true });
+    expect(t.admit("k", at).firstSuppressed).toBe(false);
+    const next = t.admit("k", at + SERVER_ERROR_WINDOW_MS);
+    expect(next).toEqual({ record: true, suppressedBefore: 2, firstSuppressed: false });
+  });
+});
+

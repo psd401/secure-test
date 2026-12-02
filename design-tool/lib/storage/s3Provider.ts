@@ -7,7 +7,7 @@ import {
   type GetObjectCommandOutput,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import type { StorageProvider } from "./types";
+import type { PresignPutInput, StorageProvider } from "./types";
 
 // S3-backed asset storage (ADR 0008). Mirrors the Bedrock client conventions
 // (lib/ai/bedrockConverse.ts): a cached client, region from S3_REGION ||
@@ -58,6 +58,45 @@ function wrapS3Error(err: unknown): never {
     );
   }
   throw err;
+}
+
+/**
+ * The presigned PUT's command input and the headers the client must send with
+ * it. Pure, so a test can check the shape without the SDK (another test file
+ * replaces `@aws-sdk/client-s3` process-wide).
+ */
+export function presignPutParams(
+  Bucket: string,
+  { storage_key, content_type, content_length }: PresignPutInput,
+) {
+  return {
+    command: {
+      Bucket,
+      Key: storage_key,
+      ContentType: content_type,
+      ContentLength: content_length,
+      // Security scan 2026-12-01, F11: create-only. A presigned PUT can be
+      // replayed until it expires, so without this a student could re-PUT a
+      // drawing that was already handed in — after hand-in, Close or the
+      // deadline — and the teacher would review the late bytes. S3 refuses
+      // the second write (412) once an object exists at the key. Signed into
+      // the URL, so the client must send the matching header; it does,
+      // because it sends every entry of `headers` (APIClient `uploadBytes`,
+      // every shipped version).
+      IfNoneMatch: "*",
+      ...(process.env.S3_KMS_KEY_ID
+        ? {
+            ServerSideEncryption: "aws:kms" as const,
+            SSEKMSKeyId: process.env.S3_KMS_KEY_ID,
+          }
+        : {}),
+    },
+    headers: {
+      "content-type": content_type,
+      "content-length": String(content_length),
+      "if-none-match": "*",
+    } as Record<string, string>,
+  };
 }
 
 export const s3Provider: StorageProvider = {
@@ -153,18 +192,13 @@ export const s3Provider: StorageProvider = {
   async presignPut({ storage_key, content_type, content_length, expires_in_seconds }) {
     const Bucket = bucket();
     try {
-      const command = new PutObjectCommand({
-        Bucket,
-        Key: storage_key,
-        ContentType: content_type,
-        ContentLength: content_length,
-        ...(process.env.S3_KMS_KEY_ID
-          ? {
-              ServerSideEncryption: "aws:kms" as const,
-              SSEKMSKeyId: process.env.S3_KMS_KEY_ID,
-            }
-          : {}),
+      const params = presignPutParams(Bucket, {
+        storage_key,
+        content_type,
+        content_length,
+        expires_in_seconds,
       });
+      const command = new PutObjectCommand(params.command);
       // The cast is a duplicate-package artifact, not a real incompatibility.
       // bun resolves two copies of the @smithy middleware types — one under
       // client-s3, one under s3-request-presigner — and TypeScript sees the
@@ -180,10 +214,7 @@ export const s3Provider: StorageProvider = {
       );
       return {
         url,
-        headers: {
-          "content-type": content_type,
-          "content-length": String(content_length),
-        },
+        headers: params.headers,
         direct: true,
         expires_at: new Date(Date.now() + expires_in_seconds * 1000).toISOString(),
       };

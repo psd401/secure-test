@@ -197,3 +197,84 @@ describe("POST /api/client-errors", () => {
     expect(await rows()).toHaveLength(0);
   });
 });
+
+describe("security scan 2026-12-01", () => {
+  test("F59: past the hourly quota per account answers 429 and stores nothing more", async () => {
+    const { MAX_ROWS_PER_SUB_PER_HOUR, MAX_ENTRIES } = await import("../app/api/client-errors/route");
+    principal = studentPrincipal(STUDENT.email);
+    const sub = principal!.sub;
+    // An hour's quota already used, less room for one more batch.
+    await getDb()
+      .insert(client_error_events)
+      .values(
+        Array.from({ length: MAX_ROWS_PER_SUB_PER_HOUR - MAX_ENTRIES }, () => ({
+          sub,
+          app_version: "2.0.4",
+          app_commit: "abc1234",
+          kind: "bundle_rejected",
+          message: "earlier",
+          occurred_at: new Date(),
+        })),
+      );
+    const full = { errors: Array.from({ length: MAX_ENTRIES }, () => entry()) };
+    expect((await post(full)).status).toBe(200);
+    const over = await post({ errors: [entry()] });
+    expect(over.status).toBe(429);
+    expect((await over.json()).error).toBe("too_many_client_errors");
+    expect(await rows()).toHaveLength(MAX_ROWS_PER_SUB_PER_HOUR);
+  });
+
+  test("F59: rows older than an hour do not count", async () => {
+    const { MAX_ROWS_PER_SUB_PER_HOUR } = await import("../app/api/client-errors/route");
+    principal = studentPrincipal(STUDENT.email);
+    const sub = principal!.sub;
+    const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
+    await getDb()
+      .insert(client_error_events)
+      .values(
+        Array.from({ length: MAX_ROWS_PER_SUB_PER_HOUR }, () => ({
+          sub,
+          app_version: "2.0.4",
+          app_commit: "abc1234",
+          kind: "bundle_rejected",
+          message: "old",
+          occurred_at: twoHoursAgo,
+          received_at: twoHoursAgo,
+        })),
+      );
+    expect((await post({ errors: [entry()] })).status).toBe(200);
+  });
+
+  test("F59: a concurrent burst cannot pass the quota", async () => {
+    const { MAX_ROWS_PER_SUB_PER_HOUR, MAX_ENTRIES } = await import("../app/api/client-errors/route");
+    principal = studentPrincipal(STUDENT.email);
+    const batch = { errors: Array.from({ length: MAX_ENTRIES }, () => entry()) };
+    const allowed = MAX_ROWS_PER_SUB_PER_HOUR / MAX_ENTRIES;
+    const statuses = await Promise.all(
+      Array.from({ length: allowed + 10 }, () => post(batch).then((r) => r.status)),
+    );
+    expect(statuses.filter((x) => x === 200).length).toBe(allowed);
+    expect(await rows()).toHaveLength(MAX_ROWS_PER_SUB_PER_HOUR);
+  });
+
+  test("F29: a NUL in kind, message or context is stripped or dropped, not a 500", async () => {
+    principal = studentPrincipal(STUDENT.email);
+    const res = await post({
+      errors: [
+        entry({
+          kind: "bad\u0000kind",
+          message: "boom\u0000!",
+          app_version: "2.0.4\u0000",
+          context: { note: "x\u0000y" },
+        }),
+      ],
+    });
+    expect(res.status).toBe(200);
+    const [row] = await rows();
+    expect(row?.kind).toBe("badkind");
+    expect(row?.message).toBe("boom!");
+    expect(row?.app_version).toBe("2.0.4");
+    expect(row?.context).toEqual({ dropped: "context_invalid" });
+  });
+});
+

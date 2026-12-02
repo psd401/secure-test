@@ -23,6 +23,16 @@ const nextConfig: NextConfig = {
   // unhandledRejection on every cold page. The two next/image users (login
   // page, AppHeader) show small static PNGs that need no optimizing.
   images: { unoptimized: true },
+  experimental: {
+    // Security scan 2026-12-01, F39: Next buffers the body of every request
+    // the proxy matches, up to this size, before the route runs (default
+    // 10 MB). `/api` is outside the matcher now (proxy.ts), so what is left
+    // is page paths, whose only bodies are server actions — capped at 1 MB
+    // by Next already (`serverActions.bodySizeLimit` default). Matching that
+    // keeps an anonymous caller from making the task hold 10 MB per open
+    // connection on any page path.
+    proxyClientMaxBodySize: "1mb",
+  },
 };
 
 export default nextConfig;

@@ -17,7 +17,7 @@ import { getDb } from "@/db/client";
 import { requireStaff } from "@/lib/api/requireSession";
 import { notFoundResponse } from "@/lib/api/access";
 import { isAdmin } from "@/lib/auth/admin";
-import { REQUEST_ID_HEADER } from "@/lib/observability/requestId";
+import { requestIdOf } from "@/lib/observability/requestId";
 import { log } from "@/lib/log";
 import {
   checkImpersonationTarget,
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const requestId = (await headers()).get(REQUEST_ID_HEADER);
+  const requestId = requestIdOf(await headers());
   const actorSub = auth.session.sub;
   const actorEmail = auth.session.email ?? "";
   await startImpersonation(db, {

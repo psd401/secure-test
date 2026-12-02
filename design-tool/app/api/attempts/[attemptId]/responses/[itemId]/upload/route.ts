@@ -77,6 +77,12 @@ export async function PUT(req: Request, ctx: RouteContext) {
 
   const registered = await loadUploadForItem(db, access.attempt, item, uploadId);
   if (!registered) return notFound();
+  // Security scan 2026-12-01, F11: write-once, like the presigned S3 PUT
+  // (`IfNoneMatch: "*"`). A slot that already holds bytes is never replaced:
+  // the answer that names it may already be handed in.
+  if (registered.status === "complete") {
+    return NextResponse.json({ ok: false, error: "upload_already_complete" }, { status: 409 });
+  }
 
   // The cap is applied while the bytes arrive (SEC-08), not after buffering
   // them: on this path there is no signature holding the client to its

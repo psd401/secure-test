@@ -38,6 +38,93 @@ export interface RecordServerErrorDeps {
   writeRow?: ServerErrorWriter;
   /** Resolves the signed-in principal from the request headers. */
   resolveSub?: (req: ServerErrorRequest) => Promise<string | null>;
+  /** The F29 throttle; the module's own instance unless a test passes one. */
+  throttle?: ServerErrorThrottle;
+}
+
+/**
+ * Security scan 2026-12-01, F29: an unauthenticated request could produce a
+ * 500 at will (a multipart POST to a page path), and every one wrote a
+ * `level: "error"` line — which pages the ServerErrors alarm — and a
+ * `server_error_events` row, with no limit. A flood kept the alarm firing
+ * (hiding any real outage behind it) and grew the table without bound.
+ *
+ * So, per fixed one-minute window: the first PER_KEY_LIMIT errors with the
+ * same stack (or message, when there is no stack) are recorded in full, and
+ * at most TOTAL_LIMIT rows are written across all stacks. The rest are
+ * counted, not recorded; the first one suppressed for a key in a window
+ * writes one `warn` line (warn does not page), and the next recorded error
+ * for that key carries `suppressed_before` with the count. In-process state
+ * is enough: the service runs as one task, and a restart only resets the
+ * counts. The proxy's 400 (proxy.ts, `refuseUnactionablePost`) removes the
+ * known trigger; this bounds any other.
+ */
+export const SERVER_ERROR_WINDOW_MS = 60_000;
+export const SERVER_ERROR_PER_KEY_LIMIT = 5;
+export const SERVER_ERROR_TOTAL_LIMIT = 30;
+
+export interface ServerErrorThrottle {
+  /**
+   * Whether to record this occurrence. `suppressedBefore` is how many of the
+   * key's occurrences were dropped since it was last recorded; `firstSuppressed`
+   * is true for the first drop of the key in a window.
+   */
+  admit(key: string, now?: number): {
+    record: boolean;
+    suppressedBefore: number;
+    firstSuppressed: boolean;
+  };
+}
+
+export function createServerErrorThrottle(
+  perKeyLimit = SERVER_ERROR_PER_KEY_LIMIT,
+  totalLimit = SERVER_ERROR_TOTAL_LIMIT,
+  windowMs = SERVER_ERROR_WINDOW_MS,
+): ServerErrorThrottle & { reset(): void } {
+  let windowStart = 0;
+  let total = 0;
+  const perKey = new Map<string, number>();
+  const warned = new Set<string>();
+  // Carried across windows so the count reaches a recorded line eventually;
+  // bounded by the number of distinct stacks this process has seen drop.
+  const suppressed = new Map<string, number>();
+  return {
+    admit(key, now = Date.now()) {
+      if (now - windowStart >= windowMs) {
+        windowStart = now;
+        total = 0;
+        perKey.clear();
+        warned.clear();
+      }
+      const seen = perKey.get(key) ?? 0;
+      perKey.set(key, seen + 1);
+      if (seen < perKeyLimit && total < totalLimit) {
+        total += 1;
+        const suppressedBefore = suppressed.get(key) ?? 0;
+        suppressed.delete(key);
+        return { record: true, suppressedBefore, firstSuppressed: false };
+      }
+      const dropped = (suppressed.get(key) ?? 0) + 1;
+      if (suppressed.size < 1000 || suppressed.has(key)) suppressed.set(key, dropped);
+      const firstSuppressed = !warned.has(key);
+      warned.add(key);
+      return { record: false, suppressedBefore: 0, firstSuppressed };
+    },
+    reset() {
+      windowStart = 0;
+      total = 0;
+      perKey.clear();
+      warned.clear();
+      suppressed.clear();
+    },
+  };
+}
+
+const defaultThrottle = createServerErrorThrottle();
+
+/** Tests only: forget the module throttle's counts. */
+export function resetServerErrorThrottle(): void {
+  defaultThrottle.reset();
 }
 
 function headerValue(
@@ -192,6 +279,7 @@ export async function recordServerError(
       })
     : defaultResolvePrincipal;
   const writeRow = deps.writeRow ?? defaultWriteRow;
+  const throttle = deps.throttle ?? defaultThrottle;
 
   const route = routeOf(request.path || context.routePath || "/");
   const method = (request.method || "GET").toUpperCase();
@@ -221,10 +309,25 @@ export async function recordServerError(
     return;
   }
 
+  // F29: bound how many of these one flood can record.
+  const admitted = throttle.admit(stackHash ?? `message:${message}`);
+  if (!admitted.record) {
+    if (admitted.firstSuppressed) {
+      log.warn("request_error_throttled", {
+        route,
+        method,
+        stack_hash: stackHash ?? undefined,
+        request_id: requestId ?? undefined,
+      });
+    }
+    return;
+  }
+
   log.error("request_error", {
     route,
     method,
     status,
+    suppressed_before: admitted.suppressedBefore || undefined,
     digest: digest ?? undefined,
     message,
     stack_hash: stackHash ?? undefined,

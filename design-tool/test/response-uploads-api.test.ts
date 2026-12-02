@@ -569,3 +569,110 @@ describe("reclaiming superseded uploads", () => {
     expect(rows.length).toBe(2);
   });
 })
+
+describe("security scan 2026-12-01 (F11, F51)", () => {
+  async function mint(s: Awaited<ReturnType<typeof scenario>>) {
+    return requestUrl(s.attempt.id, s.drawing.id);
+  }
+
+  test("F51: an answer holds at most MAX_OPEN_UPLOAD_SLOTS slots; past it is 429", async () => {
+    const { MAX_OPEN_UPLOAD_SLOTS } = await import("../lib/api/responseUploads");
+    const s = await scenario();
+    asStudent();
+    for (let i = 0; i < MAX_OPEN_UPLOAD_SLOTS; i++) {
+      expect((await mint(s)).status).toBe(201);
+    }
+    const over = await mint(s);
+    expect(over.status).toBe(429);
+    expect((await over.json()).error).toBe("too_many_uploads");
+    expect((await getDb().select().from(response_uploads)).length).toBe(MAX_OPEN_UPLOAD_SLOTS);
+  });
+
+  test("F51: a concurrent burst of mints cannot pass the cap", async () => {
+    const { MAX_OPEN_UPLOAD_SLOTS } = await import("../lib/api/responseUploads");
+    const s = await scenario();
+    asStudent();
+    const statuses = await Promise.all(
+      Array.from({ length: 30 }, () => mint(s).then((r) => r.status)),
+    );
+    expect(statuses.filter((x) => x === 201).length).toBe(MAX_OPEN_UPLOAD_SLOTS);
+    expect((await getDb().select().from(response_uploads)).length).toBe(MAX_OPEN_UPLOAD_SLOTS);
+  });
+
+  test("F51: expired pending slots are reclaimed at the next mint; the saved answer's slot is kept", async () => {
+    const { MAX_OPEN_UPLOAD_SLOTS, UPLOAD_URL_TTL_SECONDS } = await import(
+      "../lib/api/responseUploads"
+    );
+    const s = await scenario();
+    asStudent();
+    // A saved drawing, then the cap's worth of abandoned slots.
+    const { upload_id: saved } = await (await mint(s)).json();
+    await uploadBytes(s.attempt.id, s.drawing.id, saved, PNG);
+    expect(
+      (await putResponse(s.attempt.id, s.drawing.id, { type: "drawing_upload", upload_id: saved }))
+        .status,
+    ).toBe(200);
+    for (let i = 0; i < MAX_OPEN_UPLOAD_SLOTS - 1; i++) {
+      expect((await mint(s)).status).toBe(201);
+    }
+    expect((await mint(s)).status).toBe(429);
+
+    // Their URLs expire...
+    const aged = new Date(Date.now() - (UPLOAD_URL_TTL_SECONDS + 60) * 1000);
+    await getDb().update(response_uploads).set({ created_at: aged });
+
+    // ...and the next mint clears them, keeping the saved answer's slot.
+    expect((await mint(s)).status).toBe(201);
+    const rows = await getDb().select().from(response_uploads);
+    expect(rows.length).toBe(2);
+    expect(rows.map((r) => r.id)).toContain(saved);
+  });
+
+  test("F51: no slot past the deadline (time_expired), like the sibling write routes", async () => {
+    const s = await scenario();
+    await getDb()
+      .update(assessments)
+      .set({ time_limit_seconds: 600, time_limit_mode: "wall" })
+      .where(eq(assessments.id, s.assessment.id));
+    await getDb()
+      .update(attempts)
+      .set({ started_at: new Date(Date.now() - 700 * 1000) })
+      .where(eq(attempts.id, s.attempt.id));
+    asStudent();
+    const res = await mint(s);
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toBe("time_expired");
+    expect((await getDb().select().from(response_uploads)).length).toBe(0);
+  });
+
+  test("F51: no slot for a correction-locked item (item_locked)", async () => {
+    const s = await scenario();
+    await getDb()
+      .update(attempts)
+      .set({
+        corrections: { lock_correct: true, locks_delivered: true, locked_item_ids: [s.drawing.id] },
+      } as never)
+      .where(eq(attempts.id, s.attempt.id));
+    asStudent();
+    const res = await mint(s);
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toBe("item_locked");
+    expect((await getDb().select().from(response_uploads)).length).toBe(0);
+  });
+
+  test("F11: a slot that already holds bytes is never written again", async () => {
+    const s = await scenario();
+    asStudent();
+    const { upload_id } = await (await mint(s)).json();
+    expect((await uploadBytes(s.attempt.id, s.drawing.id, upload_id, PNG)).status).toBe(200);
+    const again = await uploadBytes(
+      s.attempt.id,
+      s.drawing.id,
+      upload_id,
+      new Uint8Array([...PNG, 0x00]),
+    );
+    expect(again.status).toBe(409);
+    expect((await again.json()).error).toBe("upload_already_complete");
+  });
+});
+

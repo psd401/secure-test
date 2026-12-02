@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
+import { and, count, eq, gt, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import { OBSERVABILITY_TEXT_MAX, client_error_events } from "@/db/schema";
 import { requireStudentOrPractice } from "@/lib/api/requireSession";
 import { log, truncate } from "@/lib/log";
 import { JSON_BODY_LIMITS, readJsonBody } from "@/lib/api/jsonBody";
+import { containsNul, stripNul } from "@/lib/api/nulChars";
 
 /**
  * Batch 3 slice 2 (docs/observability-design.md): the macOS client's error
@@ -33,6 +35,20 @@ import { JSON_BODY_LIMITS, readJsonBody } from "@/lib/api/jsonBody";
 export const MAX_ENTRIES = 50;
 export const MAX_CONTEXT_BYTES = 4096;
 
+/**
+ * Security scan 2026-12-01, F59: rows one account may add in a rolling hour.
+ * Nothing limited how often a sub could post, so a script could grow the
+ * table by gigabytes an hour. The client's `errors.log` holds at most 500
+ * lines and a drain empties it, so a working client sends at most 500 per
+ * sign-in; this leaves room for two. Past it the answer is 429 and the
+ * client's drain keeps every line for the next sign-in (ClientErrorDrain:
+ * "a line leaves the file only once the server has said it took it").
+ */
+export const MAX_ROWS_PER_SUB_PER_HOUR = 1000;
+const QUOTA_WINDOW_MS = 60 * 60 * 1000;
+/** F59: the namespace (first key) of the per-sub advisory lock below. */
+export const CLIENT_ERROR_QUOTA_LOCK_CLASS = 9103;
+
 const Entry = z.object({
   kind: z.string().min(1).max(120),
   message: z.string().min(1),
@@ -52,6 +68,9 @@ function capContext(
   context: Record<string, unknown> | undefined,
 ): Record<string, unknown> | null {
   if (!context) return null;
+  // F29 (2026-12-01): Postgres refuses a NUL anywhere in jsonb, and the
+  // insert threw — a 500 and a paged alarm from any student session.
+  if (containsNul(context)) return { dropped: "context_invalid" };
   let encoded: string;
   try {
     encoded = JSON.stringify(context);
@@ -98,15 +117,43 @@ export async function POST(req: Request) {
 
   const rows = parsed.data.errors.map((entry) => ({
     sub: auth.session.sub,
-    app_version: entry.app_version,
-    app_commit: entry.app_commit,
-    kind: entry.kind,
-    message: truncate(entry.message, OBSERVABILITY_TEXT_MAX),
+    // F29: Postgres refuses a NUL in text; stripped rather than refused, so
+    // the drain does not keep resending a batch that can never land.
+    kind: stripNul(entry.kind),
+    message: truncate(stripNul(entry.message), OBSERVABILITY_TEXT_MAX),
     context: capContext(entry.context),
     occurred_at: new Date(entry.occurred_at),
+    app_version: stripNul(entry.app_version),
+    app_commit: stripNul(entry.app_commit),
   }));
 
-  await getDb().insert(client_error_events).values(rows);
+  // F59: the hourly quota per account. The count and the insert share a
+  // per-sub advisory lock, so concurrent requests cannot all pass the count.
+  const since = new Date(Date.now() - QUOTA_WINDOW_MS);
+  const accepted = await getDb().transaction(async (tx) => {
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(${CLIENT_ERROR_QUOTA_LOCK_CLASS}, hashtext(${auth.session.sub}))`,
+    );
+    const [recent] = await tx
+      .select({ n: count() })
+      .from(client_error_events)
+      .where(
+        and(
+          eq(client_error_events.sub, auth.session.sub),
+          gt(client_error_events.received_at, since),
+        ),
+      );
+    if ((recent?.n ?? 0) + rows.length > MAX_ROWS_PER_SUB_PER_HOUR) return false;
+    await tx.insert(client_error_events).values(rows);
+    return true;
+  });
+  if (!accepted) {
+    log.warn("client_errors_quota_exceeded", { sub: auth.session.sub, count: rows.length });
+    return NextResponse.json(
+      { ok: false, error: "too_many_client_errors" },
+      { status: 429 },
+    );
+  }
 
   // One line per batch, not per entry: the alarm should fire on the server's
   // own errors, and a classroom of clients draining at once must not look like

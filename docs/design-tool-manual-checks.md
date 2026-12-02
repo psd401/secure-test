@@ -2448,3 +2448,20 @@ roster seeded the same day), with minted staff sessions for the demo teacher
 | 979 | As the co-teacher, open the Assessments home and press **Accept co-teaching** on the row; reload | The button shows "Accepting…", then is gone, and stays gone after a reload | ✅ 2026-12-01: "Accepting…" → gone; after reload gone; `accepted_at` set. The demo's three older co-teach grants (made before 0077) also showed **Accept**: the no-backfill behaviour |
 | 980 | As the owner, open "Allowed on this test" → By class period → Settings for | Only the owner's periods (and an accepted co-teacher's own periods) are offered | ✅ 2026-12-01: AP Biology · 1(A), Biology · 3(A), English 10 · 5(A) — the owner's three; the demo co-teacher has no other period, so the roster-co-teacher-period rule is covered by `section-accommodations.test.ts`, not this row. "Who gets what" renders; no console errors |
 | 981 | As a system admin acting as the co-teacher, press Accept on a pending row | Refused (`403 not_while_acting_as`); the grant stays pending | NOT run (needs the admin act-as flow); covered by `coteach-accommodations.test.ts` |
+
+## Single-use drawing upload URLs (security scan F11, 2026-12-01)
+
+The presigned drawing-upload PUT now signs `If-None-Match: *` and returns
+`if-none-match: *` in `upload.headers`, which every shipped client (v2.0.0
+onward) sends on its PUT (`APIClient.uploadBytes`). A unit test proves the
+header is signed (`test/s3-presign-create-only.test.ts`). Only a real S3
+upload can prove the client still sends it and that S3 refuses a second
+write, so these rows run on **staging before the deploy**. A failure on row
+982 means every drawing upload is failing: hold the deploy.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| 982 | On staging, as `<demo-student-A>` in the shipped client (v2.0.4), open a test with a drawing item, draw, and save | The drawing saves ("saved" in the client log); the teacher's review shows it | |
+| 983 | Redraw the same item and save again | The new drawing saves and replaces the first in the teacher's review | |
+| 984 | From a terminal, mint a slot with the student's token (`POST …/responses/<item>/upload-url`, `content_length` 8), PUT 8 bytes to the returned URL with `If-None-Match: *` and `Content-Type: image/png`, then PUT 8 different bytes to the same URL again | The first PUT is 200; the second is **412 Precondition Failed** | |
+| 985 | PUT to the same URL with no `If-None-Match` header | 403 (signature mismatch): the header cannot be left off | |
