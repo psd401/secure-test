@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecureTest: Counselor guide to competency assessments</title>
+<meta name="description" content="One page for counselors: assign a competency assessment, run the sittings, and read the result in SecureTest.">
+<link rel="icon" href="/icon.png">
+<!--
+  Counselor one-pager (CBA hub, 2026-12-02). Public page, printable on one
+  sheet (Letter). Linked from the counselor's Competency assessments card and
+  from help.html's Competency assessments topic, which carries the same steps.
+
+  UPKEEP:
+  - Labels must match the app's buttons exactly; when one changes, change it
+    here and in help.html's #competency topic.
+  - Pictures are the help page's (design-tool/public/help/cba-*.png), captured
+    from the _demo database only (docs/help-capture.md). A missing picture
+    hides its frame.
+  - Nothing here names a real student, staff member, school or task.
+-->
+<style>
+  @font-face {
+    font-family: "Inter";
+    src: url("/fonts/inter-latin-var.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Josefin Sans";
+    src: url("/fonts/josefin-sans-latin-var.woff2") format("woff2");
+    font-weight: 100 700;
+    font-display: swap;
+  }
+  :root {
+    color-scheme: light;
+    --mist: #f3f8fa;
+    --pacific: #25424c;
+    --cedar: #466857;
+    --ink: #1f2a2e;
+    --muted: #5b6b70;
+    --line: #d5e0e4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 15px/1.5 "Inter", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--mist);
+  }
+  main {
+    max-width: 8.5in;
+    margin: 24px auto;
+    padding: 0.5in 0.6in;
+    background: #fff;
+    border: 1px solid var(--line);
+  }
+  h1 {
+    margin: 0;
+    font: 700 26px/1.2 "Josefin Sans", "Inter", sans-serif;
+    color: var(--pacific);
+  }
+  .sub { margin: 4px 0 18px; color: var(--muted); }
+  ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  ol.steps > li {
+    counter-increment: step;
+    position: relative;
+    padding: 0 0 12px 40px;
+  }
+  ol.steps > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--pacific);
+    color: #fff;
+    font-weight: 700;
+    text-align: center;
+    line-height: 26px;
+  }
+  ol.steps h2 { margin: 0 0 2px; font-size: 16px; color: var(--pacific); }
+  ol.steps p { margin: 0; }
+  b.ui {
+    font-weight: 600;
+    padding: 0 4px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--mist);
+    white-space: nowrap;
+  }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 14px; }
+  figure { margin: 0; }
+  figure img { width: 100%; border: 1px solid var(--line); border-radius: 6px; display: block; }
+  figcaption { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .notes h2 { margin: 0 0 4px; font-size: 14px; color: var(--cedar); }
+  .notes ul { margin: 0; padding-left: 18px; font-size: 13.5px; }
+  .actions { max-width: 8.5in; margin: 0 auto; text-align: right; }
+  .actions button {
+    font: inherit;
+    padding: 6px 12px;
+    border: 1px solid var(--pacific);
+    border-radius: 6px;
+    background: var(--pacific);
+    color: #fff;
+    cursor: pointer;
+  }
+  @page { size: letter; margin: 0.4in; }
+  @media print {
+    body { background: #fff; font-size: 13px; }
+    main { margin: 0; padding: 0; border: 0; max-width: none; }
+    .actions { display: none; }
+    .shots { gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="actions"><button type="button" onclick="window.print()">Print</button></div>
+<main>
+  <h1>Competency assessments in SecureTest</h1>
+  <p class="sub">A counselor's guide: assign the task, run the sittings, read the result.</p>
+
+  <ol class="steps">
+    <li>
+      <h2>Find the card</h2>
+      <p>Sign in to SecureTest with your district Google account. On your home page, the <b class="ui">Competency assessments</b> card holds <b class="ui">Assign students</b>, <b class="ui">Run sittings</b> and <b class="ui">Results</b>. No card? Ask the Assessment office to add you as a counselor for your school.</p>
+    </li>
+    <li>
+      <h2>Assign the student</h2>
+      <p><b class="ui">Assign students</b> → pick the task → <b class="ui">Assignments</b>. Search for the student, choose their option, check the proctor (it starts as you) and press <b class="ui">Assign</b>. You see your school's students only.</p>
+    </li>
+    <li>
+      <h2>Start each sitting</h2>
+      <p>Assigning doesn't put the test on the student's computer yet. When they're in the room, open <b class="ui">Run sittings</b>, tick them and press <b class="ui">Start session</b>. The test shows under Your tests in their SecureTest app (or they type the code). Use <b class="ui">Monitor</b> to watch, and <b class="ui">Close session</b> at the end.</p>
+    </li>
+    <li>
+      <h2>Next sitting, same work</h2>
+      <p>Each sitting is another <b class="ui">Start session</b>; the student picks up where they left off. Don't hand everyone in between sittings: the student hands in at the last one.</p>
+    </li>
+    <li>
+      <h2>Read the result</h2>
+      <p>A content teacher scores the work and the Assessment office releases it. The result (Pass, Needs revision or No score) then shows under <b class="ui">Results</b>. You see the result, not the response.</p>
+    </li>
+  </ol>
+
+  <div class="shots">
+    <figure>
+      <img src="/help/cba-assign.png" alt="The Assignments page with a student assigned and the next step to start a sitting" onerror="this.closest('figure').remove()">
+      <figcaption>Assign, then start a sitting.</figcaption>
+    </figure>
+    <figure>
+      <img src="/help/cba-run-sittings.png" alt="Run sittings with a student ticked and Start session" onerror="this.closest('figure').remove()">
+      <figcaption>Run sittings on the day.</figcaption>
+    </figure>
+  </div>
+
+  <div class="notes">
+    <div>
+      <h2>Good to know</h2>
+      <ul>
+        <li>One option and one proctor per student. To change the option, use <b class="ui">Switch option</b> on the Assignments page.</li>
+        <li>Sittings are untimed unless the task says otherwise.</li>
+        <li>The student needs the SecureTest app on a district Mac.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Need help?</h2>
+      <ul>
+        <li>Assigning or results: the Assessment office.</li>
+        <li>The app on the student's Mac: your school's tech support.</li>
+        <li>More detail: the <a href="/help.html#competency">help page</a>.</li>
+      </ul>
+    </div>
+  </div>
+</main>
+</body>
+</html>

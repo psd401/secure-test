@@ -673,6 +673,38 @@
       </div>
     </section>
 
+    <section class="topic" id="competency" data-title="Competency assessments">
+      <header><span class="n" aria-hidden="true">12</span><h2>Competency assessments</h2></header>
+      <p class="lead">For counselors and proctors: assign a student a competency task, run the sittings, and read the released result. A one-page version is the <a href="/counselor-guide.html">Counselor guide</a>.</p>
+      <div class="topic-body">
+        <div>
+          <ol class="steps">
+            <li>On your home page, the <b class="ui">Competency assessments</b> card has everything: <b class="ui">Assign students</b>, <b class="ui">Run sittings</b> and <b class="ui">Results</b>. It appears once the Assessment office adds you as a counselor for your school.</li>
+            <li><b class="ui">Assign students</b> → pick the task → <b class="ui">Assignments</b>. Search for the student, choose their option, and check the proctor (it starts as you). Press <b class="ui">Assign</b>.</li>
+            <li>Assigning alone doesn't put the test on the student's computer. On the day, open <b class="ui">Run sittings</b>, tick the students in the room and press <b class="ui">Start session</b>. The test then shows under Your tests in the student's SecureTest app, or they type the session code.</li>
+            <li>Watch with <b class="ui">Monitor</b>, then <b class="ui">Close session</b> at the end of the sitting. Their work is saved; the next <b class="ui">Start session</b> picks up where they left off. Don't hand everyone in between sittings: students hand in themselves at the last one.</li>
+            <li>A content teacher scores the work and the Assessment office releases it. The result (Pass, Needs revision or No score) then shows under <b class="ui">Results</b>. You see the result, not the student's response.</li>
+          </ol>
+        </div>
+        <figure class="shot" data-src="/help/cba-assign.png" data-alt="The Assignments page with a student assigned and the next step to start a sitting">
+          <figcaption>Assigning a student, and the next step.</figcaption>
+        </figure>
+      </div>
+      <h3 class="sub">For the Assessment office</h3>
+      <div class="topic-body">
+        <div>
+          <ol class="steps">
+            <li>Open a test you own, go to Settings and press <b class="ui">Make competency assessment</b> with the pass rule (points needed in every rubric row). Each question set becomes an option. <b class="ui">Turn off</b> undoes it once no student is assigned.</li>
+            <li>Home → <b class="ui">Competency</b> lists every task with its students, and <b class="ui">Ready to release</b>: each scored result, with <b class="ui">Review</b> and <b class="ui">Release</b>.</li>
+            <li><b class="ui">Counselors</b> (on the same page) adds a counselor for a school. Tick <b class="ui">Can assign students</b> so they can assign and run sittings, not only read results.</li>
+          </ol>
+        </div>
+        <figure class="shot" data-src="/help/cba-hub.png" data-alt="The Competency page with tasks and results ready to release">
+          <figcaption>The Assessment office's Competency page.</figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section class="topic" id="looks-wrong" data-title="Looks wrong but isn't" data-extra>
       <header><h2>Things that look wrong but aren't</h2></header>
       <dl class="faq">
@@ -764,7 +796,7 @@
 </dialog>
 
 <script>
-const UPDATED = "2026-10-29";
+const UPDATED = "2026-12-02";
 document.getElementById("updated").textContent =
   new Date(UPDATED + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 

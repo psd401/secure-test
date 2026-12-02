@@ -102,6 +102,19 @@ re-renders; set field values with the native value setter plus an `input`
 event instead, and keep real clicks for buttons. A native `<select>`
 changed that way only takes effect once the page has hydrated.
 
+- **Competency assessments** (2026-12-02; `cba-assign`, `cba-run-sittings`,
+  `cba-hub`, also used by `/counselor-guide.html`):
+  `DATABASE_URL=…_demo bun scripts/help-capture/seed-cba-demo.ts` adds a
+  fictional task ("Inventions and Everyday Life (sample task)", two options),
+  a counselor grant for `demo.counselor@psd401.net` on school 900 and three
+  cases (Avery Brooks scored, waiting for Release). Start the app with
+  `COMPETENCY_ADMIN_EMAILS=demo.assessment@psd401.net`, then sign in with
+  `bun --env-file=.env.local scripts/help-capture/demo-signin.ts` and
+  `http://localhost:3999/as/counselor` or `/as/assessment` — it sets the
+  cookie itself, so no token is copied. `cba-assign` is taken right after
+  assigning a fifth student; `cba-run-sittings` with two students ticked;
+  `cba-hub` before Release. Crops: content column, 890 px wide from x 290.
+
 ## 5. Capturing
 
 Chrome must be in front with the Claude tab visible and localhost zoom at
