@@ -120,14 +120,19 @@ after `DID END`), and a hand-in is refused until every one has.
 
 - **Client (next release):** each spooled answer records whether it was
   written while a secure session was active (`real`, `simulated`, or
-  `none`), taken when the student typed it, not when it is sent. The answer
+  `none`), taken when the student typed it, not when it is sent. A spool row
+  written by an older build (the spool is an on-disk SQLite file that
+  survives the update, and the new column is added by `ALTER TABLE` on
+  re-open, so old rows have no state) sends `unknown`. The answer
   PUT carries it as `X-SecureTest-Session: <state>`, so an answer written
   in a session and delivered after `DID END` still says `real`.
 - **Server:** stores the state on the response write and marks the attempt
   **"answers saved outside a secure session"** on the monitor's attendance
   view (`app/dashboard/[id]/attendanceView.ts`) when an answer arrives
   saying `none` or `simulated`, or with no header at all from a client whose
-  `X-SecureTest-Version` is the release that sends it. Older clients
+  `X-SecureTest-Version` is the release that sends it. `unknown` is
+  recorded and never marked: it means an answer queued before the update,
+  which the new build cannot vouch for either way. Older clients
   (v2.0.x) send no header and get no mark. The mark can show live: the
   state travels with each answer, so there is nothing to wait for.
 - **Not a new mark: long silences.** #292 already writes a `clock_gap`
@@ -284,6 +289,10 @@ Phase 1 (with the next client release):
    network cut for the first minute after `begin()` (so `lockdown_begin` is
    dropped and answers spool): after the answers land, **no mark**, and the
    stored state on each is `real`.
+2b. **Update with answers queued:** on the previous build, answer in a real
+   session with the network cut, quit with answers still spooled, install
+   the new build, relaunch and let the spool drain: **no mark**, and the
+   stored state on those answers is `unknown`.
 3. **Real AAC session** (THE MAC LOCKS — the maintainer drives): the Release app,
    real `begin()`, answer, submit, exit; no false mark.
 
