@@ -128,6 +128,27 @@ answers leaves a different trace. Phase 1 records, per attempt, a
   address; the egress range is already in the identifier sweep, so it lives
   in config, not source). Optional — see D-3.
 
+**The genuine app can lose `lockdown_begin` too.** `AttemptEventReporter`
+tries it 4 times over about 14 s and then drops it; the drop is recorded
+as an `event_not_delivered` client error carrying the event kind and the
+attempt id, which reaches the server through the error drain, possibly
+after the session. The 2026-08-29 hand-run lost exactly this event
+(`client/MANUAL-CHECKS.md`, finding 10.8 — the dev server's database
+outage, not the client's network, but the shape is the same). So the two
+marks above are:
+
+- **Evaluated once the attempt has ended** (handed in, timed out or closed)
+  and its client errors have had a chance to drain — not live during the
+  sitting, where a dropped begin and a missing one look identical.
+- **Suppressed when the genuine app's own trail explains the gap:** an
+  `event_not_delivered` for `lockdown_begin` on this attempt, or any other
+  in-session event the app sends only after `begin()` (`lockdown_end`,
+  `lockdown_interrupted`, `focus_loss`).
+
+What is left — answers or a delivery fetch with no begin, no other session
+event and no recorded drop — is the trace of a client that never ran a
+session.
+
 **Honest limit:** every one of these is forgeable by a script that sends
 the same calls in the same order — including a forged `lockdown_begin`.
 They catch the cheap paths (a browser tab, a naive script) and tell the
@@ -269,8 +290,11 @@ Phase 1 (with the next client release):
    profile installed (if it inspects TLS — D-10), sign-in and a test work
    through the filter: an MDM-installed root is not refused.
 2. **Monitor marks:** sit a test in the Release app — no mark. Fetch the
-   bundle and PUT one answer with curl using a student session — the
-   attempt shows "unusual client activity" with the reason.
+   bundle and PUT one answer with curl using a student session, then hand
+   in — the attempt shows "unusual client activity" with the reason.
+   Then a genuine Release session whose `lockdown_begin` is dropped (block
+   the events route for the first 20 s, e.g. with a server-side test switch
+   on staging) — after hand-in and the error drain, **no mark**.
 3. **Real AAC session** (THE MAC LOCKS — the maintainer drives): the Release app,
    real `begin()`, answer, submit, exit; no false mark.
 
