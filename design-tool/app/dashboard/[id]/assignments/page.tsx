@@ -3,6 +3,7 @@ import { getDb } from "@/db/client";
 import { readStaffSessionFromCookies } from "@/lib/auth/session";
 import { UUID_RE } from "@/lib/uuid";
 import { authorizeCompetency } from "@/lib/competency/assignments";
+import { normalizeEmail } from "@/lib/roster/queries";
 import { AssignmentsPanel } from "./AssignmentsPanel";
 
 export const dynamic = "force-dynamic";
@@ -44,6 +45,7 @@ export default async function AssignmentsPage({ params }: PageProps) {
         assessmentId={access.assessment.id}
         assessmentName={access.assessment.name}
         counselor={access.schools !== null}
+        viewerEmail={normalizeEmail(session.email) ?? ""}
       />
     </main>
   );

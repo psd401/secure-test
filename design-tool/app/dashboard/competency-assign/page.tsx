@@ -35,6 +35,15 @@ export default async function CompetencyAssignPage() {
         title="Assign competency assessments"
         description="Pick the task, then assign each student their option and proctor."
       />
+      {/* A counselor demo (2026-12-02) stalled here: an assignment alone does
+          not reach the student's "Your tests" — the proctor's sitting does. */}
+      <p className="text-sm text-muted-foreground">
+        Next: the proctor starts each sitting from{" "}
+        <Link href="/dashboard/proctoring" className="font-medium text-foreground hover:underline">
+          Run sittings
+        </Link>
+        . The test shows on the student&apos;s Your tests only once a sitting is open.
+      </p>
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">No competency assessments yet.</p>
       ) : (

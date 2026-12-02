@@ -14,7 +14,7 @@ import { ArchiveAssessmentButton } from "./ArchiveAssessmentButton";
 import { DeleteDraftButton } from "./DeleteDraftButton";
 import { DuplicateAssessmentButton } from "./DuplicateAssessmentButton";
 import { ActAsButton } from "./ActAsButton";
-import { isAdmin } from "@/lib/auth/admin";
+import { isAdmin, isCompetencyAdmin } from "@/lib/auth/admin";
 import { readStaffSessionFromCookies, type SessionPayload } from "@/lib/auth/session";
 import { sittingVisibleToCaller } from "@/lib/api/testSessions";
 import { closesAt, formatDate } from "@/lib/ui/format";
@@ -260,6 +260,13 @@ export default async function DashboardPage({ searchParams }: PageProps) {
         }
         actions={
           <>
+            {/* CBA hub (James 2026-12-02): Assessment staff's way in to the
+                district tasks, Release and Counselors. */}
+            {isCompetencyAdmin(session) ? (
+              <Button asChild variant="outline">
+                <Link href="/dashboard/competency">Competency</Link>
+              </Button>
+            ) : null}
             <Button asChild variant="outline">
               <Link href="/dashboard/uploads">Images</Link>
             </Button>
@@ -273,7 +280,11 @@ export default async function DashboardPage({ searchParams }: PageProps) {
         }
       />
 
-      {proctorCases > 0 ? (
+      {/* CBA hub (James 2026-12-02): one card for a counselor's whole job —
+          assign, run the sittings, read released results — shown from the
+          start, so the next step is on the same card as the one just done.
+          A proctor who is not a counselor sees Run sittings only. */}
+      {counselorSchools.length > 0 || proctorCases > 0 ? (
         <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-3">
             <div className="text-sm">
@@ -282,30 +293,28 @@ export default async function DashboardPage({ searchParams }: PageProps) {
                 {" "}
                 · {proctorCases} {proctorCases === 1 ? "student" : "students"} assigned to you as proctor
               </span>
+              {counselorSchools.length > 0 ? (
+                <a href="/counselor-guide.html" className="ml-2 text-muted-foreground underline-offset-2 hover:underline">
+                  Counselor guide
+                </a>
+              ) : null}
             </div>
-            <Button asChild variant="outline">
-              <Link href="/dashboard/proctoring">Open</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      ) : null}
-
-      {counselorSchools.length > 0 ? (
-        <Card>
-          <CardContent className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-sm">
-              <span className="font-medium">Competency results</span>
-              <span className="text-muted-foreground"> · released results for your school</span>
-            </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {counselorAssigns ? (
                 <Button asChild variant="outline">
                   <Link href="/dashboard/competency-assign">Assign students</Link>
                 </Button>
               ) : null}
-              <Button asChild variant="outline">
-                <Link href="/dashboard/competency-results">Open</Link>
-              </Button>
+              {counselorAssigns || proctorCases > 0 ? (
+                <Button asChild variant="outline">
+                  <Link href="/dashboard/proctoring">Run sittings</Link>
+                </Button>
+              ) : null}
+              {counselorSchools.length > 0 ? (
+                <Button asChild variant="outline">
+                  <Link href="/dashboard/competency-results">Results</Link>
+                </Button>
+              ) : null}
             </div>
           </CardContent>
         </Card>

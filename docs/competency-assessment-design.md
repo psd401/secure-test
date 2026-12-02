@@ -433,3 +433,21 @@ None open.
   renderer re-signed as `v1793688298` (≥ the floor), so revision feedback is
   on. Still open: slice 9 (content), the client "Scorer feedback" rows,
   VoiceOver rows 947 and 968.
+- **CBA hub and counselor flow, 2026-12-02** (James, after a counselor
+  walkthrough on staging; one PR for staging and production). Assessment
+  staff: a **Competency** button on the home page opens
+  `/dashboard/competency` — every district task with its student count and
+  links, **Ready to release** across all tasks (one at a time with Review,
+  D-10 unchanged), and **Counselors** (`lib/competency/hub.ts`). Settings
+  gets a **Competency assessment** control (owner + Assessment staff) that
+  calls the slice-1 PUT, and a new `DELETE /api/assessments/:id/competency`
+  turns a task back into the owner's own test — refused with 409
+  `has_live_assignments` while any case is not withdrawn (James 2.2;
+  withdrawn cases stay as the record, D-21). Counselors: one **Competency
+  assessments** card (Assign students, Run sittings, Results, Counselor
+  guide) shown from the start; the Proctor field starts as the counselor
+  (counselors only, James 4.1); after Assign, a next-step line with a link to
+  start a sitting; `/dashboard/proctoring` is titled **Run sittings**. Help
+  topic 12 and `/counselor-guide.html` (printable one-pager). School names
+  in the Counselors picker are not done (James 7.1, skipped). Hand-check rows
+  989–996 in `docs/design-tool-manual-checks.md`.

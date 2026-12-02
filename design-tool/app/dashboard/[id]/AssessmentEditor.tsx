@@ -141,10 +141,20 @@ interface Props {
   newAuthoring?: boolean;
   /** CBA slice 2: Assessment staff on a district assessment get the Assignments link. */
   showAssignments?: boolean;
+  /** CBA hub (2026-12-02): Assessment staff get the Competency control in Settings. */
+  canManageCompetency?: boolean;
 }
 
 
-export function AssessmentEditor({ assessment, access, initialItems, initialItemSets, newAuthoring = false, showAssignments = false }: Props) {
+export function AssessmentEditor({
+  assessment,
+  access,
+  initialItems,
+  initialItemSets,
+  newAuthoring = false,
+  showAssignments = false,
+  canManageCompetency = false,
+}: Props) {
   const isOwner = isOwnerAccess(access);
   const coTeachingBadge = coTeachingBadgeText(access);
   const router = useRouter();
@@ -1535,6 +1545,7 @@ export function AssessmentEditor({ assessment, access, initialItems, initialItem
         toggleArchive={toggleArchive}
         setDeleteDraftOpen={setDeleteDraftOpen}
         setDeleteDraftError={setDeleteDraftError}
+        canManageCompetency={canManageCompetency}
       />
       </TabsContent>
 

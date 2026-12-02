@@ -9,7 +9,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, mock, test } from "bu
 import { eq, sql } from "drizzle-orm";
 import type { Rubric } from "@secure-test/schema";
 import { closeDb, getDb } from "../db/client";
-import { assessments, items } from "../db/schema";
+import { assessments, competency_assignments, item_sets, items } from "../db/schema";
+import { STUDENT, clearRoster, seedRoster } from "./helpers/roster";
 import { SESSION_COOKIE_NAME } from "../lib/auth/session";
 import * as headersMod from "next/headers";
 import * as sessionMod from "../lib/auth/session";
@@ -231,5 +232,137 @@ describe("PUT /api/assessments/:id/competency", () => {
     principal = { sub: "staff-sub", role: "staff", email: ASSESSMENT_STAFF };
     expect((await put(a.id, { pass_min_points_per_criterion: -1 })).status).toBe(400);
     expect((await put(a.id, { pass_min_points_per_criterion: 3, extra: 1 })).status).toBe(400);
+  });
+
+  // CBA hub (James 2026-12-02, 2.1/2.2): turning a competency assessment back
+  // into the owner's own test, refused while any case is live.
+  async function del(id: string) {
+    const { DELETE } = await import("../app/api/assessments/[id]/competency/route");
+    return DELETE(new Request(`http://local/api/assessments/${id}/competency`, { method: "DELETE" }), {
+      params: Promise.resolve({ id }),
+    });
+  }
+
+  async function assign(assessmentId: string, status: "assigned" | "withdrawn") {
+    const [set] = await getDb().insert(item_sets).values({ assessment_id: assessmentId }).returning();
+    await getDb()
+      .insert(competency_assignments)
+      .values({
+        assessment_id: assessmentId,
+        student_ps_id: STUDENT.ps_id,
+        item_set_id: set!.id,
+        proctor_email: "cba-proctor@psd401.net",
+        assigned_by_sub: "staff-sub",
+        assigned_by_email: ASSESSMENT_STAFF,
+        status,
+      });
+  }
+
+  test("DELETE turns it back into a teacher test and clears the pass rule", async () => {
+    process.env.COMPETENCY_ADMIN_EMAILS = ASSESSMENT_STAFF;
+    const a = await newAssessment("staff-sub", ASSESSMENT_STAFF);
+    principal = { sub: "staff-sub", role: "staff", email: ASSESSMENT_STAFF };
+    expect((await put(a.id, { pass_min_points_per_criterion: 3 })).status).toBe(200);
+    expect((await del(a.id)).status).toBe(200);
+    const row = await reload(a.id);
+    expect(row.assigned_scope).toBe("teacher");
+    expect(row.competency_pass_min_points).toBeNull();
+    // Already a teacher test: nothing to turn off.
+    expect(await (await del(a.id)).json()).toMatchObject({ error: "not_competency" });
+  });
+
+  test("DELETE is refused while a case is live; a withdrawn case does not block", async () => {
+    await clearRoster();
+    await seedRoster();
+    try {
+      process.env.COMPETENCY_ADMIN_EMAILS = ASSESSMENT_STAFF;
+      const a = await newAssessment("staff-sub", ASSESSMENT_STAFF);
+      principal = { sub: "staff-sub", role: "staff", email: ASSESSMENT_STAFF };
+      expect((await put(a.id, { pass_min_points_per_criterion: 3 })).status).toBe(200);
+      await assign(a.id, "assigned");
+      const refused = await del(a.id);
+      expect(refused.status).toBe(409);
+      expect(await refused.json()).toMatchObject({ error: "has_live_assignments", live_assignments: 1 });
+      expect((await reload(a.id)).assigned_scope).toBe("district");
+
+      await getDb().update(competency_assignments).set({ status: "withdrawn" }).where(eq(competency_assignments.assessment_id, a.id));
+      expect((await del(a.id)).status).toBe(200);
+      expect((await reload(a.id)).assigned_scope).toBe("teacher");
+    } finally {
+      await getDb().execute(sql`truncate table assessments restart identity cascade`);
+      await clearRoster();
+    }
+  });
+
+  test("DELETE: someone not on the Assessment list is refused, even with the assessment in hand", async () => {
+    process.env.COMPETENCY_ADMIN_EMAILS = ASSESSMENT_STAFF;
+    const mine = await newAssessment("staff-sub", ASSESSMENT_STAFF);
+    principal = { sub: "staff-sub", role: "staff", email: ASSESSMENT_STAFF };
+    expect((await put(mine.id, { pass_min_points_per_criterion: 3 })).status).toBe(200);
+    principal = { sub: "teacher-sub", role: "staff", email: TEACHER_EMAIL };
+    expect((await del(mine.id)).status).toBe(404);
+    expect((await reload(mine.id)).assigned_scope).toBe("district");
+  });
+
+  // PR #298 review: an assignment insert takes the assessment's row lock and
+  // re-reads the scope, so it cannot slip in around Turn off's count.
+  async function postAssignment(id: string, itemSetId: string) {
+    const { POST } = await import("../app/api/assessments/[id]/competency/assignments/route");
+    return POST(
+      new Request(`http://local/x`, {
+        method: "POST",
+        body: JSON.stringify({ student_ps_id: STUDENT.ps_id, item_set_id: itemSetId, proctor_email: "cba-proctor@psd401.net" }),
+      }),
+      { params: Promise.resolve({ id }) },
+    );
+  }
+
+  test("an assignment waiting on Turn off's lock is refused once the scope is teacher", async () => {
+    await clearRoster();
+    await seedRoster();
+    try {
+      process.env.COMPETENCY_ADMIN_EMAILS = ASSESSMENT_STAFF;
+      const a = await newAssessment("staff-sub", ASSESSMENT_STAFF);
+      principal = { sub: "staff-sub", role: "staff", email: ASSESSMENT_STAFF };
+      expect((await put(a.id, { pass_min_points_per_criterion: 3 })).status).toBe(200);
+      const [set] = await getDb().insert(item_sets).values({ assessment_id: a.id }).returning();
+
+      // Hold the row lock and flip the scope, as DELETE does, while the POST
+      // (which already passed authorizeCompetency's unlocked read) runs.
+      let pending: Promise<Response> | null = null;
+      await getDb().transaction(async (tx) => {
+        await tx.select({ id: assessments.id }).from(assessments).where(eq(assessments.id, a.id)).for("update");
+        pending = postAssignment(a.id, set!.id);
+        await new Promise((r) => setTimeout(r, 300));
+        await tx
+          .update(assessments)
+          .set({ assigned_scope: "teacher", competency_pass_min_points: null })
+          .where(eq(assessments.id, a.id));
+      });
+      const res = await pending!;
+      expect(res.status).toBe(404);
+      const rows = await getDb().select().from(competency_assignments).where(eq(competency_assignments.assessment_id, a.id));
+      expect(rows).toEqual([]);
+    } finally {
+      await getDb().execute(sql`truncate table assessments restart identity cascade`);
+      await clearRoster();
+    }
+  });
+
+  test("after Turn off, a new assignment is refused (404)", async () => {
+    await clearRoster();
+    await seedRoster();
+    try {
+      process.env.COMPETENCY_ADMIN_EMAILS = ASSESSMENT_STAFF;
+      const a = await newAssessment("staff-sub", ASSESSMENT_STAFF);
+      principal = { sub: "staff-sub", role: "staff", email: ASSESSMENT_STAFF };
+      expect((await put(a.id, { pass_min_points_per_criterion: 3 })).status).toBe(200);
+      const [set] = await getDb().insert(item_sets).values({ assessment_id: a.id }).returning();
+      expect((await del(a.id)).status).toBe(200);
+      expect((await postAssignment(a.id, set!.id)).status).toBe(404);
+    } finally {
+      await getDb().execute(sql`truncate table assessments restart identity cascade`);
+      await clearRoster();
+    }
   });
 });

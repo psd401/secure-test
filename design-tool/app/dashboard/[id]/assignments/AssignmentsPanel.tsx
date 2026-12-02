@@ -74,11 +74,18 @@ export function AssignmentsPanel({
   assessmentId,
   assessmentName,
   counselor = false,
+  viewerEmail = "",
 }: {
   assessmentId: string;
   assessmentName: string;
   /** Slice 8: a counselor — their school's students only, no Release, no editor. */
   counselor?: boolean;
+  /**
+   * CBA hub (James 2026-12-02, 4.1): the signed-in staff member. A counselor
+   * usually proctors their own students, so the Proctor field starts with it
+   * for a counselor (still editable); Assessment staff start blank.
+   */
+  viewerEmail?: string;
 }) {
   const base = `/api/assessments/${assessmentId}/competency`;
   const [options, setOptions] = useState<Option[]>([]);
@@ -88,7 +95,10 @@ export function AssignmentsPanel({
   const [hits, setHits] = useState<StudentHit[]>([]);
   const [student, setStudent] = useState<StudentHit | null>(null);
   const [optionId, setOptionId] = useState("");
-  const [proctor, setProctor] = useState("");
+  const [proctor, setProctor] = useState(counselor ? viewerEmail : "");
+  // CBA hub: after an assignment, say what happens next — an assignment alone
+  // does not reach the student's Your tests; the proctor's sitting does.
+  const [justAssigned, setJustAssigned] = useState<{ name: string; proctor: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   // F-6 (CBA hand-run): a refused row action says so on its row.
@@ -132,6 +142,7 @@ export function AssignmentsPanel({
     if (!student || !optionId || !proctor.trim()) return;
     setBusy("add");
     setError(null);
+    setJustAssigned(null);
     try {
       const res = await fetch(`${base}/assignments`, {
         method: "POST",
@@ -146,6 +157,7 @@ export function AssignmentsPanel({
         setError(assignmentErrorCopy(await errorCode(res)));
         return;
       }
+      setJustAssigned({ name: student.name, proctor: proctor.trim().toLowerCase() });
       setStudent(null);
       setQuery("");
       setOptionId("");
@@ -349,6 +361,22 @@ export function AssignmentsPanel({
           </div>
         </form>
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
+        {justAssigned ? (
+          <p role="status" className="text-sm">
+            Assigned {justAssigned.name}. Next:{" "}
+            {justAssigned.proctor === viewerEmail.trim().toLowerCase() ? (
+              <>
+                <Link href="/dashboard/proctoring" className="font-medium underline-offset-2 hover:underline">
+                  start a sitting
+                </Link>{" "}
+                when the student is in the room.
+              </>
+            ) : (
+              <>{justAssigned.proctor} starts a sitting from Run sittings on their dashboard.</>
+            )}{" "}
+            <span className="text-muted-foreground">The test shows on the student&apos;s Your tests only once a sitting is open.</span>
+          </p>
+        ) : null}
       </section>
 
       <section className="space-y-3">

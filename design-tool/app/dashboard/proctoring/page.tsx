@@ -8,7 +8,7 @@ import { ProctoringList } from "./ProctoringList";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Competency assessments" };
+export const metadata = { title: "Run sittings" };
 
 // CBA slice 4 (docs/competency-assessment-design.md): the proctor's list —
 // the students assigned to me, their option and status, and Start session /
@@ -24,8 +24,8 @@ export default async function ProctoringPage() {
     <main className="mx-auto max-w-4xl space-y-8 px-6 py-12">
       <PageHeader
         crumbs={[{ label: "Assessments", href: "/dashboard" }]}
-        title="Competency assessments"
-        description="Students assigned to you as proctor. Start a session for the ones in the room, read out the code, and close it when they are done."
+        title="Run sittings"
+        description="Competency assessment students assigned to you as proctor. Start a session for the ones in the room, read out the code, and close it when they are done."
       />
       <ProctoringList groups={groups} />
     </main>

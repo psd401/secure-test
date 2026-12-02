@@ -87,6 +87,7 @@ export default async function AssessmentEditorPage({ params }: PageProps) {
         <AssessmentEditor
           newAuthoring={newAuthoring}
           showAssignments={assessment.assigned_scope === "district" && isCompetencyAdmin(session)}
+          canManageCompetency={isCompetencyAdmin(session)}
           initialItemSets={itemSetRows.map((s) => ({
             id: s.id,
             stimulus_text: s.stimulus_text,
@@ -123,6 +124,7 @@ export default async function AssessmentEditorPage({ params }: PageProps) {
             attempt_count: attemptCountRow?.n ?? 0,
             archived_at: assessment.archived_at ? assessment.archived_at.toISOString() : null,
             competency: assessment.competency_pass_min_points != null,
+            competency_pass_min_points: assessment.competency_pass_min_points,
           }}
           access={{
             level: access.level,

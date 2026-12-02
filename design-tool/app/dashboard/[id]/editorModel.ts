@@ -177,6 +177,8 @@ export interface AssessmentView {
   archived_at: string | null;
   /** B1 D6: a competency assessment takes no point weights (the editor hides the field). */
   competency?: boolean;
+  /** CBA hub (2026-12-02): the pass rule, for the Settings tab's Competency control. */
+  competency_pass_min_points?: number | null;
 }
 
 // E5 slice 1: a stimulus (passage / figure / data) shared by the contiguous
