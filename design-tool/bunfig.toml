@@ -4,3 +4,5 @@
 # whose duplicated tests double-run and fail on .dockerignore'd paths.
 [test]
 root = "test"
+# Raises the per-test limit to 15 s for every run (see the file's comment).
+preload = ["./test/setup/timeout.ts"]
