@@ -19,7 +19,10 @@ export default async function CounselorsPage() {
   return (
     <main className="mx-auto max-w-4xl space-y-8 px-6 py-12">
       <PageHeader
-        crumbs={[{ label: "Assessments", href: "/dashboard" }]}
+        crumbs={[
+          { label: "Assessments", href: "/dashboard" },
+          { label: "Competency", href: "/dashboard/competency" },
+        ]}
         title="Counselors"
         description="A counselor sees the released competency results of students at their school — the result only, not the response. With Can assign, they also assign that school's students an option and a proctor. Nothing else in SecureTest opens to them."
       />
