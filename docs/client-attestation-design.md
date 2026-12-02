@@ -351,4 +351,37 @@ Phase 2 (with the attesting release):
 
 ## §Progress
 
-Nothing built.
+**State at 2026-12-01 (design only — nothing built, nothing deployed):**
+
+- **Decided (James, 2026-12-01):** detect now, attest on macOS 27 — Phase 1
+  on 26.7, Phase 2 App Attest when the fleet moves. The fleet has no Intel
+  Macs and stays on 26.7 for at least a couple more months.
+- **Waiting on IT (D-10):** whether the web filter inspects TLS on student
+  Macs with an MDM-installed root, and whether the SecureTest server's host
+  is excluded. Asked 2026-12-01; the question was framed as something being
+  investigated, not a committed change. 1a's design accepts MDM roots either
+  way; the answer decides whether hand-check 1b is needed and whether 1a
+  ships as written.
+- **Still open for James:** whether Phase 1 keeps the answer-borne mark (1b)
+  or ships 1a alone; D-1 to D-9.
+- **Review history:** the AI review on the docs PR found and the note now
+  fixes: enforce cutting off pre-switch sessions mid-test; system-anchors-only
+  trust refusing MDM roots; event-based marks misfiring when
+  `lockdown_begin` is dropped; pre-update spooled answers being marked.
+
+**Next session, once IT answers:**
+
+1. Record the answer under D-10 and settle the Phase 1 scope and D-1–D-9
+   with James.
+2. Phase 1 as two PRs, client and server apart:
+   - **Client** (next client release, with the scan's other client-group
+     fixes): 1a trust check in `APIClient`'s session delegate and the
+     sign-in exchange; 1b session state on spool rows + `X-SecureTest-Session`
+     on the answer PUT (`unknown` for pre-update rows). `swift test` for
+     both; `client/MANUAL-CHECKS.md` rows 1, 1b (if inspection is on), 2,
+     2b, 3.
+   - **Server**: store the state on the response write, the monitor mark in
+     `attendanceView.ts`, versioned so v2.0.x is never marked. Deploy before
+     the client release.
+3. Phase 2 waits for the fleet's macOS 27 date; step 0 (the Developer ID
+   spike) can run earlier on any Apple-silicon Mac on 27 (D-8).
