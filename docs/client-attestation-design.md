@@ -58,7 +58,9 @@ genuine app from photographing the screen.
 So on 26.7, **no mechanism proves the request comes from SecureTest.**
 Phase 1 does what can be done without that proof; Phase 2 adds it.
 
-Sources: [1] WWDC26 session 201, *App Attest* —
+Sources (all read 2026-12-01; the forum threads are developer reports
+and Apple staff replies, not documentation — recheck before step 0):
+[1] WWDC26 session 201, *App Attest* —
 https://developer.apple.com/videos/play/wwdc2026/201 ;
 [2] forum thread 831560 (Apple: works the same on macOS 27) —
 https://developer.apple.com/forums/thread/831560 ;
@@ -78,16 +80,24 @@ https://developer.apple.com/business/documentation/Configuration-Profile-Referen
 
 ## Phase 1 — now, on 26.7: close the cheap paths, show the rest
 
-### 1a. Client: trust only the system's root certificates (next client release)
+### 1a. Client: refuse roots only the user trusts (next client release)
 
-A `URLSessionDelegate` on the client's session evaluates server trust
-against the system anchors only (`SecTrustSetAnchorCertificatesOnly` with
-the system set), ignoring certificates trusted in the user's own keychain.
-Without this a student-installed proxy reads the bearer and the whole
-bundle from the genuine app's own traffic — and it would undo Phase 2 too,
-since a lifted bearer works anywhere. Full certificate pinning was not
-chosen: the ALB certificate rotates (ACM), and a stale pin strands every Mac
-until the next release.
+A `URLSessionDelegate` on the client's session runs the normal trust
+evaluation, then refuses the connection if the chain's anchor is trusted
+**only** through the user's own trust settings
+(`SecTrustSettingsCopyCertificates(.user)`) — what a student can add
+without admin. Roots in the system store and roots an admin or MDM profile
+installed (the admin trust domain) still work. Without this a
+student-installed proxy reads the bearer and the whole bundle from the
+genuine app's own traffic — and it would undo Phase 2 too, since a lifted
+bearer works anywhere.
+
+Two alternatives were not chosen. **System anchors only**
+(`SecTrustSetAnchorCertificatesOnly`) would also refuse an MDM-installed
+TLS-inspection root, so if the district's web filter inspects TLS on
+student Macs, every sign-in would fail (D-10 asks whether it does). **Full
+certificate pinning** strands every Mac until the next release when the ALB
+certificate rotates (ACM).
 
 It goes in `APIClient`'s transport (every request goes through `sendRaw`)
 and the sign-in exchange call. Testable under `swift test` with a fake
@@ -107,10 +117,13 @@ answers leaves a different trace. Phase 1 records, per attempt, a
 - **Delivery fetched, no `lockdown_begin` within N seconds** (N from hand-run
   timings; the real app begins straight after the fetch).
 - **Answers saved with no `lockdown_begin` before them** in this attempt.
-- **An in-progress attempt with no `peek/pending` poll for M minutes** while
-  answers keep arriving. (#292 already closed the time side of this: writes
-  tick the clock and log `clock_gap`. The mark is about the client's shape,
-  not its time.)
+- **Not a new mark: long silences.** #292 already writes a `clock_gap`
+  event when a write follows a gap of more than 2 minutes, counts the gap as
+  working time, and shows it on the monitor's timeline ("Offline during the
+  test", `attendanceView.ts`). A client that never polls produces those
+  events already, so Phase 1 adds no poll signal of its own — it would
+  double-count the same silence. What Phase 1 adds is only the two
+  `lockdown_begin` marks above (and the optional off-network one).
 - **Requests from outside the district network** (the ALB sees the source
   address; the egress range is already in the identifier sweep, so it lives
   in config, not source). Optional — see D-3.
@@ -189,7 +202,15 @@ without a deploy (D-5):
 |---|---|---|---|---|
 | `off` | as today | as today | as today | Phase 1 marks only |
 | `report` | verifies if present, records; never refuses | same | — | adds **verified app / not verified** with the reason |
-| `enforce` | refuses without a valid assertion (403 `client_not_verified`) | refuses without one matching `att` | refuse a session with no `att` | same |
+| `enforce` | refuses without a valid assertion (403 `client_not_verified`) | for a session minted after the switch: refuses without an assertion matching `att` | for a session minted after the switch: refuse one with no `att` | same |
+
+**Sessions minted before the switch are grandfathered on every route.**
+The server records the instant `enforce` was set; a session whose `iat` is
+earlier is handled as in `report` (verified if it can be, never refused)
+until it expires under the 8-hour TTL — autosave, poll, submit, and a
+relaunch that re-fetches the delivery bundle all keep working. A new
+`iat`-after-switch session has no such allowance. Setting the mode back to
+`report` and then to `enforce` again moves the recorded instant.
 
 1. Step 0. Stop if Developer ID does not work.
 2. Server to `report`, deployed before the attesting client so it is never
@@ -200,7 +221,8 @@ without a deploy (D-5):
    other number is a bug to find first.
 5. `enforce`, switched outside school hours. **No student is stranded
    mid-test:** enforce applies to sessions minted after the switch; an
-   earlier session (8-hour TTL) keeps working until it expires. Enforce also
+   earlier session keeps working on every route until it expires (the
+   grandfathering rule under the table). Enforce also
    raises the minimum `X-SecureTest-Version` to the attesting release, using
    the "update the app" refusal the client already shows before `begin()`.
 6. If Apple's attestation service is down at the start of a school day, set
@@ -243,10 +265,13 @@ Phase 1 (with the next client release):
 1. **Proxy:** trust a proxy root in the login keychain, run the Release app
    through the proxy. The app refuses the connection and says so; nothing
    reaches the proxy in clear. Without the proxy, sign-in and a test work.
+1b. **Managed inspection root:** on a fleet Mac with the district's web-filter
+   profile installed (if it inspects TLS — D-10), sign-in and a test work
+   through the filter: an MDM-installed root is not refused.
 2. **Monitor marks:** sit a test in the Release app — no mark. Fetch the
    bundle and PUT one answer with curl using a student session — the
    attempt shows "unusual client activity" with the reason.
-3. **Real AAC session** (THE MAC LOCKS — James drives): the Release app,
+3. **Real AAC session** (THE MAC LOCKS — the maintainer drives): the Release app,
    real `begin()`, answer, submit, exit; no false mark.
 
 Phase 2 (with the attesting release):
@@ -258,16 +283,19 @@ Phase 2 (with the attesting release):
 7. Debug build against an `enforce` server: student sign-in refused before
    any `begin()`.
 8. curl with a student id_token against `enforce`: exchange 403.
-9. Switch to `enforce` with a student mid-test: they finish and submit; the
-   next fresh sign-in is enforced.
+9. Switch to `enforce` with a student mid-test on a session minted before
+   the switch (on a 26 Mac, so it has no `att`): autosave, poll and submit
+   all succeed; quit and relaunch, and the delivery re-fetch succeeds too.
+   A fresh sign-in after the switch on that Mac is refused.
 10. Mode back to `report` without a deploy.
-11. Real AAC session on the attesting build (James drives).
+11. Real AAC session on the attesting build (the maintainer drives).
 
 ## Decisions for James
 
-- **D-1 — Phase 1 marks: which signals.** Recommend the three activity
-  signals (no `lockdown_begin` after delivery, answers before
-  `lockdown_begin`, no polls while answering); N and M from a hand-run.
+- **D-1 — Phase 1 marks: which signals.** Recommend the two
+  `lockdown_begin` signals (none after the delivery fetch; answers before
+  it), with N from a hand-run. Silences are already covered by #292's
+  `clock_gap`.
 - **D-2 — Phase 1 shipping.** System-roots trust rides the next client
   release; the server marks ride an ordinary server PR. Recommend both.
 - **D-3 — Off-network requests.** Flag answers from outside the district's
@@ -285,6 +313,10 @@ Phase 2 (with the attesting release):
 - **D-9 — Unmanaged Macs.** App Attest admits any genuine Apple-silicon Mac
   on 27 running the notarized app, district or personal. Refusing personal
   Macs too needs the Jamf certificate option. Recommend accepting this.
+- **D-10 — District TLS inspection.** Does the web filter on student Macs
+  inspect TLS with an MDM-installed root, and is the design tool's host
+  excluded? 1a accepts MDM roots either way; the answer decides whether
+  hand-check 1b is needed.
 
 ## Unresolved questions
 
@@ -293,6 +325,7 @@ Phase 2 (with the attesting release):
 - Mode in DB?
 - Debug App ID: request AAC?
 - Fleet 27 rollout date?
+- Web filter inspects TLS on student Macs?
 
 ## §Progress
 
