@@ -54,7 +54,7 @@ and Apple staff replies, not documentation — recheck before step 0):
 https://developer.apple.com/videos/play/wwdc2026/201 ;
 [2] forum thread 831560 (Apple: works the same on macOS 27) —
 https://developer.apple.com/forums/thread/831560 ;
-[3] thread 831492 (Apple: "Extensions are not supported on macOS") —
+[3] thread 831492 (Apple staff: app extensions cannot use it on macOS) —
 https://developer.apple.com/forums/thread/831492 ;
 [4] SEB Config Key / BEK — https://www.safeexambrowser.org/developer/seb-config-key.html ;
 [5] macOS 27 requires Apple silicon —
@@ -88,8 +88,9 @@ student Macs, every sign-in would fail (D-10 asks whether it does). **Full
 certificate pinning** strands every Mac until the next release when the ALB
 certificate rotates (ACM).
 
-It goes in `APIClient`'s transport (every request goes through `sendRaw`)
-and the sign-in exchange call. Testable under `swift test` with a fake
+The delegate is attached where the client's `URLSession` is created — the
+session `APIClient`'s transport sends every request through (`sendRaw`) —
+and to the session the sign-in exchange uses. Testable under `swift test` with a fake
 trust evaluator; the real refusal is a hand-check (row 1 below).
 
 ### 1b. Mark answers that were not written inside a session (report only)
@@ -123,7 +124,10 @@ after `DID END`), and a hand-in is refused until every one has.
   recorded and never marked: it means an answer queued before the update,
   which the new build cannot vouch for either way. Older clients
   (v2.0.x) send no header and get no mark. The mark can show live: the
-  state travels with each answer, so there is nothing to wait for.
+  state travels with each answer, so there is nothing to wait for. Because
+  the version header is the client's own claim, a client that reports an
+  older version, or simply sends `real`, is not marked — see the limit
+  below.
 - **Not a new mark: long silences.** #292 already writes a `clock_gap`
   event when a write follows a gap of more than 2 minutes, counts the gap as
   working time, and shows it on the monitor ("Offline during the test").
@@ -154,7 +158,7 @@ archive a notarized Release test build that calls `isSupported`,
 `generateKey` and `attestKey`, and run it on an Apple-silicon Mac on 27. If
 `isSupported` is false, Phase 2 stops and we revisit the Jamf option.
 
-### 1. Key and attestation (once per Mac user account, at launch)
+### 1. Key and attestation (once per app install per macOS user, at launch)
 
 1. Release build on macOS 27+: if no key id is stored, the app calls
    `DCAppAttestService.shared.generateKey()` and keeps the key id in its own
@@ -171,7 +175,9 @@ archive a notarized Release test build that calls `isSupported`,
    `rpIdHash` = SHA256(`<TEAM_ID>.<Release bundle id>`); counter 0. It stores
    `{key_id, public_key, counter, receipt, created_at}` in `attested_keys`.
    **The key belongs to the app install, not to a student** — one lab Mac,
-   many students.
+   many students. A second macOS user account on the same Mac has its own
+   app container, so it generates and registers its own key the first time
+   it launches the app.
 
 ### 2. Binding to the session at `/api/auth/exchange`
 
@@ -204,7 +210,7 @@ without a deploy (D-5):
 |---|---|---|---|---|
 | `off` | as today | as today | as today | Phase 1 marks only |
 | `report` | verifies if present, records; never refuses | same | — | adds **verified app / not verified** with the reason |
-| `enforce` | refuses without a valid assertion (403 `client_not_verified`) | for a session minted after the switch: refuses without an assertion matching `att` | for a session minted after the switch: refuse one with no `att` | same |
+| `enforce` | refuses without a valid assertion (403 `client_not_verified`) | for a session minted after the **first** switch: refuses without an assertion matching `att` | for a session minted after the **first** switch: refuse one with no `att` | same |
 
 **Sessions minted before the first switch are grandfathered on every
 route.** The server records the instant `enforce` was **first** set, and
@@ -369,7 +375,7 @@ Phase 2 (with the attesting release):
 - **Still open for James:** whether Phase 1 keeps the answer-borne mark (1b)
   or ships 1a alone; D-1 to D-9.
 
-**Next session, once IT answers:**
+**Outstanding work, once IT answers:**
 
 1. Record the answer under D-10 and settle the Phase 1 scope and D-1–D-9
    with James.
