@@ -17,10 +17,13 @@ const ConstructAltering = z.array(AccommodationId).max(MAX_ASSESSMENT_LIST);
 // have, and nothing carries it (review of #289). The same 20 000-character
 // cap as a stimulus; the bundle schemas carry the same cap.
 export const MAX_INSTRUCTIONS_CHARS = 20000;
+/** The refusal code (and Zod issue message) for a picture in the instructions; the PATCH route matches on it. */
+export const INSTRUCTIONS_NO_PICTURES = "instructions_no_pictures";
+
 const Instructions = z
   .string()
   .max(MAX_INSTRUCTIONS_CHARS)
-  .refine((s) => !ASSET_REF_ONE_RE.test(s), { message: "instructions_no_pictures" });
+  .refine((s) => !ASSET_REF_ONE_RE.test(s), { message: INSTRUCTIONS_NO_PICTURES });
 // The column also holds "none"; the bundle schema leaves the field out instead.
 const CalculatorModeColumn = z.union([z.literal("none"), CalculatorModeSchema]);
 

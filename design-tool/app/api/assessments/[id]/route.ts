@@ -11,6 +11,7 @@ import {
 } from "@/db/schema";
 import { requireStaff } from "@/lib/api/requireSession";
 import {
+  INSTRUCTIONS_NO_PICTURES,
   UpdateAssessmentBody,
   findConstructAlteringSubsetViolation,
 } from "@/lib/api/assessments";
@@ -67,9 +68,9 @@ export async function PATCH(req: Request, ctx: RouteContext) {
     if (!parsed.success) {
       // A picture in "Before you begin" gets its own code, so the editor can
       // say what to change instead of the generic "isn't complete" copy.
-      const noPictures = parsed.error.issues.some((i) => i.message === "instructions_no_pictures");
+      const noPictures = parsed.error.issues.some((i) => i.message === INSTRUCTIONS_NO_PICTURES);
       return NextResponse.json(
-        { ok: false, error: noPictures ? "instructions_no_pictures" : "invalid_body" },
+        { ok: false, error: noPictures ? INSTRUCTIONS_NO_PICTURES : "invalid_body" },
         { status: 400 },
       );
     }

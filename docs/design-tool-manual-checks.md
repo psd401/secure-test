@@ -2448,3 +2448,16 @@ roster seeded the same day), with minted staff sessions for the demo teacher
 | 979 | As the co-teacher, open the Assessments home and press **Accept co-teaching** on the row; reload | The button shows "Accepting…", then is gone, and stays gone after a reload | ✅ 2026-12-01: "Accepting…" → gone; after reload gone; `accepted_at` set. The demo's three older co-teach grants (made before 0077) also showed **Accept**: the no-backfill behaviour |
 | 980 | As the owner, open "Allowed on this test" → By class period → Settings for | Only the owner's periods (and an accepted co-teacher's own periods) are offered | ✅ 2026-12-01: AP Biology · 1(A), Biology · 3(A), English 10 · 5(A) — the owner's three; the demo co-teacher has no other period, so the roster-co-teacher-period rule is covered by `section-accommodations.test.ts`, not this row. "Who gets what" renders; no console errors |
 | 981 | As a system admin acting as the co-teacher, press Accept on a pending row | Refused (`403 not_while_acting_as`); the grant stays pending | NOT run (needs the admin act-as flow); covered by `coteach-accommodations.test.ts` |
+
+## CBA page flow editor (PRs #286, #287, #289, #293, 2026-12-01; `docs/cba-page-flow-design.md`)
+
+The browser half of the CBA page flow. The checkbox-to-stash wiring in
+`ItemTypeFields` has no DOM test here (the pure `toggleUnscored` is tested in
+`unscored-items.test.ts`), so rows 982–983 are its only coverage. Run on a
+Draft copy of a CBA test made with **Duplicate**.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| 982 | On a rubric essay, tick **Unscored**, then untick it without reloading | Ticking hides the rubric and reads 0 pts; unticking brings back the same rubric, scoring method and points | ❌ 2026-12-01 on production before #293: unticking left a 1-point essay with no rubric (fixed by #293); re-run after its deploy |
+| 983 | Put a picture (`![x](asset:<uuid>)`) in **Before you begin** and press Save settings | Refused with "'Before you begin' can't show pictures. Remove the image and save again."; the stored text is unchanged | ❌ 2026-12-01 on production before #293: refused, but with the question-card copy "This question isn't complete yet…" (fixed by #293); re-run after its deploy |
+| 984 | Student preview of the same test at full width | Start ("Before you begin") → 1–2 → 3 …; source tabs start with "Your option" and end with "My planning", "My source notes"; text typed into planning and notes shows in those tabs on page 3 | ✅ 2026-12-01 on production (the preview frame widened, since at its default width it falls back to one question per page) |
