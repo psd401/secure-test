@@ -2475,7 +2475,7 @@ roll back at once by redeploying the previous commit, then investigate.
 
 | # | Do | Expect | Result |
 |---|---|---|---|
-| 985 | Right after the deploy, as `<demo-student-A>` in the shipped client (v2.0.4), open a test with a drawing item, draw, and save | The drawing saves ("saved" in the client log); the teacher's review shows it || ✅ 2026-12-01 staging at `e378df7f`, shipped client v2.0.4 in a real AAC session, `<demo-student-A>`, a one-question drawing test: the drawing saved and the teacher side showed it (James) |
-| 986 | Redraw the same item and save again | The new drawing saves and replaces the first in the teacher's review || ✅ 2026-12-01 same session: the redraw saved and replaced the first (James) |
+| 985 | Right after the deploy, as `<demo-student-A>` in the shipped client (v2.0.4), open a test with a drawing item, draw, and save | The drawing saves ("saved" in the client log); the teacher's review shows it | ✅ 2026-12-01 staging at `e378df7f`, shipped client v2.0.4 in a real AAC session, `<demo-student-A>`, a one-question drawing test: the drawing saved and the teacher side showed it (James) |
+| 986 | Redraw the same item and save again | The new drawing saves and replaces the first in the teacher's review | ✅ 2026-12-01 same session: the redraw saved and replaced the first (James) |
 | 987 | From a terminal, mint a slot with the student's token (`POST …/responses/<item>/upload-url`, `content_length` 8), PUT 8 bytes to the returned URL with `If-None-Match: *` and `Content-Type: image/png`, then PUT 8 different bytes to the same URL again | The first PUT is 200; the second is **412 Precondition Failed** | |
 | 988 | PUT to the same URL with no `If-None-Match` header | 403 (signature mismatch): the header cannot be left off | |
