@@ -206,13 +206,24 @@ without a deploy (D-5):
 | `report` | verifies if present, records; never refuses | same | — | adds **verified app / not verified** with the reason |
 | `enforce` | refuses without a valid assertion (403 `client_not_verified`) | for a session minted after the switch: refuses without an assertion matching `att` | for a session minted after the switch: refuse one with no `att` | same |
 
-**Sessions minted before the switch are grandfathered on every route.**
-The server records the instant `enforce` was set; a session whose `iat` is
-earlier is handled as in `report` (verified if it can be, never refused)
-until it expires under the 8-hour TTL — autosave, poll, submit, and a
-relaunch that re-fetches the delivery bundle all keep working. A new
-`iat`-after-switch session has no such allowance. Setting the mode back to
-`report` and then to `enforce` again moves the recorded instant.
+**Sessions minted before the first switch are grandfathered on every
+route.** The server records the instant `enforce` was **first** set, and
+never moves it. A session whose `iat` is earlier is handled as in `report`
+(verified if it can be, never refused) until it expires under the 8-hour
+TTL — autosave, poll, submit, and a relaunch that re-fetches the delivery
+bundle all keep working.
+
+A later trip back to `report` (step 6) grandfathers nothing. Any session
+minted after the first switch without `att` — including one minted during
+a `report` window — is refused on every student route as soon as `enforce`
+is set again; otherwise a session minted during the window would outlive
+enforce by up to 8 hours. What this costs a genuine student is small:
+assertions are made on the Mac and need no call to Apple, so a Mac that
+registered its key before an Apple outage still signs in with `att`
+throughout it. Only a Mac that had not yet registered gets a session
+without one; when enforce returns, that student sees the sign-in screen,
+signs in again (the app registers once Apple is reachable), and resumes —
+answers already spooled are kept and sent.
 
 1. Step 0. Stop if Developer ID does not work.
 2. Server to `report`, deployed before the attesting client so it is never
@@ -227,8 +238,10 @@ relaunch that re-fetches the delivery bundle all keep working. A new
    grandfathering rule under the table). Enforce also
    raises the minimum `X-SecureTest-Version` to the attesting release, using
    the "update the app" refusal the client already shows before `begin()`.
-6. If Apple's attestation service is down at the start of a school day, set
-   the mode back to `report` — no deploy.
+6. If Apple's attestation service is down at the start of a school day and
+   Macs that have not yet registered a key cannot sign in, set the mode back
+   to `report` — no deploy. (Registered Macs are unaffected: assertions need
+   no call to Apple.)
 
 A forged client will try **claiming it cannot attest** ("I'm on 26"). The
 server cannot verify that claim, so enforce has no client-claimed
@@ -297,6 +310,10 @@ Phase 2 (with the attesting release):
    all succeed; quit and relaunch, and the delivery re-fetch succeeds too.
    A fresh sign-in after the switch on that Mac is refused.
 10. Mode back to `report` without a deploy.
+10b. **No allowance from a report window:** with `enforce` set once, switch
+   to `report`, sign in from outside the app (no `attest`), switch back to
+   `enforce`: that session is refused on autosave and on the delivery
+   fetch. A session minted before the first switch still works.
 11. Real AAC session on the attesting build (the maintainer drives).
 
 ## Decisions for James
@@ -351,10 +368,6 @@ Phase 2 (with the attesting release):
   ships as written.
 - **Still open for James:** whether Phase 1 keeps the answer-borne mark (1b)
   or ships 1a alone; D-1 to D-9.
-- **Review history:** the AI review on the docs PR found and the note now
-  fixes: enforce cutting off pre-switch sessions mid-test; system-anchors-only
-  trust refusing MDM roots; event-based marks misfiring when
-  `lockdown_begin` is dropped; pre-update spooled answers being marked.
 
 **Next session, once IT answers:**
 
