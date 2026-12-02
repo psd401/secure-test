@@ -235,14 +235,16 @@ export async function pruneSupersededUploads(
 }
 
 /**
- * F51 (security scan 2026-12-01): delete this answer's slots that can no
- * longer be used — still `pending` after their URL expired — other than the
- * one the saved answer names, bytes first (best-effort, as in
- * `pruneSupersededUploads`). A pending slot past its TTL can take no new
- * bytes; whatever landed in it before expiry was never saved as an answer.
- * Without this an abandoned slot was only ever removed by the next response
- * write for the item, so the slot cap alone could leave a student unable to
- * save a drawing; with it the cap clears within one TTL.
+ * F51 (security scan 2026-12-01): delete this answer's slots whose URL has
+ * expired, pending or complete, other than the one the saved answer names,
+ * bytes first (best-effort, as in `pruneSupersededUploads`). Such a slot can
+ * take no new bytes, and whatever landed in it was never saved as the
+ * answer. Without this an abandoned slot was only ever removed by the next
+ * response write for the item, so the slot cap alone could leave a student
+ * unable to save a drawing — including with slots that reached `complete`
+ * but whose save never landed (PR #296 review); with it the cap clears within
+ * one TTL. It runs only when the student mints a new slot, i.e. is drawing
+ * again, so the drawing it might discard is already being replaced.
  */
 export async function reclaimExpiredSlots(
   db: Db,
@@ -258,7 +260,6 @@ export async function reclaimExpiredSlots(
       and(
         eq(response_uploads.attempt_id, attemptId),
         eq(response_uploads.item_id, itemId),
-        eq(response_uploads.status, "pending"),
         lt(response_uploads.created_at, cutoff),
       ),
     );

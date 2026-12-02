@@ -628,6 +628,27 @@ describe("security scan 2026-12-01 (F11, F51)", () => {
     expect(rows.map((r) => r.id)).toContain(saved);
   });
 
+  test("F51: complete-but-unsaved slots are reclaimed too, so the cap cannot strand a student (PR #296 review)", async () => {
+    const { MAX_OPEN_UPLOAD_SLOTS, UPLOAD_URL_TTL_SECONDS } = await import(
+      "../lib/api/responseUploads"
+    );
+    const s = await scenario();
+    asStudent();
+    // Ten uploads that landed but whose saves never did.
+    for (let i = 0; i < MAX_OPEN_UPLOAD_SLOTS; i++) {
+      const { upload_id } = await (await mint(s)).json();
+      expect((await uploadBytes(s.attempt.id, s.drawing.id, upload_id, PNG)).status).toBe(200);
+    }
+    const rows = await getDb().select().from(response_uploads);
+    expect(rows.every((r) => r.status === "complete")).toBe(true);
+    expect((await mint(s)).status).toBe(429);
+
+    const aged = new Date(Date.now() - (UPLOAD_URL_TTL_SECONDS + 60) * 1000);
+    await getDb().update(response_uploads).set({ created_at: aged });
+    expect((await mint(s)).status).toBe(201);
+    expect((await getDb().select().from(response_uploads)).length).toBe(1);
+  });
+
   test("F51: no slot past the deadline (time_expired), like the sibling write routes", async () => {
     const s = await scenario();
     await getDb()
