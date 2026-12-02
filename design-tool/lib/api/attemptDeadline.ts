@@ -31,8 +31,9 @@ export const DEADLINE_GRACE_SECONDS = 30;
 
 /**
  * Working-time clock (docs/working-time-clock-design.md, Q4): the longest gap
- * between two clock ticks inside one session that still counts as working
- * time. Longer gaps are not counted and are logged as `clock_gap`.
+ * between two polls inside one session that a poll counts as working time.
+ * A longer gap is settled by what comes next: a join discards it, a write
+ * counts it and logs it as `clock_gap` (`workingClock.ts`).
  */
 export const CLOCK_GAP_CAP_SECONDS = 120;
 

@@ -5,6 +5,7 @@ import { assessments, attempts } from "@/db/schema";
 import { requireStudentOrPractice } from "@/lib/api/requireSession";
 import { loadOwnAttempt } from "@/lib/api/studentAttempt";
 import { refuseIfPastDeadline } from "@/lib/api/attemptDeadline";
+import { tickForWrite } from "@/lib/api/workingClock";
 import { refuseIfSittingOver } from "@/lib/api/sittingOver";
 import { runAutoScoringPass } from "@/lib/scoring/runAutoScoring";
 import { scheduleAttemptScreening } from "@/lib/safeguarding/screening/screen";
@@ -90,7 +91,12 @@ export async function POST(_req: Request, ctx: RouteContext) {
   // leaves the attempt in progress (D-2), so a late submit here would be a
   // client that ignored the clock. `POST /api/attempts/[attemptId]/hand-in`
   // is the door that stays open.
-  const expired = await refuseIfPastDeadline(db, access.attempt);
+  // Working-time clock: a write counts the time since the last tick, so a
+  // client that never polls still uses up its time (security scan F20/F53),
+  // and is refused while a rejoin waits for the teacher (F15/F17).
+  const clocked = await tickForWrite(db, access.attempt);
+  if (!clocked.ok) return clocked.response;
+  const expired = await refuseIfPastDeadline(db, clocked.judge);
   if (expired) return expired;
 
   const now = new Date();

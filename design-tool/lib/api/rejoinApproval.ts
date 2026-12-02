@@ -7,12 +7,17 @@
  * waits for the teacher's "Let back in", as College Board and state test apps
  * do. What does NOT need it (James, 2026-11-25):
  *   - 3.2 the first join to a sitting — a new session is the teacher's
- *     approval, so day 2 of a multi-day test is not 30 clicks;
+ *     approval, so day 2 of a multi-day test is not 30 clicks. Only once the
+ *     sitting last joined is over (closed or expired): moving an attempt to
+ *     another sitting that is open at the same time is a rejoin like any
+ *     other (security scan F54, 2026-12-01);
  *   - 3.1 the first join after a pass back — the pass back is the approval
  *     (it clears `last_join_session_id`);
- *   - a repeat fetch (within `MID_SESSION_SECONDS` of the last admitted join);
- *   - 3.3 a client without `X-SecureTest-Version` (≤ v1.4.0), which dead-ends
- *     on a 409 — the same exemption as the time-up refusal (EX-2).
+ *   - a repeat fetch (within `MID_SESSION_SECONDS` of the last admitted join).
+ * 3.3 (a client without `X-SecureTest-Version` was admitted) is gone since
+ * 2026-12-01 (security scan F14): the header is the caller's to send, so it
+ * cannot decide a gate, and a client older than 2.0.0 is refused at
+ * `requireStudentOrPractice` before it gets here.
  * Practice attempts are the teacher's own and never wait.
  *
  * An approval lasts `REJOIN_APPROVAL_SECONDS` (Q3: 10 minutes) and is used
@@ -21,10 +26,11 @@
 
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { attempt_events, attempts, type AttemptRow } from "@/db/schema";
+import { attempt_events, attempts, test_sessions, type AttemptRow } from "@/db/schema";
 import type { getDb } from "@/db/client";
 import type { DeadlineAssessment } from "@/lib/api/attemptDeadline";
 import { onWorkingClock } from "@/lib/api/workingClock";
+import { sittingIsOver } from "@/lib/api/sittingOver";
 
 type Db = ReturnType<typeof getDb>;
 
@@ -67,33 +73,56 @@ function isRepeatFetch(
   );
 }
 
-/** Does joining now need the teacher's approval? Pure for the tests. */
+/**
+ * Does joining now need the teacher's approval? Pure for the tests.
+ * `previousSittingOpen`: the attempt has moved to another sitting and the one
+ * it last joined through is still open (F54) — the caller reads it.
+ */
 export function needsRejoinApproval(
   attempt: RejoinFields,
   assessment: DeadlineAssessment,
   now: Date = new Date(),
+  previousSittingOpen = false,
 ): boolean {
   if (attempt.practice || !onWorkingClock(attempt, assessment)) return false;
-  // 3.1 / 3.2: the first join to this sitting (or since a pass back) is free.
-  if (attempt.test_session_id === null || attempt.last_join_session_id !== attempt.test_session_id) {
-    return false;
-  }
+  // 3.1: never joined, or passed back since — free.
+  if (attempt.test_session_id === null || attempt.last_join_session_id === null) return false;
+  // 3.2: the first join to a new sitting is free once the last one is over.
+  if (attempt.last_join_session_id !== attempt.test_session_id && !previousSittingOpen) return false;
   if (isRepeatFetch(attempt, now)) return false;
   return !(attempt.rejoin_approved_until && attempt.rejoin_approved_until > now);
 }
 
+/** F54: has this attempt moved away from a sitting that is still open? */
+async function movedFromOpenSitting(
+  tx: Pick<Db, "select">,
+  attempt: Pick<AttemptRow, "test_session_id" | "last_join_session_id">,
+  now: Date,
+): Promise<boolean> {
+  if (!attempt.last_join_session_id || attempt.last_join_session_id === attempt.test_session_id) {
+    return false;
+  }
+  const [previous] = await tx
+    .select({ status: test_sessions.status, expires_at: test_sessions.expires_at })
+    .from(test_sessions)
+    .where(eq(test_sessions.id, attempt.last_join_session_id))
+    .limit(1);
+  // A deleted sitting is over.
+  return previous !== undefined && !sittingIsOver(previous, now);
+}
+
 /**
  * The delivery route's join gate. Refuses with 409 `rejoin_needs_approval`
- * (recording the request once, for the Monitor) when the join needs approval
- * and the client can show the refusal (`enforce`); otherwise admits it:
- * records the sitting and time joined, uses up any approval, clears any request.
- * Locked, so two concurrent joins cannot both use one approval.
+ * (recording the request once, for the Monitor) when the join needs approval;
+ * otherwise admits it: records the sitting and time joined, uses up any
+ * approval, clears any request. Every join is judged (F14): there is no
+ * exemption a caller can claim. Locked, so two concurrent joins cannot both
+ * use one approval.
  */
 export async function admitJoin(
   db: Db,
   attempt: AttemptRow,
   assessment: DeadlineAssessment,
-  opts: { enforce: boolean },
   now: Date = new Date(),
 ): Promise<NextResponse | null> {
   if (attempt.status !== "in_progress") return null;
@@ -105,7 +134,8 @@ export async function admitJoin(
       .for("update");
     if (!current || current.status !== "in_progress") return null;
 
-    if (opts.enforce && needsRejoinApproval(current, assessment, now)) {
+    const movedFromOpen = await movedFromOpenSitting(tx, current, now);
+    if (needsRejoinApproval(current, assessment, now, movedFromOpen)) {
       if (current.rejoin_requested_at === null) {
         await tx
           .update(attempts)
@@ -147,7 +177,11 @@ export async function admitJoin(
   });
 }
 
-/** The teacher's "Let back in": an approval for the next join, for 10 min. */
+/**
+ * The teacher's "Let back in": an approval for the next join, for 10 min.
+ * It also ends the wait (`rejoin_requested_at`), so a device that kept the
+ * test open may save again and its polls count again (security scan F15).
+ */
 export async function approveRejoin(
   db: Db,
   attempt: AttemptRow,
@@ -158,7 +192,7 @@ export async function approveRejoin(
   return db.transaction(async (tx) => {
     const [row] = await tx
       .update(attempts)
-      .set({ rejoin_approved_until: until, updated_at: now })
+      .set({ rejoin_approved_until: until, rejoin_requested_at: null, updated_at: now })
       .where(eq(attempts.id, attempt.id))
       .returning();
     await tx.insert(attempt_events).values({

@@ -140,17 +140,29 @@ describe("tickWorkingClock", () => {
     expect(await gaps(a.id)).toHaveLength(0);
   });
 
-  test("a gap over 2 min inside a session is not counted and is logged; at a join it is neither", async () => {
+  // Security scan F15/F53 (4.1(b), 2026-12-01): a poll after a gap over
+  // 2 min neither counts nor resets it — the app polls before its join, so
+  // the gap may be time between sessions. A join then discards it; a write
+  // counts it in full and logs it (`tickForWrite`, working-time-lockdown.test.ts).
+  test("a gap over 2 min at a poll is left for the next join or write; a join discards it", async () => {
     const { assessment, attempt: a } = await seed();
     let row = await tickWorkingClock(getDb(), a, assessment, { join: false }, NOW);
     row = await tickWorkingClock(getDb(), row, assessment, { join: false }, after(200));
     expect(row.working_seconds).toBe(0);
-    const logged = await gaps(a.id);
-    expect(logged.map((e) => [e.kind, e.detail])).toEqual([["clock_gap", { seconds: 200 }]]);
+    expect(row.last_tick_at).toEqual(NOW);
+    expect(await gaps(a.id)).toHaveLength(0);
     // A join after a day away: reset, not counted, not logged.
     row = await tickWorkingClock(getDb(), row, assessment, { join: true }, after(86_400));
     expect(row.working_seconds).toBe(0);
-    expect(await gaps(a.id)).toHaveLength(1);
+    expect(row.last_tick_at).toEqual(after(86_400));
+    expect(await gaps(a.id)).toHaveLength(0);
+  });
+
+  test("a join never revives a used-up attempt (F3)", async () => {
+    const { assessment, attempt: a } = await seed();
+    await getDb().update(attempts).set({ working_seconds: 3600, last_tick_at: ago(600) }).where(eq(attempts.id, a.id));
+    const row = await tickWorkingClock(getDb(), await reload(a.id), assessment, { join: true }, NOW);
+    expect(row.last_tick_at).toEqual(ago(600));
   });
 
   test("a join never counts the time since the last tick, even under 2 min (a quit and relaunch)", async () => {

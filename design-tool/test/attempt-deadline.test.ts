@@ -40,7 +40,7 @@ let principal: Principal = studentPrincipal();
 
 mock.module("next/headers", () => ({
   ...headersMod,
-  headers: async () => new Headers(),
+  headers: async () => new Headers({ "x-securetest-version": "2.0.4" }),
   cookies: async () => ({
     get: (name: string) =>
       principal && name === SESSION_COOKIE_NAME ? { value: "x" } : undefined,
@@ -489,9 +489,13 @@ describe("delivery bundle refuses an expired attempt (EX-2)", () => {
     expect(await res.json()).toEqual({ ok: false, error: "time_expired" });
   });
 
-  test("a client without the version header (<= v1.4.0) still gets 200", async () => {
+  // Security scan F3: leaving the header out no longer re-serves a used-up
+  // attempt (clients without it are refused before the route, F32).
+  test("a request without the version header is refused too", async () => {
     const s = await scenario({ timeLimitSeconds: 600, elapsedSeconds: 700 });
-    expect((await getDelivery(s.assessment.id, null)).status).toBe(200);
+    const res = await getDelivery(s.assessment.id, null);
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ ok: false, error: "time_expired" });
   });
 
   test("inside the grace -> 200", async () => {

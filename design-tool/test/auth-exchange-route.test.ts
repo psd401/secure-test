@@ -118,6 +118,10 @@ describe("POST /api/auth/exchange (slice 77)", () => {
     );
     expect(res.status).toBe(200);
     expect(body.role).toBe("student");
+    expect(typeof body.session_token).toBe("string");
+    // Security scan F22: the browser cookie is staff-only; the client uses
+    // the token.
+    expect(sessionCookie(res)).toBeNull();
   });
 
   test("a token for the web client id is accepted too (audience list)", async () => {
@@ -125,6 +129,18 @@ describe("POST /api/auth/exchange (slice 77)", () => {
       await idToken({ email: "teacher.one@psd401.net", email_verified: true }, WEB_CLIENT),
     );
     expect(res.status).toBe(200);
+  });
+
+  test("a student token for the web client id is refused (F22: students sign in through the app)", async () => {
+    const { res, body } = await exchange(
+      await idToken(
+        { sub: "google-sub-2", email: "ada.fixture@edtools.psd401.net", email_verified: true, hd: "edtools.psd401.net" },
+        WEB_CLIENT,
+      ),
+    );
+    expect(res.status).toBe(403);
+    expect(body.error).toBe("student_account");
+    expect(sessionCookie(res)).toBeNull();
   });
 
   test("a token for an unlisted client id is refused with 401", async () => {

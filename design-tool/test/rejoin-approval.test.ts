@@ -87,7 +87,7 @@ let principal: Principal = staffPrincipal(OWNER);
 
 mock.module("next/headers", () => ({
   ...headersMod,
-  headers: async () => new Headers(),
+  headers: async () => new Headers({ "x-securetest-version": "2.0.4" }),
   cookies: async () => ({
     get: (name: string) => (principal && name === SESSION_COOKIE_NAME ? { value: "x" } : undefined),
   }),
@@ -177,13 +177,13 @@ const leave = (id: string) =>
 describe("admitJoin", () => {
   test("first join is free and recorded; coming back after leaving waits, recorded once", async () => {
     const { assessment, sitting: s, attempt } = await scenario();
-    expect(await admitJoin(getDb(), attempt, assessment, { enforce: true })).toBeNull();
+    expect(await admitJoin(getDb(), attempt, assessment)).toBeNull();
     expect((await row(attempt.id)).last_join_session_id).toBe(s.id);
     expect((await row(attempt.id)).last_join_at).not.toBeNull();
 
     await leave(attempt.id);
     for (let i = 0; i < 2; i++) {
-      const res = await admitJoin(getDb(), await row(attempt.id), assessment, { enforce: true });
+      const res = await admitJoin(getDb(), await row(attempt.id), assessment);
       expect(res?.status).toBe(409);
       expect(((await res!.json()) as { error: string }).error).toBe("rejoin_needs_approval");
     }
@@ -193,43 +193,42 @@ describe("admitJoin", () => {
 
   test("Let back in admits the next join once; it is used up", async () => {
     const { assessment, attempt } = await scenario();
-    await admitJoin(getDb(), attempt, assessment, { enforce: true });
+    await admitJoin(getDb(), attempt, assessment);
     await leave(attempt.id);
-    await admitJoin(getDb(), await row(attempt.id), assessment, { enforce: true }); // asks
+    await admitJoin(getDb(), await row(attempt.id), assessment); // asks
     const approved = await approveRejoin(getDb(), await row(attempt.id), "rejoin-teacher");
     expect(approved.rejoin_approved_until!.getTime() - Date.now()).toBeGreaterThan((REJOIN_APPROVAL_SECONDS - 5) * 1000);
-    expect(await admitJoin(getDb(), await row(attempt.id), assessment, { enforce: true })).toBeNull();
+    expect(await admitJoin(getDb(), await row(attempt.id), assessment)).toBeNull();
     const after = await row(attempt.id);
     expect(after.rejoin_approved_until).toBeNull();
     expect(after.rejoin_requested_at).toBeNull();
     // Used up: leaving again waits again.
     await leave(attempt.id);
-    expect((await admitJoin(getDb(), await row(attempt.id), assessment, { enforce: true }))?.status).toBe(409);
+    expect((await admitJoin(getDb(), await row(attempt.id), assessment))?.status).toBe(409);
   });
 
-  test("a new session (3.2) and a pass back (3.1) are free; old clients (3.3) are admitted", async () => {
-    const { assessment, attempt } = await scenario();
-    await admitJoin(getDb(), attempt, assessment, { enforce: true });
+  test("a new session once the last is over (3.2) and a pass back (3.1) are free", async () => {
+    const { assessment, sitting: s1, attempt } = await scenario();
+    await admitJoin(getDb(), attempt, assessment);
     await leave(attempt.id);
-    // 3.3: no version header — admitted, and the join recorded.
-    expect(await admitJoin(getDb(), await row(attempt.id), assessment, { enforce: false })).toBeNull();
-    // 3.2: rebound to a new sitting.
+    // 3.2: rebound to a new sitting after the last one closed.
+    await getDb().update(test_sessions).set({ status: "closed" }).where(eq(test_sessions.id, s1.id));
     const s2 = await sitting(assessment.id);
     await getDb().update(attempts).set({ test_session_id: s2.id }).where(eq(attempts.id, attempt.id));
-    expect(await admitJoin(getDb(), await row(attempt.id), assessment, { enforce: true })).toBeNull();
+    expect(await admitJoin(getDb(), await row(attempt.id), assessment)).toBeNull();
     expect((await row(attempt.id)).last_join_session_id).toBe(s2.id);
     // 3.1: handed in, passed back — the next join is free.
     await getDb().update(attempts).set({ status: "submitted", submitted_at: new Date() }).where(eq(attempts.id, attempt.id));
     await passBackAttempt(getDb(), await row(attempt.id), "rejoin-teacher");
     await leave(attempt.id);
-    expect(await admitJoin(getDb(), await row(attempt.id), assessment, { enforce: true })).toBeNull();
+    expect(await admitJoin(getDb(), await row(attempt.id), assessment)).toBeNull();
   });
 
   test("a wall-clock test never waits", async () => {
     const { assessment, attempt } = await scenario("wall");
-    await admitJoin(getDb(), attempt, assessment, { enforce: true });
+    await admitJoin(getDb(), attempt, assessment);
     await leave(attempt.id);
-    expect(await admitJoin(getDb(), await row(attempt.id), assessment, { enforce: true })).toBeNull();
+    expect(await admitJoin(getDb(), await row(attempt.id), assessment)).toBeNull();
   });
 });
 
@@ -286,8 +285,8 @@ describe("the delivery route, as the student", () => {
     const refused = await getDelivery(assessment.id);
     expect(refused.status).toBe(409);
     expect(((await refused.json()) as { error: string }).error).toBe("rejoin_needs_approval");
-    // An old client (no version header) is not refused (3.3).
-    expect((await getDelivery(assessment.id, false)).status).toBe(200);
+    // Security scan F14: leaving the version header out no longer gets in.
+    expect((await getDelivery(assessment.id, false)).status).toBe(409);
 
     await leave(attempt.id);
     expect((await getDelivery(assessment.id)).status).toBe(409);

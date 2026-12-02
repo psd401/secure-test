@@ -9,6 +9,7 @@ import {
   notFound,
 } from "@/lib/api/studentAttempt";
 import { refuseIfPastDeadline } from "@/lib/api/attemptDeadline";
+import { tickForWrite } from "@/lib/api/workingClock";
 import { refuseIfLocked } from "@/lib/api/correctionLocks";
 import { refuseIfSittingOver } from "@/lib/api/sittingOver";
 import {
@@ -34,7 +35,11 @@ interface RouteContext {
  * — because there is no signature to lean on.
  */
 export async function PUT(req: Request, ctx: RouteContext) {
-  const auth = await requireStudentOrPractice();
+  // The shipped client's drawing-upload PUT carries the bearer but not
+  // `X-SecureTest-Version` (APIClient.uploadBytes); production uploads go to
+  // S3 and never reach this route. The upload slot it names was minted on a
+  // version-checked request.
+  const auth = await requireStudentOrPractice({ versionHeaderOptional: true });
   if (!auth.ok) return auth.response;
 
   const { attemptId, itemId } = await ctx.params;
@@ -56,7 +61,12 @@ export async function PUT(req: Request, ctx: RouteContext) {
   if (closed) return closed;
   // D-4: the drawing-slot completion is a write like any other — a canvas
   // finished after time is up does not land.
-  const expired = await refuseIfPastDeadline(db, access.attempt);
+  // Working-time clock: a write counts the time since the last tick, so a
+  // client that never polls still uses up its time (security scan F20/F53),
+  // and is refused while a rejoin waits for the teacher (F15/F17).
+  const clocked = await tickForWrite(db, access.attempt);
+  if (!clocked.ok) return clocked.response;
+  const expired = await refuseIfPastDeadline(db, clocked.judge);
   if (expired) return expired;
   // U-25 slice 3 (D-8): a full-credit answer the reopened test locked.
   const locked = refuseIfLocked(access.attempt, itemId);

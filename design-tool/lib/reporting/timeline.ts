@@ -69,12 +69,21 @@ export function speechPreflightText(detail: Record<string, unknown> | null | und
   return prefix;
 }
 
-/** `clock_gap` (working-time clock, Q4): "Offline 4 min — not counted as test time". */
+/**
+ * `clock_gap` (working-time clock, Q4): "Offline 4 min — not counted as test
+ * time" for a gap logged before 2026-12-01; since then (security scan
+ * F15/F53, 4.1(b)) a gap is counted at the next write and logged with
+ * `counted: true`: "Offline 4 min — counted as test time; add time if needed".
+ */
 function clockGapText(detail: unknown): string {
-  const seconds = (detail as { seconds?: unknown } | null)?.seconds;
+  const d = detail as { seconds?: unknown; counted?: unknown } | null;
+  const seconds = d?.seconds;
   if (typeof seconds !== "number" || !(seconds > 0)) return eventLabel("clock_gap");
   const minutes = Math.round(seconds / 60);
-  return `Offline ${minutes < 1 ? "under a minute" : `${minutes} min`} — not counted as test time`;
+  const span = minutes < 1 ? "under a minute" : `${minutes} min`;
+  return d?.counted === true
+    ? `Offline ${span} — counted as test time; add time if needed`
+    : `Offline ${span} — not counted as test time`;
 }
 
 /** `feedback_edited`: "Overall feedback cleared by teacher" and the like. */

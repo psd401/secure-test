@@ -49,6 +49,13 @@ function atLeast(have: number[], need: number[]): boolean {
   return true;
 }
 
+/** Is `clientVersion` (an `X-SecureTest-Version` value) at least `min`? Absent or unreadable is not. */
+export function clientAtLeast(clientVersion: string | null | undefined, min: string): boolean {
+  const have = parseClientVersion(clientVersion);
+  const need = parseClientVersion(min);
+  return have !== null && need !== null && atLeast(have, need);
+}
+
 /**
  * The newest minimum version among `types` that the client (its
  * `X-SecureTest-Version`, null when absent — every client before v1.5.0)

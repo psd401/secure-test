@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { resolveExpectedAudience, verifyIdToken } from "@/lib/auth/verifyIdToken";
 import { sessionFromIdTokenClaims } from "@/lib/auth/identity";
+import { isStaff } from "@/lib/auth/roles";
 import { mintSessionJWT, sessionCookieAttributes } from "@/lib/auth/session";
 import { JSON_BODY_LIMITS, readJsonBody } from "@/lib/api/jsonBody";
 
@@ -102,11 +103,19 @@ export async function POST(req: Request) {
   }
   const sessionPayload = identity.payload;
 
+  // Security scan F22 (2026-12-01): a student signs in only through the
+  // native client. A token minted for the WEB client id (the browser
+  // callback's, `OIDC_CLIENT_ID`) is refused for a student, as the callback
+  // itself refuses them — but only where the audience list also names
+  // another (native) client, so a single-client dev setup keeps working.
+  if (!isStaff(sessionPayload.role) && mintedForWebClient(claims.aud)) {
+    return NextResponse.json({ ok: false, error: "student_account" }, { status: 403 });
+  }
+
   const sessionJwt = await mintSessionJWT(sessionPayload);
   const cookie = sessionCookieAttributes();
 
-  // The client stores the JWT in its Keychain and sends it as a bearer token
-  // (slice 58); the cookie below serves the browser transport.
+  // The client keeps the JWT and sends it as a bearer token (slice 58).
   const res = NextResponse.json({
     ok: true,
     sub: sessionPayload.sub,
@@ -114,6 +123,10 @@ export async function POST(req: Request) {
     email: sessionPayload.email,
     session_token: sessionJwt,
   });
+  // The cookie serves the browser transport, which is STAFF-ONLY (F22, as
+  // SEC-01 in the callback): a student cookie would open the delivery bundle
+  // and the answer routes to an ordinary browser tab.
+  if (!isStaff(sessionPayload.role)) return res;
   res.cookies.set({
     name: cookie.name,
     value: sessionJwt,
@@ -124,4 +137,13 @@ export async function POST(req: Request) {
     maxAge: cookie.maxAge,
   });
   return res;
+}
+
+/** Was this id_token minted for the web client, with a native client also configured? */
+function mintedForWebClient(aud: unknown): boolean {
+  const web = process.env.OIDC_CLIENT_ID?.trim();
+  const expected = resolveExpectedAudience();
+  if (!web || !Array.isArray(expected) || !expected.some((id) => id !== web)) return false;
+  const auds = Array.isArray(aud) ? aud : [aud];
+  return auds.includes(web);
 }
