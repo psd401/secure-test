@@ -40,7 +40,7 @@ export default async function CompetencyAssignPage() {
       <p className="text-sm text-muted-foreground">
         Next: the proctor starts each sitting from{" "}
         <Link href="/dashboard/proctoring" className="font-medium text-foreground hover:underline">
-          Proctoring
+          Run sittings
         </Link>
         . The test shows on the student&apos;s Your tests only once a sitting is open.
       </p>
