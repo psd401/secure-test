@@ -157,6 +157,12 @@ export function itemErrorCopy(code: string): ErrorCopy {
         message: "This assessment is published. Unpublish to edit.",
         showCode: false,
       };
+    case "instructions_no_pictures":
+      return {
+        message:
+          "\"Before you begin\" can't show pictures. Remove the image and save again.",
+        showCode: false,
+      };
     case "has_responses":
       return {
         message:

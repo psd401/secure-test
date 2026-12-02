@@ -10,7 +10,7 @@
 // under a query-suffixed path because test/s3-provider.test.ts replaces
 // `@aws-sdk/client-s3` for the whole process. What this cannot prove: that
 // S3 refuses a second PUT — the staging hand-check
-// (docs/design-tool-manual-checks.md rows 982–985).
+// (docs/design-tool-manual-checks.md rows 985–988).
 import { expect, test } from "bun:test";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { presignPutParams } from "../lib/storage/s3Provider";

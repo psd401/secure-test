@@ -922,3 +922,33 @@ export function viewMaxInput(item: ItemView): MaxPointsInput {
     },
   };
 }
+
+/** What ticking Unscored clears, kept so unticking can put it back. */
+export type UnscoredStash = Pick<ItemView, "rubric" | "rubric_id" | "scoring_method" | "points">;
+
+/**
+ * P-3: tick or untick an essay's Unscored box. Ticking clears the rubric,
+ * scoring method and points (the server refuses an unscored essay with a
+ * rubric or an AI method) and returns what it cleared; unticking with that
+ * stash puts it back, so a mis-tick does not leave a 1-point essay with no
+ * rubric. Without a stash (the page was reloaded) unticking clears the flag
+ * only.
+ */
+export function toggleUnscored<T extends ItemView>(
+  item: T,
+  checked: boolean,
+  stash: UnscoredStash | null,
+): { item: T; stash: UnscoredStash | null } {
+  if (checked) {
+    return {
+      item: { ...item, unscored: true, rubric: null, rubric_id: null, scoring_method: null, points: null },
+      stash: {
+        rubric: item.rubric,
+        rubric_id: item.rubric_id,
+        scoring_method: item.scoring_method,
+        points: item.points ?? null,
+      },
+    };
+  }
+  return { item: { ...item, ...(stash ?? {}), unscored: null }, stash: null };
+}

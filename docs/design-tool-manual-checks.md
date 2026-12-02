@@ -2449,6 +2449,19 @@ roster seeded the same day), with minted staff sessions for the demo teacher
 | 980 | As the owner, open "Allowed on this test" → By class period → Settings for | Only the owner's periods (and an accepted co-teacher's own periods) are offered | ✅ 2026-12-01: AP Biology · 1(A), Biology · 3(A), English 10 · 5(A) — the owner's three; the demo co-teacher has no other period, so the roster-co-teacher-period rule is covered by `section-accommodations.test.ts`, not this row. "Who gets what" renders; no console errors |
 | 981 | As a system admin acting as the co-teacher, press Accept on a pending row | Refused (`403 not_while_acting_as`); the grant stays pending | NOT run (needs the admin act-as flow); covered by `coteach-accommodations.test.ts` |
 
+## CBA page flow editor (PRs #286, #287, #289, #293, 2026-12-01; `docs/cba-page-flow-design.md`)
+
+The browser half of the CBA page flow. The checkbox-to-stash wiring in
+`ItemTypeFields` has no DOM test here (the pure `toggleUnscored` is tested in
+`unscored-items.test.ts`), so rows 982–983 are its only coverage. Run on a
+Draft copy of a CBA test made with **Duplicate**.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| 982 | On a rubric essay, tick **Unscored**, then untick it without reloading | Ticking hides the rubric and reads 0 pts; unticking brings back the same rubric, scoring method and points | ❌ 2026-12-01 on production before #293: unticking left a 1-point essay with no rubric (fixed by #293); re-run after its deploy |
+| 983 | Put a picture (`![x](asset:<uuid>)`) in **Before you begin** and press Save settings | Refused with "'Before you begin' can't show pictures. Remove the image and save again."; the stored text is unchanged | ❌ 2026-12-01 on production before #293: refused, but with the question-card copy "This question isn't complete yet…" (fixed by #293); re-run after its deploy |
+| 984 | Student preview of the same test at full width | Start ("Before you begin") → 1–2 → 3 …; source tabs start with "Your option" and end with "My planning", "My source notes"; text typed into planning and notes shows in those tabs on page 3 | ✅ 2026-12-01 on production (the preview frame widened, since at its default width it falls back to one question per page) |
+
 ## Single-use drawing upload URLs (security scan F11, 2026-12-01)
 
 The presigned drawing-upload PUT now signs `If-None-Match: *` and returns
@@ -2457,11 +2470,11 @@ onward) sends on its PUT (`APIClient.uploadBytes`). A unit test proves the
 header is signed (`test/s3-presign-create-only.test.ts`). Only a real S3
 upload can prove the client still sends it and that S3 refuses a second
 write, so these rows run on **staging before the deploy**. A failure on row
-982 means every drawing upload is failing: hold the deploy.
+985 means every drawing upload is failing: hold the deploy.
 
 | # | Do | Expect | Result |
 |---|---|---|---|
-| 982 | On staging, as `<demo-student-A>` in the shipped client (v2.0.4), open a test with a drawing item, draw, and save | The drawing saves ("saved" in the client log); the teacher's review shows it | |
-| 983 | Redraw the same item and save again | The new drawing saves and replaces the first in the teacher's review | |
-| 984 | From a terminal, mint a slot with the student's token (`POST …/responses/<item>/upload-url`, `content_length` 8), PUT 8 bytes to the returned URL with `If-None-Match: *` and `Content-Type: image/png`, then PUT 8 different bytes to the same URL again | The first PUT is 200; the second is **412 Precondition Failed** | |
-| 985 | PUT to the same URL with no `If-None-Match` header | 403 (signature mismatch): the header cannot be left off | |
+| 985 | On staging, as `<demo-student-A>` in the shipped client (v2.0.4), open a test with a drawing item, draw, and save | The drawing saves ("saved" in the client log); the teacher's review shows it | |
+| 986 | Redraw the same item and save again | The new drawing saves and replaces the first in the teacher's review | |
+| 987 | From a terminal, mint a slot with the student's token (`POST …/responses/<item>/upload-url`, `content_length` 8), PUT 8 bytes to the returned URL with `If-None-Match: *` and `Content-Type: image/png`, then PUT 8 different bytes to the same URL again | The first PUT is 200; the second is **412 Precondition Failed** | |
+| 988 | PUT to the same URL with no `If-None-Match` header | 403 (signature mismatch): the header cannot be left off | |

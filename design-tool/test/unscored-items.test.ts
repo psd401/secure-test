@@ -28,7 +28,7 @@ import { buildFeedback, type FeedbackItemInput } from "../lib/feedback/buildFeed
 import { buildItemAnalytics } from "../lib/reporting/analytics";
 import { buildEvidencePackFromData } from "../lib/insights/evidencePack";
 import { loadCaseStates } from "../lib/competency/caseState";
-import { viewMaxInput, rowToView } from "../app/dashboard/[id]/editorModel";
+import { viewMaxInput, rowToView, toggleUnscored } from "../app/dashboard/[id]/editorModel";
 import type { ItemRow } from "../db/schema";
 import { STUDENT, clearRoster, seedRoster } from "./helpers/roster";
 
@@ -200,6 +200,39 @@ describe("max points", () => {
     const view = rowToView(row);
     expect(view.unscored).toBe(true);
     expect(itemMaxPoints(viewMaxInput(view))).toBe(0);
+  });
+
+  test("editor: ticking Unscored then unticking puts the rubric, method and points back", () => {
+    const view = rowToView({
+      id: "00000000-0000-4000-8000-000000000002",
+      assessment_id: "00000000-0000-4000-8000-000000000003",
+      position: 0,
+      item_set_id: null,
+      type: "essay",
+      stem: "Final response",
+      choices: [],
+      correct_choice_ids: [],
+      correct_answer: null,
+      config: { rubric: RUBRIC, scoring_method: "human" },
+      standards: [],
+      points: 6,
+    } as unknown as ItemRow);
+    const on = toggleUnscored(view, true, null);
+    expect(on.item.unscored).toBe(true);
+    expect(on.item.rubric).toBeNull();
+    expect(on.item.scoring_method).toBeNull();
+    expect(on.item.points).toBeNull();
+    expect(itemMaxPoints(viewMaxInput(on.item))).toBe(0);
+    const off = toggleUnscored(on.item, false, on.stash);
+    expect(off.item.unscored).toBeNull();
+    expect(off.item.rubric).toEqual(RUBRIC);
+    expect(off.item.scoring_method).toBe("human");
+    expect(off.item.points).toBe(6);
+    expect(off.stash).toBeNull();
+    // No stash (the page was reloaded in between): only the flag clears.
+    const bare = toggleUnscored(on.item, false, null);
+    expect(bare.item.unscored).toBeNull();
+    expect(bare.item.rubric).toBeNull();
   });
 });
 
