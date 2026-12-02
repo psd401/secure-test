@@ -34,7 +34,7 @@ let principal: Principal = PROCTOR;
 
 mock.module("next/headers", () => ({
   ...headersMod,
-  headers: async () => new Headers(),
+  headers: async () => new Headers({ "x-securetest-version": "2.0.4" }),
   cookies: async () => ({
     get: (name: string) => (principal && name === SESSION_COOKIE_NAME ? { value: "x" } : undefined),
   }),

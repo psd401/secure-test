@@ -118,17 +118,15 @@ export async function GET(req: Request, ctx: RouteContext) {
   // they were; no limit / removed limit / extension all resolve inside
   // deadlineFor, so there is one rule.
   //
-  // Only for a client that sends `X-SecureTest-Version` (v1.5.0+, which
-  // handles the 409 by going home with "Your time for this test has run
-  // out"). A client without it (≤ v1.4.0) dead-ends on a 409 — "This test
-  // could not be opened" and no way home but Cmd-Q — so it keeps the old
-  // 200 and its own countdown ends the session.
-  if (attempt.status === "in_progress" && req.headers.has(CLIENT_VERSION_HEADER)) {
-    // `join`: the working-time clock's join rule (the stretch since the last
-    // tick is not test time), the same one the tick below applies.
-    const expired = await refuseIfPastDeadline(db, attempt, new Date(), { join: true });
-    if (expired) return expired;
-  }
+  // Every request, since 2026-12-01 (security scan F3): the exemption for a
+  // client without `X-SecureTest-Version` (≤ v1.4.0) let any caller re-open
+  // a used-up attempt by leaving the header out. Such a client is now refused
+  // before this route runs (`requireStudentOrPractice`, 2.0.0 minimum).
+  //
+  // `join`: the working-time clock's join rule (the stretch since the last
+  // tick is not test time), the same one the tick below applies.
+  const expired = await refuseIfPastDeadline(db, attempt, new Date(), { join: true });
+  if (expired) return expired;
 
   // CBA slice 3 (docs/competency-assessment-design.md, D-4): a district
   // assessment is delivered only as the option on the student's live
@@ -155,17 +153,15 @@ export async function GET(req: Request, ctx: RouteContext) {
   );
 
   // Rejoin approval (D2, slice 3): coming back into the same session after
-  // leaving it waits for the teacher's "Let back in"; only for a client that
-  // can show the 409 (3.3, as EX-2 above). After every refusal above, so a
+  // leaving it waits for the teacher's "Let back in", for every request
+  // (security scan F14; 3.3 is gone, as EX-2 above). After every refusal above, so a
   // join refused for those reasons records no request and uses up no
   // approval. The two refusals below (`client_update_required`, and the
   // corrections/incomplete-item ones) need the built bundle, which needs the
   // ticked clock, so they come after: a join refused there has used up a
   // "Let back in" (#254 review, nit 1 — accepted: a rare case, and the
   // teacher can press it again once the Mac is updated).
-  const refusedRejoin = await admitJoin(db, attempt, assessment, {
-    enforce: req.headers.has(CLIENT_VERSION_HEADER),
-  });
+  const refusedRejoin = await admitJoin(db, attempt, assessment);
   if (refusedRejoin) return refusedRejoin;
 
   // Working-time clock: joining starts (or, on a reload mid-session,

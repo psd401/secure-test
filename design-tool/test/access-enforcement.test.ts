@@ -338,7 +338,15 @@ describe("ownership enforcement across every teacher route", () => {
   test("every student route gates through requireStudentOrPractice", () => {
     const wrong: string[] = [];
     for (const r of allRoutes.filter((x) => STUDENT_ROUTES.has(x.path))) {
-      if (!r.source.includes("requireStudentOrPractice()")) wrong.push(`/${r.path} lacks it`);
+      if (!r.source.includes("requireStudentOrPractice(")) wrong.push(`/${r.path} lacks it`);
+      // Security scan F32: only the drawing-upload PUT (which shipped clients
+      // send without X-SecureTest-Version) may skip the client version check.
+      if (
+        r.source.includes("versionHeaderOptional") &&
+        !r.path.endsWith(join("responses", "[itemId]", "upload"))
+      ) {
+        wrong.push(`/${r.path} skips the client version check`);
+      }
       if (/requireStudent\(\)/.test(r.source)) wrong.push(`/${r.path} still calls requireStudent()`);
     }
     expect(wrong).toEqual([]);

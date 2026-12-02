@@ -229,3 +229,18 @@ same-period relaunch; the multi-day share is not measured.
   then gives up with a way back to Your tests (#261). Rides the next client
   release; hand-run rows in `client/MANUAL-CHECKS.md`.
 
+- 2026-12-01: **security scan fixes (group 2: F3, F14, F15, F17, F20, F53,
+  F54).** The time-up refusal and rejoin approval apply to every join: the
+  `X-SecureTest-Version` exemption (3.3, EX-2) is gone, and a client older
+  than 2.0.0 is refused at `requireStudentOrPractice` instead. A join never
+  revives a used-up attempt. **Q4 revised (James, 4.1(b)):** a gap over the
+  cap is now COUNTED — not at the poll, which comes before the join when the
+  app relaunches and so cannot tell a gap from time between sessions, but at
+  the next write: an answer write, upload or submit counts the whole gap since
+  the last tick and logs `clock_gap {seconds, counted: true}` ("counted as
+  test time; add time if needed"); a poll after such a gap leaves it for the
+  next join (discards it) or write (counts it). So a client that never polls
+  still runs out of time. Writes are refused (409 `rejoin_needs_approval`)
+  while a rejoin waits, and "Let back in" clears the request. Moving an
+  attempt to another sitting needs approval while the sitting it last joined
+  is still open (3.2 narrowed). Tests: `test/working-time-lockdown.test.ts`.

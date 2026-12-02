@@ -6,6 +6,7 @@ import {
   type SessionPayload,
 } from "@/lib/auth/session";
 import { mapRole, type PrincipalRole } from "@/lib/auth/roles";
+import { clientAtLeast } from "@/lib/items/clientSupport";
 
 export type SessionOrResponse =
   | { ok: true; session: SessionPayload }
@@ -101,12 +102,50 @@ export async function requireStudent(): Promise<SessionOrResponse> {
  * every later student-side feature works for practice for free. Every other
  * role (a guardian, a pre-slice-77 session) is still 403.
  */
-export async function requireStudentOrPractice(): Promise<SessionOrResponse> {
+export async function requireStudentOrPractice(
+  opts: { versionHeaderOptional?: boolean } = {},
+): Promise<SessionOrResponse> {
   const session = await readSession();
   if (!session) return { ok: false, response: unauthenticated() };
   const role = mapRole(session.role);
   if (role !== "student" && role !== "staff") {
     return { ok: false, response: forbidden() };
   }
+  // Security scan F32 (James, 2026-12-01: the student plane refuses requests
+  // that are not from the lockdown client). Every shipped client from 2.0.0
+  // sends `X-SecureTest-Version` on every request to these routes, and no web
+  // page calls them. The header is not proof — anyone holding a session can
+  // send it — so it only closes the plain-browser path and the ≤ 1.4.0
+  // exemptions the time and rejoin gates used to grant; proving the client
+  // itself needs client attestation (a later client release). The one
+  // request a shipped client sends without the header is the drawing-upload
+  // PUT to this app (local storage only; production uploads go to S3), which
+  // passes `versionHeaderOptional`.
+  if (!opts.versionHeaderOptional) {
+    const version = (await headers()).get(CLIENT_VERSION_HEADER);
+    if (!clientAtLeast(version, MIN_STUDENT_PLANE_CLIENT_VERSION)) {
+      return {
+        ok: false,
+        response: NextResponse.json(
+          {
+            ok: false,
+            error: "client_update_required",
+            min_version: MIN_STUDENT_PLANE_CLIENT_VERSION,
+          },
+          { status: 409 },
+        ),
+      };
+    }
+  }
   return { ok: true, session };
 }
+
+/** The header every SecureTest client since v1.5.0 sends with its version. */
+export const CLIENT_VERSION_HEADER = "x-securetest-version";
+
+/**
+ * The oldest client the student plane serves (security scan F3/F14/F32,
+ * James 2026-12-01: v2.0.0 shipped 2026-10-24 and the fleet has auto-updated
+ * past it). Older clients are refused with 409 `client_update_required`.
+ */
+export const MIN_STUDENT_PLANE_CLIENT_VERSION = "2.0.0";

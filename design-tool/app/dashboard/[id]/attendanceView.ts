@@ -219,9 +219,10 @@ export function eventLabel(kind: string): string {
     case "answer_restored":
       return "Answer restored by teacher";
     // Working-time clock (docs/working-time-clock-design.md, Q4): a gap of
-    // more than 2 minutes inside a session, not counted as test time.
+    // more than 2 minutes inside a session. Counted as test time since
+    // 2026-12-01 (4.1(b)); the timeline's own words say which.
     case "clock_gap":
-      return "Offline — not counted as test time";
+      return "Offline during the test";
     // Rejoin approval (D2): a refused rejoin, and the teacher's approval.
     case "rejoin_requested":
       return "Asked to continue";

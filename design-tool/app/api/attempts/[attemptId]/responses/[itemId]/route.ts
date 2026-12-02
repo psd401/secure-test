@@ -15,6 +15,7 @@ import {
   unsealResponseIds,
 } from "@/lib/api/studentAttempt";
 import { refuseIfPastDeadline } from "@/lib/api/attemptDeadline";
+import { tickForWrite } from "@/lib/api/workingClock";
 import { refuseIfLocked } from "@/lib/api/correctionLocks";
 import { refuseIfSittingOver } from "@/lib/api/sittingOver";
 import {
@@ -85,7 +86,12 @@ export async function PUT(req: Request, ctx: RouteContext) {
   // covers an autosave already in flight at the buzzer) the server stops
   // taking answers, whatever the client believes. Assessments with no limit
   // never reach the 409.
-  const expired = await refuseIfPastDeadline(db, access.attempt);
+  // Working-time clock: a write counts the time since the last tick, so a
+  // client that never polls still uses up its time (security scan F20/F53),
+  // and is refused while a rejoin waits for the teacher (F15/F17).
+  const clocked = await tickForWrite(db, access.attempt);
+  if (!clocked.ok) return clocked.response;
+  const expired = await refuseIfPastDeadline(db, clocked.judge);
   if (expired) return expired;
   // U-25 slice 3 (D-8): a full-credit answer the reopened test locked.
   const locked = refuseIfLocked(access.attempt, itemId);
@@ -236,7 +242,12 @@ export async function DELETE(_req: Request, ctx: RouteContext) {
   // covers an autosave already in flight at the buzzer) the server stops
   // taking answers, whatever the client believes. Assessments with no limit
   // never reach the 409.
-  const expired = await refuseIfPastDeadline(db, access.attempt);
+  // Working-time clock: a write counts the time since the last tick, so a
+  // client that never polls still uses up its time (security scan F20/F53),
+  // and is refused while a rejoin waits for the teacher (F15/F17).
+  const clocked = await tickForWrite(db, access.attempt);
+  if (!clocked.ok) return clocked.response;
+  const expired = await refuseIfPastDeadline(db, clocked.judge);
   if (expired) return expired;
   // U-25 slice 3 (D-8): a full-credit answer the reopened test locked.
   const locked = refuseIfLocked(access.attempt, itemId);
