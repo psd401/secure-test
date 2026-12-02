@@ -63,7 +63,17 @@ export async function PATCH(req: Request, ctx: RouteContext) {
   if (!bodyRead.ok) return bodyRead.response;
   try {
     const raw = bodyRead.parse();
-    body = UpdateAssessmentBody.parse(raw);
+    const parsed = UpdateAssessmentBody.safeParse(raw);
+    if (!parsed.success) {
+      // A picture in "Before you begin" gets its own code, so the editor can
+      // say what to change instead of the generic "isn't complete" copy.
+      const noPictures = parsed.error.issues.some((i) => i.message === "instructions_no_pictures");
+      return NextResponse.json(
+        { ok: false, error: noPictures ? "instructions_no_pictures" : "invalid_body" },
+        { status: 400 },
+      );
+    }
+    body = parsed.data;
     rawKeys =
       raw && typeof raw === "object" && !Array.isArray(raw)
         ? Object.keys(raw as Record<string, unknown>)
