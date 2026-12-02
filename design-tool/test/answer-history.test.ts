@@ -221,6 +221,48 @@ describe("sweepAnswerHistory (D-3)", () => {
     expect((await db.select().from(response_revisions)).length).toBe(0);
   });
 
+  // Security scan 2026-12-01, F18: withdrawn / shrink have no floor, so a
+  // loop of essay + DELETE added a full-size row per pair with no end.
+  test("F18: one answer keeps at most MAX_REVISIONS_PER_ANSWER versions, dropping the oldest", async () => {
+    const { MAX_REVISIONS_PER_ANSWER } = await import("../lib/api/answerHistory");
+    const attemptId = await attemptWithHistory("in_progress", null);
+    const db = getDb();
+    await db.execute(sql`delete from response_revisions`);
+    const [item] = await db.select().from(items).limit(1);
+    await db.insert(response_revisions).values(
+      Array.from({ length: MAX_REVISIONS_PER_ANSWER }, (_, i) => ({
+        attempt_id: attemptId,
+        item_id: item!.id,
+        response: { type: "essay" as const, text: `version ${i}` },
+        saved_at: secondsAgo(10_000 - i),
+        captured_at: secondsAgo(10_000 - i),
+        reason: "interval" as const,
+      })),
+    );
+    await db
+      .insert(responses)
+      .values({ attempt_id: attemptId, item_id: item!.id, response: { type: "essay", text: "current" } });
+
+    // Five withdrawals in a row, each one a full copy before the fix.
+    for (let i = 0; i < 5; i++) {
+      await db.transaction(async (tx) => {
+        const kept = await captureBeforeWrite(tx, attemptId, { id: item!.id, type: "essay" }, null, secondsAgo(-i));
+        expect(kept).toBe("withdrawn");
+      });
+    }
+
+    const rows = await db
+      .select({ text: sql<string>`${response_revisions.response}->>'text'` })
+      .from(response_revisions);
+    expect(rows.length).toBe(MAX_REVISIONS_PER_ANSWER);
+    const texts = rows.map((r) => r.text);
+    // The five oldest went; the newest history and the new copies stayed.
+    for (let i = 0; i < 5; i++) expect(texts).not.toContain(`version ${i}`);
+    expect(texts).toContain("version 5");
+    expect(texts).toContain(`version ${MAX_REVISIONS_PER_ANSWER - 1}`);
+    expect(texts.filter((t) => t === "current").length).toBe(5);
+  });
+
   test("deletes history only for attempts handed in more than 30 days ago", async () => {
     const old = await attemptWithHistory("submitted", 31);
     const recent = await attemptWithHistory("submitted", 29);

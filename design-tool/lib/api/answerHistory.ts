@@ -16,7 +16,7 @@
 // 2026-10-06, 6.1) — if keeping a version fails, the student's save still
 // goes through and the failure is logged at error level (it alarms).
 
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import type { ItemResponse } from "@secure-test/schema";
 import type { getDb } from "@/db/client";
 import { dbErrorCode } from "@/lib/db/errorCode";
@@ -39,6 +39,19 @@ export const HISTORY_ITEM_TYPES: ReadonlySet<string> = new Set([
 
 /** D-2: the once-a-minute floor between `interval` copies of one answer. */
 export const HISTORY_INTERVAL_MS = 60_000;
+
+/**
+ * Security scan 2026-12-01, F18: the most versions kept for one answer
+ * (attempt, item). `withdrawn` and `shrink` have no floor, so a script that
+ * alternated a long essay with a DELETE added one full-size row per pair of
+ * requests with no end, and the teacher's per-student page loads and renders
+ * every row. Past the cap the OLDEST versions go, in the same savepoint as the
+ * insert. No floor was added to those two reasons on purpose (James,
+ * 2026-12-01): history supports integrity and safeguarding review, so typing
+ * is never dropped from it — a real sitting keeps well under this (about one
+ * `interval` copy a minute).
+ */
+export const MAX_REVISIONS_PER_ANSWER = 100;
 
 /**
  * Characters in a text answer: the text for essay / short text, the sum of the
@@ -153,6 +166,27 @@ async function captureInner(
     captured_at: now,
     reason,
   });
+
+  // F18: keep the newest MAX_REVISIONS_PER_ANSWER for this answer.
+  const overflow = await tx
+    .select({ id: response_revisions.id })
+    .from(response_revisions)
+    .where(
+      and(
+        eq(response_revisions.attempt_id, attemptId),
+        eq(response_revisions.item_id, item.id),
+      ),
+    )
+    .orderBy(desc(response_revisions.captured_at), desc(response_revisions.id))
+    .offset(MAX_REVISIONS_PER_ANSWER);
+  if (overflow.length > 0) {
+    await tx.delete(response_revisions).where(
+      inArray(
+        response_revisions.id,
+        overflow.map((r) => r.id),
+      ),
+    );
+  }
   return reason;
 }
 

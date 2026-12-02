@@ -41,12 +41,43 @@ export function isScannerProbe(pathname: string): boolean {
   return /^\/wp-(admin|content|includes|json)(\/|$)|\.php$/i.test(pathname);
 }
 
+/**
+ * Security scan 2026-12-01, F29: a multipart POST to a page path with no
+ * `next-action` header is how Next submits a server action without
+ * JavaScript (a form posted before hydration), and Next parses the body
+ * looking for the action's `$ACTION_ID_` / `$ACTION_REF_` field. A body that
+ * does not parse, or carries no such field, made Next throw — a 500 and a
+ * paged `level: "error"` line for any anonymous caller, on any page path
+ * (confirmed on a production build, 2026-12-01). Answered 400 here instead,
+ * before the renderer. A real no-JS form post carries the field and passes.
+ * The body read is bounded by `proxyClientMaxBodySize` (next.config.ts).
+ */
+export async function refuseUnactionablePost(req: NextRequest): Promise<NextResponse | null> {
+  if (req.method !== "POST") return null;
+  if (req.headers.has("next-action")) return null;
+  const type = req.headers.get("content-type") ?? "";
+  if (!type.toLowerCase().startsWith("multipart/form-data")) return null;
+  let form: FormData;
+  try {
+    form = await req.clone().formData();
+  } catch {
+    return new NextResponse(null, { status: 400 });
+  }
+  for (const key of form.keys()) {
+    if (key.startsWith("$ACTION_ID_") || key.startsWith("$ACTION_REF_")) return null;
+  }
+  return new NextResponse(null, { status: 400 });
+}
+
 export async function proxy(req: NextRequest) {
   const requestId = resolveRequestId(req.headers);
 
   if (isScannerProbe(req.nextUrl.pathname)) {
     return withRequestId(new NextResponse(null, { status: 404 }), requestId);
   }
+
+  const refused = await refuseUnactionablePost(req);
+  if (refused) return withRequestId(refused, requestId);
 
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set(REQUEST_ID_HEADER, requestId);
@@ -138,8 +169,22 @@ function misconfiguredResponse(requestId: string): NextResponse {
 }
 
 export const config = {
-  // Everything except Next's own static output and the public folder: the
-  // request id has to be minted for API routes and the student plane too, not
-  // only the dashboard.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.png|.*\\.woff2$).*)"],
+  // Everything except Next's own static output, the public folder, and
+  // `/api/…`. (Bare `/api` stays matched: no route serves it, so the page
+  // renderer answers it, and the 400 above is what keeps a multipart POST
+  // there from becoming a 500.)
+  //
+  // Security scan 2026-12-01, F39: Next clones and buffers the body of every
+  // request this proxy matches (up to `proxyClientMaxBodySize`) before the
+  // route runs, so matching `/api` let any anonymous caller make the one task
+  // hold ~10 MB per open connection — past the routes' own caps, which only
+  // run afterwards. No `/api` route needs this proxy: none is under a
+  // protected prefix, each route authenticates itself, and the request id it
+  // minted is, behind the ALB, the ALB's own trace id, which
+  // `requestIdFrom` (lib/observability/serverError.ts) and `requestIdOf`
+  // (lib/observability/requestId.ts) read straight off the request. It also ends the
+  // 2026-10-27 known gap: an import over 10 MB is no longer cut short before
+  // its route's 50 MiB check. Unknown `/api` paths get a JSON 404 from
+  // app/api/[...unknown]/route.ts rather than the page renderer.
+  matcher: ["/((?!api/|_next/static|_next/image|favicon.ico|icon.png|.*\\.woff2$).*)"],
 };

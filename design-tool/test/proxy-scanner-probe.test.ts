@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { NextRequest } from "next/server";
-import { isScannerProbe, proxy } from "../proxy";
+import { config, isScannerProbe, proxy } from "../proxy";
 import { REQUEST_ID_HEADER } from "@/lib/observability/requestId";
 
 const ORIGIN = "http://localhost:3000";
@@ -71,3 +71,91 @@ describe("proxy", () => {
     expect(res.headers.get(REQUEST_ID_HEADER)).toBeTruthy();
   });
 });
+
+// Security scan 2026-12-01, F29: a multipart POST with no server action in it
+// made Next throw on any page path — a 500 and a paged error line for anyone.
+describe("unactionable multipart POSTs (F29)", () => {
+  const multipart = (body: string) =>
+    new NextRequest(`${ORIGIN}/login`, {
+      method: "POST",
+      headers: { "content-type": "multipart/form-data; boundary=XX" },
+      body,
+    });
+
+  test("a body that does not parse is 400, before the renderer", async () => {
+    const res = await proxy(multipart("--XX\r\nbroken"));
+    expect(res.status).toBe(400);
+    expect(res.headers.get(REQUEST_ID_HEADER)).toBeTruthy();
+  });
+
+  test("a well-formed body with no action field is 400", async () => {
+    const form = new FormData();
+    form.set("a", "b");
+    const res = await proxy(new NextRequest(`${ORIGIN}/`, { method: "POST", body: form }));
+    expect(res.status).toBe(400);
+  });
+
+  test("a no-JavaScript server-action post passes through", async () => {
+    const form = new FormData();
+    form.set("$ACTION_ID_abc123", "");
+    form.set("name", "x");
+    const res = await proxy(new NextRequest(`${ORIGIN}/login`, { method: "POST", body: form }));
+    expect(res.headers.get("x-middleware-next")).toBe("1");
+  });
+
+  test("a bound-action post ($ACTION_REF_) passes through", async () => {
+    const form = new FormData();
+    form.set("$ACTION_REF_1", "");
+    form.set("$ACTION_1:0", "{}");
+    const res = await proxy(new NextRequest(`${ORIGIN}/login`, { method: "POST", body: form }));
+    expect(res.headers.get("x-middleware-next")).toBe("1");
+  });
+
+  test("a fetch-driven action (next-action header) is never read here", async () => {
+    const res = await proxy(
+      new NextRequest(`${ORIGIN}/login`, {
+        method: "POST",
+        headers: { "content-type": "multipart/form-data; boundary=XX", "next-action": "abc" },
+        body: "--XX\r\nbroken",
+      }),
+    );
+    expect(res.headers.get("x-middleware-next")).toBe("1");
+  });
+});
+
+// Security scan 2026-12-01, F39: Next buffers the body of every request the
+// proxy matches, so `/api` is outside the matcher.
+describe("matcher (F39)", () => {
+  // Next anchors the matcher source at both ends.
+  const matches = (path: string) => new RegExp(`^${config.matcher[0]}$`).test(path);
+
+  test.each(["/api/", "/api/client-errors", "/api/attempts/x/events", "/api/assessments/import"])(
+    "leaves %s to its route",
+    (path) => {
+      expect(matches(path)).toBe(false);
+    },
+  );
+
+  test.each(["/api", "/", "/login", "/dashboard", "/dashboard/abc", "/admin", "/apis", "/api-docs", "/wp-admin/x.php"])(
+    "still runs on %s",
+    (path) => {
+      expect(matches(path)).toBe(true);
+    },
+  );
+
+  test("page paths buffer at most 1 MB", async () => {
+    const { default: nextConfig } = await import("../next.config");
+    expect(nextConfig.experimental?.proxyClientMaxBodySize).toBe("1mb");
+  });
+});
+
+describe("unknown /api paths (F29/F39)", () => {
+  test("every method answers a JSON 404 without reading the body", async () => {
+    const route = await import("../app/api/[...unknown]/route");
+    for (const method of ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"] as const) {
+      const res = route[method]();
+      expect(res.status).toBe(404);
+    }
+  });
+});
+

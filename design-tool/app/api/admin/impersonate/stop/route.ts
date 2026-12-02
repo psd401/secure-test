@@ -17,7 +17,7 @@ import { requireStaff } from "@/lib/api/requireSession";
 import { notFoundResponse } from "@/lib/api/access";
 import { appOrigin } from "@/lib/auth/appOrigin";
 import { isImpersonating } from "@/lib/auth/admin";
-import { REQUEST_ID_HEADER } from "@/lib/observability/requestId";
+import { requestIdOf } from "@/lib/observability/requestId";
 import { log } from "@/lib/log";
 import { closeImpersonation } from "@/lib/api/impersonation";
 import { mintSessionJWT, sessionCookieAttributes } from "@/lib/auth/session";
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   log.info("impersonation_stop", {
     sub: targetSub,
     actor_sub: actorSub,
-    request_id: (await headers()).get(REQUEST_ID_HEADER) ?? undefined,
+    request_id: requestIdOf(await headers()) ?? undefined,
   });
 
   // The admin's own session is MINTED fresh from the actor claims, not

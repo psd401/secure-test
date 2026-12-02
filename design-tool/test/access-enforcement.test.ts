@@ -95,6 +95,7 @@ const NO_OWNED_ROW = new Map<string, string>([
   [join("auth", "exchange"), "login surface — no principal yet"],
   [join("auth", "logout"), "login surface — no principal yet"],
   [join("health"), "ALB probe; reads nothing"],
+  [join("[...unknown]"), "404 for any /api path no route serves; reads nothing (security scan F29/F39)"],
   // Row GD slice 2: Google Drive authorization for the caller's OWN Google
   // account. The token lands in the caller's cookie; no row is read or written.
   [join("google", "drive", "start"), "Drive authorization for the caller's own account"],

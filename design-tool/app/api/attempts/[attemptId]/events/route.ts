@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, asc, count, eq } from "drizzle-orm";
+import { and, asc, count, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import {
@@ -16,6 +16,7 @@ import { attemptSittingIsOver } from "@/lib/api/sittingOver";
 import { authorizeAttempt } from "@/lib/api/access";
 import { UUID_RE } from "@/lib/uuid";
 import { JSON_BODY_LIMITS, readJsonBody } from "@/lib/api/jsonBody";
+import { containsNul, stripNul } from "@/lib/api/nulChars";
 
 /**
  * SEC-09 (security audit 2026-10-24): the three ceilings on what one student
@@ -49,6 +50,12 @@ export const MAX_END_EVENTS_PER_KIND = 10;
  * hour covers a slow Mac without leaving the door open for days.
  */
 export const EVENT_GRACE_SECONDS = 15 * 60;
+/**
+ * Security scan 2026-12-01, F10: the namespace (first key) of the per-attempt
+ * advisory lock that makes the ceiling's count and the insert one step. Any
+ * constant works; it only has to differ from any other advisory lock's.
+ */
+export const EVENT_CEILING_LOCK_CLASS = 9101;
 
 interface RouteContext {
   params: Promise<{ attemptId: string }>;
@@ -72,10 +79,12 @@ function normaliseDetail(
 ): Record<string, unknown> | null {
   if (kind === "speech_preflight") return speechPreflightDetail(detail);
   if (kind !== "client_error") return capDetail(detail);
-  const errorKind = typeof detail?.kind === "string" ? detail.kind.slice(0, 120) : "unknown";
+  // F29 (2026-12-01): Postgres refuses a NUL in jsonb; stripped, not refused.
+  const errorKind =
+    typeof detail?.kind === "string" ? stripNul(detail.kind).slice(0, 120) : "unknown";
   const message =
     typeof detail?.message === "string"
-      ? truncate(detail.message, OBSERVABILITY_TEXT_MAX)
+      ? truncate(stripNul(detail.message), OBSERVABILITY_TEXT_MAX)
       : "";
   return { kind: errorKind, message };
 }
@@ -89,6 +98,10 @@ function capDetail(
   detail: Record<string, unknown> | undefined,
 ): Record<string, unknown> | null {
   if (!detail) return null;
+  // F29 (2026-12-01): Postgres refuses a NUL anywhere in jsonb, so the insert
+  // threw — a 500 and a paged alarm. Dropped like an oversized bag: the
+  // Monitor only reads known keys, none of which carries one legitimately.
+  if (containsNul(detail)) return { dropped: "detail_invalid" };
   let encoded: string;
   try {
     encoded = JSON.stringify(detail);
@@ -179,37 +192,52 @@ export async function POST(req: Request, ctx: RouteContext) {
   // SEC-09: a ceiling per attempt. 429 rather than a silent drop so a client
   // in a loop hears it; the reporter retries a bounded number of times and
   // then stops.
-  const [tally] = await db
-    .select({ n: count() })
-    .from(attempt_events)
-    .where(eq(attempt_events.attempt_id, access.attempt.id));
-  if ((tally?.n ?? 0) >= MAX_EVENTS_PER_ATTEMPT) {
-    let allowed = false;
-    if (END_OF_TEST_KINDS.has(body.kind)) {
-      const [ofKind] = await db
-        .select({ n: count() })
-        .from(attempt_events)
-        .where(
-          and(eq(attempt_events.attempt_id, access.attempt.id), eq(attempt_events.kind, body.kind)),
-        );
-      allowed = (ofKind?.n ?? 0) < MAX_END_EVENTS_PER_KIND;
+  //
+  // F10 (security scan 2026-12-01): the count and the insert used to be two
+  // autocommit statements, so every request of a concurrent burst counted
+  // before any of the others had inserted and all of them passed — the
+  // ceiling was beaten by however many requests were in flight. Now both run
+  // in one transaction behind a per-attempt advisory lock, so a request
+  // counts only after the one before it has committed. The lock is the
+  // attempt's alone (other attempts never wait on it) and is released at
+  // commit.
+  const detail = normaliseDetail(body.kind, body.detail);
+  const event = await db.transaction(async (tx) => {
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(${EVENT_CEILING_LOCK_CLASS}, hashtext(${access.attempt.id}))`,
+    );
+    const [tally] = await tx
+      .select({ n: count() })
+      .from(attempt_events)
+      .where(eq(attempt_events.attempt_id, access.attempt.id));
+    if ((tally?.n ?? 0) >= MAX_EVENTS_PER_ATTEMPT) {
+      let allowed = false;
+      if (END_OF_TEST_KINDS.has(body.kind)) {
+        const [ofKind] = await tx
+          .select({ n: count() })
+          .from(attempt_events)
+          .where(
+            and(
+              eq(attempt_events.attempt_id, access.attempt.id),
+              eq(attempt_events.kind, body.kind),
+            ),
+          );
+        allowed = (ofKind?.n ?? 0) < MAX_END_EVENTS_PER_KIND;
+      }
+      if (!allowed) return null;
     }
-    if (!allowed) {
-      return NextResponse.json({ ok: false, error: "too_many_events" }, { status: 429 });
-    }
+    const [row] = await tx
+      .insert(attempt_events)
+      .values({ attempt_id: access.attempt.id, kind: body.kind, detail })
+      .returning();
+    return row!;
+  });
+  if (!event) {
+    return NextResponse.json({ ok: false, error: "too_many_events" }, { status: 429 });
   }
 
-  const [event] = await db
-    .insert(attempt_events)
-    .values({
-      attempt_id: access.attempt.id,
-      kind: body.kind,
-      detail: normaliseDetail(body.kind, body.detail),
-    })
-    .returning();
-
   return NextResponse.json(
-    { ok: true, event: { id: event!.id, kind: event!.kind, at: event!.at } },
+    { ok: true, event: { id: event.id, kind: event.kind, at: event.at } },
     { status: 201 },
   );
 }

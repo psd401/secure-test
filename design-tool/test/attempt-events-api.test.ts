@@ -659,3 +659,67 @@ describe("event ceilings (SEC-09)", () => {
     expect(tally?.n).toBe(MAX_EVENTS_PER_ATTEMPT + MAX_END_EVENTS_PER_KIND + 1);
   });
 });
+
+describe("security scan 2026-12-01", () => {
+  test("F10: a concurrent burst cannot write past the per-attempt ceiling", async () => {
+    const { MAX_EVENTS_PER_ATTEMPT } = await import("../app/api/attempts/[attemptId]/events/route");
+    const assessment = await seedAssessment();
+    const attempt = await seedAttempt(assessment.id, STUDENT.ps_id);
+    const room = 5;
+    await getDb()
+      .insert(attempt_events)
+      .values(
+        Array.from({ length: MAX_EVENTS_PER_ATTEMPT - room }, () => ({
+          attempt_id: attempt.id,
+          kind: "focus_loss",
+        })),
+      );
+    principal = studentPrincipal(STUDENT.email);
+
+    // Before the fix every request counted before any had inserted, so all
+    // forty landed. Under the per-attempt lock exactly `room` do.
+    const statuses = await Promise.all(
+      Array.from({ length: 40 }, () =>
+        postEvent(attempt.id, { kind: "focus_regained" }).then((r) => r.status),
+      ),
+    );
+    expect(statuses.filter((s) => s === 201).length).toBe(room);
+    expect(statuses.filter((s) => s === 429).length).toBe(40 - room);
+    const [tally] = await getDb()
+      .select({ n: sql<number>`count(*)::int` })
+      .from(attempt_events)
+      .where(eq(attempt_events.attempt_id, attempt.id));
+    expect(tally?.n).toBe(MAX_EVENTS_PER_ATTEMPT);
+  });
+
+  test("F29: a NUL in detail is dropped, not a 500", async () => {
+    const assessment = await seedAssessment();
+    const attempt = await seedAttempt(assessment.id, STUDENT.ps_id);
+    principal = studentPrincipal(STUDENT.email);
+
+    const res = await postEvent(attempt.id, {
+      kind: "focus_loss",
+      detail: { reason: "a\u0000b", ["k\u0000"]: 1 },
+    });
+    expect(res.status).toBe(201);
+    const nested = await postEvent(attempt.id, {
+      kind: "focus_loss",
+      detail: { list: [{ deep: "x\u0000" }] },
+    });
+    expect(nested.status).toBe(201);
+    const err = await postEvent(attempt.id, {
+      kind: "client_error",
+      detail: { kind: "bad\u0000kind", message: "boom\u0000!" },
+    });
+    expect(err.status).toBe(201);
+
+    const rows = await getDb()
+      .select({ kind: attempt_events.kind, detail: attempt_events.detail })
+      .from(attempt_events)
+      .where(eq(attempt_events.attempt_id, attempt.id));
+    const details = rows.map((r) => r.detail);
+    expect(details).toContainEqual({ dropped: "detail_invalid" });
+    expect(details.filter((d) => JSON.stringify(d) === '{"dropped":"detail_invalid"}').length).toBe(2);
+    expect(details).toContainEqual({ kind: "badkind", message: "boom!" });
+  });
+});

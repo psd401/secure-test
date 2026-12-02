@@ -32,3 +32,15 @@ export function resolveRequestId(headers: Headers): string {
   if (existing && SAFE_ID.test(existing)) return existing;
   return newRequestId();
 }
+
+/**
+ * Security scan 2026-12-01, F39: the id already on a request, without minting
+ * one. `/api` is outside the proxy's matcher now, so an API route no longer
+ * sees an id the proxy put there; behind the ALB it reads the ALB's trace id
+ * instead (the same value the proxy would have used). Null when neither is
+ * present and id-shaped — locally, or off the load balancer.
+ */
+export function requestIdOf(headers: Headers): string | null {
+  const existing = headers.get(REQUEST_ID_HEADER) ?? headers.get(TRACE_ID_HEADER) ?? null;
+  return existing && SAFE_ID.test(existing) ? existing : null;
+}

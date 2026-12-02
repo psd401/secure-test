@@ -1,6 +1,6 @@
-import { and, eq } from "drizzle-orm";
+import { and, count, eq, lt, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
-import { response_uploads, type AttemptRow, type ItemRow } from "@/db/schema";
+import { response_uploads, responses, type AttemptRow, type ItemRow } from "@/db/schema";
 import type { getDb } from "@/db/client";
 import { getStorageProvider, getStorageProviderById } from "@/lib/storage/provider";
 import type { PresignedUpload } from "@/lib/storage/types";
@@ -17,6 +17,27 @@ type Db = ReturnType<typeof getDb>;
  */
 export const UPLOAD_MAX_BYTES = 20 * 1024 * 1024;
 export const UPLOAD_URL_TTL_SECONDS = 15 * 60;
+
+/**
+ * Security scan 2026-12-01, F51: the most upload slots one answer
+ * (attempt, item) may hold at once — every row for it, pending or complete. Every slot is a presigned URL for up to
+ * UPLOAD_MAX_BYTES, and nothing used to limit how many a student could mint,
+ * so stored bytes grew without bound. The shipped client mints one slot per
+ * drawing and the response write that names it prunes the rest
+ * (`pruneSupersededUploads`), so a working client holds one; reaching ten
+ * takes nine failed uploads in a row with no save between them.
+ */
+export const MAX_OPEN_UPLOAD_SLOTS = 10;
+
+/** F51: the namespace (first key) of the per-answer advisory lock below. */
+export const UPLOAD_SLOT_LOCK_CLASS = 9102;
+
+export class TooManyUploadSlotsError extends Error {
+  constructor() {
+    super(`more than ${MAX_OPEN_UPLOAD_SLOTS} open upload slots for one answer`);
+    this.name = "TooManyUploadSlotsError";
+  }
+}
 
 /**
  * What a student may hand in for a drawing item: a photo of paper work, or a
@@ -66,17 +87,34 @@ export async function registerUpload(
   const provider = getStorageProvider();
   const storageKey = `responses/${attempt.id}/${item.id}/${randomUUID()}`;
 
-  const [row] = await db
-    .insert(response_uploads)
-    .values({
-      attempt_id: attempt.id,
-      item_id: item.id,
-      storage_provider: provider.id,
-      storage_key: storageKey,
-      content_type: contentType,
-      status: "pending",
-    })
-    .returning();
+  // F51: reclaim this answer's dead slots, then refuse past the cap. The
+  // count and the insert share a per-answer advisory lock so a burst of
+  // concurrent mints cannot all pass the count (the F10 race).
+  await reclaimExpiredSlots(db, attempt.id, item.id);
+  const row = await db.transaction(async (tx) => {
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(${UPLOAD_SLOT_LOCK_CLASS}, hashtext(${`${attempt.id}/${item.id}`}))`,
+    );
+    const [open] = await tx
+      .select({ n: count() })
+      .from(response_uploads)
+      .where(
+        and(eq(response_uploads.attempt_id, attempt.id), eq(response_uploads.item_id, item.id)),
+      );
+    if ((open?.n ?? 0) >= MAX_OPEN_UPLOAD_SLOTS) throw new TooManyUploadSlotsError();
+    const [inserted] = await tx
+      .insert(response_uploads)
+      .values({
+        attempt_id: attempt.id,
+        item_id: item.id,
+        storage_provider: provider.id,
+        storage_key: storageKey,
+        content_type: contentType,
+        status: "pending",
+      })
+      .returning();
+    return inserted;
+  });
   if (!row) throw new Error("failed to register upload");
 
   if (provider.presignPut) {
@@ -182,6 +220,61 @@ export async function pruneSupersededUploads(
   let removed = 0;
   for (const row of doomed) {
     if (keepUploadId !== null && row.id === keepUploadId) continue;
+    try {
+      await getStorageProviderById(row.storage_provider).delete(row.storage_key);
+    } catch (err) {
+      console.warn(
+        `uploads: could not delete ${row.storage_key}:`,
+        err instanceof Error ? err.message : err,
+      );
+    }
+    await db.delete(response_uploads).where(eq(response_uploads.id, row.id));
+    removed += 1;
+  }
+  return removed;
+}
+
+/**
+ * F51 (security scan 2026-12-01): delete this answer's slots whose URL has
+ * expired, pending or complete, other than the one the saved answer names,
+ * bytes first (best-effort, as in `pruneSupersededUploads`). Such a slot can
+ * take no new bytes, and whatever landed in it was never saved as the
+ * answer. Without this an abandoned slot was only ever removed by the next
+ * response write for the item, so the slot cap alone could leave a student
+ * unable to save a drawing — including with slots that reached `complete`
+ * but whose save never landed (PR #296 review); with it the cap clears within
+ * one TTL. It runs only when the student mints a new slot, i.e. is drawing
+ * again, so the drawing it might discard is already being replaced.
+ */
+export async function reclaimExpiredSlots(
+  db: Db,
+  attemptId: string,
+  itemId: string,
+  now: Date = new Date(),
+): Promise<number> {
+  const cutoff = new Date(now.getTime() - UPLOAD_URL_TTL_SECONDS * 1000);
+  const stale = await db
+    .select()
+    .from(response_uploads)
+    .where(
+      and(
+        eq(response_uploads.attempt_id, attemptId),
+        eq(response_uploads.item_id, itemId),
+        lt(response_uploads.created_at, cutoff),
+      ),
+    );
+  if (stale.length === 0) return 0;
+
+  const [saved] = await db
+    .select({ response: responses.response })
+    .from(responses)
+    .where(and(eq(responses.attempt_id, attemptId), eq(responses.item_id, itemId)))
+    .limit(1);
+  const keep = (saved?.response as { upload_id?: unknown } | undefined)?.upload_id;
+
+  let removed = 0;
+  for (const row of stale) {
+    if (row.id === keep) continue;
     try {
       await getStorageProviderById(row.storage_provider).delete(row.storage_key);
     } catch (err) {

@@ -48,10 +48,14 @@ const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
  * cookies, and a health check gated on auth would mark every task unhealthy.
  * It reads nothing, so there is nothing to protect.
  *
+ * `api/[...unknown]` (security scan 2026-12-01, F29/F39) answers a JSON 404
+ * for any `/api` path no route serves. It reads no body and no row, so there
+ * is nothing to protect, and gating it would only change 404 into 401.
+ *
  * Slice 62 removed the delivery route's entry from this list: it now requires a
  * student principal like any other student route, and is classified below.
  */
-const EXCLUDED = [join("api", "auth"), join("api", "health")];
+const EXCLUDED = [join("api", "auth"), join("api", "health"), join("api", "[...unknown]")];
 
 /**
  * Routes that serve the STUDENT principal. Their expectations are the mirror

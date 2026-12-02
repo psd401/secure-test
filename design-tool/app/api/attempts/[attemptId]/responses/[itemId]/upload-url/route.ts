@@ -10,11 +10,15 @@ import {
   notFound,
 } from "@/lib/api/studentAttempt";
 import {
+  TooManyUploadSlotsError,
   UPLOAD_MAX_BYTES,
   UploadTooLargeError,
   isAllowedUploadType,
   registerUpload,
 } from "@/lib/api/responseUploads";
+import { refuseIfPastDeadline } from "@/lib/api/attemptDeadline";
+import { tickForWrite } from "@/lib/api/workingClock";
+import { refuseIfLocked } from "@/lib/api/correctionLocks";
 import { refuseIfSittingOver } from "@/lib/api/sittingOver";
 import { UUID_RE } from "@/lib/uuid";
 import { JSON_BODY_LIMITS, readJsonBody } from "@/lib/api/jsonBody";
@@ -74,10 +78,18 @@ export async function POST(req: Request, ctx: RouteContext) {
   // once the sitting is closed or expired. The completion route refuses as
   // well, but minting a presigned URL that can never be settled is worse than
   // saying no here — the client learns from the first request it makes.
-  // (This route has no deadline guard of its own; the slot it mints is
-  // useless past the deadline because `upload` refuses to settle it.)
   const closed = await refuseIfSittingOver(db, access.attempt);
   if (closed) return closed;
+  // Security scan 2026-12-01, F51: the deadline and correction-lock guards
+  // the sibling write routes make, in the same order. This route used to
+  // skip them on the reasoning that a late slot could never be settled — but
+  // on the presigned path the bytes go straight to S3 and land anyway.
+  const clocked = await tickForWrite(db, access.attempt);
+  if (!clocked.ok) return clocked.response;
+  const expired = await refuseIfPastDeadline(db, clocked.judge);
+  if (expired) return expired;
+  const locked = refuseIfLocked(access.attempt, itemId);
+  if (locked) return locked;
 
   const item = await loadItemForAttempt(db, access.attempt, itemId);
   if (!item) return notFound();
@@ -103,6 +115,11 @@ export async function POST(req: Request, ctx: RouteContext) {
   } catch (err) {
     if (err instanceof UploadTooLargeError) {
       return NextResponse.json({ ok: false, error: "upload_too_large" }, { status: 413 });
+    }
+    // F51: 429, not another 4xx — a retry later succeeds once expired slots
+    // are reclaimed (within UPLOAD_URL_TTL_SECONDS).
+    if (err instanceof TooManyUploadSlotsError) {
+      return NextResponse.json({ ok: false, error: "too_many_uploads" }, { status: 429 });
     }
     throw err;
   }
