@@ -142,9 +142,16 @@ describe("create / PATCH", () => {
     const res = await patch(a.id, {
       instructions: "Read this. ![A map](asset:0b6f3a1e-2c4d-4e5f-8a9b-0c1d2e3f4a5b)",
     });
-    // The route answers a schema refusal as invalid_body (no field detail).
+    // Its own code, so the editor can say what to change (not the generic
+    // "isn't complete yet" copy invalid_body gets).
     expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe("instructions_no_pictures");
     expect((await stored(a.id)).instructions).toBe("");
+    const { itemErrorCopy } = await import("../lib/ui/errorCopy");
+    expect(itemErrorCopy("instructions_no_pictures").message).toContain("Before you begin");
+    // Any other schema refusal is still invalid_body.
+    const other = await patch(a.id, { instructions: 5 });
+    expect((await other.json()).error).toBe("invalid_body");
   });
 
   test("locked once Published: a change is refused, even beside an allowed setting", async () => {

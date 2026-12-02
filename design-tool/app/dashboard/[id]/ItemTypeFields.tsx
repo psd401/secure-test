@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+
 import { assessmentAssetUrl } from "@/lib/assets/assessmentAssetUrl";
 import { ArrowDown, ArrowUp, GripVertical, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,7 +24,8 @@ import { SequenceEditor } from "./SequenceEditor";
 import { HotspotEditor } from "./HotspotEditor";
 import { TableEditor } from "./TableEditor";
 import { FillBlankEditor } from "./FillBlankEditor";
-import type { Choice, ItemView, AssessmentView } from "./editorModel";
+import type { Choice, ItemView, AssessmentView, UnscoredStash } from "./editorModel";
+import { toggleUnscored } from "./editorModel";
 
 /** Phase 4 slice D: a question card's per-type editor (pairs, steps,
  * rubric, hotspots, table, graph, blanks, short answer, drawing, choices),
@@ -48,6 +51,10 @@ export function ItemTypeFields(props: ItemTypeFieldsProps) {
     choiceMessage,
     moveChoice,
   } = props;
+  // What ticking Unscored cleared (rubric, method, points), so unticking it
+  // again in the same visit puts them back instead of leaving a 1-point
+  // essay with no rubric. Kept out of the item so it is never saved.
+  const unscoredStash = useRef<UnscoredStash | null>(null);
   return (
     <>
       {item.type === "match" ? (
@@ -441,25 +448,18 @@ export function ItemTypeFields(props: ItemTypeFieldsProps) {
           {/* P-3 (docs/cba-page-flow-design.md): a planning or notes
               essay. Ticking it clears the rubric, scoring method and
               points (the server refuses an unscored essay with a rubric
-              or an AI method), and the editor hides those controls. */}
+              or an AI method), and the editor hides those controls;
+              unticking it puts back what the tick cleared. */}
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
               checked={item.unscored === true}
-              onChange={(e) =>
-                updateItem(item.id, (i) =>
-                  e.target.checked
-                    ? {
-                        ...i,
-                        unscored: true,
-                        rubric: null,
-                        rubric_id: null,
-                        scoring_method: null,
-                        points: null,
-                      }
-                    : { ...i, unscored: null },
-                )
-              }
+              onChange={(e) => {
+                const checked = e.target.checked;
+                const stash = unscoredStash.current;
+                unscoredStash.current = toggleUnscored(item, checked, stash).stash;
+                updateItem(item.id, (i) => toggleUnscored(i, checked, stash).item);
+              }}
               disabled={isLocked}
             />
             <span>Unscored (planning or notes — no points, not scored)</span>
