@@ -2489,11 +2489,11 @@ the deploy, as Assessment staff and as a counselor with Can assign.
 
 | # | Do | Expect | Result |
 |---|---|---|---|
-| 989 | As Assessment staff, open the home page | A **Competency** button beside Images; it opens Competency assessments with Ready to release, Tasks and **Counselors** | |
+| 989 | As Assessment staff, open the home page | A **Competency** button beside Images; it opens Competency assessments with Ready to release, Tasks and **Counselors** | ✅ 2026-12-02 staging at `220c1517`: the button is on the home page; the hub shows Ready to release (empty), the task with 3 students and its links, and Counselors |
 | 990 | As a teacher not on the Assessment list, open the home page and `/dashboard/competency` | No Competency button; the page is a 404 | |
 | 991 | On a scored case, press **Release** in Ready to release and confirm | The row leaves the list; the task's Assignments page shows it Released; the counselor sees it under Results | |
-| 992 | On a Draft you own with no points on any question, Settings → **Make competency assessment** with 3 | The control now reads "Save pass rule" and "Turn off"; the task appears on the Competency page | |
-| 993 | With one student assigned, press **Turn off** and confirm; withdraw the student, then **Turn off** again | First: "1 student is still assigned. Withdraw every assignment…"; second: the test is a teacher test again and leaves the Competency page | |
+| 992 | On a Draft you own with no points on any question, Settings → **Make competency assessment** with 3 | The control now reads "Save pass rule" and "Turn off"; the task appears on the Competency page | ✅ 2026-12-02 staging at `220c1517` on a Draft: became district, showed Save pass rule / Turn off, listed on the hub |
+| 993 | With one student assigned, press **Turn off** and confirm; withdraw the student, then **Turn off** again | First: "1 student is still assigned. Withdraw every assignment…"; second: the test is a teacher test again and leaves the Competency page | ⚠️ partial, 2026-12-02 staging at `220c1517`: refused on the CBA with 3 live students ("3 students are still assigned…"), scope unchanged; on a Draft with no cases, back to a teacher test, pass rule cleared, gone from the hub (the withdraw-then-Turn-off order was not run) |
 | 994 | As a counselor with no assignments yet, open the home page | One **Competency assessments** card with Assign students, Run sittings, Results and Counselor guide | |
 | 995 | Assign students → a task → Assignments | The Proctor field already holds the counselor's own email; after **Assign**, "Assigned <name>. Next: start a sitting…" with a link to Run sittings | |
-| 996 | Open `/counselor-guide.html` and print it | One Letter page; the Print button does not print; missing pictures leave no empty frame | |
+| 996 | Open `/counselor-guide.html` and print it | One Letter page; the Print button does not print; missing pictures leave no empty frame | ⚠️ partial, 2026-12-02 staging at `220c1517`: page and both pictures load; the print styles hide the Print button. An actual print to one sheet not checked |
