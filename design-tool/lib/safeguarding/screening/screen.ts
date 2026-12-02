@@ -88,6 +88,17 @@ function errorMessage(err: unknown): string {
   return truncate(err instanceof Error ? err.message : String(err));
 }
 
+// A detector failure logs only the message's leading identifier, e.g.
+// `safeguarding_screener_api_error_503` or `bedrock_guardrail_api_error_400`.
+// The rest of the message can be AWS's own text, which this code does not
+// control and which was sent the student's answer.
+const ERROR_PREFIX = /^[A-Za-z0-9_]{1,80}/;
+
+function errorPrefix(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err);
+  return ERROR_PREFIX.exec(message)?.[0] ?? "unknown";
+}
+
 /** Screen every eligible answer on one attempt. Practice attempts are skipped. */
 export async function screenAttempt(
   db: Db,
@@ -270,7 +281,7 @@ async function screenOne(
         response_id: response.id,
         attempt_id: attempt.id,
         detector: half,
-        message: errorMessage(settled.reason),
+        code: errorPrefix(settled.reason),
       });
     }
   }

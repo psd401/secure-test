@@ -533,8 +533,9 @@ describe("screenAttempt", () => {
     const s = await seed();
     const failing: ScreeningProvider = {
       id: "boom",
-      async screen() {
-        throw new Error("safeguarding_screener_api_error_500: down");
+      // An API error whose text echoes the answer: only the prefix is logged.
+      async screen({ text }) {
+        throw new Error(`safeguarding_screener_api_error_500: down (input: ${text})`);
       },
     };
     const summary = await screenAttempt(s.db, s.attempt.id, {
@@ -546,9 +547,12 @@ describe("screenAttempt", () => {
     const failed = logLines.filter((l) => l.event === "safeguarding_check_failed");
     expect(failed).toHaveLength(2);
     expect(failed[0]!.level).toBe("error");
-    expect(String(failed[0]!.message)).toContain("down");
+    expect(failed[0]!.code).toBe("safeguarding_screener_api_error_500");
+    expect(failed[0]!.message).toBeUndefined();
     // Never the answer text in the log line.
-    expect(JSON.stringify(failed)).not.toContain("bakery");
+    const logged = JSON.stringify(failed);
+    expect(logged).not.toContain("bakery");
+    expect(logged).not.toContain("down");
   });
 
   // The alert insert's params carry the evidence sentence and the student id,
