@@ -83,15 +83,31 @@ also matters for Phase 2, which binds attestation to that session.
 
 Two alternatives were not chosen. **System anchors only**
 (`SecTrustSetAnchorCertificatesOnly`) would also refuse an MDM-installed
-TLS-inspection root, so if the district's web filter inspects TLS on
-student Macs, every sign-in would fail (D-10 asks whether it does). **Full
+TLS-inspection root. The district does inspect TLS on its Macs (D-10,
+answered 2026-12-02), so the moment the filter's routing sent SecureTest
+traffic through it, every sign-in would fail. **Full
 certificate pinning** strands every Mac until the next release when the ALB
 certificate rotates (ACM).
 
 The delegate is attached where the client's `URLSession` is created — the
 session `APIClient`'s transport sends every request through (`sendRaw`) —
 and to the session the sign-in exchange uses. Testable under `swift test` with a fake
-trust evaluator; the real refusal is a hand-check (row 1 below).
+trust evaluator; the real refusal is a hand-check (row 1 below), and the
+managed-root case is hand-check 1b on a fleet Mac.
+
+**What IT reported (2026-12-02, D-10).** District Macs are TLS-inspected:
+a Jamf profile installs the district web filter's root in the **System**
+keychain (MDM-installed, so trusted through the admin domain, not the
+user's) and sets a proxy auto-config. Today the auto-config sends the
+SecureTest production and staging hosts **direct**, so the client sees the
+server's real certificate; there is no explicit exclusion, and when IT
+forced production through the proxy it came back re-signed by the filter
+like any other site. 1a refuses neither path: direct traffic anchors in the
+system store, and re-signed traffic anchors in the admin domain. IT
+measured this on a staff Mac on the district network; the profile scope and
+the auto-config decision on a signed-in student Mac are not yet confirmed,
+which hand-check 1b covers. Vendor, profile and host specifics are kept in
+the ops repository, not here.
 
 ### 1b. Mark answers that were not written inside a session (report only)
 
@@ -286,9 +302,24 @@ Phase 1 (with the next client release):
 1. **User-only trust:** with a TLS root trusted only in the user's own
    trust settings sitting in the path, the Release app refuses the
    connection and says so. Without it, sign-in and a test work.
-1b. **Managed inspection root:** on a fleet Mac with the district's web-filter
-   profile installed (if it inspects TLS — D-10), sign-in and a test work
-   through the filter: an MDM-installed root is not refused.
+1b. **Managed inspection root (fleet Mac, with IT):** on a **student** fleet
+   Mac, signed in as a student, on the district network, with the filter
+   profile installed:
+   - **Before the build — confirm the starting point.** The filter's root
+     is in the System keychain, not the login keychain; the proxy
+     auto-config sends the SecureTest host direct; the certificate the Mac
+     receives for that host is the server's own, not re-signed. (Record
+     the answers in the ops repository.)
+   - **Direct:** the Release app signs in and sits a test.
+   - **Forced through the filter:** IT routes the SecureTest host through
+     the proxy for that Mac (as it did for the staff-Mac check); the
+     server's certificate now arrives re-signed by the filter. The Release
+     app still signs in and sits a test — the MDM-installed root is not
+     refused. IT restores the routing afterwards.
+   - **Same Mac, user-only root:** add a test root of our own (not the
+     filter's, which the Mac already trusts through MDM) to the student's
+     login keychain only, and route the app through a proxy that re-signs
+     with it: refused (row 1's case, on fleet hardware).
 2. **Monitor marks:** sit a test in the Release app — no mark. PUT one
    answer from outside the app with no session-state header — the attempt is
    marked live, with the reason. Then a genuine Release session with the
@@ -345,10 +376,17 @@ Phase 2 (with the attesting release):
 - **D-9 — Unmanaged Macs.** App Attest admits any genuine Apple-silicon Mac
   on 27 running the notarized app, district or personal. Refusing personal
   Macs too needs the Jamf certificate option. Recommend accepting this.
-- **D-10 — District TLS inspection.** Does the web filter on student Macs
-  inspect TLS with an MDM-installed root, and is the design tool's host
-  excluded? 1a accepts MDM roots either way; the answer decides whether
-  hand-check 1b is needed.
+- **D-10 — District TLS inspection. Answered by IT 2026-12-02:** yes,
+  with an MDM-installed root in the System keychain; the SecureTest hosts
+  are routed direct by the proxy auto-config, not excluded. 1a stands as
+  written; hand-check 1b is required, on a student Mac. IT agrees the
+  approach fits and recommended the fleet-Mac test.
+- **D-11 — Make the direct routing an explicit exclusion?** Today the
+  SecureTest hosts skip the filter only because of a routing choice that can
+  change. If they were inspected, the filter would see every student's
+  session token and the full test content — district-controlled, but a
+  third party holding live tests. Recommend asking IT (in the next batch of
+  IT asks) for an explicit inspection exclusion for the SecureTest hosts.
 
 ## Unresolved questions
 
@@ -357,35 +395,33 @@ Phase 2 (with the attesting release):
 - Mode in DB?
 - Debug App ID: request AAC?
 - Fleet 27 rollout date?
-- Web filter inspects TLS on student Macs?
+- Explicit filter exclusion for SecureTest hosts (D-11)?
 
 ## §Progress
 
-**State at 2026-12-01 (design only — nothing built, nothing deployed):**
+**State at 2026-12-02 (design only — nothing built, nothing deployed):**
 
 - **Decided (James, 2026-12-01):** detect now, attest on macOS 27 — Phase 1
   on 26.7, Phase 2 App Attest when the fleet moves. The fleet has no Intel
   Macs and stays on 26.7 for at least a couple more months.
-- **Waiting on IT (D-10):** whether the web filter inspects TLS on student
-  Macs with an MDM-installed root, and whether the SecureTest server's host
-  is excluded. Asked 2026-12-01; the question was framed as something being
-  investigated, not a committed change. 1a's design accepts MDM roots either
-  way; the answer decides whether hand-check 1b is needed and whether 1a
-  ships as written.
+- **IT answered D-10 (2026-12-02):** district Macs are TLS-inspected with
+  an MDM-installed root; the SecureTest hosts are routed direct today. 1a
+  stands as written; hand-check 1b (a student fleet Mac, direct and forced
+  through the filter) is required before the release ships.
 - **Still open for James:** whether Phase 1 keeps the answer-borne mark (1b)
-  or ships 1a alone; D-1 to D-9.
+  or ships 1a alone; D-1 to D-9; D-11.
 
-**Outstanding work, once IT answers:**
+**Outstanding work:**
 
-1. Record the answer under D-10 and settle the Phase 1 scope and D-1–D-9
-   with James.
+1. Settle the Phase 1 scope, D-1–D-9 and D-11 with James.
 2. Phase 1 as two PRs, client and server apart:
    - **Client** (next client release, with the scan's other client-group
      fixes): 1a trust check in `APIClient`'s session delegate and the
      sign-in exchange; 1b session state on spool rows + `X-SecureTest-Session`
      on the answer PUT (`unknown` for pre-update rows). `swift test` for
-     both; `client/MANUAL-CHECKS.md` rows 1, 1b (if inspection is on), 2,
-     2b, 3.
+     both; `client/MANUAL-CHECKS.md` rows 1, 1b, 2, 2b, 3. Row 1b needs IT
+     for the forced-proxy step and a student fleet Mac; its "before the
+     build" checks can run now.
    - **Server**: store the state on the response write, the monitor mark in
      `attendanceView.ts`, versioned so v2.0.x is never marked. Deploy before
      the client release.
