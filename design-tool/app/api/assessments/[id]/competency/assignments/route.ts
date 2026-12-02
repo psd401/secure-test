@@ -13,6 +13,7 @@ import { roleForEmail } from "@/lib/auth/roles";
 import { studentDisplayName } from "@/lib/roster/teacherRoster";
 import { isUniqueViolation } from "@/lib/db/isUniqueViolation";
 import { loadCaseStates } from "@/lib/competency/caseState";
+import { lockDistrictAssessment } from "@/lib/api/competencyLock";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -139,17 +140,25 @@ export async function POST(req: Request, ctx: RouteContext) {
   const assignerEmail = normalizeEmail(auth.session.email);
   if (!assignerEmail) return notFoundResponse();
   try {
-    const [created] = await db
-      .insert(competency_assignments)
-      .values({
-        assessment_id: id,
-        student_ps_id: student.ps_id,
-        item_set_id: body.item_set_id,
-        proctor_email: proctor,
-        assigned_by_sub: auth.session.sub,
-        assigned_by_email: assignerEmail,
-      })
-      .returning();
+    // CBA hub review (PR #298): insert under the assessment's row lock, with
+    // the scope re-read inside, so Turn off (DELETE …/competency) cannot
+    // count the live cases between our scope check and our insert.
+    const created = await db.transaction(async (tx) => {
+      if (!(await lockDistrictAssessment(tx, id))) return null;
+      const [row] = await tx
+        .insert(competency_assignments)
+        .values({
+          assessment_id: id,
+          student_ps_id: student.ps_id,
+          item_set_id: body.item_set_id,
+          proctor_email: proctor,
+          assigned_by_sub: auth.session.sub,
+          assigned_by_email: assignerEmail,
+        })
+        .returning();
+      return row!;
+    });
+    if (!created) return notFoundResponse();
     return NextResponse.json({ assignment: created }, { status: 201 });
   } catch (err) {
     if (isUniqueViolation(err)) {

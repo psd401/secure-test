@@ -113,9 +113,16 @@ export async function PUT(req: Request, ctx: RouteContext) {
  * delivery on a district assessment is filtered to the student's assigned
  * option, so a live case would quietly turn into "every option, to anyone in
  * the teacher's sections". Withdrawn cases stay as the record (D-21) and do
- * not block. Decided under the same row lock as PUT, so an assignment made
- * in between is either counted or made after the scope changed (and then
- * refused by authorizeCompetency, which needs a district assessment).
+ * not block. Decided under the assessment's row lock, which every
+ * assignment insert also takes before re-reading the scope
+ * (lockDistrictAssessment, PR #298 review): an assignment either commits
+ * first and is counted here, or waits and is then refused as not district.
+ *
+ * The count has no roster join, and needs none: competency_assignments.
+ * student_ps_id references roster_students.ps_id (no cascade), so a case's
+ * roster row cannot be deleted — the nightly sync only marks it inactive —
+ * and the Assignments page, which joins the roster without an is_active
+ * filter, lists every case this counts.
  */
 export async function DELETE(_req: Request, ctx: RouteContext) {
   const auth = await requireStaff();

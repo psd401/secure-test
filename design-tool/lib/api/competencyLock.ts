@@ -30,3 +30,23 @@ export async function lockAssessmentForPoints(tx: Tx, assessmentId: string): Pro
   if (!row) return null;
   return row.competency !== null;
 }
+
+/**
+ * CBA hub review (PR #298): the same row lock, for the writes that create a
+ * competency assignment (POST …/competency/assignments, and Switch option's
+ * new case). `DELETE /api/assessments/:id/competency` takes this lock, counts
+ * the live cases and flips the scope back to "teacher" in one transaction; an
+ * assignment insert that takes the lock first and re-reads the scope inside
+ * its own transaction either commits before that count (and is counted, so
+ * Turn off is refused) or waits and then sees "teacher" and is refused. A
+ * scope read before the transaction (authorizeCompetency) cannot close that
+ * window. True while the assessment is still a district one.
+ */
+export async function lockDistrictAssessment(tx: Tx, assessmentId: string): Promise<boolean> {
+  const [row] = await tx
+    .select({ scope: assessments.assigned_scope })
+    .from(assessments)
+    .where(eq(assessments.id, assessmentId))
+    .for("update");
+  return row?.scope === "district";
+}

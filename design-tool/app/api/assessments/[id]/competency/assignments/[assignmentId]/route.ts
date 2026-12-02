@@ -14,6 +14,7 @@ import { reopenNeedsEndTime } from "@/lib/api/attemptDeadline";
 import { isUniqueViolation } from "@/lib/db/isUniqueViolation";
 import { normalizeEmail } from "@/lib/roster/queries";
 import { roleForEmail } from "@/lib/auth/roles";
+import { lockDistrictAssessment } from "@/lib/api/competencyLock";
 
 interface RouteContext {
   params: Promise<{ id: string; assignmentId: string }>;
@@ -61,6 +62,8 @@ const PatchAssignmentBody = z.discriminatedUnion("action", [
  */
 class SwitchConflict extends Error {}
 class OptionAlreadyAnswered extends Error {}
+/** The assessment stopped being a district one (Turn off) before the switch took its lock. */
+class NotCompetency extends Error {}
 export async function PATCH(req: Request, ctx: RouteContext) {
   const auth = await requireStaff();
   if (!auth.ok) return auth.response;
@@ -134,6 +137,9 @@ export async function PATCH(req: Request, ctx: RouteContext) {
     if (!switcher) return notFoundResponse();
     try {
       const created = await db.transaction(async (tx) => {
+        // CBA hub review (PR #298): the new case is an assignment insert, so
+        // it takes the same lock as Turn off and re-reads the scope first.
+        if (!(await lockDistrictAssessment(tx, id))) throw new NotCompetency();
         const [old] = await tx
           .update(competency_assignments)
           .set({ status: "withdrawn", withdrawn_at: now, updated_at: now })
@@ -194,6 +200,7 @@ export async function PATCH(req: Request, ctx: RouteContext) {
       });
       return NextResponse.json({ assignment: created, reopened: reopen });
     } catch (err) {
+      if (err instanceof NotCompetency) return notFoundResponse();
       if (err instanceof OptionAlreadyAnswered) {
         return NextResponse.json({ ok: false, error: "option_already_answered" }, { status: 409 });
       }

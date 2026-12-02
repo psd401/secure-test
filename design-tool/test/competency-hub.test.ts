@@ -5,6 +5,7 @@ import { eq, sql } from "drizzle-orm";
 import type { Rubric } from "@secure-test/schema";
 import { closeDb, getDb } from "../db/client";
 import {
+  access_grants,
   assessments,
   attempts,
   competency_assignments,
@@ -27,6 +28,7 @@ const expectTestDb = () => {
 
 const STAFF = { sub: "assessment-office-sub", role: "staff", email: "assessment-office@psd401.net" } as SessionPayload;
 const OTHER = { sub: "other-staff-sub", role: "staff", email: "other-staff@psd401.net" } as SessionPayload;
+const COUNSELOR = { sub: "cba-counselor-sub", role: "staff", email: "cba-counselor@psd401.net" } as SessionPayload;
 
 beforeAll(async () => {
   expectTestDb();
@@ -43,6 +45,7 @@ afterEach(async () => {
   const db = getDb();
   await db.execute(sql`truncate table assessments restart identity cascade`);
   await db.execute(sql`truncate table students restart identity cascade`);
+  await db.execute(sql`truncate table access_grants restart identity cascade`);
 });
 
 afterAll(async () => {
@@ -147,7 +150,7 @@ describe("loadCompetencyHub", () => {
     });
   });
 
-  test("withdrawn cases are not counted; a released case waits again only once rescored", async () => {
+  test("withdrawn cases are not counted; a released case does not wait for release", async () => {
     await seedTask({ name: "Withdrawn", scored: [3, 3], withdrawn: true });
     await seedTask({ name: "Released", scored: [3, 3], released: true });
     const hub = await loadCompetencyHub(getDb(), STAFF);
@@ -156,6 +159,45 @@ describe("loadCompetencyHub", () => {
       ["Withdrawn", 0, 0],
     ]);
     expect(hub.ready).toEqual([]);
+  });
+
+  test("a released case that is rescored waits again, marked as a re-release", async () => {
+    const { assignment } = await seedTask({ name: "Rescored", scored: [3, 3], released: true });
+    // A newer final score than the release (e.g. after a pass back).
+    const db = getDb();
+    const [resp] = await db.select({ id: responses.id }).from(responses);
+    await db.update(scores).set({ status: "superseded" }).where(eq(scores.response_id, resp!.id));
+    await db.insert(scores).values({
+      response_id: resp!.id,
+      method: "human",
+      points: 5,
+      max_points: 8,
+      rationale: {
+        criterion_scores: [
+          { criterion_id: "claim", level_id: "l3", points: 3, rationale: "" },
+          { criterion_id: "evidence", level_id: "l2", points: 2, rationale: "" },
+        ],
+      },
+      scorer: STAFF.sub,
+      status: "final",
+      created_at: new Date(Date.now() + 60_000),
+    });
+    const hub = await loadCompetencyHub(db, STAFF);
+    expect(hub.ready).toHaveLength(1);
+    expect(hub.ready[0]).toMatchObject({ assignment_id: assignment.id, result: "needs_revision", rerelease: true });
+  });
+
+  test("a counselor's school-scoped access does not reach the hub", async () => {
+    await seedTask({ name: "Task", scored: [3, 3] });
+    await getDb().insert(access_grants).values({
+      grantee_email: COUNSELOR.email!,
+      scope_kind: "school",
+      scope_id: "fixture-school",
+      level: "run",
+      granted_by_sub: STAFF.sub,
+      granted_by_email: STAFF.email!,
+    });
+    expect(await loadCompetencyHub(getDb(), COUNSELOR)).toEqual({ tasks: [], ready: [] });
   });
 
   test("a staff member who is not Assessment staff gets an empty hub", async () => {
