@@ -533,8 +533,9 @@ describe("screenAttempt", () => {
     const s = await seed();
     const failing: ScreeningProvider = {
       id: "boom",
-      async screen() {
-        throw new Error("safeguarding_screener_api_error_500: down");
+      // An API error whose text echoes the answer: only the prefix is logged.
+      async screen({ text }) {
+        throw new Error(`safeguarding_screener_api_error_500: down (input: ${text})`);
       },
     };
     const summary = await screenAttempt(s.db, s.attempt.id, {
@@ -546,9 +547,42 @@ describe("screenAttempt", () => {
     const failed = logLines.filter((l) => l.event === "safeguarding_check_failed");
     expect(failed).toHaveLength(2);
     expect(failed[0]!.level).toBe("error");
-    expect(String(failed[0]!.message)).toContain("down");
+    expect(failed[0]!.code).toBe("safeguarding_screener_api_error_500");
+    expect(failed[0]!.message).toBeUndefined();
     // Never the answer text in the log line.
-    expect(JSON.stringify(failed)).not.toContain("bakery");
+    const logged = JSON.stringify(failed);
+    expect(logged).not.toContain("bakery");
+    expect(logged).not.toContain("down");
+  });
+
+  // An error rethrown unwrapped (no HTTP status, not an AWS exception) can
+  // start with anything — here the answer itself, with no delimiter — so the
+  // code is a known prefix or "unknown", never the message's first word.
+  test("an unwrapped detector error logs 'unknown', never its leading text", async () => {
+    const s = await seed();
+    const failing: ScreeningProvider = {
+      id: "boom",
+      async screen({ text }) {
+        throw new Error(text);
+      },
+    };
+    const guardrail: GuardrailProvider = {
+      id: "bedrock-guardrail",
+      async check(text) {
+        throw new Error(`bedrock_guardrail_api_error_unknown: ${text}`);
+      },
+    };
+    await screenAttempt(s.db, s.attempt.id, { screener: failing, guardrail });
+    const failed = logLines.filter((l) => l.event === "safeguarding_check_failed");
+    expect(failed.length).toBeGreaterThan(0);
+    const codes = (detector: string) =>
+      new Set(failed.filter((l) => l.detector === detector).map((l) => l.code));
+    expect(codes("screener")).toEqual(new Set(["unknown"]));
+    expect(codes("guardrail")).toEqual(new Set(["bedrock_guardrail_api_error_unknown"]));
+    const logged = JSON.stringify(failed);
+    expect(logged).not.toContain("bakery");
+    // The short answer is one word: the old leading-word match logged it whole.
+    expect(logged).not.toContain("photosynthesis");
   });
 
   // The alert insert's params carry the evidence sentence and the student id,

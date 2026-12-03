@@ -88,6 +88,21 @@ function errorMessage(err: unknown): string {
   return truncate(err instanceof Error ? err.message : String(err));
 }
 
+// A detector failure logs only a code: one of the prefixes the screener and
+// guardrail paths write themselves (bedrockProvider.ts, bedrockConverse.ts,
+// bedrockGuardrail.ts), e.g. `safeguarding_screener_api_error_503`, or
+// "unknown". The rest of the message can be AWS's own text, which this code
+// does not control and which was sent the student's answer; and an error
+// rethrown unwrapped can start with anything, so the code is matched against
+// these known shapes rather than taken from whatever the message begins with.
+const ERROR_PREFIX =
+  /^(?:safeguarding_screener|bedrock_guardrail)(?:_api_error_(?:\d{3}|unknown)|_timeout|_refused|_returned_no_text)?(?=:|$)/;
+
+function errorPrefix(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err);
+  return ERROR_PREFIX.exec(message)?.[0] ?? "unknown";
+}
+
 /** Screen every eligible answer on one attempt. Practice attempts are skipped. */
 export async function screenAttempt(
   db: Db,
@@ -270,7 +285,7 @@ async function screenOne(
         response_id: response.id,
         attempt_id: attempt.id,
         detector: half,
-        message: errorMessage(settled.reason),
+        code: errorPrefix(settled.reason),
       });
     }
   }
