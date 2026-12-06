@@ -1354,7 +1354,7 @@ Fixture: a test run over two sittings — a few students joined sitting 1 and
 stopped; others resumed in sitting 2 (a resume moves the attempt to the
 later sitting). Close sitting 1; leave sitting 2 open for row 427.
 
-| # | Step | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 424 | Results page, All sections, both sittings closed, three students In progress | "Hand in all in progress (3)" under the section filter with the note "Unfinished work from every session — only handed-in work reaches the scoring queue." | Retired 2026-10-22: covered by `hand-in-in-progress-control.test.tsx` "enabled with the count when rows are ready"; `_demo` check 2026-10-05 (ledger) |
 | 425 | Press it | Confirm: "Hand in 3 students who haven't finished? … goes to scoring. This can't be undone."; Hand in 3 students → page reloads, the three rows show totals and "Handed in by teacher", the auto-scored cells are filled, essays appear in the scoring queue | Retired 2026-10-22: covered by `assessment-hand-in-in-progress-api.test.ts` "hands in in-progress attempts across two closed sittings in one call, scores each" + control "the dialog copy names the count and the section" |
@@ -1373,7 +1373,7 @@ note. Rows marked ✅ below ran on local dev in James's Chrome; the origin
 needs the deploy (migration 0055 at boot) and the production redirect URI
 (registered 2026-10-05).
 
-| # | Step | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 430 | First Drive authorization: `/api/google/drive/start?next=/dashboard` while signed in | Google asks only for "the specific Google Drive files you use with this app"; back on `/dashboard?gdrive=ok`; the callback's `scope` is `drive.file` alone (GD-P1) | ✅ 2026-10-05 local: the callback carried `scope=…/auth/drive.file` only, landed `?gdrive=ok` |
 | 431 | Results page of an assessment with an essay, edit level | "Send to Google Docs" beside Print student work; absent for a view-level co-teacher, while acting as a teacher, and on an assessment with no essay | ✅ 2026-10-05 local: the results page rendered server-side with locally minted sessions (dev secret, never printed) — the owner on an essay assessment: button; a VIEW-level co-teacher grant (`teacher.three@…`, from the local roster): no button; the owner's session with `actor_sub` set (an admin acting as the teacher): no button; the owner on a multiple-choice-only assessment: no button |
@@ -2497,3 +2497,21 @@ the deploy, as Assessment staff and as a counselor with Can assign.
 | 994 | As a counselor with no assignments yet, open the home page | One **Competency assessments** card with Assign students, Run sittings, Results and Counselor guide | |
 | 995 | Assign students → a task → Assignments | The Proctor field already holds the counselor's own email; after **Assign**, "Assigned <name>. Next: start a sitting…" with a link to Run sittings | |
 | 996 | Open `/counselor-guide.html` and print it | One Letter page; the Print button does not print; missing pictures leave no empty frame | ⚠️ partial, 2026-12-02 staging at `220c1517`: page and both pictures load; the print styles hide the Print button. An actual print to one sheet not checked |
+
+## Rubric matrix (slices 1 and 3, 2026-12-06)
+
+Rubrics are drawn as a criteria × levels table, highest level on the right
+(`lib/rubric/matrix.ts`). Slice 1 changed the read-only views (student
+preview, AI upload proposal); slice 3 made scoring a click on a cell. Use an
+essay with an analytic rubric (four levels on two criteria, two on a third)
+and one with a single-point rubric.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| 997 | Editor → Preview (static) with "Show students during the test" on | The rubric is one bordered table: Criterion, then levels low → high; the two-level criterion's cells sit in the right-hand columns | ✅ 2026-12-06 local dev on the `_demo` DB, branch at `c90ae666` + slice 3 uncommitted, Claude driving the in-app browser: Exit ticket draft with a 3-criterion test rubric (4/4/2 levels), `/preview/<id>` shows one bordered table, Beginning → Exceeds left to right, Conventions' two levels in the right-hand columns |
+| 998 | Upload rubric… → paste a rubric → Read it | The proposal is the same table; a wide rubric scrolls sideways inside the dialog | ✅ after a fix, 2026-12-06 local dev on the `_demo` DB, Claude driving the in-app browser, mock AI providers: first run FAILED — the dialog is a CSS grid and the table's minimum width stretched its column to 843 px inside a 510 px dialog, pushing Use this rubric / Cancel off the right edge; fixed (`min-w-0` on the proposal wrapper, dialog `sm:max-w-3xl` while a proposal shows): 766 px dialog, all buttons inside, table scrolls in its box (769 / 692 px); Use this rubric saved the 2-criterion proposal |
+| 999 | Scoring queue → an essay needing a hand score | The rubric is a table; every descriptor is visible without hovering; clicking a cell fills it and the Total updates; a second click in the same row moves the pick | ✅ 2026-12-06 local dev on the `_demo` DB, branch at `c90ae666` + slice 3 uncommitted, Claude driving the in-app browser: seeded attempts (`seed-attempts.ts`, made-up text); descriptors visible in every cell; picks filled; Total 9 / 10 → 10 / 10 when Claim moved to Exceeds; saved 8 / 10, stored with the three level ids |
+| 1000 | Scoring queue → an AI proposal → Override with my own score | The same table opens under the proposal; picking every row and Save final score posts the total | ✅ 2026-12-06 local dev on the `_demo` DB, Claude driving the in-app browser, mock AI providers: item set to `ai`, Score with AI → proposal; Override with my own score opens the table with the AI's picks filled (6 / 10); Claim → Exceeds, Save stored 8 / 10 (`human`, `cl4`). Also hybrid: Change on a finalized AI score opens with the AI's picks filled |
+| 1001 | Scoring queue → the single-point essay | Columns Below target, Meets target, Exceeds target, the target's descriptor under Meets | ✅ 2026-12-06 local dev on the `_demo` DB, Claude driving the in-app browser, mock AI providers: single-point rubric (Focus 2, Organization 3): headers Below target | Meets target | Exceeds target, descriptor under Meets, Total 0 / 5. Change dialog at 640 px wide: fits, buttons inside, table scrolls (689 / 590 px) |
+| 1002 | Results → a student → Change beside a rubric score | The dialog is wide enough for the table; the current picks are filled; changing one and saving updates the score | ✅ 2026-12-06 local dev on the `_demo` DB, branch at `c90ae666` + slice 3 uncommitted, Claude driving the in-app browser: dialog 768 px wide, saved picks filled, no sideways scroll at 1280; Claim → Meets and Save stored 9 / 10 (level `cl3`) |
+| 1003 | Keyboard only through the scoring table | Tab reaches each cell in reading order; Space/Enter picks it; the focus ring is visible on a filled cell | ✅ 2026-12-06 local dev on the `_demo` DB, branch at `c90ae666` + slice 3 uncommitted, Claude driving the in-app browser: Tab moved from Beginning to Approaching, Space picked it (Total 8 / 10), focus ring drawn; hover is a pale fill, distinct from the dark picked fill |

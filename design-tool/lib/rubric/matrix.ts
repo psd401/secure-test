@@ -43,9 +43,20 @@ export interface RubricMatrix {
   rows: RubricMatrixRow[];
 }
 
+/** What the grid reads: a rubric, or a scoring view of one (the change-score
+ * dialog's rubric carries no style; it is laid out as analytic). */
+export interface RubricMatrixInput {
+  style?: Rubric["style"];
+  criteria: ReadonlyArray<{
+    id: string;
+    name: string;
+    levels: ReadonlyArray<{ id: string; label: string; points: number; descriptor?: string }>;
+  }>;
+}
+
 export const SINGLE_POINT_HEADERS = ["Concerns", "Target", "Advanced"] as const;
 
-function toCell(level: Rubric["criteria"][number]["levels"][number]): RubricMatrixCell {
+function toCell(level: RubricMatrixInput["criteria"][number]["levels"][number]): RubricMatrixCell {
   return {
     levelId: level.id,
     label: level.label,
@@ -54,7 +65,7 @@ function toCell(level: Rubric["criteria"][number]["levels"][number]): RubricMatr
   };
 }
 
-export function rubricMatrix(rubric: Rubric): RubricMatrix {
+export function rubricMatrix(rubric: RubricMatrixInput): RubricMatrix {
   if (rubric.style === "single_point") {
     return {
       columns: SINGLE_POINT_HEADERS.map((header) => ({ header })),

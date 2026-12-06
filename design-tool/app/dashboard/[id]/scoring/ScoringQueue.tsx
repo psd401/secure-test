@@ -16,6 +16,7 @@ import { tableCellMatches } from "@/lib/scoring/auto";
 import { SafeguardingBadge } from "@/components/app/SafeguardingBadge";
 import { alertHeading, openAlertCount } from "@/lib/safeguarding/alertView";
 import { ChangeScoreControl } from "@/components/app/ChangeScoreControl";
+import { RubricMatrixPicker } from "@/components/app/RubricMatrixPicker";
 import { TeacherFeedbackBox } from "@/components/app/TeacherFeedbackBox";
 import { ScoreEssaysWithAiControl, scoreAllLabel } from "@/components/app/ScoreEssaysWithAiControl";
 import { NO_SECTION } from "@/lib/scoring/sectionFilter";
@@ -710,36 +711,20 @@ export function ScoringQueue({
     }, 0);
     return (
       <div className="mt-2 space-y-2">
-        {rubric.criteria.map((c) => (
-          <div key={c.id}>
-            <span className="text-xs font-medium">{c.name}</span>
-            <div className="mt-1 flex flex-wrap gap-1">
-              {c.levels.map((l) => (
-                <button
-                  key={l.id}
-                  disabled={busy}
-                  onClick={() =>
-                    setPicks((prev) => ({
-                      ...prev,
-                      [entry.response_id]: {
-                        ...(prev[entry.response_id] ?? {}),
-                        [c.id]: l.id,
-                      },
-                    }))
-                  }
-                  className={`rounded border px-2 py-1 text-xs ${
-                    selection[c.id] === l.id
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border hover:bg-accent"
-                  }`}
-                  title={l.descriptor ?? ""}
-                >
-                  {l.label} ({l.points})
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
+        <RubricMatrixPicker
+          rubric={rubric}
+          selection={selection}
+          disabled={busy}
+          onPick={(criterionId, levelId) =>
+            setPicks((prev) => ({
+              ...prev,
+              [entry.response_id]: {
+                ...(prev[entry.response_id] ?? {}),
+                [criterionId]: levelId,
+              },
+            }))
+          }
+        />
         <div className="flex items-center gap-3">
           <span className="text-xs text-muted-foreground">
             Total: {total} / {rubricMax(rubric)}

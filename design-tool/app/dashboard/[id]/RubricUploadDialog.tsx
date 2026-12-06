@@ -288,7 +288,13 @@ export function RubricUploadDialog({ assessmentId, currentRubric, onApply, disab
             so without a max height a long proposal put the footer off-screen
             with nothing scrollable. Cap it at the viewport and let the
             proposal table scroll; the name field + buttons stay pinned. */}
-        <DialogContent className="max-h-[calc(100vh-2rem)] max-w-2xl overflow-y-auto">
+        {/* Rubric matrix (2026-12-06): the proposal is a criteria × levels
+            table, so the dialog widens while it shows one; min-w-0 lets the
+            table scroll inside its box instead of stretching the dialog's
+            grid column past its edge (which pushed the buttons off it). */}
+        <DialogContent
+          className={`max-h-[calc(100vh-2rem)] max-w-2xl overflow-y-auto ${proposal ? "sm:max-w-3xl" : ""}`}
+        >
           <DialogHeader>
             <DialogTitle>Upload a rubric</DialogTitle>
             <DialogDescription>
@@ -343,7 +349,7 @@ export function RubricUploadDialog({ assessmentId, currentRubric, onApply, disab
               </DialogFooter>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="min-w-0 space-y-3">
               <RubricProposalView rubric={proposal.rubric} warnings={proposal.warnings} />
               <div className="flex flex-wrap items-end gap-2 border-t border-border pt-3">
                 <label className="text-sm">
