@@ -12,6 +12,16 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { criterionOnScale } from "@/lib/rubric/editorGrid";
+import { RubricGridEditor } from "./RubricGridEditor";
 import { RubricUploadDialog } from "./RubricUploadDialog";
 import { SavedRubricsDialog } from "./SavedRubricsDialog";
 
@@ -144,6 +154,7 @@ export function RubricEditor({ value, onChange, disabled, assessmentId }: Props)
   // Declared before the no-rubric early return: every hook must run on
   // every render, rubric or not (rules-of-hooks).
   const [pendingStyle, setPendingStyle] = useState<RubricStyle | null>(null);
+  const [wideOpen, setWideOpen] = useState(false);
   if (!value) {
     return (
       <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -171,25 +182,9 @@ export function RubricEditor({ value, onChange, disabled, assessmentId }: Props)
   }
 
   const rubric = value;
-  const isHolistic = rubric.style === "holistic";
-  const isSinglePoint = rubric.style === "single_point";
 
   function patch(next: Partial<Rubric>) {
     onChange({ ...rubric, ...next });
-  }
-  function patchCriterion(ci: number, next: Partial<RubricCriterion>) {
-    patch({
-      criteria: rubric.criteria.map((c, i) =>
-        i === ci ? { ...c, ...next } : c,
-      ),
-    });
-  }
-  function patchLevel(ci: number, li: number, next: Partial<RubricLevel>) {
-    patchCriterion(ci, {
-      levels: rubric.criteria[ci]!.levels.map((l, i) =>
-        i === li ? { ...l, ...next } : l,
-      ),
-    });
   }
   function setVisibility(key: "during_test" | "with_feedback", on: boolean) {
     patch({ student_visibility: { ...rubric.student_visibility, [key]: on } });
@@ -211,6 +206,17 @@ export function RubricEditor({ value, onChange, disabled, assessmentId }: Props)
   }
 
   const pendingLost = pendingStyle ? criteriaAndLevelsLost(pendingStyle) : 0;
+
+  function addCriterion() {
+    const name = nextCriterionName(rubric.criteria.length);
+    // Rubric matrix slice 5: an analytic grid's new row takes the existing
+    // scale so it lines up under the column headers (single point keeps its
+    // one-target default; holistic has no Add criterion).
+    const onScale = rubric.style === "analytic" ? criterionOnScale(rubric, name, newId) : null;
+    patch({
+      criteria: [...rubric.criteria, onScale ?? normalizeCriterionForStyle(rubric.style, name)],
+    });
+  }
 
   function changeStyle(next: RubricStyle) {
     if (next === rubric.style) return;
@@ -286,131 +292,40 @@ export function RubricEditor({ value, onChange, disabled, assessmentId }: Props)
         </label>
       </fieldset>
 
-      <div className="space-y-3">
-        {rubric.criteria.map((c, ci) => (
-          <div
-            key={c.id}
-            className="space-y-2 rounded-md border border-border p-2"
-          >
-            <div className="flex items-center gap-2">
-              <input
-                value={c.name}
-                placeholder={isHolistic ? "Overall" : `Criterion ${ci + 1}`}
-                onChange={(e) => patchCriterion(ci, { name: e.target.value })}
-                disabled={disabled}
-                className="flex-1 rounded-md border border-border bg-transparent px-2 py-1 text-sm"
-              />
-              {!isHolistic ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    patch({
-                      criteria: rubric.criteria.filter((_, i) => i !== ci),
-                    })
-                  }
-                  disabled={disabled || rubric.criteria.length <= 1}
-                  className="rounded border border-border px-2 py-0.5 text-sm disabled:opacity-30"
-                  aria-label="Remove criterion"
-                >
-                  ✕
-                </button>
-              ) : null}
-            </div>
-
-            <div className="space-y-1.5">
-              {c.levels.map((l, li) => (
-                <div key={l.id} className="flex flex-wrap items-start gap-2">
-                  <input
-                    value={l.label}
-                    placeholder={isSinglePoint ? "Target" : "Level label"}
-                    onChange={(e) => patchLevel(ci, li, { label: e.target.value })}
-                    disabled={disabled}
-                    className="w-32 rounded-md border border-border bg-transparent px-2 py-1 text-sm"
-                  />
-                  <input
-                    type="number"
-                    min={0}
-                    step="any"
-                    value={l.points}
-                    onChange={(e) =>
-                      patchLevel(ci, li, {
-                        points: Math.max(0, Number(e.target.value) || 0),
-                      })
-                    }
-                    disabled={disabled}
-                    className="w-20 rounded-md border border-border bg-transparent px-2 py-1 text-sm"
-                    aria-label="Points"
-                  />
-                  <input
-                    value={l.descriptor ?? ""}
-                    placeholder="Descriptor (optional)"
-                    onChange={(e) =>
-                      patchLevel(ci, li, {
-                        descriptor: e.target.value === "" ? undefined : e.target.value,
-                      })
-                    }
-                    disabled={disabled}
-                    className="min-w-[12rem] flex-1 rounded-md border border-border bg-transparent px-2 py-1 text-sm"
-                  />
-                  {!isSinglePoint ? (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        patchCriterion(ci, {
-                          levels: c.levels.filter((_, i) => i !== li),
-                        })
-                      }
-                      disabled={disabled || c.levels.length <= 2}
-                      className="rounded border border-border px-2 py-1 text-sm disabled:opacity-30"
-                      aria-label="Remove level"
-                    >
-                      ✕
-                    </button>
-                  ) : null}
-                </div>
-              ))}
-              {!isSinglePoint ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    patchCriterion(ci, {
-                      levels: [
-                        ...c.levels,
-                        defaultLevel(nextLevelLabel(c.levels.length), 0),
-                      ],
-                    })
-                  }
-                  disabled={disabled}
-                  className="rounded border border-border px-2 py-0.5 text-xs hover:bg-accent disabled:opacity-30"
-                >
-                  + Add level
-                </button>
-              ) : null}
-            </div>
-          </div>
-        ))}
-
-        {!isHolistic ? (
+      {/* Rubric matrix slice 5 (decisions 5.1–5.3): the criteria and levels
+          as one grid, inline (scrolling sideways in the narrow editor
+          column) and in a full-width view of the same grid. */}
+      <RubricGridEditor
+        rubric={rubric}
+        onChange={(next) => onChange(next)}
+        onAddCriterion={addCriterion}
+        disabled={disabled}
+      />
+      <Dialog open={wideOpen} onOpenChange={setWideOpen}>
+        <DialogTrigger asChild>
           <button
             type="button"
-            onClick={() =>
-              patch({
-                criteria: [
-                  ...rubric.criteria,
-                  normalizeCriterionForStyle(
-                    rubric.style,
-                    nextCriterionName(rubric.criteria.length),
-                  ),
-                ],
-              })
-            }
             disabled={disabled}
             className="rounded-md border border-border px-3 py-1 text-sm hover:bg-accent disabled:opacity-30"
           >
-            + Add criterion
+            Edit in a wide view
           </button>
-        ) : null}
-      </div>
+        </DialogTrigger>
+        <DialogContent className="max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-[min(96vw,80rem)]">
+          <DialogHeader>
+            <DialogTitle>Edit rubric</DialogTitle>
+            <DialogDescription>Changes save as you type, the same as in the editor.</DialogDescription>
+          </DialogHeader>
+          <div className="min-w-0">
+            <RubricGridEditor
+              rubric={rubric}
+              onChange={(next) => onChange(next)}
+              onAddCriterion={addCriterion}
+              disabled={disabled}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <AlertDialog
         open={pendingStyle !== null}

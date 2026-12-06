@@ -2534,3 +2534,18 @@ other points, keeps the chosen-level table too.
 | 1009 | Send to Google Docs with Rubric table ticked (essay) | The Doc's table is the whole rubric; the chosen cells have ✓ and bold (shading if Docs keeps it) | NOT RUN — needs Drive; the HTML is covered by `test/google-docs-release.test.ts` |
 | 1010 | Same, on a short-answer question with an AI key | The chosen-level table (Criterion / Level), never the descriptors | NOT RUN — needs Drive; covered by `test/feedback-release.test.ts` (no `full_rubric` → no matrix) |
 
+### Slice 5 — the rubric editor as a grid (2026-12-06)
+
+Each cell edits its own level; a label every criterion shares is edited once
+in the header; levels read lowest points first, and a level being re-pointed
+holds its column until its points box loses focus.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| 1011 | Essay → + Add rubric | A grid: Criterion, then Does not meet / Meets as header boxes; each cell has points and a descriptor; it scrolls sideways inside the narrow editor column | ✅ 2026-12-06 local dev on the `_demo` DB, Claude driving the in-app browser: 375 px box, 529 px grid, scrolls |
+| 1012 | + Add level, then + Add criterion | A new right-hand column on every row; the new criterion copies the scale (same names and points, empty descriptors) so it lines up | ✅ 2026-12-06 local dev on the `_demo` DB, Claude driving the in-app browser: both rows 0 / 1 / 2 under Does not meet / Meets / Level 3. First run found the new row padded with the default two levels, misaligning every column — fixed (`criterionOnScale`) |
+| 1013 | Edit in a wide view; rename a header | The same grid full width; one header edit renames the level in every row; closing keeps the edits | ✅ 2026-12-06 local dev on the `_demo` DB, Claude driving the in-app browser: Level 3 → Exceeds on both rows |
+| 1014 | Type points that should move a level (e.g. 5 on the lowest) | The column stays put while typing; on Tab it moves to its place by points | ✅ 2026-12-06 local dev on the `_demo` DB, Claude driving the in-app browser: held while focused, settled on Tab |
+| 1015 | Short answer with an AI key | "What earns credit" is a one-row table: Partial … Full across the top, points and text under each | NOT RUN in the app — covered by `test/rubric-grid-editor.test.tsx` |
+| 1016 | VoiceOver through the grid | Each box is named by criterion and level ("Points, Claim, Meets") | NOT RUN — VoiceOver run is James's (quit Claude first) |
+
