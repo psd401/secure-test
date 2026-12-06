@@ -2550,6 +2550,6 @@ holds its column until its points box loses focus.
 | 1012 | + Add level, then + Add criterion | A new right-hand column on every row; the new criterion copies the scale (same names and points, empty descriptors) so it lines up | ✅ 2026-12-06, local `_demo` DB; fixed in this PR: a new criterion seeded two default levels and misaligned the grid (`criterionOnScale`) |
 | 1013 | Edit in a wide view; rename a header | The same grid full width; one header edit renames the level in every row; closing keeps the edits | ✅ 2026-12-06, local `_demo` DB |
 | 1014 | Type points that should move a level (e.g. 5 on the lowest) | The column stays put while typing; on Tab it moves to its place by points | ✅ 2026-12-06, local `_demo` DB |
-| 1015 | Short answer with an AI key | "What earns credit" is a one-row table: Partial … Full across the top, points and text under each | NOT RUN in the app — covered by `test/rubric-grid-editor.test.tsx` |
+| 1015 | Short answer with an AI key | "What earns credit" is a one-row table: Partial … Full across the top, points and text under each | ✅ 2026-12-06, local `_demo` DB, after a fix: with two levels the table widened the editor card past its edge (a `<fieldset>` defaults to `min-inline-size: min-content`); `min-w-0` on the fieldset, now Partial credit \| Full credit scroll inside the box |
 | 1016 | VoiceOver through the grid | Each box is named by criterion and level ("Points, Claim, Meets") | NOT RUN — VoiceOver pending |
 

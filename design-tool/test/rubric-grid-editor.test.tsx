@@ -100,4 +100,16 @@ describe("ShortAnswerAiKey", () => {
     expect(html).toContain(">Births per 1000 people.</textarea>");
     expect(html).not.toContain("No credit");
   });
+
+  test("the fieldset can shrink, so a wide credit table scrolls inside its box (row 1015)", () => {
+    const rubric: Rubric = {
+      style: "holistic",
+      criteria: [{ id: "sa", name: "Answer", levels: [lv("sa-0", "No credit", 0), lv("sa-1", "Full credit", 1, "12")] }],
+    };
+    const html = renderToStaticMarkup(<ShortAnswerAiKey rubric={rubric} onChange={() => {}} disabled={false} />);
+    // A fieldset defaults to min-inline-size: min-content and would widen
+    // past the editor card instead.
+    expect(html).toMatch(/<fieldset class="min-w-0[ "]/);
+    expect(html).toContain('class="min-w-0 overflow-x-auto" data-short-answer-key-grid');
+  });
 });

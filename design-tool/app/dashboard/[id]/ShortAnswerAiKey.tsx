@@ -30,7 +30,10 @@ export function ShortAnswerAiKey({
   // that would move a column while its points are being typed.
   const levels = creditLevels(rubric);
   return (
-    <fieldset className="space-y-3" disabled={disabled}>
+    // min-w-0: a fieldset defaults to min-inline-size: min-content, so the
+    // credit table would widen it past the editor card instead of scrolling
+    // inside its own box (hand-check 1015, 2026-12-06).
+    <fieldset className="min-w-0 space-y-3" disabled={disabled}>
       <legend className="text-sm font-medium">
         What earns credit{" "}
         <span className="font-normal text-muted-foreground">
