@@ -269,6 +269,17 @@ describe("renderAssessmentHtml — essay rubric visibility (slice 33)", () => {
     expect(out).not.toContain("<script");
   });
 
+  test("draws the rubric as a criteria × levels table, highest level on the right", () => {
+    const out = renderAssessmentHtml(assessment, [essayWithRubric(true)]);
+    expect(out).toContain('<table class="rubric-matrix">');
+    expect(out).toContain(
+      '<thead><tr><th scope="col">Criterion</th><th scope="col">Weak</th><th scope="col">Strong</th></tr></thead>',
+    );
+    expect(out).toContain('<th scope="row">Thesis</th>');
+    // Weak (0 pts) precedes Strong (2 pts) in the row.
+    expect(out.indexOf("(0 pts)")).toBeLessThan(out.indexOf("(2 pts)"));
+  });
+
   test("hides the rubric when during_test is false", () => {
     const out = renderAssessmentHtml(assessment, [essayWithRubric(false)]);
     // The .rubric CSS rule always ships; only the rendered element is gated.

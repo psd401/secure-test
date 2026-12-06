@@ -172,7 +172,7 @@ describe("describeExtractError", () => {
 });
 
 describe("RubricProposalView", () => {
-  test("renders every warning and the criterion/level table, single_point column reads Target", () => {
+  test("renders every warning and the criterion/level table, single_point columns read Concerns | Target | Advanced", () => {
     const html = renderToStaticMarkup(
       <RubricProposalView rubric={PROPOSED_RUBRIC} warnings={WARNINGS} />,
     );
@@ -191,8 +191,19 @@ describe("RubricProposalView", () => {
       criteria: [{ id: "c1", name: "Focus", levels: [{ id: "l1", label: "On target", points: 1 }] }],
     };
     const spHtml = renderToStaticMarkup(<RubricProposalView rubric={singlePoint} warnings={[]} />);
-    expect(spHtml).toContain(">Target ");
+    expect(spHtml).toContain(">Concerns</th>");
+    expect(spHtml).toContain(">Target</th>");
+    expect(spHtml).toContain(">Advanced</th>");
     expect(spHtml).not.toContain("On target");
+  });
+
+  test("a matrix: levels across the top, lowest points left, highest right", () => {
+    const html = renderToStaticMarkup(<RubricProposalView rubric={PROPOSED_RUBRIC} warnings={[]} />);
+    expect(html).toContain("data-rubric-matrix");
+    expect(html).toContain('<th scope="row"');
+    // Authored Strong-then-Weak; Weak (0 pts) is drawn first, Strong last.
+    expect(html.indexOf(">Weak</th>")).toBeGreaterThan(-1);
+    expect(html.indexOf(">Weak</th>")).toBeLessThan(html.indexOf(">Strong</th>"));
   });
 
   test("the proposal pane is a viewport-capped scroll region (tall rubrics, 2026-09-11)", () => {

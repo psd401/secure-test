@@ -18,6 +18,7 @@
 // red placeholders. Math + images are interleaved in one pass.
 
 import { isPageGroup } from "@/lib/authoring/pageGroup";
+import { cellShowsLabel, pointsText, rubricMatrix } from "@/lib/rubric/matrix";
 import {
   FILL_BLANK_MARKER_RE,
   type FillBlankBlank,
@@ -241,34 +242,41 @@ function renderAccommodationsToolbar(allowed: readonly string[]): string {
 
 // Slice 33: a read-only, no-script rendering of a rubric for the student
 // preview, shown only when the teacher opted into during-test visibility.
-// Uniform across styles — analytic (N criteria × scale), holistic (1
-// criterion), single_point (1 target level per criterion) all render the
-// same criterion→levels shape.
+// Rubric matrix (2026-12-06): drawn as a criteria × levels table, highest
+// level on the right — the grid rules live in lib/rubric/matrix.ts. A wide
+// rubric scrolls sideways on screen; on paper the table wraps to the page.
 function renderRubric(rubric: Rubric): string {
-  const criteria = rubric.criteria
-    .map((c) => {
-      const rows = c.levels
-        .map((l) => {
-          const pts = `${l.points} pt${l.points === 1 ? "" : "s"}`;
-          const desc = l.descriptor ? escapeHtml(l.descriptor) : "";
+  const matrix = rubricMatrix(rubric);
+  const head =
+    `<th scope="col">Criterion</th>` +
+    matrix.columns
+      .map((c) => `<th scope="col">${c.header === null ? "" : escapeHtml(c.header)}</th>`)
+      .join("");
+  const body = matrix.rows
+    .map((row) => {
+      const cells = row.cells
+        .map((cell, col) => {
+          if (cell === null) return `<td class="rubric-empty"></td>`;
+          const label = cellShowsLabel(matrix, col)
+            ? `<span class="rubric-cell-label">${escapeHtml(cell.label)}</span> `
+            : "";
+          const desc = cell.descriptor
+            ? `<div class="rubric-descriptor">${escapeHtml(cell.descriptor)}</div>`
+            : "";
           return (
-            `<tr><th scope="row">${escapeHtml(l.label)} ` +
-            `<span class="rubric-points">(${escapeHtml(pts)})</span></th>` +
-            `<td>${desc}</td></tr>`
+            `<td>${label}<span class="rubric-points">(${escapeHtml(pointsText(cell.points))})</span>` +
+            `${desc}</td>`
           );
         })
         .join("");
-      return (
-        `<div class="rubric-criterion">` +
-        `<p class="rubric-criterion-name">${escapeHtml(c.name)}</p>` +
-        `<table class="rubric-levels"><tbody>${rows}</tbody></table>` +
-        `</div>`
-      );
+      return `<tr><th scope="row">${escapeHtml(row.name)}</th>${cells}</tr>`;
     })
     .join("");
   return (
     `<div class="rubric" aria-label="Scoring rubric">` +
-    `<p class="rubric-title">Scoring rubric</p>${criteria}</div>`
+    `<p class="rubric-title">Scoring rubric</p>` +
+    `<div class="rubric-scroll"><table class="rubric-matrix">` +
+    `<thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`
   );
 }
 
@@ -801,11 +809,14 @@ export function renderAssessmentHtml(
     .rich-note { color: #666; font-size: 12px; margin: 4px 0 0; }
     .rubric { margin: 10px 0 0; padding: 10px; background: #f7f8fa; border: 1px solid #e0e3ea; border-radius: 4px; }
     .rubric-title { font-weight: 600; font-size: 13px; margin: 0 0 6px; }
-    .rubric-criterion { margin: 0 0 8px; }
-    .rubric-criterion-name { font-weight: 600; font-size: 13px; margin: 0 0 2px; }
-    .rubric-levels { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .rubric-levels th { text-align: left; font-weight: 600; padding: 2px 8px 2px 0; white-space: nowrap; vertical-align: top; }
-    .rubric-levels td { padding: 2px 0; color: #444; }
+    .rubric-scroll { overflow-x: auto; }
+    .rubric-matrix { border-collapse: collapse; font-size: 13px; min-width: 100%; }
+    .rubric-matrix th, .rubric-matrix td { border: 1px solid #d5d9e2; padding: 4px 6px; text-align: left; vertical-align: top; }
+    .rubric-matrix thead th { font-weight: 600; white-space: nowrap; }
+    .rubric-matrix tbody th { font-weight: 600; min-width: 8em; }
+    .rubric-matrix td { min-width: 10em; color: #444; }
+    .rubric-cell-label { font-weight: 600; }
+    .rubric-descriptor { margin-top: 2px; }
     .rubric-points { font-weight: 400; color: #666; }
     .unsupported { color: #9b5400; font-size: 12px; font-style: italic; margin: 4px 0 8px; }
     .math-error { color: #cc0000; background: #ffeeee; padding: 0 4px; border-radius: 2px; font-family: monospace; }
@@ -870,7 +881,8 @@ export function renderAssessmentHtml(
       .short-text, .essay { background: transparent; color: inherit; border-color: #444; }
       .word-limit { color: #aaa; }
       .rubric { background: #22252c; border-color: #3a3f4a; }
-      .rubric-levels td { color: #bbb; }
+      .rubric-matrix td { color: #bbb; }
+      .rubric-matrix th, .rubric-matrix td { border-color: #3a3f4a; }
       .rubric-points { color: #999; }
       .preview-banner { background: #3b2e00; border-color: #6a5300; color: #f0d77a; }
       .accommodations-toolbar { background: #242832; border-color: #3a3f4a; }
@@ -898,7 +910,10 @@ export function renderAssessmentHtml(
       .fill-table th { background: #fff; }
       .fill-table th, .fill-table td { border-color: #000; }
       .rubric { background: #fff; border-color: #999; }
-      .rubric-levels td, .rubric-points, .word-limit { color: #333; }
+      .rubric-matrix td, .rubric-points, .word-limit { color: #333; }
+      .rubric-matrix th, .rubric-matrix td { border-color: #999; min-width: 0; }
+      .rubric-scroll { overflow: visible; }
+      .rubric-matrix { width: 100%; table-layout: fixed; break-inside: avoid; page-break-inside: avoid; }
     }
     /* KaTeX (inlined for the no-script CSP — see ADR 0009) */
     ${getKatexCss()}
