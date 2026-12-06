@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { FilePicker } from "@/components/app/FilePicker";
 import { Textarea } from "@/components/ui/textarea";
 import { isDefaultRubric } from "./RubricEditor";
+import { RubricMatrixTable } from "@/components/app/RubricMatrixTable";
 
 // Rubric upload slice 2 (docs/rubric-upload-design.md §"The editor dialog"):
 // the "Upload rubric…" dialog RubricEditor mounts beside the style select
@@ -107,10 +108,10 @@ interface RubricProposalViewProps {
   warnings: RubricWarning[];
 }
 
-/** The proposed rubric, read-only — the same criterion→levels shape
- * `renderRubric` (lib/preview/renderHtml.ts) draws for the student preview,
- * as React instead of an HTML string. A single_point level's label always
- * reads "Target", matching the editor's own placeholder for that style. */
+/** The proposed rubric, read-only — the same criteria × levels table
+ * `renderRubric` (lib/preview/renderHtml.ts) draws for the student preview
+ * (grid rules: lib/rubric/matrix.ts). single_point reads
+ * Concerns | Target | Advanced. */
 export function RubricProposalView({ rubric, warnings }: RubricProposalViewProps) {
   return (
     <div className="max-h-[55vh] space-y-3 overflow-y-auto" data-scroll="proposal">
@@ -126,30 +127,8 @@ export function RubricProposalView({ rubric, warnings }: RubricProposalViewProps
           ))}
         </ul>
       ) : null}
-      <div className="space-y-3 rounded-md border border-border p-3" aria-label="Proposed rubric">
-        {rubric.criteria.map((c) => (
-          <div key={c.id} className="space-y-1">
-            <p className="text-sm font-medium">{c.name}</p>
-            <table className="w-full text-xs">
-              <tbody>
-                {c.levels.map((l) => (
-                  <tr key={l.id} className="border-t border-border">
-                    <th
-                      scope="row"
-                      className="py-1 pr-2 text-left align-top font-medium whitespace-nowrap"
-                    >
-                      {rubric.style === "single_point" ? "Target" : l.label}{" "}
-                      <span className="font-normal text-muted-foreground">
-                        ({l.points} pt{l.points === 1 ? "" : "s"})
-                      </span>
-                    </th>
-                    <td className="py-1 text-muted-foreground">{l.descriptor ?? ""}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ))}
+      <div className="rounded-md border border-border p-3" aria-label="Proposed rubric">
+        <RubricMatrixTable rubric={rubric} />
       </div>
     </div>
   );
@@ -309,7 +288,13 @@ export function RubricUploadDialog({ assessmentId, currentRubric, onApply, disab
             so without a max height a long proposal put the footer off-screen
             with nothing scrollable. Cap it at the viewport and let the
             proposal table scroll; the name field + buttons stay pinned. */}
-        <DialogContent className="max-h-[calc(100vh-2rem)] max-w-2xl overflow-y-auto">
+        {/* Rubric matrix (2026-12-06): the proposal is a criteria × levels
+            table, so the dialog widens while it shows one; min-w-0 lets the
+            table scroll inside its box instead of stretching the dialog's
+            grid column past its edge (which pushed the buttons off it). */}
+        <DialogContent
+          className={`max-h-[calc(100vh-2rem)] max-w-2xl overflow-y-auto ${proposal ? "sm:max-w-3xl" : ""}`}
+        >
           <DialogHeader>
             <DialogTitle>Upload a rubric</DialogTitle>
             <DialogDescription>
@@ -364,7 +349,7 @@ export function RubricUploadDialog({ assessmentId, currentRubric, onApply, disab
               </DialogFooter>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="min-w-0 space-y-3">
               <RubricProposalView rubric={proposal.rubric} warnings={proposal.warnings} />
               <div className="flex flex-wrap items-end gap-2 border-t border-border pt-3">
                 <label className="text-sm">

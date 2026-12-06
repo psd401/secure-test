@@ -94,7 +94,10 @@ describe("ShortAnswerCredit (AI short answer, 2026-10-27)", () => {
   };
   test("a short answer's card lists what earns each score", () => {
     const html = renderToStaticMarkup(<ShortAnswerCredit type="short_text" rubric={rubric} />);
-    expect(html).toContain("Partial credit (1):");
+    // Rubric matrix slice 4: a one-row table of the credit levels.
+    expect(html).toContain('aria-label="What earns credit"');
+    expect(html).toContain(">Partial credit</th>");
+    expect(html).toContain("(1 pt)");
     expect(html).toContain("Births per 1000 people.");
     expect(html).not.toContain("No credit");
   });

@@ -2497,3 +2497,59 @@ the deploy, as Assessment staff and as a counselor with Can assign.
 | 994 | As a counselor with no assignments yet, open the home page | One **Competency assessments** card with Assign students, Run sittings, Results and Counselor guide | |
 | 995 | Assign students → a task → Assignments | The Proctor field already holds the counselor's own email; after **Assign**, "Assigned <name>. Next: start a sitting…" with a link to Run sittings | |
 | 996 | Open `/counselor-guide.html` and print it | One Letter page; the Print button does not print; missing pictures leave no empty frame | ⚠️ partial, 2026-12-02 staging at `220c1517`: page and both pictures load; the print styles hide the Print button. An actual print to one sheet not checked |
+
+## Rubric matrix (slices 1 and 3, 2026-12-06)
+
+Rubrics are drawn as a criteria × levels table, highest level on the right
+(`lib/rubric/matrix.ts`). Slice 1 changed the read-only views (student
+preview, AI upload proposal); slice 3 made scoring a click on a cell. Use an
+essay with an analytic rubric (four levels on two criteria, two on a third)
+and one with a single-point rubric.
+
+Unchanged here: which rubrics a student sees during the test. The static
+preview and the client still draw a rubric only on an essay whose
+"During the assessment" box is ticked; this PR changes how it is drawn.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| 997 | Editor → Preview (static) with "Show students during the test" on | The rubric is one bordered table: Criterion, then levels low → high; the two-level criterion's cells sit in the right-hand columns | ✅ 2026-12-06, local `_demo` DB |
+| 998 | Upload rubric… → paste a rubric → Read it | The proposal is the same table; a wide rubric scrolls sideways inside the dialog | ✅ 2026-12-06, local `_demo` DB; fixed in this PR: the dialog's grid let the table push the buttons off its edge (`min-w-0`, `sm:max-w-3xl` while a proposal shows) |
+| 999 | Scoring queue → an essay needing a hand score | The rubric is a table; every descriptor is visible without hovering; clicking a cell fills it and the Total updates; a second click in the same row moves the pick | ✅ 2026-12-06, local `_demo` DB |
+| 1000 | Scoring queue → an AI proposal → Override with my own score | The same table opens under the proposal; picking every row and Save final score posts the total | ✅ 2026-12-06, local `_demo` DB |
+| 1001 | Scoring queue → the single-point essay | Columns Below target, Meets target, Exceeds target, the target's descriptor under Meets | ✅ 2026-12-06, local `_demo` DB |
+| 1002 | Results → a student → Change beside a rubric score | The dialog is wide enough for the table; the current picks are filled; changing one and saving updates the score | ✅ 2026-12-06, local `_demo` DB; also fits at 640 px wide |
+| 1003 | Keyboard only through the scoring table | Tab reaches each cell in reading order; Space/Enter picks it; the focus ring is visible on a filled cell | ✅ 2026-12-06, local `_demo` DB |
+
+### Slice 4 — scored rubrics (2026-12-06)
+
+The whole rubric with the chosen cell marked (✓ + fill on screen; ✓, bold,
+thick border and light grey on paper). Short answers keep the chosen-level
+table on anything a student receives (their descriptors state the key); a
+score whose picks no longer land on the rubric, or land on a level now worth
+other points, keeps the chosen-level table too.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| 1004 | Results → a student with a rubric score | The whole rubric; the chosen level marked in each row; overall rationale below | ✅ 2026-12-06, local `_demo` DB |
+| 1005 | Scoring queue → an AI score (proposal or Hybrid final) | The rubric with the AI's picks marked, its reasons in a last "Why" column | ✅ 2026-12-06, local `_demo` DB; the Why column scrolls sideways at the card's width |
+| 1006 | Print a single attempt (rubric "with feedback" on) | The marked table under "Feedback — Qn"; the marks still read with colour off | ✅ 2026-12-06, local `_demo` DB; paper print not run |
+| 1007 | Work packet, student copy, Teacher score + AI feedback + Rubric table | One marked table per essay, AI comments in its last column | ✅ 2026-12-06, local `_demo` DB |
+| 1008 | Work packet, teacher copy, both scores + Rubric table | Teacher score and AI proposal each carry their own marked table, stacked full width | ✅ 2026-12-06, local `_demo` DB; fixed in this PR: half-width blocks were too cramped, so blocks with a table stack |
+| 1009 | Send to Google Docs with Rubric table ticked (essay) | The Doc's table is the whole rubric; the chosen cells have ✓ and bold (shading if Docs keeps it) | NOT RUN — needs Drive; the HTML is covered by `test/google-docs-release.test.ts` |
+| 1010 | Same, on a short-answer question with an AI key | The chosen-level table (Criterion / Level), never the descriptors | NOT RUN — needs Drive; covered by `test/feedback-release.test.ts` (no `full_rubric` → no matrix) |
+
+### Slice 5 — the rubric editor as a grid (2026-12-06)
+
+Each cell edits its own level; a label every criterion shares is edited once
+in the header; levels read lowest points first, and a level being re-pointed
+holds its column until its points box loses focus.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| 1011 | Essay → + Add rubric | A grid: Criterion, then Does not meet / Meets as header boxes; each cell has points and a descriptor; it scrolls sideways inside the narrow editor column | ✅ 2026-12-06, local `_demo` DB |
+| 1012 | + Add level, then + Add criterion | A new right-hand column on every row; the new criterion copies the scale (same names and points, empty descriptors) so it lines up | ✅ 2026-12-06, local `_demo` DB; fixed in this PR: a new criterion seeded two default levels and misaligned the grid (`criterionOnScale`) |
+| 1013 | Edit in a wide view; rename a header | The same grid full width; one header edit renames the level in every row; closing keeps the edits | ✅ 2026-12-06, local `_demo` DB |
+| 1014 | Type points that should move a level (e.g. 5 on the lowest) | The column stays put while typing; on Tab it moves to its place by points | ✅ 2026-12-06, local `_demo` DB |
+| 1015 | Short answer with an AI key | "What earns credit" is a one-row table: Partial … Full across the top, points and text under each | NOT RUN in the app — covered by `test/rubric-grid-editor.test.tsx` |
+| 1016 | VoiceOver through the grid | Each box is named by criterion and level ("Points, Claim, Meets") | NOT RUN — VoiceOver pending |
+

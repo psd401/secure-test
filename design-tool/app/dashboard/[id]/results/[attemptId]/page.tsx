@@ -30,6 +30,8 @@ import {
   rubricScoreRows,
   type RubricScoreRow,
 } from "@/lib/reporting/rubricScoreView";
+import { scoredRubricMatrix, type ScoredRubricMatrix } from "@/lib/rubric/scoredMatrix";
+import { ScoredRubricTable } from "@/components/app/ScoredRubricTable";
 import { buildTimeline } from "@/lib/reporting/timeline";
 import { noScoreLabel } from "@/lib/scoring/competencyResult";
 import { inStudentOption, optionByStudent } from "@/lib/competency/studentItems";
@@ -110,11 +112,15 @@ function RubricScoreDetail({
   rows,
   overall,
   scale = null,
+  matrix = null,
 }: {
   rows: RubricScoreRow[];
   overall: string | null;
   /** B1: "Rubric 6 of 8, scaled to 3 of 4 points" on a weighted question. */
   scale?: string | null;
+  /** Rubric matrix slice 4: the whole rubric with the picks marked; null
+   * keeps the chosen-level table (no rubric, or picks that no longer land). */
+  matrix?: ScoredRubricMatrix | null;
 }) {
   const scaleLine = scale ? <p className="mt-1 text-xs text-muted-foreground">{scale}</p> : null;
   if (rows.length === 0) {
@@ -124,6 +130,15 @@ function RubricScoreDetail({
         {overall ? <p className="mt-1 text-xs text-muted-foreground">{overall}</p> : null}
       </>
     ) : null;
+  }
+  if (matrix) {
+    return (
+      <div className="mt-2">
+        {scaleLine}
+        <ScoredRubricTable matrix={matrix} />
+        {overall ? <p className="mt-1 text-xs text-muted-foreground">{overall}</p> : null}
+      </div>
+    );
   }
   const cell = "border border-border px-2 py-1 align-top text-xs";
   return (
@@ -797,11 +812,13 @@ export default async function AttemptResultPage({ params }: PageProps) {
             // and no rubric rows — say which, where the rows would be.
             overall: noScoreLabel(final?.rationale) ?? overallRationale(final?.rationale),
             scale: rubricScaleLine(rubric, final, final?.rationale),
+            matrix: scoredRubricMatrix(rubric, final?.rationale),
           };
           const proposedDetail = {
             rows: rubricScoreRows(rubric, proposed?.rationale),
             overall: overallRationale(proposed?.rationale),
             scale: rubricScaleLine(rubric, proposed, proposed?.rationale),
+            matrix: scoredRubricMatrix(rubric, proposed?.rationale),
           };
           return (
             <article
@@ -990,6 +1007,7 @@ export default async function AttemptResultPage({ params }: PageProps) {
                       rows={finalDetail.rows}
                       overall={finalDetail.overall}
                       scale={finalDetail.scale}
+                      matrix={finalDetail.matrix}
                     />
                   ) : null}
                   {proposed && !final ? (
@@ -1005,6 +1023,7 @@ export default async function AttemptResultPage({ params }: PageProps) {
                       rows={proposedDetail.rows}
                       overall={proposedDetail.overall}
                       scale={proposedDetail.scale}
+                      matrix={proposedDetail.matrix}
                     />
                   ) : null}
                   {/* Teacher feedback (docs/feedback-release-design.md, D-4):

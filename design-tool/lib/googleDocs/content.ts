@@ -10,6 +10,7 @@
 import { DISPLAY_TIME_ZONE } from "@/lib/timeZone";
 import type { FeedbackBlock, FeedbackContents } from "@/lib/reporting/feedbackRelease";
 import { pictureKey, type DocAnswer, type DocPicture } from "@/lib/googleDocs/wholeTest";
+import { scoredMatrixHtml } from "@/lib/rubric/scoredMatrixHtml";
 
 export { scoreLabel } from "@/lib/reporting/feedbackRelease";
 
@@ -199,6 +200,10 @@ function blockHtml(block: FeedbackBlock): string {
   }
   if (block.kind === "rubric_table") {
     const { columns } = block;
+    if (block.matrix) {
+      const scale = block.scale ? `<p>${escapeHtml(block.scale)}</p>` : "";
+      return `${scoredMatrixHtml(block.matrix, { showPoints: columns.points, commentsHeading: "AI feedback" })}${scale}`;
+    }
     const head = `<tr><th>Criterion</th>${columns.level ? "<th>Level</th>" : ""}${columns.points ? "<th>Points</th>" : ""}${columns.ai_feedback ? "<th>AI feedback</th>" : ""}</tr>`;
     const rows = block.rows.map((r) => {
       const cells = [`<td>${escapeHtml(r.criterion)}</td>`];

@@ -585,6 +585,20 @@ public enum AssessmentPage {
     .fill-table th, .fill-table td { border: 1px solid var(--line-strong); padding: 4px 6px; text-align: left; vertical-align: middle; }
     .fill-table th { background: var(--panel); font-weight: 600; }
     .fill-table .table-cell { width: 7em; box-sizing: border-box; padding: 6px 8px; font: inherit; border: 1px solid var(--line-strong); border-radius: 4px; }
+    /* Rubric matrix (2026-12-06): the visible rubric is a criteria × levels
+       table (rubricMatrix), highest level on the right. Until now no rule
+       styled the rubric at all. Tokens only, so every contrast set holds; a
+       wide rubric scrolls sideways inside its own box. */
+    .rubric { margin: 12px 0 0; }
+    .rubric-scroll { overflow-x: auto; }
+    .rubric-matrix { border-collapse: collapse; font: inherit; min-width: 100%; }
+    .rubric-matrix th, .rubric-matrix td { border: 1px solid var(--line-strong); padding: 6px 8px; text-align: left; vertical-align: top; }
+    .rubric-matrix thead th { background: var(--panel); font-weight: 600; white-space: nowrap; }
+    .rubric-matrix tbody th { font-weight: 600; min-width: 8em; }
+    .rubric-matrix td { min-width: 10em; }
+    .rubric-level-label { font-weight: 600; }
+    .rubric-level-points { color: var(--ink-soft); }
+    .rubric-level-descriptor { margin-top: 2px; }
     /* FB slice 5: fill in the blank — the controls sit inside the sentence. */
     .fill-select, .fill-text {
       font: inherit; box-sizing: border-box; padding: 2px 6px; margin: 2px 2px;
@@ -2927,36 +2941,122 @@ public enum AssessmentPage {
         };
       }
 
+      // Rubric matrix (2026-12-06): a rubric is a table — criteria down the
+      // side, levels across the top, the highest level on the right. This is
+      // a port of design-tool/lib/rubric/matrix.ts (the teacher's preview
+      // draws the same grid); keep the two in step:
+      //   - each criterion's levels sorted by points, lowest first, ties in
+      //     authored order (sort with the index as tie-break: stable on every
+      //     engine);
+      //   - a criterion with fewer levels is padded on the LEFT, so every top
+      //     level lines up in the last column;
+      //   - a column whose labels all agree (trimmed) takes that label as its
+      //     header; otherwise the header is blank and each cell names itself;
+      //   - single_point is Concerns | Target | Advanced, the level in Target.
+      function rubricMatrix(rubric) {
+        var criteria = rubric.criteria || [];
+        if (rubric.style === 'single_point') {
+          return {
+            headers: ['Concerns', 'Target', 'Advanced'],
+            rows: criteria.map(function (c) {
+              var target = (c.levels || [])[0] || null;
+              return { name: c.name || '', cells: [null, target, null] };
+            })
+          };
+        }
+        var sorted = criteria.map(function (c) {
+          return (c.levels || [])
+            .map(function (level, i) { return { level: level, i: i }; })
+            .sort(function (a, b) { return (a.level.points - b.level.points) || (a.i - b.i); })
+            .map(function (e) { return e.level; });
+        });
+        var width = 0;
+        sorted.forEach(function (levels) { if (levels.length > width) width = levels.length; });
+        var rows = criteria.map(function (c, i) {
+          var cells = [];
+          for (var k = sorted[i].length; k < width; k++) cells.push(null);
+          return { name: c.name || '', cells: cells.concat(sorted[i]) };
+        });
+        var headers = [];
+        for (var col = 0; col < width; col++) {
+          var first = null;
+          var shared = true;
+          rows.forEach(function (row) {
+            var cell = row.cells[col];
+            if (!cell) return;
+            var label = String(cell.label || '').trim();
+            if (first === null) first = label;
+            else if (label !== first) shared = false;
+          });
+          headers.push(shared && first !== null ? first : null);
+        }
+        return { headers: headers, rows: rows };
+      }
+
       function rubricNode(rubric) {
         var box = document.createElement('div');
         box.className = 'rubric';
         var heading = document.createElement('h2');
         heading.textContent = 'How this will be scored';
         box.appendChild(heading);
-        (rubric.criteria || []).forEach(function (criterion) {
-          var wrap = document.createElement('div');
-          wrap.className = 'rubric-criterion';
-          var name = document.createElement('div');
+        var matrix = rubricMatrix(rubric);
+        var scroll = document.createElement('div');
+        scroll.className = 'rubric-scroll';
+        var table = document.createElement('table');
+        table.className = 'rubric-matrix';
+        var thead = document.createElement('thead');
+        var headRow = document.createElement('tr');
+        var corner = document.createElement('th');
+        corner.setAttribute('scope', 'col');
+        corner.textContent = 'Criterion';
+        headRow.appendChild(corner);
+        matrix.headers.forEach(function (header) {
+          var th = document.createElement('th');
+          th.setAttribute('scope', 'col');
+          th.textContent = header === null ? '' : header;
+          headRow.appendChild(th);
+        });
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+        var tbody = document.createElement('tbody');
+        matrix.rows.forEach(function (row) {
+          var tr = document.createElement('tr');
+          var name = document.createElement('th');
+          name.setAttribute('scope', 'row');
           name.className = 'rubric-criterion-name';
-          name.textContent = criterion.name || '';
-          wrap.appendChild(name);
-          (criterion.levels || []).forEach(function (level) {
-            var row = document.createElement('div');
-            row.className = 'rubric-level';
-            var label = document.createElement('span');
-            label.textContent = level.label || '';
-            row.appendChild(label);
+          name.textContent = row.name;
+          tr.appendChild(name);
+          row.cells.forEach(function (level, col) {
+            var td = document.createElement('td');
+            if (!level) {
+              td.className = 'rubric-empty';
+              tr.appendChild(td);
+              return;
+            }
+            td.className = 'rubric-level';
+            if (matrix.headers[col] === null) {
+              var label = document.createElement('span');
+              label.className = 'rubric-level-label';
+              label.textContent = (level.label || '') + ' ';
+              td.appendChild(label);
+            }
             var points = document.createElement('span');
             points.className = 'rubric-level-points';
-            points.textContent = ' (' + level.points + ' pts)';
-            row.appendChild(points);
+            points.textContent = '(' + level.points + (level.points === 1 ? ' pt)' : ' pts)');
+            td.appendChild(points);
             if (level.descriptor) {
-              row.appendChild(document.createTextNode(' — ' + level.descriptor));
+              var desc = document.createElement('div');
+              desc.className = 'rubric-level-descriptor';
+              desc.textContent = level.descriptor;
+              td.appendChild(desc);
             }
-            wrap.appendChild(row);
+            tr.appendChild(td);
           });
-          box.appendChild(wrap);
+          tbody.appendChild(tr);
         });
+        table.appendChild(tbody);
+        scroll.appendChild(table);
+        box.appendChild(scroll);
         return box;
       }
 

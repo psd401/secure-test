@@ -11,6 +11,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { RubricMatrixPicker } from "@/components/app/RubricMatrixPicker";
 import {
   REASON_MAX,
   changeScoreErrorMessage,
@@ -155,38 +156,23 @@ export function ChangeScoreControl({
             Change
           </Button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className={rubric ? "sm:max-w-3xl" : "sm:max-w-md"}>
           <DialogHeader>
             <DialogTitle>Change {questionLabel} score</DialogTitle>
             <DialogDescription>{nowLine(score)}</DialogDescription>
           </DialogHeader>
           {rubric ? (
-            <div className="space-y-2">
-              {rubric.criteria.map((c) => (
-                <div key={c.id}>
-                  <span className="text-xs font-medium">{c.name}</span>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {c.levels.map((l) => (
-                      <button
-                        key={l.id}
-                        type="button"
-                        disabled={busy}
-                        onClick={() =>
-                          setPicks((prev) => ({ ...prev, [c.id]: l.id }))
-                        }
-                        className={`rounded border px-2 py-1 text-xs ${
-                          picks[c.id] === l.id
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-border hover:bg-accent"
-                        }`}
-                        title={l.descriptor ?? ""}
-                      >
-                        {l.label} ({l.points})
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
+            // min-w-0: a wide rubric scrolls inside its box rather than
+            // stretching the dialog's grid column past its edge.
+            <div className="min-w-0 space-y-2">
+              <RubricMatrixPicker
+                rubric={rubric}
+                selection={picks}
+                disabled={busy}
+                onPick={(criterionId, levelId) =>
+                  setPicks((prev) => ({ ...prev, [criterionId]: levelId }))
+                }
+              />
               <p className="text-xs text-muted-foreground">
                 Total: {rubricTotal} / {maxPoints}
               </p>

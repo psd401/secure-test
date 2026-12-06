@@ -332,6 +332,9 @@ export async function releaseToGoogleDocs(
         // which can state its key (withhold_ai_feedback) — nor, in a
         // whole-test Doc, on any type but an essay (D-11).
         withhold_ai_feedback: item.type !== "essay",
+        // Rubric matrix 4.1: the whole rubric prints every descriptor — a
+        // short answer's state its key — so only an essay's is drawn in full.
+        full_rubric: item.type === "essay",
       });
       const number = numberOf.get(item.id) ?? 0;
       essays.push({

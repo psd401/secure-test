@@ -12,6 +12,7 @@ import { formatDate, formatDateTime } from "@/lib/ui/format";
 import { UUID_RE } from "@/lib/uuid";
 import { pageAssessment } from "@/lib/api/access";
 import { loadItemAnalytics } from "../analyticsQuery";
+import { ScoredRubricTable, paperRubricCss } from "@/components/app/ScoredRubricTable";
 
 /**
  * R2 print report (docs/reporting-design.md), ADR 0013 pattern: there is no
@@ -111,6 +112,7 @@ const PRINT_CSS = `
 .report .feedback-block { margin-top: .75rem; break-inside: avoid; page-break-inside: avoid; }
 .report .feedback-block h3 { font-size: 11pt; margin: 0 0 .25rem; }
 .report .feedback-block table { margin-top: .25rem; }
+${paperRubricCss(".report", "9.5pt")}
 .report .toolbar { margin: 0 auto 1rem; max-width: 52rem; padding: 1rem 1.5rem 0;
   display: flex; gap: 1rem; align-items: center; }
 @media print {
@@ -392,6 +394,9 @@ export default async function ResultsPrintPage({ params, searchParams }: PagePro
                   <div key={position} className="feedback-block">
                     <h3>Feedback — Q{position + 1}</h3>
                     {feedback.scale ? <p className="meta">{feedback.scale}</p> : null}
+                    {feedback.matrix ? (
+                      <ScoredRubricTable matrix={feedback.matrix} variant="paper" commentsHeading="Comment" />
+                    ) : (
                     <table>
                       <caption className="sr-only">Rubric feedback for Q{position + 1}</caption>
                       <thead>
@@ -415,6 +420,7 @@ export default async function ResultsPrintPage({ params, searchParams }: PagePro
                         ))}
                       </tbody>
                     </table>
+                    )}
                     {feedback.overall ? <p className="meta">{feedback.overall}</p> : null}
                   </div>
                 ))}
