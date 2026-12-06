@@ -717,3 +717,13 @@ export function studentChoices<T extends PacketRowLike>(
   const count = groups.reduce((n, g) => n + g.rows.length, 0);
   return count > cap ? { tooMany: true, count } : { tooMany: false, groups };
 }
+
+/**
+ * Rubric matrix decision 4.1: whether a packet question's rubric table may
+ * be drawn as the whole rubric (every level's descriptor). A short answer's
+ * descriptors are written from its correct answer, so on the student copy
+ * only an essay qualifies; the teacher's own copy shows any type.
+ */
+export function packetFullRubric(itemType: string, teacherCopy: boolean): boolean {
+  return teacherCopy || itemType === "essay";
+}

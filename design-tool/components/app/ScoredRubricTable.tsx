@@ -1,13 +1,25 @@
 import { cellShowsLabel, pointsText } from "@/lib/rubric/matrix";
 import { hasComments, type ScoredRubricMatrix } from "@/lib/rubric/scoredMatrix";
 
+/** The paper variant's rules, scoped to a page's root class. One copy, so
+ * the class names below and the print and work-packet stylesheets cannot
+ * drift apart (a rename would otherwise drop the marks on paper silently).
+ * The chosen cell reads in black-and-white print: bold, a thick border and
+ * light grey, beside the ✓ the markup carries (decision 4.4). */
+export function paperRubricCss(scope: string, fontSize: string): string {
+  return `${scope} table.rubric-matrix { table-layout: fixed; font-size: ${fontSize}; }
+${scope} .rubric-matrix td.picked { font-weight: 700; border: 2.5px solid #000; background: #e6e6e6;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+${scope} .rubric-matrix .descriptor { display: block; }`;
+}
+
 /** A scored rubric as the whole criteria × levels table with the chosen
  * cell marked (rubric matrix slice 4; model: lib/rubric/scoredMatrix.ts).
  *
  * `variant="screen"` styles with the app's classes and scrolls sideways when
  * wide. `variant="paper"` emits plain markup (`table.rubric-matrix`,
- * `td.picked`) for the print and work-packet pages to style in their own
- * stylesheets. Either way the chosen cell also carries a ✓ and a screen-reader
+ * `td.picked`), styled on the print and work-packet pages by
+ * `paperRubricCss` above. Either way the chosen cell also carries a ✓ and a screen-reader
  * "Chosen:", so it reads without colour (decision 4.4). */
 export function ScoredRubricTable({
   matrix,

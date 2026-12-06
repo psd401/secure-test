@@ -12,7 +12,7 @@ import { formatDate, formatDateTime } from "@/lib/ui/format";
 import { UUID_RE } from "@/lib/uuid";
 import { pageAssessment } from "@/lib/api/access";
 import { loadItemAnalytics } from "../analyticsQuery";
-import { ScoredRubricTable } from "@/components/app/ScoredRubricTable";
+import { ScoredRubricTable, paperRubricCss } from "@/components/app/ScoredRubricTable";
 
 /**
  * R2 print report (docs/reporting-design.md), ADR 0013 pattern: there is no
@@ -112,12 +112,7 @@ const PRINT_CSS = `
 .report .feedback-block { margin-top: .75rem; break-inside: avoid; page-break-inside: avoid; }
 .report .feedback-block h3 { font-size: 11pt; margin: 0 0 .25rem; }
 .report .feedback-block table { margin-top: .25rem; }
-/* Rubric matrix slice 4: the whole rubric, the chosen cell marked so it reads
-   in black-and-white print too — a ✓, bold, a thick border and light shading. */
-.report table.rubric-matrix { table-layout: fixed; font-size: 9.5pt; }
-.report .rubric-matrix td.picked { font-weight: 700; border: 2.5px solid #000; background: #e6e6e6;
-  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.report .rubric-matrix .descriptor { display: block; }
+${paperRubricCss(".report", "9.5pt")}
 .report .toolbar { margin: 0 auto 1rem; max-width: 52rem; padding: 1rem 1.5rem 0;
   display: flex; gap: 1rem; align-items: center; }
 @media print {

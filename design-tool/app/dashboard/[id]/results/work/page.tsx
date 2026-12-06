@@ -30,6 +30,7 @@ import { CONTENT_OPTIONS } from "@/lib/googleDocs/sendDialog";
 import {
   choiceCheckboxLines,
   packetHidesAnswers,
+  packetFullRubric,
   packetPrintsBlocks,
   packetScoreBlocks,
   packetShowsKey,
@@ -50,7 +51,7 @@ import { buildResults, isUnscoredItem, sectionEnrolment, type ResultsRow } from 
 import { formatDate, formatDateTime } from "@/lib/ui/format";
 import { UUID_RE } from "@/lib/uuid";
 import { pageAssessment } from "@/lib/api/access";
-import { ScoredRubricTable } from "@/components/app/ScoredRubricTable";
+import { ScoredRubricTable, paperRubricCss } from "@/components/app/ScoredRubricTable";
 
 /**
  * Student work export — the printable class packet
@@ -182,12 +183,7 @@ const PRINT_CSS = `
 .packet .feedback-block { margin-top: .5rem; break-inside: avoid; page-break-inside: avoid; }
 .packet .feedback-text { margin: 0; white-space: pre-line; }
 .packet .feedback-criteria { margin: .15rem 0 0; padding-left: 1.25rem; }
-/* Rubric matrix slice 4: the whole rubric, the chosen cell marked so it reads
-   in black-and-white print — a ✓, bold, a thick border and light shading. */
-.packet table.rubric-matrix { table-layout: fixed; font-size: 9pt; }
-.packet .rubric-matrix td.picked { font-weight: 700; border: 2.5px solid #000; background: #e6e6e6;
-  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.packet .rubric-matrix .descriptor { display: block; }
+${paperRubricCss(".packet", "9pt")}
 .packet .page-footer { margin-top: 1.5rem; padding-top: .35rem;
   border-top: 1px solid #000; font-size: 9pt; color: #333; }
 .packet .key-page table { width: auto; }
@@ -963,7 +959,7 @@ export default async function StudentWorkPacketPage({ params, searchParams }: Pa
                     // Rubric matrix 4.1: the whole rubric prints its every
                     // descriptor — a short answer's state its key — so the
                     // student copy draws it for essays only.
-                    full_rubric: item.type === "essay" || query.teacherCopy,
+                    full_rubric: packetFullRubric(item.type, query.teacherCopy),
                   };
                 }),
                 overall_teacher_feedback: feedbackByAttempt.get(row.attempt_id) ?? null,

@@ -4,7 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { Rubric } from "@secure-test/schema";
 import { scoredRubricMatrix, unscoredRubricMatrix } from "../lib/rubric/scoredMatrix";
 import { scoredMatrixHtml } from "../lib/rubric/scoredMatrixHtml";
-import { ScoredRubricTable } from "../components/app/ScoredRubricTable";
+import { ScoredRubricTable, paperRubricCss } from "../components/app/ScoredRubricTable";
+import { packetFullRubric } from "../lib/reporting/workPacket";
 
 const RUBRIC: Rubric = {
   style: "analytic",
@@ -141,5 +142,31 @@ describe("scoredMatrixHtml (Google Doc)", () => {
 
   test("points left out when no score is shown", () => {
     expect(scoredMatrixHtml(m, { showPoints: false, commentsHeading: "x" })).not.toContain("pts)");
+  });
+});
+
+describe("paperRubricCss", () => {
+  test("styles exactly the classes the paper table emits, under the page's scope", () => {
+    const m = scoredRubricMatrix(RUBRIC, RATIONALE)!;
+    const html = renderToStaticMarkup(<ScoredRubricTable matrix={m} variant="paper" />);
+    const css = paperRubricCss(".packet", "9pt");
+    for (const cls of ["rubric-matrix", "picked", "descriptor"]) {
+      expect(html).toContain(cls);
+      expect(css).toContain(`.${cls}`);
+    }
+    expect(css).toContain(".packet table.rubric-matrix");
+    expect(css).toContain("font-size: 9pt");
+  });
+});
+
+describe("packetFullRubric (decision 4.1, work packet route)", () => {
+  test("student copy: essays only — a short answer's descriptors state its key", () => {
+    expect(packetFullRubric("essay", false)).toBe(true);
+    expect(packetFullRubric("short_text", false)).toBe(false);
+    expect(packetFullRubric("table", false)).toBe(false);
+  });
+  test("teacher copy: any type", () => {
+    expect(packetFullRubric("short_text", true)).toBe(true);
+    expect(packetFullRubric("essay", true)).toBe(true);
   });
 });
