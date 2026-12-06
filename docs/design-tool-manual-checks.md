@@ -2515,3 +2515,22 @@ and one with a single-point rubric.
 | 1001 | Scoring queue → the single-point essay | Columns Below target, Meets target, Exceeds target, the target's descriptor under Meets | ✅ 2026-12-06 local dev on the `_demo` DB, Claude driving the in-app browser, mock AI providers: single-point rubric (Focus 2, Organization 3): headers Below target | Meets target | Exceeds target, descriptor under Meets, Total 0 / 5. Change dialog at 640 px wide: fits, buttons inside, table scrolls (689 / 590 px) |
 | 1002 | Results → a student → Change beside a rubric score | The dialog is wide enough for the table; the current picks are filled; changing one and saving updates the score | ✅ 2026-12-06 local dev on the `_demo` DB, branch at `c90ae666` + slice 3 uncommitted, Claude driving the in-app browser: dialog 768 px wide, saved picks filled, no sideways scroll at 1280; Claim → Meets and Save stored 9 / 10 (level `cl3`) |
 | 1003 | Keyboard only through the scoring table | Tab reaches each cell in reading order; Space/Enter picks it; the focus ring is visible on a filled cell | ✅ 2026-12-06 local dev on the `_demo` DB, branch at `c90ae666` + slice 3 uncommitted, Claude driving the in-app browser: Tab moved from Beginning to Approaching, Space picked it (Total 8 / 10), focus ring drawn; hover is a pale fill, distinct from the dark picked fill |
+
+### Slice 4 — scored rubrics (2026-12-06)
+
+The whole rubric with the chosen cell marked (✓ + fill on screen; ✓, bold,
+thick border and light grey on paper). Short answers keep the chosen-level
+table on anything a student receives (their descriptors state the key); a
+score whose picks no longer land on the rubric, or land on a level now worth
+other points, keeps the chosen-level table too.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| 1004 | Results → a student with a rubric score | The whole rubric; the chosen level marked in each row; overall rationale below | ✅ 2026-12-06 local dev on the `_demo` DB (made-up seed attempts, mock AI), Claude driving the in-app browser: three marked cells (Meets, Exceeds, Strong) |
+| 1005 | Scoring queue → an AI score (proposal or Hybrid final) | The rubric with the AI's picks marked, its reasons in a last "Why" column | ✅ 2026-12-06 local dev on the `_demo` DB (made-up seed attempts, mock AI), Claude driving the in-app browser: AI's three picks marked, mock reasons in Why; the Why column scrolls sideways at the card's width |
+| 1006 | Print a single attempt (rubric "with feedback" on) | The marked table under "Feedback — Qn"; the marks still read with colour off | ✅ 2026-12-06 local dev on the `_demo` DB (made-up seed attempts, mock AI), Claude driving the in-app browser: ✓ + bold 700 + 2.5 px border + grey fill on the three picks, fixed layout. Paper print itself not run |
+| 1007 | Work packet, student copy, Teacher score + AI feedback + Rubric table | One marked table per essay, AI comments in its last column | ✅ 2026-12-06 local dev on the `_demo` DB (made-up seed attempts, mock AI), Claude driving the in-app browser: one table, three marks |
+| 1008 | Work packet, teacher copy, both scores + Rubric table | Teacher score and AI proposal each carry their own marked table, stacked full width | ✅ 2026-12-06 local dev on the `_demo` DB (made-up seed attempts, mock AI), Claude driving the in-app browser: teacher's picks under Teacher score, the proposal's under AI proposal; side-by-side halves were too cramped, so blocks with a table now stack |
+| 1009 | Send to Google Docs with Rubric table ticked (essay) | The Doc's table is the whole rubric; the chosen cells have ✓ and bold (shading if Docs keeps it) | NOT RUN — needs Drive; the HTML is covered by `test/google-docs-release.test.ts` |
+| 1010 | Same, on a short-answer question with an AI key | The chosen-level table (Criterion / Level), never the descriptors | NOT RUN — needs Drive; covered by `test/feedback-release.test.ts` (no `full_rubric` → no matrix) |
+

@@ -9,6 +9,7 @@
 import { UUID_RE } from "@/lib/uuid";
 import { FILL_BLANK_MARKER_RE, type Rubric } from "@secure-test/schema";
 import { rubricScaleLine, rubricScoreRows } from "@/lib/reporting/rubricScoreView";
+import { scoredRubricMatrix, type ScoredRubricMatrix } from "@/lib/rubric/scoredMatrix";
 // Type only: feedbackRelease.ts imports this file's selectPacketScores.
 import type { FeedbackBlock, FeedbackContents } from "@/lib/reporting/feedbackRelease";
 
@@ -389,6 +390,10 @@ export interface PacketScoreBlock {
   /** B1: "Rubric 6 of 8, scaled to 3 of 4 points" beside criteria on a
    * weighted question; null otherwise (and whenever `criteria` is empty). */
   scale?: string | null;
+  /** Rubric matrix slice 4: `criteria` as the whole rubric with this row's
+   * picks marked (no comments, as above). Absent when `criteria` is empty or
+   * the picks no longer land on the rubric; the page then draws `criteria`. */
+  matrix?: ScoredRubricMatrix;
 }
 
 /**
@@ -433,7 +438,9 @@ export function packetScoreBlocks<T extends PacketScoreRow>(
         : [];
     // Present only on a weighted question, so unweighted blocks are unchanged.
     const scale = criteria.length > 0 && row ? rubricScaleLine(rubric, row, row.rationale) : null;
-    return { label, row, criteria, ...(scale ? { scale } : {}) };
+    const scored = criteria.length > 0 && row ? scoredRubricMatrix(rubric, row.rationale) : null;
+    const matrix = scored ? { ...scored, comments: {} } : null;
+    return { label, row, criteria, ...(scale ? { scale } : {}), ...(matrix ? { matrix } : {}) };
   };
   const out: PacketScoreBlock[] = [];
   if (mode !== "ai") out.push(block(packetScoreHeading("teacher", picked.teacher), picked.teacher));

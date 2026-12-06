@@ -786,9 +786,13 @@ describe("releaseToGoogleDocs", () => {
     expect(html).not.toContain("AI score");
     expect(html).not.toContain("1 of 2");
     expect(html).toContain("Needs a sharper claim.");
-    // The table's level is the teacher's; the AI's comment sits beside it.
-    expect(html).toContain("<td>Claim</td><td>Proficient</td><td>2</td><td>Claim is vague.</td>");
-    expect(html).not.toContain("Emerging");
+    // Rubric matrix slice 4: the whole rubric, the TEACHER's level marked
+    // (never the overridden AI's), the AI's comment beside it.
+    expect(html).toContain(
+      '<tr><td><b>Claim</b></td><td>(1 pt)</td><td style="background-color:#d9e7dd;border:3px solid #000000;font-weight:bold">✓ (2 pts)</td><td>Claim is vague.</td></tr>',
+    );
+    // "Emerging" is only a column of the rubric now, never a mark.
+    expect(html.match(/✓/g)).toHaveLength(1);
   });
 
   test("FR D-10: a proposal left from before a pass-back is not sent once the student rewrites", async () => {

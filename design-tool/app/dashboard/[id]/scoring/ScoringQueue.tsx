@@ -17,6 +17,9 @@ import { SafeguardingBadge } from "@/components/app/SafeguardingBadge";
 import { alertHeading, openAlertCount } from "@/lib/safeguarding/alertView";
 import { ChangeScoreControl } from "@/components/app/ChangeScoreControl";
 import { RubricMatrixPicker } from "@/components/app/RubricMatrixPicker";
+import { RubricMatrixTable } from "@/components/app/RubricMatrixTable";
+import { ScoredRubricTable } from "@/components/app/ScoredRubricTable";
+import { scoredRubricMatrix } from "@/lib/rubric/scoredMatrix";
 import { TeacherFeedbackBox } from "@/components/app/TeacherFeedbackBox";
 import { ScoreEssaysWithAiControl, scoreAllLabel } from "@/components/app/ScoreEssaysWithAiControl";
 import { NO_SECTION } from "@/lib/scoring/sectionFilter";
@@ -805,6 +808,18 @@ export function ScoringQueue({
     // B1: a weighted rubric question's score is on its points, the rows on the rubric.
     const scale = rubricScaleLine(entry.item.rubric, score, rationale);
     if (rows.length === 0) return scale ? <p className="mt-2 text-xs text-muted-foreground">{scale}</p> : null;
+    // Rubric matrix slice 4: the whole rubric, the AI's picks marked, its
+    // reasons in the last column; the chosen-level table only when the
+    // stored picks no longer land on the rubric.
+    const matrix = scoredRubricMatrix(entry.item.rubric, rationale);
+    if (matrix) {
+      return (
+        <div className="mt-2">
+          {scale ? <p className="mb-1 text-xs text-muted-foreground">{scale}</p> : null}
+          <ScoredRubricTable matrix={matrix} />
+        </div>
+      );
+    }
     const cell = "border border-border px-2 py-1 align-top text-xs";
     return (
       <div className="mt-2 overflow-x-auto">
@@ -1189,20 +1204,16 @@ export function ScoringQueue({
  */
 export function ShortAnswerCredit({ type, rubric }: { type: string; rubric: Rubric }) {
   if (type !== "short_text") return null;
-  const credit = (rubric.criteria[0]?.levels ?? [])
-    .filter((l) => l.points > 0 && l.descriptor?.trim())
-    .sort((a, b) => a.points - b.points);
-  if (credit.length === 0) return null;
+  const criterion = rubric.criteria[0];
+  const credit = (criterion?.levels ?? []).filter((l) => l.points > 0 && l.descriptor?.trim());
+  if (!criterion || credit.length === 0) return null;
+  // Rubric matrix slice 4: a one-row table, the credit levels across the
+  // top lowest first (RubricMatrixTable orders them by points).
   return (
-    <ul className="space-y-0.5 text-xs text-muted-foreground" aria-label="What earns credit">
-      {credit.map((l) => (
-        <li key={l.id}>
-          <span className="font-medium text-foreground">
-            {l.label} ({l.points}):
-          </span>{" "}
-          {l.descriptor}
-        </li>
-      ))}
-    </ul>
+    <div aria-label="What earns credit">
+      <RubricMatrixTable
+        rubric={{ ...rubric, criteria: [{ ...criterion, name: "Earns credit", levels: credit }] }}
+      />
+    </div>
   );
 }

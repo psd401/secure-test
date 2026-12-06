@@ -50,6 +50,7 @@ import { buildResults, isUnscoredItem, sectionEnrolment, type ResultsRow } from 
 import { formatDate, formatDateTime } from "@/lib/ui/format";
 import { UUID_RE } from "@/lib/uuid";
 import { pageAssessment } from "@/lib/api/access";
+import { ScoredRubricTable } from "@/components/app/ScoredRubricTable";
 
 /**
  * Student work export — the printable class packet
@@ -181,6 +182,12 @@ const PRINT_CSS = `
 .packet .feedback-block { margin-top: .5rem; break-inside: avoid; page-break-inside: avoid; }
 .packet .feedback-text { margin: 0; white-space: pre-line; }
 .packet .feedback-criteria { margin: .15rem 0 0; padding-left: 1.25rem; }
+/* Rubric matrix slice 4: the whole rubric, the chosen cell marked so it reads
+   in black-and-white print — a ✓, bold, a thick border and light shading. */
+.packet table.rubric-matrix { table-layout: fixed; font-size: 9pt; }
+.packet .rubric-matrix td.picked { font-weight: 700; border: 2.5px solid #000; background: #e6e6e6;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.packet .rubric-matrix .descriptor { display: block; }
 .packet .page-footer { margin-top: 1.5rem; padding-top: .35rem;
   border-top: 1px solid #000; font-size: 9pt; color: #333; }
 .packet .key-page table { width: auto; }
@@ -338,7 +345,9 @@ function ScoreBlock({ block }: { block: PacketScoreBlock }) {
       ) : (
         <p className="meta muted">—</p>
       )}
-      {block.criteria.length > 0 ? (
+      {block.matrix ? (
+        <ScoredRubricTable matrix={block.matrix} variant="paper" />
+      ) : block.criteria.length > 0 ? (
         <table>
           <thead>
             <tr>
@@ -372,6 +381,19 @@ function ReleaseBlock({ block }: { block: FeedbackBlock }) {
   if (block.kind === "score") return null;
   if (block.kind === "rubric_table") {
     const { columns } = block;
+    if (block.matrix) {
+      return (
+        <>
+          <ScoredRubricTable
+            matrix={block.matrix}
+            variant="paper"
+            showPoints={columns.points}
+            commentsHeading="AI feedback"
+          />
+          {block.scale ? <p className="feedback-text">{block.scale}</p> : null}
+        </>
+      );
+    }
     return (
       <>
         <table>
@@ -938,6 +960,10 @@ export default async function StudentWorkPacketPage({ params, searchParams }: Pa
                     // A short answer's AI comments can state its key: left out
                     // of the student copy, kept in the teacher copy (D-16).
                     withhold_ai_feedback: item.type === "short_text" && !query.teacherCopy,
+                    // Rubric matrix 4.1: the whole rubric prints its every
+                    // descriptor — a short answer's state its key — so the
+                    // student copy draws it for essays only.
+                    full_rubric: item.type === "essay" || query.teacherCopy,
                   };
                 }),
                 overall_teacher_feedback: feedbackByAttempt.get(row.attempt_id) ?? null,
@@ -1179,10 +1205,14 @@ export default async function StudentWorkPacketPage({ params, searchParams }: Pa
                           {scoreBlocks.length > 0 ? (
                             // Two columns only while two blocks both have a score
                             // (teacher copy): one lonely block in a half-width
-                            // column reads as a rendering bug.
+                            // column reads as a rendering bug. Rubric matrix slice
+                            // 4: a whole rubric in a half-width block is cramped
+                            // past reading, so blocks with one stack full width.
                             <div
                               className={
-                                scoreBlocks.length === 2 && scoreBlocks.every((b) => b.row)
+                                scoreBlocks.length === 2 &&
+                                scoreBlocks.every((b) => b.row) &&
+                                !scoreBlocks.some((b) => b.matrix)
                                   ? "scores"
                                   : "scores scores-one"
                               }

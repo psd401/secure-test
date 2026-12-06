@@ -423,3 +423,55 @@ describe("buildFeedbackRelease: edges", () => {
     expect(out.overall).toBeNull();
   });
 });
+
+// Rubric matrix slice 4 (decisions 4.1–4.3): with `full_rubric` the rubric
+// table also carries the whole rubric as a matrix, the FINAL's levels marked
+// and the AI's comments beside them; without it, the chosen-level rows only.
+describe("rubric matrix on the rubric table (slice 4)", () => {
+  const BOXES: FeedbackContents = {
+    teacher_score: true,
+    ai_score: false,
+    teacher_feedback: false,
+    ai_feedback: true,
+    rubric_table: true,
+  };
+  // An overridden proposal stays `proposed` (D-3); its comments still print (D-10).
+  const overridden = () => [
+    row("ai", "proposed", 2, aiRationale("AI", "c1", "e1")),
+    row("human", "final", 4, TEACHER_RATIONALE, "t"),
+  ];
+  const tableOf = (blocks: FeedbackBlock[]) =>
+    blocks.find((b): b is Extract<FeedbackBlock, { kind: "rubric_table" }> => b.kind === "rubric_table")!;
+  const build = (contents: FeedbackContents, scores: PacketScoreRow[], full_rubric?: boolean) =>
+    buildFeedbackRelease(contents, {
+      questions: [{ rubric: RUBRIC, scores, teacher_feedback: null, answer_updated_at: HANDED_IN, full_rubric }],
+      overall_teacher_feedback: null,
+    }).questions[0]!;
+
+  test("absent full_rubric (a short answer, 4.1): no matrix, the chosen-level rows as before", () => {
+    expect(tableOf(build(BOXES, overridden())).matrix).toBeUndefined();
+  });
+
+  test("the final's levels marked, never the overridden AI's; the AI's comments beside them", () => {
+    const m = tableOf(build(BOXES, overridden(), true)).matrix!;
+    expect(m.picks).toEqual({ claim: "c2", evidence: "e2" });
+    expect(m.comments).toEqual({ claim: "AI claim comment", evidence: "AI evidence comment" });
+  });
+
+  test("no AI feedback box: no comments in the matrix (D-10)", () => {
+    const m = tableOf(build({ ...BOXES, ai_feedback: false }, overridden(), true)).matrix!;
+    expect(m.comments).toEqual({});
+  });
+
+  test("no score printed: the matrix is there, the points column flag stays off (4.2)", () => {
+    const t = tableOf(build({ ...BOXES, teacher_score: false }, overridden(), true));
+    expect(t.matrix!.picks).toEqual({ claim: "c2", evidence: "e2" });
+    expect(t.columns.points).toBe(false);
+  });
+
+  test("AI comments but no final: the rubric unmarked, comments in the last column", () => {
+    const t = tableOf(build(BOXES, [row("ai", "proposed", 2, aiRationale("AI", "c1", "e1"))], true));
+    expect(t.matrix!.picks).toEqual({});
+    expect(t.matrix!.comments.claim).toBe("AI claim comment");
+  });
+});

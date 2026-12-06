@@ -5,6 +5,7 @@ import {
   rubricScoreRows,
   type RubricScoreRow,
 } from "@/lib/reporting/rubricScoreView";
+import { scoredRubricMatrix, type ScoredRubricMatrix } from "@/lib/rubric/scoredMatrix";
 
 // Slice 5 of docs/rubric-upload-design.md (D-6): what the family-facing
 // print page shows for one essay item's score. Proposed scores are not
@@ -23,6 +24,9 @@ export interface PrintFeedback {
   overall: string | null;
   /** B1: "Rubric 6 of 8, scaled to 3 of 4 points" on a weighted question, else null. */
   scale: string | null;
+  /** Rubric matrix slice 4: the whole rubric with the final's picks marked;
+   * null keeps the chosen-level `rows` (picks that no longer land). */
+  matrix: ScoredRubricMatrix | null;
 }
 
 export function selectPrintFeedback(
@@ -36,5 +40,10 @@ export function selectPrintFeedback(
   const rows = rubricScoreRows(rubric, finalRationale);
   const overall = overallRationale(finalRationale);
   if (rows.length === 0 && overall === null) return null;
-  return { rows, overall, scale: rubricScaleLine(rubric, finalScore, finalRationale) };
+  return {
+    rows,
+    overall,
+    scale: rubricScaleLine(rubric, finalScore, finalRationale),
+    matrix: scoredRubricMatrix(rubric, finalRationale),
+  };
 }

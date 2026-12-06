@@ -10,6 +10,7 @@
 // in, so short answers (slice 5) need no change here.
 
 import type { Rubric } from "@secure-test/schema";
+import { scoredRubricMatrix, unscoredRubricMatrix, type ScoredRubricMatrix } from "@/lib/rubric/scoredMatrix";
 import { overallRationale, rubricScaleLine, rubricScoreRows } from "@/lib/reporting/rubricScoreView";
 import { selectPacketScores, type PacketScoreRow } from "@/lib/reporting/workPacket";
 
@@ -54,6 +55,15 @@ export interface FeedbackQuestionInput<T extends PacketScoreRow = PacketScoreRow
    * print under their own boxes. Absent = false.
    */
   withhold_ai_feedback?: boolean;
+  /**
+   * Rubric matrix slice 4 (decision 4.1): draw the rubric table as the whole
+   * criteria × levels matrix, chosen cells marked. Every level's descriptor
+   * then prints, so callers set it only where that is safe: essays on what a
+   * student receives (an AI short answer's descriptors are written from its
+   * correct answer), any type on the teacher's own copy. Absent = false: the
+   * chosen-level table.
+   */
+  full_rubric?: boolean;
 }
 
 export interface FeedbackReleaseInput<T extends PacketScoreRow = PacketScoreRow> {
@@ -80,6 +90,12 @@ export type FeedbackBlock =
       /** B1: "Rubric 6 of 8, scaled to 3 of 4 points" when the table shows
        * points beside a score on a weighted question; else null. */
       scale: string | null;
+      /** Rubric matrix slice 4: the whole rubric, the final's levels marked,
+       * the AI's comments in the last column. Present only for a
+       * `full_rubric` question whose picks still land on the rubric; the
+       * renderers draw `rows` otherwise. Points print per cell only when
+       * `columns.points` (decision 4.2). */
+      matrix?: ScoredRubricMatrix;
     }
   | {
       kind: "feedback";
@@ -212,11 +228,19 @@ function questionBlocks<T extends PacketScoreRow>(
     };
     // A table of bare criterion names says nothing: none at all instead.
     if (columns.level || columns.ai_feedback) {
+      // The AI's comments only when its column would print (D-10).
+      const commentsFrom = columns.ai_feedback && aiRow ? aiRow.rationale : {};
+      const matrix = !q.full_rubric
+        ? null
+        : columns.level && final
+          ? scoredRubricMatrix(q.rubric, final.rationale, commentsFrom)
+          : unscoredRubricMatrix(q.rubric, commentsFrom);
       out.push({
         kind: "rubric_table",
         columns,
         rows: order.filter((id) => byId.has(id)).map((id) => byId.get(id)!),
         scale: columns.points && shown ? rubricScaleLine(q.rubric, shown, shown.rationale) : null,
+        ...(matrix ? { matrix } : {}),
       });
     }
   }
