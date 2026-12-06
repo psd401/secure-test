@@ -2,8 +2,8 @@
 
 Design note, 2026-11-02. Slices 1–8 and the No Score write path are built,
 hand-run, merged (#178, `4f44cc09`; revision-feedback floor #181,
-`b650c18f`) and live since the 2026-11-02 night deploy; slice 9 is content,
-authored in the app. The district's
+`b650c18f`) and live since the 2026-11-02 night deploy; slice 9 (content)
+is done: all 10 CBAs published 2026-12-02 (see §Progress). The district's
 competency-based assessments (CBAs) let a student earn course credit, or
 meet a graduation requirement, by passing a district performance task. This
 note moves the Social Studies CBAs from paper into SecureTest. Decisions
@@ -431,8 +431,8 @@ None open.
 - **Deployed 2026-11-02 night** at `b650c18f` (floor PR #181 merged):
   migrations 0070–0072 applied at boot, `COMPETENCY_ADMIN_EMAILS` set,
   renderer re-signed as `v1793688298` (≥ the floor), so revision feedback is
-  on. Still open: slice 9 (content), the client "Scorer feedback" rows,
-  VoiceOver rows 947 and 968.
+  on. Still open then: slice 9 (content, done 2026-12-02 — below), the
+  client "Scorer feedback" rows, VoiceOver rows 947 and 968.
 - **CBA hub and counselor flow, 2026-12-02** (James, after a counselor
   walkthrough on staging; one PR for staging and production). Assessment
   staff: a **Competency** button on the home page opens
@@ -451,3 +451,8 @@ None open.
   topic 12 and `/counselor-guide.html` (printable one-pager). School names
   in the Counselors picker are not done (James 7.1, skipped). Hand-check rows
   989–996 in `docs/design-tool-manual-checks.md`.
+- **Slice 9 (content) done 2026-12-02.** All 10 CBAs are
+  published on production: the 4 World History and 2 Civics tasks imported
+  that day, with the U.S. History re-import. They were built as import files
+  outside the repository; sources are public-domain or openly licensed, and
+  the OpenStax material (CC BY-NC-SA) is kept with its attribution.
