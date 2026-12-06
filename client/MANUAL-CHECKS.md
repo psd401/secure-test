@@ -2943,3 +2943,21 @@ sources.
 | **Instructions, VoiceOver.** VO on (quit or hide Claude first); open the test | Focus lands on the "Before you begin" page label; VO reads the instructions text; the strip's "Start" button is announced as "Before you begin" | |
 | **Instructions, accommodations.** A student with a contrast set, zoom and an optional font; then one with read-aloud for items | The instructions take the contrast colors, zoom and font like a stem; with read-aloud, a Speak control above the text reads it | |
 | **Instructions, older client.** A client from before this change (if one is to hand) on the same test | The test opens normally with no instructions page | |
+
+## Rubric as a matrix (rubric matrix slice 2, 2026-12-06)
+
+The visible rubric under an essay is now a criteria × levels table (levels
+lowest to highest points, left to right), a port of the design tool's
+`lib/rubric/matrix.ts`. `swift test` covers the grid's content; these rows
+cover how it looks and reads. Use a test with three essays whose rubrics are
+visible during the test: an analytic rubric with four levels on two criteria
+and two levels on a third, a single-point rubric, and a holistic rubric.
+
+| Check | Expected | Result |
+|---|---|---|
+| **Analytic.** Open the first essay | A bordered table under the answer box: "Criterion" then the level names across the top, highest on the right; the two-level criterion's cells sit in the two right-hand columns, the left two empty; columns whose labels differ have a blank header and each cell starts with its level name | |
+| **Single point.** Open the second essay | Columns Concerns, Target, Advanced; only Target has text (points and descriptor) | |
+| **Holistic.** Open the third essay | One row, the levels as columns | |
+| **Narrow window / zoom.** Shrink the window, or a student with the largest zoom | The table scrolls sideways inside its own box; the page itself does not scroll sideways | |
+| **Contrast sets.** A student with Yellow on Black, then Reverse Contrast | Borders, header shading and points text follow the contrast set; nothing is unreadable | |
+| **VoiceOver.** VO on (quit or hide Claude first — see the VoiceOver testing method); move through the table with VO's table navigation | VO announces a table; moving across a row reads the column header (level) with each cell, and moving down reads the criterion name | |

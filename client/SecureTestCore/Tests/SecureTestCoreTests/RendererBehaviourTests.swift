@@ -311,17 +311,57 @@ final class RendererBehaviourTests: XCTestCase {
         XCTAssertFalse(try notEntitled.bool("__first('textarea').spellcheck"))
     }
 
-    func testEssayShowsAVisibleRubric() throws {
+    /// Rubric matrix (2026-12-06): the visible rubric is a criteria × levels
+    /// table, highest level on the right — a port of the design tool's
+    /// lib/rubric/matrix.ts.
+    func testEssayShowsAVisibleRubricAsAMatrix() throws {
         let h = try harness()
         let item = "__item(\(Index.essay))"
         XCTAssertEqual(try h.int("__count('.rubric', \(item))"), 1)
+        XCTAssertEqual(try h.int("__count('.rubric-matrix', \(item))"), 1)
         XCTAssertEqual(
             try h.string("__first('.rubric-criterion-name', \(item)).textContent"),
             "Use of evidence"
         )
+        XCTAssertEqual(try h.string("__first('.rubric-criterion-name', \(item)).getAttribute('scope')"), "row")
+        // Header row: Criterion, then the shared level labels, low to high.
+        let headers = try h.string("__all('th', __first('thead', \(item))).map(function (n) { return n.textContent; }).join('|')")
+        XCTAssertEqual(headers, "Criterion|Emerging|Proficient")
         XCTAssertEqual(try h.int("__count('.rubric-level', \(item))"), 2)
+        // A shared header means the cell does not repeat its label.
+        XCTAssertEqual(try h.int("__count('.rubric-level-label', \(item))"), 0)
         let firstLevel = try h.string("__all('.rubric-level', \(item))[0].textContent")
-        XCTAssertEqual(firstLevel, "Emerging (1 pts) — Cites no evidence.")
+        XCTAssertEqual(firstLevel, "(1 pt)Cites no evidence.")
+    }
+
+    /// Levels authored highest-first still draw lowest-to-highest; a
+    /// criterion with fewer levels pads on the left; a column whose labels
+    /// disagree has a blank header and each cell names its own level.
+    func testRubricMatrixOrdersPadsAndLabelsCells() throws {
+        let h = try RendererHarness(bundleJSON: """
+        {"test_id":"t","title":"T","items":[{"type":"essay","id":"i","stem":"s","rubric":{
+          "style":"analytic","criteria":[
+            {"id":"a","name":"Claim","levels":[
+              {"id":"a3","label":"High","points":3},{"id":"a1","label":"Low","points":1},
+              {"id":"a2","label":"Mid","points":2}]},
+            {"id":"b","name":"Style","levels":[
+              {"id":"b2","label":"Strong","points":2},{"id":"b0","label":"Weak","points":0}]}]}}]}
+        """)
+        let headers = try h.string("__all('th', __first('thead')).map(function (n) { return n.textContent; }).join('|')")
+        XCTAssertEqual(headers, "Criterion|Low||")
+        let rows = __rowsScript
+        XCTAssertEqual(try h.string(rows), "Claim:(1 pt),Mid (2 pts),High (3 pts)/Style:,Weak (0 pts),Strong (2 pts)")
+    }
+
+    func testSinglePointRubricIsConcernsTargetAdvanced() throws {
+        let h = try RendererHarness(bundleJSON: """
+        {"test_id":"t","title":"T","items":[{"type":"essay","id":"i","stem":"s","rubric":{
+          "style":"single_point","criteria":[
+            {"id":"a","name":"Focus","levels":[{"id":"t","label":"On target","points":2,"descriptor":"Stays on topic"}]}]}}]}
+        """)
+        let headers = try h.string("__all('th', __first('thead')).map(function (n) { return n.textContent; }).join('|')")
+        XCTAssertEqual(headers, "Criterion|Concerns|Target|Advanced")
+        XCTAssertEqual(try h.string(__rowsScript), "Focus:,(2 pts)Stays on topic,")
     }
 
     /// A hidden rubric never leaves the server, so the client's correct
@@ -372,3 +412,6 @@ final class RendererBehaviourTests: XCTestCase {
     }
 
 }
+
+/// Each body row of the page's rubric as `name:cell,cell`, rows joined by `/`.
+private let __rowsScript = "__all('tr', __first('tbody')).map(function (tr) { var c = tr.children; return c[0].textContent + ':' + c.slice(1).map(function (td) { return td.textContent; }).join(','); }).join('/')"
