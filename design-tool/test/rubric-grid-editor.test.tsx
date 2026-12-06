@@ -108,7 +108,9 @@ describe("ShortAnswerAiKey", () => {
     };
     const html = renderToStaticMarkup(<ShortAnswerAiKey rubric={rubric} onChange={() => {}} disabled={false} />);
     // A fieldset defaults to min-inline-size: min-content and would widen
-    // past the editor card instead.
+    // past the editor card instead. This only pins the class: there is no
+    // layout engine here, so the real check that the table scrolls inside
+    // the card is hand-check row 1015 in docs/design-tool-manual-checks.md.
     expect(html).toMatch(/<fieldset class="min-w-0[ "]/);
     expect(html).toContain('class="min-w-0 overflow-x-auto" data-short-answer-key-grid');
   });
