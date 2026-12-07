@@ -2458,8 +2458,8 @@ Draft copy of a CBA test made with **Duplicate**.
 
 | # | Do | Expect | Result |
 |---|---|---|---|
-| 982 | On a rubric essay, tick **Unscored**, then untick it without reloading | Ticking hides the rubric and reads 0 pts; unticking brings back the same rubric, scoring method and points | ❌ 2026-12-01 on production before #293: unticking left a 1-point essay with no rubric (fixed by #293); re-run after its deploy |
-| 983 | Put a picture (`![x](asset:<uuid>)`) in **Before you begin** and press Save settings | Refused with "'Before you begin' can't show pictures. Remove the image and save again."; the stored text is unchanged | ❌ 2026-12-01 on production before #293: refused, but with the question-card copy "This question isn't complete yet…" (fixed by #293); re-run after its deploy |
+| 982 | On a rubric essay, tick **Unscored**, then untick it without reloading | Ticking hides the rubric and reads 0 pts; unticking brings back the same rubric, scoring method and points | ✅ 2026-12-06 production at `697f168b`, in a Duplicate of a CBA: unticking brought back the same rubric, scoring method and points |
+| 983 | Put a picture (`![x](asset:<uuid>)`) in **Before you begin** and press Save settings | Refused with "'Before you begin' can't show pictures. Remove the image and save again."; the stored text is unchanged | ✅ 2026-12-06 production at `697f168b`: refused with the stated message; after a reload the stored text is unchanged |
 | 984 | Student preview of the same test at full width | Start ("Before you begin") → 1–2 → 3 …; source tabs start with "Your option" and end with "My planning", "My source notes"; text typed into planning and notes shows in those tabs on page 3 | ✅ 2026-12-01 on production (the preview frame widened, since at its default width it falls back to one question per page) |
 
 ## Single-use drawing upload URLs (security scan F11, 2026-12-01)
@@ -2477,8 +2477,8 @@ roll back at once by redeploying the previous commit, then investigate.
 |---|---|---|---|
 | 985 | Right after the deploy, as `<demo-student-A>` in the shipped client (v2.0.4), open a test with a drawing item, draw, and save | The drawing saves ("saved" in the client log); the teacher's review shows it | ✅ 2026-12-01 staging at `e378df7f`, shipped client v2.0.4 in a real AAC session, `<demo-student-A>`, a one-question drawing test: the drawing saved and the teacher side showed it (James) |
 | 986 | Redraw the same item and save again | The new drawing saves and replaces the first in the teacher's review | ✅ 2026-12-01 same session: the redraw saved and replaced the first (James) |
-| 987 | From a terminal, mint a slot with the student's token (`POST …/responses/<item>/upload-url`, `content_length` 8), PUT 8 bytes to the returned URL with `If-None-Match: *` and `Content-Type: image/png`, then PUT 8 different bytes to the same URL again | The first PUT is 200; the second is **412 Precondition Failed** | |
-| 988 | PUT to the same URL with no `If-None-Match` header | 403 (signature mismatch): the header cannot be left off | |
+| 987 | From a terminal, mint a slot with the student's token (`POST …/responses/<item>/upload-url`, `content_length` 8), PUT 8 bytes to the returned URL with `If-None-Match: *` and `Content-Type: image/png`, then PUT 8 different bytes to the same URL again | The first PUT is 200; the second is **412 Precondition Failed** | ✅ 2026-12-06 production at `697f168b`: first PUT 200, second 412 (slot minted from a staff practice attempt, no student token) |
+| 988 | PUT to the same URL with no `If-None-Match` header | 403 (signature mismatch): the header cannot be left off | ✅ 2026-12-06 production at `697f168b`: 403 `SignatureDoesNotMatch` |
 
 ## CBA hub and counselor flow (2026-12-02; `docs/competency-assessment-design.md` §Progress)
 
@@ -2490,12 +2490,12 @@ the deploy, as Assessment staff and as a counselor with Can assign.
 | # | Do | Expect | Result |
 |---|---|---|---|
 | 989 | As Assessment staff, open the home page | A **Competency** button beside Images; it opens Competency assessments with Ready to release, Tasks and **Counselors** | ✅ 2026-12-02 staging at `220c1517`: the button is on the home page; the hub shows Ready to release (empty), the task with 3 students and its links, and Counselors |
-| 990 | As a teacher not on the Assessment list, open the home page and `/dashboard/competency` | No Competency button; the page is a 404 | |
-| 991 | On a scored case, press **Release** in Ready to release and confirm | The row leaves the list; the task's Assignments page shows it Released; the counselor sees it under Results | |
+| 990 | As a teacher not on the Assessment list, open the home page and `/dashboard/competency` | No Competency button; the page is a 404 | NOT RUN 2026-12-06 — skipped (needs a second teacher not on the Assessment list) |
+| 991 | On a scored case, press **Release** in Ready to release and confirm | The row leaves the list; the task's Assignments page shows it Released; the counselor sees it under Results | ⚠️ partial, 2026-12-06 production at `697f168b` (scratch CBA, as Assessment staff): the row left the list and Assignments shows Released · Pass; the counselor's Results view not checked |
 | 992 | On a Draft you own with no points on any question, Settings → **Make competency assessment** with 3 | The control now reads "Save pass rule" and "Turn off"; the task appears on the Competency page | ✅ 2026-12-02 staging at `220c1517` on a Draft: became district, showed Save pass rule / Turn off, listed on the hub |
-| 993 | With one student assigned, press **Turn off** and confirm; withdraw the student, then **Turn off** again | First: "1 student is still assigned. Withdraw every assignment…"; second: the test is a teacher test again and leaves the Competency page | ⚠️ partial, 2026-12-02 staging at `220c1517`: refused on the CBA with 3 live students ("3 students are still assigned…"), scope unchanged; on a Draft with no cases, back to a teacher test, pass rule cleared, gone from the hub (the withdraw-then-Turn-off order was not run) |
+| 993 | With one student assigned, press **Turn off** and confirm; withdraw the student, then **Turn off** again | First: "1 student is still assigned. Withdraw every assignment…"; second: the test is a teacher test again and leaves the Competency page | ✅ 2026-12-06 production at `697f168b` (scratch CBA): refused with one student assigned ("1 student is still assigned…"); after the withdraw, a teacher test, gone from the Competency page |
 | 994 | As a counselor with no assignments yet, open the home page | One **Competency assessments** card with Assign students, Run sittings, Results and Counselor guide | |
-| 995 | Assign students → a task → Assignments | The Proctor field already holds the counselor's own email; after **Assign**, "Assigned <name>. Next: start a sitting…" with a link to Run sittings | |
+| 995 | Assign students → a task → Assignments | The Proctor field already holds the counselor's own email; after **Assign**, "Assigned <name>. Next: start a sitting…" with a link to Run sittings | ⚠️ partial, 2026-12-06 production at `697f168b` (as Assessment staff): the confirmation and its Run sittings link appear; the Proctor box is empty for staff, so the counselor prefill is not checked |
 | 996 | Open `/counselor-guide.html` and print it | One Letter page; the Print button does not print; missing pictures leave no empty frame | ⚠️ partial, 2026-12-02 staging at `220c1517`: page and both pictures load; the print styles hide the Print button. An actual print to one sheet not checked |
 
 ## Rubric matrix (slices 1 and 3, 2026-12-06)
@@ -2535,8 +2535,8 @@ other points, keeps the chosen-level table too.
 | 1006 | Print a single attempt (rubric "with feedback" on) | The marked table under "Feedback — Qn"; the marks still read with colour off | ✅ 2026-12-06, local `_demo` DB; paper print not run |
 | 1007 | Work packet, student copy, Teacher score + AI feedback + Rubric table | One marked table per essay, AI comments in its last column | ✅ 2026-12-06, local `_demo` DB |
 | 1008 | Work packet, teacher copy, both scores + Rubric table | Teacher score and AI proposal each carry their own marked table, stacked full width | ✅ 2026-12-06, local `_demo` DB; fixed in this PR: half-width blocks were too cramped, so blocks with a table stack |
-| 1009 | Send to Google Docs with Rubric table ticked (essay) | The Doc's table is the whole rubric; the chosen cells have ✓ and bold (shading if Docs keeps it) | NOT RUN — needs Drive; the HTML is covered by `test/google-docs-release.test.ts` |
-| 1010 | Same, on a short-answer question with an AI key | The chosen-level table (Criterion / Level), never the descriptors | NOT RUN — needs Drive; covered by `test/feedback-release.test.ts` (no `full_rubric` → no matrix) |
+| 1009 | Send to Google Docs with Rubric table ticked (essay) | The Doc's table is the whole rubric; the chosen cells have ✓ and bold (shading if Docs keeps it) | ✅ 2026-12-06 production at `697f168b`: the whole table; the chosen cells ✓, bold, thick border; Docs kept the shading (light grey-green) |
+| 1010 | Same, on a short-answer question with an AI key | The chosen-level table (Criterion / Level), never the descriptors | ✅ 2026-12-06 production at `697f168b`: the Criterion / Level table only, no descriptors |
 
 ### Slice 5 — the rubric editor as a grid (2026-12-06)
 
@@ -2550,6 +2550,6 @@ holds its column until its points box loses focus.
 | 1012 | + Add level, then + Add criterion | A new right-hand column on every row; the new criterion copies the scale (same names and points, empty descriptors) so it lines up | ✅ 2026-12-06, local `_demo` DB; fixed in this PR: a new criterion seeded two default levels and misaligned the grid (`criterionOnScale`) |
 | 1013 | Edit in a wide view; rename a header | The same grid full width; one header edit renames the level in every row; closing keeps the edits | ✅ 2026-12-06, local `_demo` DB |
 | 1014 | Type points that should move a level (e.g. 5 on the lowest) | The column stays put while typing; on Tab it moves to its place by points | ✅ 2026-12-06, local `_demo` DB |
-| 1015 | Short answer with an AI key | "What earns credit" is a one-row table: Partial … Full across the top, points and text under each | ✅ 2026-12-06, local `_demo` DB, after a fix: with two levels the table widened the editor card past its edge (a `<fieldset>` defaults to `min-inline-size: min-content`); `min-w-0` on the fieldset, now Partial credit \| Full credit scroll inside the box |
-| 1016 | VoiceOver through the grid | Each box is named by criterion and level ("Points, Claim, Meets") | NOT RUN — VoiceOver pending |
+| 1015 | Short answer with an AI key | "What earns credit" is a one-row table: Partial … Full across the top, points and text under each | ✅ 2026-12-06, local `_demo` DB, after a fix: with two levels the table widened the editor card past its edge (a `<fieldset>` defaults to `min-inline-size: min-content`); `min-w-0` on the fieldset, now Partial credit \| Full credit scroll inside the box; ✅ re-run 2026-12-06 production at `697f168b`: at 4 levels the table scrolls inside the card; no page sideways scroll |
+| 1016 | VoiceOver through the grid | Each box is named by criterion and level ("Points, Claim, Meets") | ✅ 2026-12-06 production at `697f168b`, VoiceOver in Safari on a student Mac: each box named by criterion and level |
 
