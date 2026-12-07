@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8433a42b0451f027c29c7cd516750df9cd1119592e1602be930f792467aa7d4e",
+  "pageVersion": "sha256:978884973294c7c1ad90cdbabe6aa11df5897f5284d6fe8658ab7989f8148d5a",
   "claims": [
     {
       "id": "claim_53fda6a298c94d06ae9dc896dcc7bbbd",
@@ -34,11 +34,11 @@
     },
     {
       "id": "claim_c2056944d6054f4a83307e065bbd2a45",
-      "statement": "The delivery route refuses a bundle for an attempt that is not in progress (409 attempt_submitted) or whose sitting is over (409 sitting_closed) before building any content, and, for a client that sends its version header, refuses an in-progress attempt past its deadline with 409 time_expired.",
+      "statement": "The student delivery bundle route refuses an attempt that is not in progress (409 attempt_submitted) or whose sitting is closed or expired beyond the 10 second grace (409 sitting_closed) before building any content, and it refuses any in-progress attempt past its deadline plus the 30 second grace with 409 time_expired on every request, with no client-version exemption.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
-          "version": "repo-file-v1:sha256:88ed226001d816b1818cb97dabd079d16b4d5c6cb87449e3c0790fcacbbcc35d"
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts#L60-L120",
+          "version": "repo-lines-v1:sha256:95beff6b64eca569dfbfca233453eaa1c161b886ba9238097a6e8d0f841ae81e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxYWI3NjMzYjg2ZmRlMzhjYTlhODA2ZDlhOTI2ZWEwNTFlNGMzYzcyM2MxYmNiZWQ5N2ExMWVjNzRiM2U2MTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiNTI2NWQ3NDlkYzBkZDc1ZDZhMjRhYmY0Y2RlMGUxNzliMzEzY2JkNjk2NTBiMmZmMzc0NjI0M2U2NTBhMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiM2E3M2M5NzQyOGFlYmExN2RkNmRjZjUzYTZhM2ZlMmM5Y2M1MjEyMThlOGU1NmJlMzRmZDYxNTZkZjVkNTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5MWQ0NWM5ZWExYzJlYTNlNzEzMmI3MTFkYzYzNmRjZDY5Y2VhZTc4NGMyMTg2NWM1NGM4ZWM2NjM3YTQ3MTIifQ"
         }
       ]
     },
@@ -48,7 +48,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/lib/api/buildDeliveryBundle.ts",
-          "version": "repo-file-v1:sha256:24ac00ae955811cd325f1138d712f581a1e827ea2dae291f0f3e85edd9e120ed"
+          "version": "repo-file-v1:sha256:b693b0b541bf2fd87e7da79ff831cd04c12ea5b6fb774a1bbae51f44a956ae61"
         },
         {
           "resource": "repo://packages/schema/src/delivery.ts#L1-L30",
@@ -58,29 +58,33 @@
     },
     {
       "id": "claim_df62612100fa414a84bd7e1d24dcab2a",
-      "statement": "Every student response write checks, in order, that the attempt belongs to the caller and is in progress, that the sitting is not over (10 second grace), that the attempt is inside its deadline (30 second grace), and that the item is not locked, before storing the answer.",
+      "statement": "Every student answer write (PUT and DELETE) checks, in order, that the caller owns the attempt, that it is in progress, that the sitting is not closed or expired beyond a 10 second grace, that no rejoin is waiting for the teacher, that the attempt is inside its deadline plus a 30 second grace, and that the item is not locked, and only then stores the answer.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/route.ts",
-          "version": "repo-file-v1:sha256:7026ac1d8244251be86f230255ece7b48302907b44ed15cf8fc6399262a60d1d"
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/route.ts#L38-L70",
+          "version": "repo-lines-v1:sha256:9395e4e7d2c4f4d529dc47cdcc63ea557cba4c03ae3ffc99615a84f1c65035bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0ZjM4ZGY2YThhNGI0YTFhZGViZjY2NjE4YmVmODViNWNkNTY1ZTZhOWZiNzVhNzlkODBhZDkwZWM4OWIzZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhZTdjMDQ5ZTgzOGUwZDdlNGYxZTI5ODA2ZTA0OWMzNDIzNTJiZDE4NGQzMTM0YTNjYTliOTI1OGMyNGJhZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlNmQ5YTQ1NWFiNmZhNTE4MmFjNGRiMjBiYmVlMDJkMjkyNDA0NjhkMzExNGU1M2JhZThhODU1MTZlMzk0YTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxYWM2YzI2NGIzOTVhNmZlZmJhMjVjMzk0Y2RkMDI1MTUxYmFmNTQwY2JkODE4MWQxMTM2ZDA3ZTc1ODQ2MjcifQ"
         },
         {
-          "resource": "repo://design-tool/lib/api/attemptDeadline.ts",
-          "version": "repo-file-v1:sha256:8eb51f61d3f2c2df24cf7352df992a20c06f91790ec829a9affd9fc5880e936f"
+          "resource": "repo://design-tool/lib/api/attemptDeadline.ts#L195-L278",
+          "version": "repo-lines-v1:sha256:e330808c15040c9b99dfcd9f738f620465ebd5d1899cec55ed62b88a447d5909:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxN2VkOGMwNzhmOGRjY2I3NzBhMDQ5ZGI2NzVhNjRlYzNlZTk0MmYyZGRkYzM2OWMyZTNiYWY2YzIwZmU0ZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2ZTkyYjkzMTgyNmFlMGRlNDU1OTEyZTdkMzJjZGE2MWUwYzAyYmFlZjU5ZDZkYjNhNTM3NjMxZGRkM2I5YzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://design-tool/lib/api/sittingOver.ts",
-          "version": "repo-file-v1:sha256:52f91e974e2a44cee83fe92c5cfcbf951db105215779f6ad2bc4e5dbf0934c34"
+          "resource": "repo://design-tool/lib/api/sittingOver.ts#L56-L80",
+          "version": "repo-lines-v1:sha256:adf1a5b23de037c72f72c3eb225a3d7d95adbdc6db5a38c1d02c69a00728fe5d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmYjQzOTNiMzE2NmFlZDcyYjk0YzI5ZGMzZTA3OWNmYWIyMTIxYjVlZjNjMDViNDA1ZTg4MzhkYmYxMGQ0YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4OGY3ZjgzYmQ3ODZkODZiNDViZGIyOGIwOTkwNTU4MGVmNmU5NzAwYTZiNWZjMTFmM2JjODk2YWM1ZTJkYzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhYWViZDZjMjdkMzE3Y2YzZDM3OGFiM2FiNDZhMWE4NTZmYWQ4NTBiMGMwZTY0OWQ0ZTM0MDJhOTFjNDFjMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhZWNjM2FkOGNhNGMwOWU4MWQ3YzE3YmIyZGMxNGZmNDgwMDM2NDZlMDAyY2I4YWNhNzI2MGE5YzhmNzEwODEifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/workingClock.ts#L150-L195",
+          "version": "repo-lines-v1:sha256:ae5652e570474e2dc3294984868faa157fa50a93fe9d765767fabaa4ae85404d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2OGY5N2E0YjdjNjNiY2Y1OTdmZWQwOTBkNzE4NTg2MDgxMTMxY2NjYmExMzVlNjBiMjg5YTk0ZWRmYjNjZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzNmU5NWFiZmY3NWZhMjU4NjhmMTkzZjVjNjhiMWQ4NDBiMDhmMTJmMGJmMTllNjE1MGNkYTc1MGI0NzMzMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_2695c2896ab143f1b07400abef2bc413",
-      "statement": "The student's own submit refuses a closed sitting with no grace and refuses an attempt past its deadline, while a repeated submit of an already submitted attempt returns that attempt as it stands instead of an error.",
+      "statement": "The student's own submit refuses a closed or expired sitting with no grace (409 sitting_closed) and an attempt past its deadline plus the 30 second grace (409 time_expired); a repeated submit of an already submitted attempt returns that attempt as it stands, with the first instant feedback sent again when it was shown, instead of an error.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts",
-          "version": "repo-file-v1:sha256:7b8fc82b35b1603d4f79d010d98372306a963f0914235e7623710cde2dba7d4b"
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts#L24-L125",
+          "version": "repo-lines-v1:sha256:df6a36cc516bae16db96b8d05233892db75127c5872ee1718baa97bc7466d794:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkZmQwOTNkZTc1ODlmNTkyM2E1OGNlNDFmYmFlZjBkOTNlMzIwNThmZDgyZjUxNmM1NDdmYmNlM2I1MzQxY2QxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhNjIyYmI3NTIxMzMwMjUzZTlhYmQ5YTFiYTcwYjE4MjFjMzJiMzZkMmEyOTlmZjE0NDM1YWRjYWViYzY2NjlhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZmQyZjk4ODFjZTY1ZmY5NTQwOGE2NDA1ZjQzZjIzYzM2NzRmOTFjMmEwOWExNjkyOTdmYmE3ZTUwYWI1ZDkxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxYjQ2NDM5ZmEzMWUwMmQzNTIxNGI1MmQ0YzJmYzk4N2YyZDA0NmQ4MTM3Njc5MDgwMDlkNzAxY2M2OGRlY2I1In0"
         }
       ]
     },
@@ -90,7 +94,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts",
-          "version": "repo-file-v1:sha256:7b8fc82b35b1603d4f79d010d98372306a963f0914235e7623710cde2dba7d4b"
+          "version": "repo-file-v1:sha256:413097bbd3da0f702f2b291085124fef15cf3b8fbe833368da387b5ae280fc1a"
         },
         {
           "resource": "repo://design-tool/lib/scoring/runAutoScoring.ts",
@@ -104,11 +108,11 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts",
-          "version": "repo-file-v1:sha256:7b8fc82b35b1603d4f79d010d98372306a963f0914235e7623710cde2dba7d4b"
+          "version": "repo-file-v1:sha256:413097bbd3da0f702f2b291085124fef15cf3b8fbe833368da387b5ae280fc1a"
         },
         {
           "resource": "repo://design-tool/lib/feedback/attemptFeedback.ts",
-          "version": "repo-file-v1:sha256:320d376fa8937b298f0c7830351ea68eed46448b82c0561d1539a64338641185"
+          "version": "repo-file-v1:sha256:6b3e8860ea48d632fa12a7cf01808172f743974556ea131606f1b53d4d49de2a"
         }
       ]
     },
@@ -250,21 +254,57 @@
     },
     {
       "id": "claim_3da6313e855b4419b2e61ff3391a069b",
-      "statement": "Reaching the time limit does not hand the attempt in: the client ends the session, the attempt stays in progress, and it is finalised later by a teacher's hand-in or by the student's own finish in a later sitting.",
+      "statement": "Reaching the time limit does not hand the attempt in: the client ends the session and the attempt stays in progress. The student's own submit is refused with time_expired once the deadline plus grace has passed, so the attempt is finalised by a teacher's hand-in, or by the student's own submit only after a teacher has extended the deadline or passed the attempt back.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts",
-          "version": "repo-file-v1:sha256:7b8fc82b35b1603d4f79d010d98372306a963f0914235e7623710cde2dba7d4b"
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/hand-in/route.ts#L40-L70",
+          "version": "repo-lines-v1:sha256:7f9693292531641bba57527b9cf88090914b104e3269f7076f9522b28b514d16:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ZDdmYTc1ZDY0NDliNzA5NzdiNDZkNDhjNDNhYWM5MTIwZmI1MmNkNTU2Zjc3YzkwNzc0N2VjYWYwYmE0Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0YTM4MjQ4Yjk2MTkzYzMwNjIzYTExNjNhNDNlYWIzOTA3MzRmZmZiNGM3OGNkMWJiOWY5MmIzODU2MTczODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlZjk1NjcxNzA2ZDNkODkzZTU4OTI4NGFlMGI2MGQ1YWJkMTBiYTA2M2VmOGNmNjVmODY3ZTY3Y2VmOGUyODUifQ"
         },
         {
-          "resource": "repo://design-tool/lib/api/attemptDeadline.ts",
-          "version": "repo-file-v1:sha256:8eb51f61d3f2c2df24cf7352df992a20c06f91790ec829a9affd9fc5880e936f"
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts#L70-L100",
+          "version": "repo-lines-v1:sha256:cc247dbffa1a6d582e787831befc36a77cefd397fbcedb1fcea91fe4625f9781:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MWRiNWM0NjU4NDE0NTFjNjM4MDZhZGRkOTkyZDNiZWExZmYxODU2YWFiNWVhN2Y3OGIyODcxMGYzMTk5ZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiNTExOWI4OWVjYWE5NDkzZDUxNTFiYjA0ZTE2NDU0MWI1Y2UwYjI2YmE1YmJkNDU4YmVmZWE2YjkwNGZiZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlMjliMWMyNGFkMDY5NDE4Y2IyNTgyZTAzZGM4YTFjZjU3Y2E2MmI3NTQyN2YxY2ZhZmVlYmE1YWZhMGE4ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4N2ZmMGM1ZTk1NzI0Zjg5ZjU2NDMxZWQyZWNlYzFhMTAyYzdlMjgzNmJhYTIxZGQ0MjA4MTE5MWEzMmUyNzEifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/attemptDeadline.ts#L236-L278",
+          "version": "repo-lines-v1:sha256:3e2a8fdb0d07ce6109549a5fd14f27972332b3b82c108487b5947d24d21b4082:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1OTIxOTc3MjIxNDg0NDUwMDQ3NDFlMDcwNTQ4YWRmMmExZmI1MDU0Yjg1ZjhjNmQ3YTNkMmYzZGQxMzExYTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyYmE1NzgyMTIxYjQ3YjA5MzAyMTlkNjlhYmRiZjA5ZTBjM2ZlNjM5OGNiYzVhNTMyMjQ4MTJhZjdhZDQyOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cbf7b8aa863f4846825769123b95c704",
+      "statement": "While a rejoin request waits for the teacher's Let back in, the delivery join is refused with the rejoin approval refusal and every student answer write is refused with 409 rejoin_needs_approval, so a second device or a client that kept the test open cannot continue the attempt on the paused clock.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts#L120-L150",
+          "version": "repo-lines-v1:sha256:f05e443c350af538072c504da43f83f91e0c9a29609e69f5a0f964fea965d2a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiNTI2NWQ3NDlkYzBkZDc1ZDZhMjRhYmY0Y2RlMGUxNzliMzEzY2JkNjk2NTBiMmZmMzc0NjI0M2U2NTBhMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1N2NhY2JkZjM4MThmMjA0Y2UwZGNhNzA3MzQ3NGViODNhYjVlNjZmMzUyZGFhNmUzMDdjYWExZWQ2NTgyYzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhMTliMTg0ZDQzYWYxMWExODViZmRjMGFlMThmMGViYmQzYTg1ZGZhMTJmNmNiZTUwNjM3ZDg2ODllNDJlODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxMTBlYmNlYWNiN2VjOTA1MmQ2NGM1ZDNkYjIxNDNmZWU2YzY4YWE4ZGU3MTg1N2RjODRmOTE0OGM0NjBlNzIifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/workingClock.ts#L150-L195",
+          "version": "repo-lines-v1:sha256:ae5652e570474e2dc3294984868faa157fa50a93fe9d765767fabaa4ae85404d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2OGY5N2E0YjdjNjNiY2Y1OTdmZWQwOTBkNzE4NTg2MDgxMTMxY2NjYmExMzVlNjBiMjg5YTk0ZWRmYjNjZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzNmU5NWFiZmY3NWZhMjU4NjhmMTkzZjVjNjhiMWQ4NDBiMDhmMTJmMGJmMTllNjE1MGNkYTc1MGI0NzMzMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_18dca2f750234a4b9b18475dbe0d77cb",
+      "statement": "On a working-time test, each student write (answer PUT or DELETE, drawing upload, or the student's own submit) first counts the time since the last tick under a row lock, so a client that never polls still uses up its time; the join never counts the gap since the last tick and does not revive an attempt whose time is used up.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts#L70-L80",
+          "version": "repo-lines-v1:sha256:92cc08e429612de60b22d175bd46476611739079de4f0b256ddd5267c3bd89e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MWRiNWM0NjU4NDE0NTFjNjM4MDZhZGRkOTkyZDNiZWExZmYxODU2YWFiNWVhN2Y3OGIyODcxMGYzMTk5ZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNjRmNzU1NzQxM2FlYjRlM2VjOWJhMzhjZGU1YjE2MjY1MTUzYzkzNWI2ZGZhZTY4OGUzOTdhMDYxNjUyM2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlMjliMWMyNGFkMDY5NDE4Y2IyNTgyZTAzZGM4YTFjZjU3Y2E2MmI3NTQyN2YxY2ZhZmVlYmE1YWZhMGE4ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkOTg0ZWRjZTkyOTIyNmJjNzlhMWZhNTdlZjFiNTk0NmIyOWE1ZDUyY2MyMzliZjNmNGZjMWIwYWQ4NDgyZDcifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/workingClock.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:2ec82dfb5cb78ed94fc1308f52b1cc5a36d6f8b5b0911c2cfdd1d5736633df69:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1ZDM4YjVlMzQ0YmM0NmJlN2U4MDQ2ZjIxMzBkNWNjZGYyMTNiYjNlODA2YjJlZWJiMzllNzU3NmYxMjQ1NjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjMWY3MjIyNzlkMDFiZTgxZTIzODkxZTlhMWI2OGI4YWM2NmEyM2NkM2MxYTIyMzFkZGM4MDAyN2U0YWVmYjYifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/workingClock.ts#L60-L125",
+          "version": "repo-lines-v1:sha256:553cf324a3e201aa7503b622ecb96f9360096ee5547dfb078bed533dedc1df61:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2E5MDc5NjM5YjA4NDU0Yjg1MzY1MDEyYjg3ZmFmNjQ5YjQ5ZmQ0MzlmZGIwMDNmMDY1NDJkZDdjYjBkNDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwOGE4YzliYTAzZjE4Y2IzMjVlMmMyZDViZDIxMTEzZTY4YzZjMTY1ZDBhZTRmZmQyZTY1YzJmNzQxZDc1OWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzZTg1YTcyZWViNDA3MGRlYzNiMmY2MTY4YzY0MzdkMTYyMjNiM2I3OTA3YTg1ZjlmZWQyZWI4NDU4MjVlMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0ZGNjNjA4YzM4NjBiNTZiMTkwYzNjZDVlMzM0MTM2YTM3NWUxMjhmNzI4NzU1ODY0ZDAzY2Y3NTc0ODQ3ODIifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T08:04:01.699Z"
+    "at": "2026-12-07T08:03:27.802Z"
   }
 }

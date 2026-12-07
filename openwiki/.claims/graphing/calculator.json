@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5ebbf621ef360276152bf4f60148c9f9b05f614fe4cd2fe6f9ea839419ad6238",
+  "claims": [
+    {
+      "id": "claim_5435879cd519453790e3ac908b5bbe95",
+      "statement": "A test's calculator is stored as two assessments columns, calculator_mode (none, four_function, scientific or graphing; default none) and calculator_preset (full or state_wa; default full), and the database CHECK constraints refuse any other value.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/migrations/0063_calculator_setting.sql",
+          "version": "repo-file-v1:sha256:0afaeb472170cd098d191cd39f236811bae742955a521125f172edc393f2a179"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts#L143-L193",
+          "version": "repo-lines-v1:sha256:9599fb8f7b7ba3f6a778593d2a9cdb177ea5ec4869a5f9463ad83d41b2de7ba5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNDFiMGM2MGUyNjcwYzRlNjA1NDRlZTc2MDc5OWQxZDhjYzM3NzdkM2YxOGE0ZjY1MDU5M2U3YzY3NGJjMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmZmU3YzI4NTM0NzIxZWE4OTE4YTIzM2MzNzQ1YjBiMWI2ODFkNjEyMzllOGYyNDdjMTlhZjg3ZmEyOWRmZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzYzJiOTcxYTViYmNhY2E1ZDg3ZjQ2MTEwMjc4ZmM3ZmQ0ODc3YWY2M2U2NTVhNDc2Y2JlZjhhM2JlNzAxZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlNGM3OTliNWM0NDZmZmIxZjJjNDAyNzc1MmJmMTkxODliYjcyMWJlNDA2MDZjZjk2NWQ1ZGU3MzBmMWNkOTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_069c5be88d1a4745aa238f408f4bbe5b",
+      "statement": "The assessment create and update API accepts the calculator settings with defaults of none and full on create, and rejects an unknown mode or preset with a 400.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/assessments.ts",
+          "version": "repo-file-v1:sha256:625c13b0b0464b885dbf0968a8847e4f9a9b17b7d4a5413640f2028eb7f128e5"
+        },
+        {
+          "resource": "repo://design-tool/test/calculator-api.test.ts",
+          "version": "repo-file-v1:sha256:604bf59c445e13655d3ef5788e3ba63fe4c39ff777a8c97ff1bbc0a622696a03"
+        }
+      ]
+    },
+    {
+      "id": "claim_8431408746c245d69a46e9730c4bcfda",
+      "statement": "The state_wa preset is defined per mode in PRESETS: graphing and scientific start in degrees with reciprocal and hyperbolic trig and advanced statistics and geometry disabled, scientific also turns off function definitions, and four-function state_wa removes the square-root and miscellaneous function group so the keypad shows a fraction key instead.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/presets.ts",
+          "version": "repo-file-v1:sha256:e28cc103d2b98bfb4a75327e214c43d192941e89c9187a00437789c19dc2d896"
+        }
+      ]
+    },
+    {
+      "id": "claim_320e4422587c4e70ae7b90e929a606b7",
+      "statement": "Changing calculator_mode or calculator_preset on a Published assessment returns 409 assessment_published_editing_locked, because the publish lock admits only unlocks and feedback-settings changes (student_feedback, answers_release, allow_highlighting); a PATCH that repeats the unchanged calculator values alongside allow_highlighting still succeeds.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
+          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/requireDraft.ts",
+          "version": "repo-file-v1:sha256:488c86e15881241ea9a46160a2381bd7ecce8d3464f5cdab9962a37cd7115c5a"
+        },
+        {
+          "resource": "repo://design-tool/test/calculator-api.test.ts",
+          "version": "repo-file-v1:sha256:604bf59c445e13655d3ef5788e3ba63fe4c39ff777a8c97ff1bbc0a622696a03"
+        }
+      ]
+    },
+    {
+      "id": "claim_dc1476f9c6d3467b9c9947058cba027b",
+      "statement": "The delivery bundle carries a calculator object with mode and preset only when calculator_mode is not none, and the delivery route refuses such a bundle with 409 client_update_required and min_version 2.0.0, withholding the bundle, when the client's X-SecureTest-Version is missing, unreadable or below 2.0.0.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
+          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/buildDeliveryBundle.ts#L173-L182",
+          "version": "repo-lines-v1:sha256:dfc380a5a615b0bb64f44fa548ffc8275956a0e3fd5a7ebb21b44cf60c6bb848:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyYTIzNTgwYTM0MTkyZmIwZWQ2MTJlMTNkODMxNjEyZTg3OTNjNDEwZTgyODg4MjhhZTNhOTFjMDFmNzYzNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkZTYyYTMzY2JjZmRhMTYwYzljNzQxMzI0MTZjNDQ5NDY1NThkYWExZGRlMjVkOGEyZjQzZWVhYmU5MWUxNWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxNjQ3NjAyZGM5NGE5ZDRmMDVkZTA0ZjQ3OGMyNTcxZjQ2YWMxMDcxZDc3Y2UyOTIzYWM2ZDM1YmExNjk2ZjkifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/buildDeliveryBundle.ts#L96-L98",
+          "version": "repo-lines-v1:sha256:681b67166a872d1eb7e0a775404119c48f7bf3fa229b81180773dfd12abd6f66:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTQ1OGRhY2Y3ZmQ5NDEwZmZjNjdjM2UwOGRhZDhlMGYzYjU2YjM4ZTFlZmFjOWNlZjRjY2RmY2U0Y2RlY2ZiYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGUwMDUyOTAwODY5YmExZWU4ODVmNTc0MWY4NmJjMGFiNjIyNzBhZjVhYjc0MTJjMjdkMWY5MTFkODI4YWFjZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDZhN2QwODViZmIxMzczNmIyMTE1OTc3M2FmMjM2YTVmZDIwM2RmYWQxYjdmZGMxMWE2ZGFmZGMxNTQ1ZDA1OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODIxZWVlNDliMDZiMDNkMmZhOTk5ZTk3YmZiMTJmNjUyNDU3ZTVlNDViZmMxNDI0NTJlMmI3NDYwMzNkOGMwMCJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/items/clientSupport.ts",
+          "version": "repo-file-v1:sha256:2333a39224060305882ffecba401be101b5eac35fe760e39cc1d0e2f06b1e1f3"
+        },
+        {
+          "resource": "repo://design-tool/test/delivery-api.test.ts#L739-L775",
+          "version": "repo-lines-v1:sha256:54278d543a533b7cbb476663f9fc91adb900840a45c04f3b85a1ddef8d7237e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4MzJkOTc0MGY0YWMxNzQ1NmVmZjEwN2FlNWQ5ZTkzYjcwNzk5YjgxMDg1MmIyZDE0MDllOTRmOGIyY2ZiMzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkMDk3OTM3MWVkYzczYTRhMzQzMTRkZDE2OGEzMTFjOWU5ODc4MzI5Y2VmMjM0OGYzNjdmNjMzZTYwMTE3NzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2NmQyN2Y4NDg2MzJlNjk2YmE0ZWYzZjBmMTcxYzg0M2VkZDA5MzdiMzYxNDk2NGU5YmJjOTgzYzhjZjAxOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjZGIzYzlhMjdlODgzMmQ0ZmZjZjU5NTg1M2Y4NmU0Yjk2MWI2MWJlNWYwMGVlODZhMjU0YmZhZDhiNTc2N2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8b7dd704315849f9911a07f54114ff0b",
+      "statement": "A calculator is treated as part of what the test measures, so unlike passage highlighting an older client is refused rather than silently given a test without the calculator.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/buildDeliveryBundle.ts#L173-L182",
+          "version": "repo-lines-v1:sha256:dfc380a5a615b0bb64f44fa548ffc8275956a0e3fd5a7ebb21b44cf60c6bb848:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyYTIzNTgwYTM0MTkyZmIwZWQ2MTJlMTNkODMxNjEyZTg3OTNjNDEwZTgyODg4MjhhZTNhOTFjMDFmNzYzNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkZTYyYTMzY2JjZmRhMTYwYzljNzQxMzI0MTZjNDQ5NDY1NThkYWExZGRlMjVkOGEyZjQzZWVhYmU5MWUxNWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxNjQ3NjAyZGM5NGE5ZDRmMDVkZTA0ZjQ3OGMyNTcxZjQ2YWMxMDcxZDc3Y2UyOTIzYWM2ZDM1YmExNjk2ZjkifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/items/clientSupport.ts",
+          "version": "repo-file-v1:sha256:2333a39224060305882ffecba401be101b5eac35fe760e39cc1d0e2f06b1e1f3"
+        }
+      ]
+    },
+    {
+      "id": "claim_7676bad73c504d19836c87b215ca81a0",
+      "statement": "An item's no_calculator mark is set through the item PATCH route and is emitted in the delivery bundle only when the test has a calculator, so a test with calculator_mode none carries no per-question calculator marks.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/deliveryItem.ts#L203-L216",
+          "version": "repo-lines-v1:sha256:8ec1b08bddab6e4641c1f3178f00d0d445bf611c39cbf3614df9d0303a6e3ff8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ZmI5Mjg3N2JmNDcxYzQ4ZTMzNjRlNzBlNDgzNDNjZjJhZGZhOTQzMjg3NWE3ZTM4MDk4OGFhZDIyMWIyM2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjZGMwMmY3ZjI3MTg3N2RhMmRjYmZjZTFkOWU0YWY5YTgxMzIxMmU1NTViYjU3ZDkzZmE2ZTg5MWJlYTg0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4Y2I2ZWNiNGI5ODc0Y2RlZjcyZDVhMmM1ZjUyOGZiMDYzZTY4YTFlNDJhMmY3MjVhZmQ5ZmQ0ZGNjNTNmOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjMGY3ZWIyOTVlOGJhYTZlOTE5ZDFiNjJmNzIxZjQxNmUyMjNjZTY1NTg1NDk5YjA4YjIzNzc2YzBhNGQ0ODQifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/items.ts#L78-L80",
+          "version": "repo-lines-v1:sha256:12dcae8c29ae0b385f9914b66909db0bf9b6e15e0ab556a5e17ed2fc21405a20:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Q5N2I5MjI0OGVhZjM2MGIxZGFjOTk4OTg0MDQ5NzY5Yzg0YTk0YmJkMjNmMGJkZWE1OThlMzRiYTk1NjdiMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGUwYTBhMWQxY2VkNzMzYjg3MzljNGQxM2MwNTI4MTQwMTRiZTEzNTUzOTliZTY0YWUxYjVkM2Y3Y2U2MDVlYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGI4ZDE3NTdmMjc4MzkzYjFmYmJjZTI0YzJiMGJlYjU4ZDllNzY0ZTljZGQzMjU4Y2ZiMjBlNDJlYWUxNmNjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDI3ODQ0MWViYmM5NmE2MTJkZjExMzZmZWYxYzZlYjgwMTkxYjcxOWI5MGY1ZGYwOTA4YTU2ZGY4NWYzMGE5ZCJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/items.ts#L810-L810",
+          "version": "repo-lines-v1:sha256:bf7f5de01a66b5e47f1fbd96d3c9e65c3366ab4101fb7379215529d096d80eb3:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY3ZjVkZTAxYTY2YjVlNDdmMWZiZDk2ZDNjOWU2NWMzMzY2YWI0MTAxZmI3Mzc5MjE1NTI5ZDA5NmQ4MGViMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY3ZjVkZTAxYTY2YjVlNDdmMWZiZDk2ZDNjOWU2NWMzMzY2YWI0MTAxZmI3Mzc5MjE1NTI5ZDA5NmQ4MGViMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjQyNjJjZDM4YWUxMDM4ZjY4NDNhZjBhYzIyNzg1MDQ5YzhhNDY3YzMxOWFiNGI4ZDAyNzY5ZmQ2YzY1M2QwYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTI5ZWMwZTkwNDcwODhhY2U1NTI0M2NhNDAyZTgwNTYzZjQxODE2NzI2ZjZlODE0NjE3ZGJmYWI1MGNkZDJhMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9809db3de5c148238363d6eaf5dd56b4",
+      "statement": "The client honours the per-item no_calculator mark only in the paged layout: the pager calls calculatorForPage on every page it shows, which closes the panel and disables the Calculator button with the label No calculator on this question, while the scrolling layout never calls it and the settings tab warns the teacher that the mark only takes effect one question at a time.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L7236-L7240",
+          "version": "repo-lines-v1:sha256:47e38ee4e4ac876974aa2aa5db2841a97e6dfe2cec700ede14d63c44c6eb40b7:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWY0ODRiYjA3M2Q3YjdhY2ZlYjAyMDhmZjMxMDliZDFkODc0MDdhNmZiYTYzMTViMWMwNmMzYjU0ZTFhN2VjMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGFhY2U0YWIyNTdjY2Y4ZGNjYjQ3YzMxNTQ2ZDdjNDg4YWIzYjFjYjkyODYwN2ViODMwYTEyNDhlODY5MTk1YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmVlYTRhNjhiZWE1ZTE2M2U1ZGRkZTNhMmQ1ZTExZDM2ZjEwYWEwMWU1MjA3NWE5YzJlYmJmY2E2MGU5M2IyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmRjOWEwZjVjNmJjZDZmYzllNTJmMWExZjlhZWEzMmE3NTk0MjVhOTk2ZDFjYjU3N2E4OTdmMjZlNzBmZGJlZCJ9"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift",
+          "version": "repo-file-v1:sha256:889f863e24c62e8ac704ff9b4486338165ab3676974ac91e6a5687efc11df985"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/SettingsTab.tsx",
+          "version": "repo-file-v1:sha256:39e8df3296205282d3e772a21d1bfd9c4afb440900cd1ec99bd4dc3314517314"
+        }
+      ]
+    },
+    {
+      "id": "claim_24611d49734f4271953c5e12005d3e0e",
+      "statement": "The client shows the Calculator button only when BUNDLE.calculator names a valid mode; a missing, malformed or unknown-mode value leaves the page unchanged with no button, style or engine call, and the engine (__secureTestGraphing) is first called and the panel mounted only on the first open.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L7300-L7306",
+          "version": "repo-lines-v1:sha256:91aeef6b25458fa2109160f6642a9f1fef9db347140280f7b711e347effe20da:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTZlMTkyNWYwMGRjMzVjMjlkMGExZDQ5MjY1ZjgwM2NmNWRlZTcwNzlhODY1YTM5ZGNjNjQ2NGNjMjk3MmUwNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWQzZDQ3YjFlNmUyNWFjMzJjMDIyODg3YWZmN2EwNzFjMmUxNzNkZWY3ODdiYmI0ODYwNzcxMDIzMzliMDlmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTg3ZTUxOTMyOTYzZGE4MGFjYWRhNTBmMGE2NDkwODg0MzVjY2Y4MTNjODIyZTY3MDk5ZGY3MTdlM2YwMzVlNSJ9"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift",
+          "version": "repo-file-v1:sha256:889f863e24c62e8ac704ff9b4486338165ab3676974ac91e6a5687efc11df985"
+        }
+      ]
+    },
+    {
+      "id": "claim_f79b615e0d294fe593d44fc5d6cacefd",
+      "statement": "The calculator engine in GeneratedGraphing.swift is generated from packages/graphing/src/page.ts by build-page.ts as one dormant __secureTestGraphing function, and GraphingScriptTests pins that shape along with the absence of </, eval, new Function and localStorage and a fixed count of innerHTML sites.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/GraphingScriptTests.swift",
+          "version": "repo-file-v1:sha256:8ce928bad14a0f3df31e369bd78da32c185a18831e11549a5454e8f39120bb0a"
+        },
+        {
+          "resource": "repo://packages/graphing/scripts/build-page.ts",
+          "version": "repo-file-v1:sha256:ebb89400f97d8844e65930856f702df076d3b8d82c87bab83c08fb03adf85034"
+        },
+        {
+          "resource": "repo://packages/graphing/src/page.ts",
+          "version": "repo-file-v1:sha256:4a440fdc95a7876ecd5e0dc12f1215c579e1e8eb8deb13250200adcd85c0e367"
+        }
+      ]
+    },
+    {
+      "id": "claim_e64ccdcee079451cbe95117d7b13c2b8",
+      "statement": "The calculator's state (expression rows, colours, slider ranges, angle mode and viewport) lives only in memory in the mounted page: the test page mounts the calculator without an onChange handler, so nothing is saved, posted or stored, and closing the panel only hides it so the state survives page turns and reopening but is lost on reload, relaunch or resume.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift",
+          "version": "repo-file-v1:sha256:889f863e24c62e8ac704ff9b4486338165ab3676974ac91e6a5687efc11df985"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/calculator.ts",
+          "version": "repo-file-v1:sha256:0860f072dccfe07a1a7c68930c18cccff3cd3a27537647014696dc1e215c62eb"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/state.ts",
+          "version": "repo-file-v1:sha256:317677a45cd233ef93b56d4f2679dc44ee72194095b7f072117346902639bc40"
+        }
+      ]
+    },
+    {
+      "id": "claim_7dee69f8f10c4d21b5ad45bb91748dc9",
+      "statement": "The calculator is scoring-neutral: its panel posts no response, no calculator field appears in any response or scoring path, and scoring code reads neither calculator_mode, calculator_preset nor no_calculator; the calculator setting is locked and gated because it changes what is measured, not because it changes a score.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift",
+          "version": "repo-file-v1:sha256:889f863e24c62e8ac704ff9b4486338165ab3676974ac91e6a5687efc11df985"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts",
+          "version": "repo-file-v1:sha256:00c5dcb77d2b1c129f616bfcdd791ca73add5de58bdb201bb9fc4fabb9117c5f"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/maxPoints.ts",
+          "version": "repo-file-v1:sha256:90e62063f4fab88fd64ace4ccac5d17aee23bfb485d1451cce80232c510a5fe2"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts#L557-L568",
+          "version": "repo-lines-v1:sha256:e90fb7948b7b10b783fb6a513d58fd2902bc0d3c40c02e1ec8b3c45673dc0f88:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhOTcyZWRjNzMyZDhlMGYxZjdkOGU3YmM0MTc4ZWExZDQ3OWJmMWUyNjUxOGVmZDg3ZjExODQ5MmY0MzFmZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkMjU3NjYzZWI0ZTc5MzgxMWIzOGYwN2JjYzc3N2ViOGYxYjgxN2I2MTFhYmM5NTg2NWNhYTg4ZDkwZDljMjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fe8c236a9f24481b82e26144e9a35bf3",
+      "statement": "Export writes the calculator setting and per-item marks only when set, import reads an absent calculator as none and full, and Duplicate keeps both, as verified by the calculator API tests.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/exportBundle.ts#L308-L313",
+          "version": "repo-lines-v1:sha256:423bde416c07ce1a4afaa7b5680a9aa41a43ede113be8a134b3411650cce9a21:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzg5NzA0NTcxMThhZDE2YmVjZDg4YjEyMzE2NzY2NjZjNzA3MzI3OTM3NTczZmVmZjE2ODIxYWFiOWRhYjQwOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzBlODEwOWE1MjUwNTNkNmY1MGRmZjY5NjhmNzIyMDc4MWQ4NWNjYjIwNDQyNzE1MDcyZDAyZWI4ZjFhMTZlMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjU4MjZhNzNjNjQxNzk4OWM5MzhkMTE0NDY4NzBhMjIxZGE0OWRhNjgyMTQ3NDllNTZmNzdmNmMxM2FkZWNlYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTIxOWFmYzFkNTNmZjY2YzMzOWJhZGIzZmViYzkyMTAwMDVkZDA3YTg4Y2EyM2VhMjY1YzE5NDk4ZWRiYWU5ZiJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/exportBundle.ts#L97-L98",
+          "version": "repo-lines-v1:sha256:765ffbd784386864fffabc83d754b54a48e8d2988caed55dbb3168785cdb159e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZmN2U1ZjZhNjA0MTc5Y2IyMGJlNDQ3NTI2NGNiMTNkYjUxZGQwYWQzMjhjYTA3YmU0OTJlZGU1NGU5ZjQ1ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTNkY2VhMTY3ZTljZTdlZGRjNjQxY2Y0MTc5MGQ5Y2YzZTMwY2JiYzhjMGM1NjdmODBlYTA0ODVhMDUwMTA0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjEwMGUxMjI3MmNhOTBhYmQxZjQ5OWJkNjAwMDNjNjE0ZmFhNGM5MDg5NGUyNjQzYzUxYTc1M2ZjZmFkODhmMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTQ2MjBiODY5ZjNiMjhmZWFhZTlhYTRiMWMzYzgzOWNiNGQyZDdhOTgyNTk2ZmZiZWU2OTU2NGM3NmIzMjhlMCJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/importBundle.ts#L238-L240",
+          "version": "repo-lines-v1:sha256:f736f155c66ba943e746852e722edefb95983ad030d7380c6195959d8b8aa71c:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzcxMDBiMjk2MTM0MjVhYzQ0MmI2ZDQ3NDQ1NDliNmZkMGFlYjZlN2FlZDgxOTMyMmIzZTRmYzIzYmQ1NzIzNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjljYmQ2OTU0ZjU1OGM4OWZhMzY5ZDc0NWRmOTAzYjIxZmU2ZGQwZmZjZmYwMjNhMzE4MDUyODlhMGVlYjBlZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjhiMzY5OTcyNjNlY2JhMzMxYzZjZjhmMzFlNWIzZmU2ZjUzOTVmMTI2YzM1NjBkZjEzYTZhZDFkZGI4ZjI5YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2M1ZWYwZWY1NzI2MWE0YWNkYTEyNWYzMGE0NzFjOGUxNjk4MmJjNGQ3MmQzMTE1M2Y2MDllNzhhNjUzZDk1NCJ9"
+        },
+        {
+          "resource": "repo://design-tool/test/calculator-api.test.ts",
+          "version": "repo-file-v1:sha256:604bf59c445e13655d3ef5788e3ba63fe4c39ff777a8c97ff1bbc0a622696a03"
+        }
+      ]
+    },
+    {
+      "id": "claim_300ce06529b74b57bae4f452014f2ef1",
+      "statement": "The in-calculator help is generated per mode and preset from helpSections, which packages/graphing re-exports through server.ts, and a design-tool test checks that every help line appears on /help.html.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/calculator-help-page.test.ts",
+          "version": "repo-file-v1:sha256:f28a44bcef87ad6977509f402a8776d453266ae0c50dc383377904afb44bdbf6"
+        },
+        {
+          "resource": "repo://packages/graphing/src/server.ts",
+          "version": "repo-file-v1:sha256:688a711b9c0f7f0a6987daa0d61b9259a14116a0be51d2bd7857048253c7caeb"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/help.ts",
+          "version": "repo-file-v1:sha256:b631436a07ff234e27c9e6d49e19cc435abc9209a7494a2768d918bab75aaf9d"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

@@ -44,6 +44,39 @@ openwiki:
     - cd design-tool && bun test test/fill-blank-read-side.test.ts
     - cd design-tool && bun test test/item-readiness.test.ts
     - cd packages/schema && bun test
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:03:27.802Z
+sources:
+  - id: openwiki-source-4c14fd6209229dc9b38dd51a
+    resource: repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift
+  - id: openwiki-source-3158f27726ddb6ef794da512
+    resource: repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts
+  - id: openwiki-source-416f609e910ff3cb9873a10d
+    resource: repo://design-tool/app/dashboard/%5Bid%5D/readiness.ts
+  - id: openwiki-source-6ce77eeafff3d3f3315e3351
+    resource: repo://design-tool/lib/api/deliveryItem.ts
+  - id: openwiki-source-b6b6142610786a17278802a1
+    resource: repo://design-tool/lib/api/items.ts
+  - id: openwiki-source-af99a3708adfe5c197ca26d9
+    resource: repo://design-tool/lib/api/requireDraft.ts
+  - id: openwiki-source-906e92e31c56d04ba906bff5
+    resource: repo://design-tool/lib/api/studentAttempt.ts
+  - id: openwiki-source-50f162b6a27b8e5830b1b146
+    resource: repo://design-tool/lib/items/clientSupport.ts
+  - id: openwiki-source-40e1f5a79b9f9fe14487cd95
+    resource: repo://design-tool/lib/items/fillBlankAnswer.ts
+  - id: openwiki-source-8d9451ce8fde1239349f08ad
+    resource: repo://design-tool/lib/scoring/auto.ts
+  - id: openwiki-source-73baefd7ed3961a882e3db29
+    resource: repo://design-tool/lib/scoring/maxPoints.ts
+  - id: openwiki-source-a09704cfcbe87303ef53a398
+    resource: repo://design-tool/test/client-support.test.ts
+  - id: openwiki-source-2b7e0da1a6cf3001fe2535a2
+    resource: repo://packages/schema/src/delivery.ts
+  - id: openwiki-source-5ae56aca726867530f882ed3
+    resource: repo://packages/schema/src/items.ts
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
 ---
 
 # Fill-in-the-blank items
@@ -52,10 +85,10 @@ A fill-in-the-blank item is one sentence (the stem) with numbered gaps. Each gap
 
 ## Shape and write boundary
 
-- **Stem and blanks.** The stem holds `[[<id>]]` markers. The `blanks` array holds one entry per marker. `FillBlankItemSchema` in `packages/schema/src/items.ts` keeps the wire layer permissive, while `validateFillBlank` in `design-tool/lib/api/items.ts` enforces marker-to-blank pairing, unique ids, unique option ids and the caps (20 blanks, 12 options, 10 keys). A marker repeated in the stem is refused.
+- **Stem and blanks.** The stem holds `[[<id>]]` markers. The `blanks` array holds one entry per marker. `FillBlankItemSchema` in `packages/schema/src/items.ts` keeps the wire layer permissive, with no blank-count or option caps. The design-tool write boundary in `design-tool/lib/api/items.ts` adds the caps in its own Zod shapes (`FillBlankItem`, `FillBlankDropdownShape`, `FillBlankTextShape`: at most 20 blanks, 12 options per dropdown, 10 keys per typed blank, 500-character option text and keys). `validateFillBlank` in the same file enforces marker-to-blank pairing, unique blank ids, unique option ids per dropdown, and that a dropdown's `correct_option_id` names one of its options. A marker repeated in the stem is refused.
 - **Keys.** A dropdown is keyed by `correct_option_id`. A typed blank is keyed by `keys` (one or more accepted answers, any one matching, D-5) and an optional `exact_form`. `isKeyedBlank` in `packages/schema` is the single definition of "keyed" shared by scoring, the scoring-method default and readiness.
 - **Stored in jsonb.** Blanks live in `items.config.blanks`, not in a column, so the type needs no migration. `itemConfigForWrite` decides what is persisted.
-- **Scoring method.** `effectiveScoringMethod` returns `auto` when at least one blank is keyed and `human` otherwise. A teacher can set `human` explicitly, and then every blank is worth a point.
+- **Scoring method.** `effectiveScoringMethod` returns the stored `scoring_method` when one is set. When it is unset, the type default is `auto` once at least one blank is keyed and `human` otherwise. A stored `human` makes every blank worth a point, keyed or not. `fill_blank` may be stored as `auto` or `human` only (`ALLOWED_SCORING_METHODS`).
 
 ## Authoring and publish checks
 
@@ -82,19 +115,19 @@ flowchart LR
 ```
 
 - **Scoring.** `scoreResponse` in `design-tool/lib/scoring/auto.ts` awards one point per keyed blank. A dropdown matches by option-id equality. A typed blank matches when any key passes `fillBlankTextMatches`, which uses the short-text rule with the blank's `exact_form` opt-out. Unkeyed blanks are never counted, and an item with no keyed blank returns `null`, so it is skipped rather than scored zero.
-- **Max points.** `fillBlankMaxPoints` is the keyed count, or all blanks when the item is hand-scored. `results.ts` and `reviewActions.ts` use it, so every student's totals stay comparable.
+- **Max points.** `fillBlankMaxPoints` in `design-tool/lib/scoring/auto.ts` returns every blank when the stored method is `human` (`fillBlankHandScored`). Otherwise it returns the keyed count, or every blank when nothing is keyed. The shared max-points helper `naturalMaxPoints` in `design-tool/lib/scoring/maxPoints.ts` calls it for `fill_blank`, so every student's totals use the same denominator.
 - **One reading for every surface.** `fillBlankAnswer` in `design-tool/lib/items/fillBlankAnswer.ts` turns a stem and an answer record into segments and per-blank verdicts. The review queue, per-student page, work packet, instant feedback and insights evidence pack all read through it. Its output is raw text with a `format` hint: a dropdown's option text is `content` (it may contain math or emphasis), and a typed answer is `plain` (escape it). HTML is produced by `design-tool/lib/reporting/fillBlankView.ts`, which applies that rule.
 - **Stem HTML keeps emphasis whole.** `renderAroundBlanks` in `design-tool/lib/items/renderAroundBlanks.ts` renders a stem around its blanks. It joins the text between blanks with a private-use sentinel, renders the whole stem once through `renderItemContent`, then substitutes each blank's markup at its sentinel. A blank therefore sits inside a `**…**` or `_…_` span instead of cutting it. If a sentinel does not survive as plain text (a marker inside a formula or an image alt text), or lands inside an HTML tag, the function falls back to rendering each segment separately, which is always well-formed. `fillBlankView.ts` (reporting) and `lib/preview/renderHtml.ts` (teacher preview) both call it. The student page applies the same rule in `fillBlankField`. The standalone blank-mode parser in [markup grammar](../architecture/markup-grammar.md) (`parse(s, { blanks: true })`) follows this server rule, so it matches the server here. The client's page renderer differs from the server when a marker sits inside a formula or alt text (findings ER-F1 to ER-F3 in [markup grammar](../architecture/markup-grammar.md#invariants)). Focused test: the "bold around a blank" case in `design-tool/test/fill-blank-read-side.test.ts`, with the preview's blank markup checked in `design-tool/test/preview-render.test.ts`.
 
 ## Client compatibility
 
-The client decodes a bundle as a whole, and an unknown item type fails the whole test. `MIN_CLIENT_VERSION_FOR_TYPE` in `design-tool/lib/items/clientSupport.ts` sets `fill_blank` to `1.6.0`. The delivery route (`app/api/assessments/[id]/delivery/route.ts`) returns 409 `client_update_required` before any lockdown begins when `requiredClientUpgrade` says the client is too old. A client that sends no version is treated as too old. The design-tool side of this rule is described in [sittings and attempts](sittings-and-attempts.md#join-and-answer-flow), and the wire layering is in [wire formats](../architecture/wire-formats.md).
+The client decodes a bundle as a whole, and an unknown item type fails the whole test. `MIN_CLIENT_VERSION_FOR_TYPE` in `design-tool/lib/items/clientSupport.ts` sets `fill_blank` to `1.6.0`. `requiredClientUpgrade` takes the newest minimum among the bundle's item types (and bundle features such as a calculator) that the client's `X-SecureTest-Version` does not meet, and returns it, or `null` when the client can render everything. The delivery route (`app/api/assessments/[id]/delivery/route.ts`) returns 409 with `error: "client_update_required"` and the `min_version` before any lockdown begins when that minimum is non-null. A client that sends no version, or an unreadable one, is treated as too old. The 1.6.0 floor is a type floor only: a bundle without `fill_blank` is not refused to an older client for this reason. The design-tool side of this rule is described in [sittings and attempts](sittings-and-attempts.md#join-and-answer-flow), and the wire layering is in [wire formats](../architecture/wire-formats.md).
 
 Related pages: [scoring and results](scoring-and-results.md) owns the general auto-scoring and results rules, [reporting and packets](reporting-and-packets.md) owns the printed and timeline views, and [macOS client overview](../client/overview.md) owns the page pipeline that hosts `fillBlankField`.
 
 ## Change guidance
 
-- Changing marker or blank pairing, id rules or caps: edit `validateFillBlank` and `FillBlankItemSchema` together, then run `design-tool/test/items-api.test.ts` (needs the test database) and `design-tool/test/item-readiness.test.ts`.
+- Changing marker or blank pairing or id rules: edit `validateFillBlank` and `FillBlankItemSchema` together. Changing a cap: edit the design-tool Zod shapes in `lib/api/items.ts`, which hold the caps. Then run `design-tool/test/items-api.test.ts` (needs the test database) and `design-tool/test/item-readiness.test.ts`.
 - Changing scoring: edit `scoreResponse` and the max-points helpers in `auto.ts`, then run `design-tool/test/scoring-auto.test.ts` and `design-tool/test/fill-blank-read-side.test.ts`.
 - Changing a shape that a client decodes (blank or response fields): this crosses TypeScript and Swift. Follow [wire formats](../architecture/wire-formats.md) and run `client/SecureTestCore` with `swift test --filter FillBlank`, plus `design-tool/test/delivery-api.test.ts`.
 - Changing the version floor: edit `MIN_CLIENT_VERSION_FOR_TYPE` only when a client release actually renders the new shape. Check `design-tool/test/client-support.test.ts`.

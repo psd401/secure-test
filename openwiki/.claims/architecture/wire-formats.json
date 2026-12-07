@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:4dff0938e691bd3315705f876bad37e84a1755a179f04fee2cd5c5322c8810a9",
+  "claims": [
+    {
+      "id": "claim_df1db04b011b488a9f06ef873950a75c",
+      "statement": "The student-facing DeliveryBundleSchema is a separate schema from the teacher ItemBundleSchema rather than a filtered view of it, so the student wire type cannot express answer-key fields.",
+      "evidence": [
+        {
+          "resource": "repo://packages/schema/src/delivery.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:7b6ab21b3471de344d7af3feb4df3686fd4d69744729f535a81a772b077e2926:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxNDUyODY0YjBkOTZlZmU4NjkxNmZmNzQ1YTBmNzdhYzcwYjMyNjU4NWMwZWFmNWMzNGY5ZTRhNGY2ZmJmNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MGFmM2FkMzU5N2FkNmUwZjM5YWVlZDg2MjNjZGRmOWRkMDZhYjAyNjAzNTdkYzk3NjU0YjAxZjI2ZjRkM2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3MmQwODZmMDEwOGRjMTNkOGQ3YzIwYzA1NTc1NDNkNzcwMTllYmIxNzBkMTAxNTQ1NTBjZThlOGI5MjA3M2MifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts#L571-L600",
+          "version": "repo-lines-v1:sha256:f3abe41d8989a54f7ecb609bc214cf945f8bfa11ad7d36d00166ff06cc8b5968:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NzE5OTE3NGM2NDQ5ZDA3YjNiMmIxZjNiODQ2ZmJkMTgyM2VmNjlmZTU1ZGZjNDgwNGJhZjI1OGVkMWY1MjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlNGJkNzZmYzQ1YmE5OTFkMjk1Nzg2YTIxZGRkYzcyNTg4ZjdkZDkxOThhMGFlZWEzZWFmZGQzMTFmZmEzYjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljNjIyMzE1NmZiNGJiY2E3NjEwOGRjYzQzZTg3OWMwMjk2MGM2OTA3ZmZmZTliMGJjMjM2ZTc2MTdhOGJhNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkMDMzM2RkYWEyNWQ5NjEwNzMwYjFlNjUwZWUwZTdhYTAzZDY5ZjU2NzYyYzdjODlmNmYzYmU3OTNjYjg0MjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_63c2c8d6cec0453890c04e1ebb12a00b",
+      "statement": "Delivery item schemas omit answer-key fields (correct_choice_id(s), correct_answer, correct_region_ids, cell_keys, fill-blank correct_option_id, keys and exact_form, and scoring_method), and Zod's default unknown-key stripping removes any such key a caller leaks rather than shipping it.",
+      "evidence": [
+        {
+          "resource": "repo://packages/schema/src/delivery.ts#L76-L180",
+          "version": "repo-lines-v1:sha256:2d7f6851050b05917d6e7c1794558de522eb353d56e19b2bf45171d3a394d4d7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZTY1NDQwMDUxODkwNGYxOGI0NjZhZTI4OTk3YTBkZWE5ZWI4OTA0NTMzZDkyYmMwN2EyODc1YjgzN2YwZjBiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5MTJiNGYxNmJhZDE1MTRhNTRmMGU2OWY4MTE2MmJkN2EzNWViZGMzMzJhOWU3OGE0NmI3ZGM5NWI1ZTEzMzg2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4MjRiYjRiOGMzMjcyNDNiOWUzYjBlM2EwM2U0ZmRjY2Y2MzcxMDU4MzBjMzk4MzcxNzRhMDVlYjI3ZjUxMTQ1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyNzRiOWU5MDc0ODRiYzZkMDRhODdjZDU2MGJjY2RmMjljODU1NGUwNDQyZGMwNDdhMzZjMzAwNTE0OTI3NmU0In0"
+        },
+        {
+          "resource": "repo://packages/schema/test/delivery.test.ts#L60-L120",
+          "version": "repo-lines-v1:sha256:b5631859b83710304efc38b9b164ff38eca2a2e332e3ea505cf1489864ecd9d0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjZWU2YTcwZDlkNTUwNmNiNmFhNTBjNzJiNzQ1Y2ZmY2ZmZTYwZGYyMGZiZjlmOTZmODM1ODFmNDJlY2E4MWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3MWY3MjhmNzBhZDE0NWY1ZDk2YzgzYjhiNjEyMWJjYjYyMTEwYmZiM2U2MDczMTJmN2VkNWY2ZjUyY2Y4NGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4MzNmNDQ2ZWZiNDE0ZTA2NGJiZTQ3NjM0MWQzZjcyOTVlNzZlNmJkZTRhZjEzYzk5NDA2Mjk2MzcxYjQ1MzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ad84473d50a2409db814382af6574783",
+      "statement": "The teacher ItemBundleSchema carries every answer key, rubrics, scoring_method and teacher-only metadata, and emits optional fields only when non-default so older bundles stay byte-stable.",
+      "evidence": [
+        {
+          "resource": "repo://packages/schema/src/items.ts#L571-L600",
+          "version": "repo-lines-v1:sha256:f3abe41d8989a54f7ecb609bc214cf945f8bfa11ad7d36d00166ff06cc8b5968:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NzE5OTE3NGM2NDQ5ZDA3YjNiMmIxZjNiODQ2ZmJkMTgyM2VmNjlmZTU1ZGZjNDgwNGJhZjI1OGVkMWY1MjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlNGJkNzZmYzQ1YmE5OTFkMjk1Nzg2YTIxZGRkYzcyNTg4ZjdkZDkxOThhMGFlZWEzZWFmZGQzMTFmZmEzYjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljNjIyMzE1NmZiNGJiY2E3NjEwOGRjYzQzZTg3OWMwMjk2MGM2OTA3ZmZmZTliMGJjMjM2ZTc2MTdhOGJhNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkMDMzM2RkYWEyNWQ5NjEwNzMwYjFlNjUwZWUwZTdhYTAzZDY5ZjU2NzYyYzdjODlmNmYzYmU3OTNjYjg0MjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_04f5c3b1b2c8485fa53e56d397e44c1c",
+      "statement": "ItemSchema defaults a missing type to multiple_choice_single for legacy fixtures, while DeliveryItemSchema requires an explicit type and rejects untyped or unknown items.",
+      "evidence": [
+        {
+          "resource": "repo://packages/schema/src/delivery.ts#L186-L210",
+          "version": "repo-lines-v1:sha256:07648a6da26e3eb2f7b9e3e0c23f455780adc4c57cbbc140dc26d65457ff2226:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyNzI3YzZiZjE1Y2EyYmMxZDZmMTk0Y2IzMjU5NzlkZDE2ODRjOTMxNjVjNWU4Njk3MTA2ZDZkMGM3MTg3ZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmYjg2Zjc3NjI5NTVkYTMzYWY1MWRmNWQwZGJkMzA0MTc3ZGE5ZDBjY2IzZmZjNTFlOGVmODU1Y2YzNjk2ZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkNTE0YjFiNjBjOTAyOTRkMDkwMWNhYWRmODhlNjJiNGUwODRhYmFkODMwODY5MzRlYTQ1YzNkMTM4NDVjMWYifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts#L395-L410",
+          "version": "repo-lines-v1:sha256:b2f9af5339bcd4484d12e32a3f3fdf3a9dc8c10084009cf4c8ab2ab2ad26c3f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlYjZmMjJiMzA5MzQ1NDE5YTU4YTZmODZkZDM5YzQwMWU0MjVmNmRkZDFkNWFiOTQwY2YxYWNlZjNjZjUwOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3YjcyYWEyZDRkMmJkZjA2MDAzYjY5NjgwZmM2ZGE5YzFjYWRmYTlhNjM2M2ViNTRlYTMxZjBhN2MxYjgxM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzYTdjZTgzMThiMjVmZTRkNTlmYjY4OTIyMTAxMjVkMTdmNDZhN2Q5ZDc5MDdlNWZjMDRmMjk3MWRkNGM3NTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxYmQ4Y2ZjY2E1MzhhNThmMDJjZTAyNzBmZDRmZGVjZDAyZjkxM2RmNmJiMTc0OWFhOTk5OWY4NDNhYjIxNGMifQ"
+        },
+        {
+          "resource": "repo://packages/schema/test/delivery.test.ts#L40-L70",
+          "version": "repo-lines-v1:sha256:b863680e2d6a9476fcaeb21dfdbc4be0fd15d655784c9e42b68488d05f30c401:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NzhlMjUwM2I4Y2YzN2EwNmY3ZDZmMGEzYTZiNmZlMzU2OTFmYmNhYjUwYjg3NzVjYWI2ZmFiYzcxYzU5MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0Nzc1NzhjNmFkNzg2NWEzMzkzYWM4MzZiMGI4YmQwZTg5MmQ3OTRhYmFlMDE5NzI1NTA2MDJlMjFkMGU3MWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyNzFhZWUwOGRmMzQyNGYxOWM3ZmY3NDhmOWMxNTNjMDAzMWQ5ODA3Mzc1YzBjYTA3ODk3YjQ2OTMwNDM5ODQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_44954fc11205425ebe3f10b7c93c730b",
+      "statement": "Match and order are split in the student shape: match carries independent lefts and rights arrays and order carries entries, so the authored pairing and correct sequence are not sent.",
+      "evidence": [
+        {
+          "resource": "repo://packages/schema/src/delivery.ts#L113-L126",
+          "version": "repo-lines-v1:sha256:d4acb8a10e8cbbad5484afb181c3e019355f455a2dc7014ee95b3e275c2a6cc1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViNTM4MGMwMzZmNzczMmRkYTgwNDI4MTllMDdlMjg5ZmJmMGM0MzA3MDJjMjdkMDBiMGNlZDMyYzcyNDkzNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiM2Q2NjVjYjQ0MzU5OTJmY2NmNzJhNmM1ZDIwYmEzMWNmOWM5ZDg5ZDZlNzNiNjVhZDNjMTg1MmJlYmMzZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4MmI0ZTZiN2FhMWYwZTIyODk1NWQyMGVlZjgyOWNmZWJmMjNjMDFmOTUzNzJiMmRlNjQ5ZGZjYzQzYTYwNGYifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts#L220-L240",
+          "version": "repo-lines-v1:sha256:be8e68b0e7f354f79f2cb2dc92a985df43c0c68b4a448729024c2b3708dd2f77:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkMjk3MGE1ZDhkY2M3ZWViOTZiNDQ5NzkwZTliNWNmZjE5OWNkZWNmZTZhZjVmYzMxNjc4ZWI2ZTU5ZmY1MDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiZTk0N2ZkODQ1YTkzZDM0NGJlMTNlYTJkMWVlMWM4N2M3ZTViODIwMDNjNDFjNDA3Y2ZjODNjZTFjNzY5ZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1M2VkZThjMjYxYTkyY2UzOGE1YzJkOGMxMGQyMjMwM2QyMGJlMzNlY2E2ZjVkZDNjMzlmMWQ3YTNkOWJhNmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d78c757d2f44e6693e6d2db690b477a",
+      "statement": "Match and order ids in the delivery bundle are per-attempt opaque HMAC-derived ids that the server reverses on write, so responses store authoring ids and the bundle does not expose them stably across attempts.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/opaqueIds.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:37652d670c54fbcb4aabd67b7333cbdf5e93efea9917b293cb8e8270542705b8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwMGNiYTg0NmMwMjMzZDdhNjI0ZDAwODQ3YzVkODFlNThkMTFjZjJlNzYxMjBjNGE0MjkzNzQzOGJiZGRlYzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZmE3Y2NiZWMyNGQ2ODUyNjRkYzdlMTNhNzFlYzZmZTIxNjE2ZTZjZTE1MDhiMTQ4ZWVlMzRjNGI5MGM4ZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExMGExNGU2MWIyYjUwZTRmNWNhOTA4ZjcwYmRkYzBlMWJhNmJhMDg5MjRiYTlkNGYxZjE5YzAyODA4NDJjZDkifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/studentAttempt.ts#L170-L200",
+          "version": "repo-lines-v1:sha256:8df7bd00bf35d9cebe57446dcb18f5c5b0c2d5eef960ce22ce7a9c15911ccaac:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyNTk0MTg0NjhjNjg3YzRmYzdmNjFkOTM0YTQ2YzA0ODA4M2ViOTk0M2Q3YjYzZmI0YzViNGUzMWI4ZGE4MDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Njc1YWNjNmI3Mjc0ZTRmMDBhNTliYjM0ZTA2YzYyNzIxNDQ0MGQ0Y2JmNDdhMDBkNjFlMmM0NzFkMmJkZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxYmViNWI2YmQ2OWQyOWNkNDkzNzAwODE4MmQ5MTQ4NzI1ZTEwMjBmZjZmOWExNmFmYmE4NGY0ZjQ5NjAyMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1ZDIzNTJiYzAzZTcyZjg0ZTFlNTQwNzI1NTE2ZGVjZGIyZDdkY2RlMmQwNWM5YWFiYTAyNGFhMmVlYmIyYzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6dd827180c324548bdae4a37f5739d94",
+      "statement": "The student bundle's accommodations field is the effective per-student tool-to-setting map plus construct_altering, and the authoring allowed_accommodations list is not sent to the student.",
+      "evidence": [
+        {
+          "resource": "repo://packages/schema/src/delivery.ts#L235-L320",
+          "version": "repo-lines-v1:sha256:7e140aaa64cf1a7c8a6a726a37f94d6dc4cc9870f7e326f6d02b4680dc22e6ba:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzNGJiOTVjYTY5OTA4ZDI5OTBkY2I1YWYxNDIxOWMxYjYwODVmODg0OGIzYTZjYTA2Yjk5OWMyNWU3MTcwMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxODI0OTYyZTBhZjdhOTZlODA0MmM0YjNmNWMyMTVlYjY1YjY4NmJmYmM4NGRjN2ZiNmY5MjZiNDJiYjkyZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwMjQxZmIzMDM2ODc4NTcxYzFjOGZjZTBhZDJmNWU2MTIxZmQ3MjY3MDlmZWM5OTNjY2Y3NjI5ODZkZmQwY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExYjY3NWM1ZjlkMzhkNmQwMDY3ZmRlNjIyODI4M2ExMDA2Y2YyMjc0MTc3ODdjMTdiZWExMzZhOGNlOTljOTMifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts#L571-L620",
+          "version": "repo-lines-v1:sha256:0fc9a2c0de968b6e566c9a0192968f99a1d1fc65c8c88d2ee606c050676475f0:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NzE5OTE3NGM2NDQ5ZDA3YjNiMmIxZjNiODQ2ZmJkMTgyM2VmNjlmZTU1ZGZjNDgwNGJhZjI1OGVkMWY1MjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljNjIyMzE1NmZiNGJiY2E3NjEwOGRjYzQzZTg3OWMwMjk2MGM2OTA3ZmZmZTliMGJjMjM2ZTc2MTdhOGJhNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyM2FhNWU4ODlkMjEzZjQ4ZWMwMjA4MzkwYjZiOTIyNWNiNjQ2OGE3YmNhMzhiYTY3N2M2ZTIwOWFjNDdkODQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f43e7cf7cbea4d44a37f2e165025acd2",
+      "statement": "Student bundle flags are default-restrictive when absent: allow_clipboard is emitted only when true so absence means locked, and layout is emitted only as paged so absence means scroll.",
+      "evidence": [
+        {
+          "resource": "repo://packages/schema/src/delivery.ts#L235-L320",
+          "version": "repo-lines-v1:sha256:7e140aaa64cf1a7c8a6a726a37f94d6dc4cc9870f7e326f6d02b4680dc22e6ba:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzNGJiOTVjYTY5OTA4ZDI5OTBkY2I1YWYxNDIxOWMxYjYwODVmODg0OGIzYTZjYTA2Yjk5OWMyNWU3MTcwMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxODI0OTYyZTBhZjdhOTZlODA0MmM0YjNmNWMyMTVlYjY1YjY4NmJmYmM4NGRjN2ZiNmY5MjZiNDJiYjkyZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwMjQxZmIzMDM2ODc4NTcxYzFjOGZjZTBhZDJmNWU2MTIxZmQ3MjY3MDlmZWM5OTNjY2Y3NjI5ODZkZmQwY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExYjY3NWM1ZjlkMzhkNmQwMDY3ZmRlNjIyODI4M2ExMDA2Y2YyMjc0MTc3ODdjMTdiZWExMzZhOGNlOTljOTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_62946ae3dfb148bfbdb0f8c5ccfcbdf5",
+      "statement": "time_limit_ends_at and server_now are emitted as a pair or not at all; the deadline is computed per attempt from its start and the assessment limit, and server_now lets the client count down on the server clock.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/buildDeliveryBundle.ts#L185-L204",
+          "version": "repo-lines-v1:sha256:29551c386fbd6e5cfe4cbaf1f50fc89ae6a41f9888187a091a6c662d0353f0b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiYWExMjM5ZDljOGZmYWY1NzNkY2JkMjg5OGMyNWQ4Y2FjMzc1MTFkMDIwYzYwYmJiZTgwYWVjNWMyZWJkM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViYjIwMzFjM2RhY2JlMzYyMDE5MzQ4MDMxZTVkODk0MDhjNTEwNzM1YjA5N2JkZTg3NzkyYzM1MWUxYWNlZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/delivery.ts#L235-L375",
+          "version": "repo-lines-v1:sha256:3d4f5ea45a57663af4bde5fb30e1c69f814464949b8cfdacd3387553aa649829:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjMzRiYjk1Y2E2OTkwOGQyOTkwZGNiNWFmMTQyMTljMWI2MDg1Zjg4NDhiM2E2Y2EwNmI5OTljMjVlNzE3MDEyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyMDRjMjBmY2E3YThjNjY4MDcwYjY4ZTY5YmQzMzlmNWVmZjU5MWIzZjc4ZDU2ZDUwYzY2MGRiOGQzM2IwYTU1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiMDI0MWZiMzAzNjg3ODU3MWMxYzhmY2UwYWQyZjVlNjEyMWZkNzI2NzA5ZmVjOTkzY2NmNzYyOTg2ZGZkMGNjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzMGIyNjMzYmFhYWQ2NGFjYWEzNjUxZmM2N2E5M2ZlNDNjYmU3ZTE4ZTUyNTNlMGQ1YWFmOTNlM2U1ZGM0MDMyIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_8247339a1365455b92375c3c8a2e893f",
+      "statement": "Both bundle schemas run itemSetIssues in a superRefine, requiring each item set's items to exist, belong to one set, and form a contiguous block in item order, and both require asset and upload map keys to be UUIDs.",
+      "evidence": [
+        {
+          "resource": "repo://packages/schema/src/delivery.ts#L377-L431",
+          "version": "repo-lines-v1:sha256:7e1782184ab880b263e6f5ace7d01a6d42a72b919f95fae0134710a231363e6b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmODAyNDhhY2M3NTQ5N2FiZWJiZDYxM2VjODhlMTZhZjE3ZmJlZTIwNzAyZTg0OTc4NjMyYWExY2UxZDBmMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkNjFlNjcyNTI1N2YzZWU0ZTgxMmI0ZmJlMmE4MGJjMWMwZWY0NGE4YjdlYTY1YTZlODQzMjgxNzNkZGI3MzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzNzBkMTFmZGM5NmNmMTgyYTJjNTQ1MGI2NmQzNDkzNDBkZTMzNDk1ZDlmN2VkOGMxNGUyNTdmNGI4YjA2NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts#L505-L543",
+          "version": "repo-lines-v1:sha256:ec2e1dc8cd65502a50dc5ad7cc4581e73baf4310c92d0c427d4c3bc6a113b236:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkZWVjZDg4MGYyYWFkYzk4NmJjOGZkNzAxOGQzYmUwYzE3OTFlZGFjZmU0NmU1N2Q1YjhjODI2NzYyODNiNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3NTRjMjA4YTQxMmVlYTVmNGJhYWZjZmIyMDdlOTJmMDNiYjA0NmVmOWM1ZjA3MDc4ZjRhMWE0NzY4Mzg0MjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxMTVhNjdhM2RjOWY3ODExNjA1ZjYwMmExNTQ4YTk0NGVkNWU4ZTk2YzFmYWM4OWUzMDVlZDc0N2U3YzBkNGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmZTVhYzBkZGVmZThkMDc5NmMyYmFjZjZiMTk3YTkzODk5OGRiYmNiODQzYTFjMjllZWI4N2MyNTNkNmYxMmUifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts#L603-L620",
+          "version": "repo-lines-v1:sha256:17f2da3fe5e309138eb60123782700db231633f9feb9f828ae602d80fea39a88:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjOGM0NzBmOTE5MzUwNTFjY2UzOTZkMjBkOWJhOTJkODJlMTYyYjdkNDU3OTkyMTJjNGQ1NjBjZWIwMWQ3NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmODdlNzUyZmViNGQ3MTczMzFjMTYwZWE2NDkyZWZiOGNjNDQ0NGMyMGEwNDVkYjc1YzU2YmM1YTNhNjM2ZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyM2FhNWU4ODlkMjEzZjQ4ZWMwMjA4MzkwYjZiOTIyNWNiNjQ2OGE3YmNhMzhiYTY3N2M2ZTIwOWFjNDdkODQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_436ddf44ad824d1da199a8072f7111c9",
+      "statement": "ItemResponseSchema is a discriminated union over eleven response types, and the student's saved_responses field is typed with it, so the field can hold only a student's own answer and cannot act as a key channel. Drawing responses carry only an upload_id reference.",
+      "evidence": [
+        {
+          "resource": "repo://packages/schema/src/delivery.ts#L235-L375",
+          "version": "repo-lines-v1:sha256:3d4f5ea45a57663af4bde5fb30e1c69f814464949b8cfdacd3387553aa649829:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjMzRiYjk1Y2E2OTkwOGQyOTkwZGNiNWFmMTQyMTljMWI2MDg1Zjg4NDhiM2E2Y2EwNmI5OTljMjVlNzE3MDEyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyMDRjMjBmY2E3YThjNjY4MDcwYjY4ZTY5YmQzMzlmNWVmZjU5MWIzZjc4ZDU2ZDUwYzY2MGRiOGQzM2IwYTU1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiMDI0MWZiMzAzNjg3ODU3MWMxYzhmY2UwYWQyZjVlNjEyMWZkNzI2NzA5ZmVjOTkzY2NmNzYyOTg2ZGZkMGNjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzMGIyNjMzYmFhYWQ2NGFjYWEzNjUxZmM2N2E5M2ZlNDNjYmU3ZTE4ZTUyNTNlMGQ1YWFmOTNlM2U1ZGM0MDMyIn0"
+        },
+        {
+          "resource": "repo://packages/schema/src/responses.ts#L100-L112",
+          "version": "repo-lines-v1:sha256:4e0206d0ee438ebf8b365915e2fbc29ab5b331b02ba0a559f9f23b8202d1c26c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlZjk3YzNjZTFhMmJhYmVhZTVkYjU0M2VkMDYwYzc1YjYxYWU3NmQ4MTMxZmVmZWI4ZGVmNTVjNTc2NzFiZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1ODgwYTgzYTNlYjdiOTdiMTg2NDJhY2YzNTFmOWZjYWRlNzg0NWM4Y2JjOTg3ZjI2MjlhMzRhYjcyNGU1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzNjY4YmQ2MWZiYjFhNWEyYjBlZTNhMmIwOTg4OWU4MjAxNGZlZTdkYTRhZDFmZmMwYTM4MTI1ZTQ4NzMxZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4MWUyNTc1YzhhNDE0MzNmNGY0YjM3YTc2Yzc5MTM2NWM2MWU3ODM5NTliMzFhMmI3NGE5YTZlMGZjOTlkZTUifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/responses.ts#L142-L160",
+          "version": "repo-lines-v1:sha256:f66bf687ba930658c35247e70f9de85d892a18206506949adcc035c6e1c8056f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0NzgzM2NkZTgwNjM5YmY1YzY0OGM2YmI5ZmJkYzc4YzY0MjEyNDlhNWIxOTMwNjczODI1OTE3MjJlMzVlNjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkZTQ3ZDdiN2ExNTRkYWFmZGZiZWE5YTgyOTE2MTQ3YmQyMjg3ZjNlYjM5ZDliZTQ4MTE4YzM0ZGJmMTQ4YTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NjMwMTdmYmIwNTk2NTRhMzYxNTE4NzY1ODk4MzFmZWFhZjhkZmY4NzcyNGYzN2I3MDZjMWM4NzkwNWZkYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwYzQ2ZDk5NDc3NWRlNjM2MGYzMjRlNmQ0YmYwNWI4ZGE0MzQ0M2M0NmJlZmIyYmQ5Mzg1OThiMjBjOTA5NjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_79bc2f8a903e448cba91498300875849",
+      "statement": "Answer text has fixed length caps (essay 100,000 UTF-16 units, short text 2,000, table cell and fill-blank answer 500) and a generic answer channel capped by depth and bytes, and the client mirrors these numbers and a test fails if they drift.",
+      "evidence": [
+        {
+          "resource": "repo://packages/schema/src/responses.ts#L36-L66",
+          "version": "repo-lines-v1:sha256:f333ac6e8a4ad08a327eca6a82433bc4521ec3d67c3c51caef7b813b037edb29:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1MmZjNzliOTE1ZmU4YzdiYzdiODM4YWY3NmNkZmE0NWJjYzFiMzIzMmZmOGUzZmI4NWQ1ZGY5YjkzZjFhODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2NjdhODU0MjdiNTFmMTU0MzE2MDk3NTljODI4ODZlM2NlZTAwNTRkNWZkMWJiOWUxOWM4ZTY0MDFmODNjM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzY2QyNjI0MTJkZmQwZTdjOTM0MjQ4MmJiZmE5NjNhZjhhZTVjM2ViNmRmNTY0MmZiNWIyZjI0ZGIzMGEzNDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_89300aa9f9224904bacd49734709a4cf",
+      "statement": "List and record size bounds are enforced in the schema layer: MAX_ITEM_LIST is 100, MAX_ASSESSMENT_LIST is 1000, and boundedRecord checks key count before validating values.",
+      "evidence": [
+        {
+          "resource": "repo://packages/schema/src/limits.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:cec64580e644a877b611a64290237bceb3654a0156d50b2189d8541ac2d62c32:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhYzg2MjE1Nzk3MDg0ZDMwYjZlNThkYTAwYzEwZjI2YTFiMTEwMDFjYmRhMDI4OTAyMTU3ZTY4NzhhODE4ZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_471d770b3fef4b4ba9fb58e2ff940527",
+      "statement": "Version gating uses MIN_CLIENT_VERSION_FOR_TYPE for item types (fill_blank 1.6.0, graph 2.0.0) and MIN_CLIENT_VERSION_FOR_FEATURE for calculator and graph_stimulus (2.0.0); requiredClientUpgrade treats a missing or unreadable client version as too old.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/items/clientSupport.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:03eefbc222135e46bac2c876db9c8c3e23640e8a5916af3ec8638fd3c9471c02:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjYmE3NDkyOTVlYjUyMWY4OTg1ZDcyOWRjYjBkZDFiMTQ1NTE5MmEzNjNjOTM1YzBmNWMxNGM2MTAwZmMwMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkMWVjYjMzMTUyMWUyYjY2YTU1YzVlZWNmNTFhOTE0MWI1MDMzM2QyMTFlMTYyMjkzYmYwNzk2Y2IzMzRjMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhYjY1ZTUxM2EzMDUxNDJkZWY0OTBhNjZmNTU5ZmQyN2Y3OWNjMzBjMjhlNDgwMjhlNTY0MThmM2NjM2E0Y2QifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/items/clientSupport.ts#L38-L80",
+          "version": "repo-lines-v1:sha256:1bdb6441b58fa1f8181264d22268b6ca68a2b8bdd42b36c5d11b5a03489f97c5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxZjBiNTc0MTEwM2YzN2UyOGNlMGU0NmJlZmE5ODg5YjNhZWQ4NTZhZjM3NzY2MzkyNjMyMzU1YTc4YmYyZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhZmYyYjQ4Y2YxYTNkNzQ5MDFjNmViZGIzOGQwMDYxYzAxYjY1MDlhOWFiMzc3MjcwOTc0Y2E2MmZjNzNjYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0ZjBjYTEyNDNjMDMzMWQyNDdkZDUwYWU3MDQ1OTU3YWRjNmJhNGJiNDE5NzYzNWVmM2VkM2Y5ODE0ZmI3MzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1464e6d29d6e484d8a2190bf469ebd7e",
+      "statement": "The delivery route refuses a bundle whose item types or features the client cannot decode with 409 client_update_required before the student begins, while passage highlighting is never refused and simply omitted for older clients.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts#L186-L215",
+          "version": "repo-lines-v1:sha256:c2124d088e58d97126caaa9bc178995cdb05a8af6a69706104c15acb58f7d9c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ODFmMGMzYTVhNmI0NTA5MzA2YTY1MjU1MDA1YTkwM2E4NjBmMjg1YWE5ZDA1MjdmOGUyYTgzYTU1MzExZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3M2Q4NmRmOWY2Yzk2YzkxNWM4MjlmMGVkOGVhYTk3NTEzYmRkMGU2MTUwOTU4MDg0YWQzOTNmYTA1YjJmMmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2MTBkNjg5Y2Q4MTY3MmUxMTRhMDhkOTY2MDdmZWJhMzAzMTRiYTA2MzdiMWQzYWRlZmVhYzMyZTc3ZTQ2YWUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/items/clientSupport.ts#L20-L40",
+          "version": "repo-lines-v1:sha256:e9bf4850f9479e67c4b59f85a93639440e12cd519958f822438ec5814648db8d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiMDdjOWIzNDAwNmE4ZmJmMTcxZDBmZGU0ODMzOTY2Zjk1NWM5ZTAyYzJlYTY0NTI0MDU4NDI0ZTk1YzFmZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNmZiYzcyZTAxMjY1MTgwMGM1NzMyMDdkYWNmMTkyMmE4MjQzYjIyYjBhZGVmNGUwZWYzM2JkMzdkMzE2NDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmYjdiYzJhMDNlNDdiZDQ2ZjVmMjc0OTQ1ZWYxOWEzYzU3MTVlYzZiMDU4NjY3NDg0NjFjYmE5ZDk3M2Y3OTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3add47f8e5c443a3a575e618dded541d",
+      "statement": "The renderer reference in the delivery bundle is a strict object with a positive integer version and a 64-character lowercase hex sha256; the route adds it only when RENDERER_DELIVERY is on and a current renderer verifies, and never as null.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts#L205-L230",
+          "version": "repo-lines-v1:sha256:6dfc6c094e23c887a2816387a9baf17f76fc7b77f0f25b76df99d963134f5ffb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmY2ZlNTM0ZjYwYzAxYmNlYzRmZTVmZGMzNTQ2NDM5MTQyYzk0ZjRiY2I5ODU0M2ZhNGI1ZTcwNDliNmNmMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmYmRiNjM3YjcyZWI4ZjM3N2E3MDMyMDM0OGIyMmJjZmJjM2E0YTYzMGJhNzk2YTcxNTlmNjEwOTBmOTY4ZjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExMTBhNjNjMmQwNTk0OTg5MjJkMzgzZjcwNjQ0NTk4MGFmMGQ5NjgzYzA0ZTFlZTY3N2I4YTUyNjM0Y2EyZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlOGJmOGM0ZDk3Y2YyZWY4YmFjNDgyNDFhYTkxZjE1OTk1ODk3ZDJiODQwZTc4Y2E1YjJkZTM0YzI3NzlkOWYifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/delivery.ts#L227-L233",
+          "version": "repo-lines-v1:sha256:d88c9e14113769da82d61a2cad7831912019a7c380dc3c9ec9447ae778612a78:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGEwNjc2NDY0YzliMjM0MzVmYmU1MmU1YTJmNDFhMjRhZGIyMjZkY2FlNmZjNDE3YmE4NzNjN2QwMzE5MDdlOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2JjOTdhYzZhNjFkMWI3Y2I1YzMwYmNjZDM3Njc2NGZjYWI1ODFmMTQ4Mjc3ZThkNmRjODNhMDg2NzMwOGUzNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDlhNjc2MjZiOTU1MTA1Njc2NWViNGM3YmVlOTY0ZDkzNDk3OGVhY2U4MzlkZTBjZjQwNmNhODQyNWI3M2UyMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzYzNzJjZDRlZDY0ZDExYTU0OTBjMzgyMzAzZGE5MDUzZmQ3NmI4MzczMTFkNzMwZDUwMDJiOTBhNDg0YTRlNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_312f4958ce5c40b393df78ba59f78d88",
+      "statement": "revision_feedback in the delivery bundle is accepted only when each key names an item in the same bundle and criteria are strict objects with no points, so it cannot carry answers or scores.",
+      "evidence": [
+        {
+          "resource": "repo://packages/schema/src/delivery.ts#L330-L405",
+          "version": "repo-lines-v1:sha256:edc00ec916d35282b337d4c48fec6b0d4b7887cecb51cada2ef542e39b4101e7:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmZWEyMzQwNGU0NDc3NDUzOTZiNThlNTI3NWU2MWRiMDFhODNjMDQ3NmY3YzNiYzIwZmYwZWQzNzg0MzY2OTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNzE3NmYwOWI5Mjg0ODBkOWVjZDg0Y2RlODM2NTE0MmY3NDkzNDNjMzBjZGI0ZGM5NmU5NmE1NmZmNzg2M2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhZjVlZTY5ZDk2Mzk0YjZlYmMwZTg3MmVhYmUxMjI5MDNhODdhZDRjOGI2NTM5Yzg4N2M4YWFkNDI0MWM2M2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3OGY0ZDAxN2U2MDZiMTcwY2Q1ZWIzNmNlZWMyOGEyMzhhMWMwMDA5MGY1OTI4MmRjMTU0ZjhjMWVhMDczZDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_21db0030ac0844b692b278b671d0d775",
+      "statement": "The design tool's delivery item mapping and export switches end in assertNever, so adding an item type without a branch fails typecheck; the essay rubric is included in the student item only when student_visibility.during_test is set.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/deliveryItem.ts#L190-L200",
+          "version": "repo-lines-v1:sha256:88129cdcd2eb26a0e60408ec7227008976d89bf0c052944db754e8dd3ed796e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0YzEzOTYwNmNjYjIzNmJmOGM4MWE5NWEyMmI4MDkyOGZmMDczYTE3MDZjNDRkYmIxYjZiYjcwYjRkYjMxOGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwMjU0M2U2YWZmNWQ1NDEzMTc0MWNlYmE1MjhhNGJmMDk0MDhhYjFiYWNmMzBmNDZlZWY5NDEzOTQ2Zjg5MDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmYjc4YTRlNzlhMzMyNTJjY2RhNTg5NDcwMjY2YzYxMDZmNjJmYzIyYThkZmIxMDFjYzMwYjBkYWEzYWExOTkifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/deliveryItem.ts#L85-L100",
+          "version": "repo-lines-v1:sha256:5cb2a7861ffed56fcc7f8add7f6e0888ae25e4acef1b31f0dd5254297cfbf51a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzYzFiY2QxYTBjMDU1YmI0ZDA3MmU1NjI0YjVlYTIxOGEzMjRjM2I4NTlmNDdmZjBmZmY3Njk1NzFjMTUzMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllZDQwZmI5ZjUwNmI1M2M0ZWZkMjVlMGQzZjY4Yjc1YTk2NmVhMjU3MDU1NzdjNjJiZTNkMDlkYmMzNjk1ZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyNzhiYjdmNmQ4NTI2ZDg1ZTNlYjFlZDU4ODlmNjg0YzM0MGQxY2Q1ZDJiNDU3YjM1YmY0MWJkOWY1NmNkOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwZGU2M2Y5MjFjYjE5ZmU0ODc5NDQ2NmNkY2ZiNzkwYzc4MDZlYzE1NjkwZjY3ZTkzMzUyOGU1NjRjYzgzZmMifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/exportBundle.ts#L245-L255",
+          "version": "repo-lines-v1:sha256:a9c84e69172e9d3cf3b485a3137e1354509dc449d3b6128891d6838a356534eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNDgwNGE3YmFmNjkxMDQ3YmMxMTRkYTJlYzBkY2ViOWNhZTgxNzJmMDUxMDE3ZjU5ZmI0M2M5MjJiOTA2MzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2YTE2MDc0YjAyMjA4MTI4ZDA1MTM4YmU1NTU2N2IxYTM2MGJiY2M4MzQ3NDI3MjkzYzllYzJmMmEyMmY0ZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyNTBkZmZlODgwODM4MTZiMjgzYjk1ZTU5YWRlOTYzMzFiZDUxMjY1NWEzNDExMzVjZmE5MTFjMzc2ZjNhMmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_43ff92171f7f44cbad2f5e46818d3d25",
+      "statement": "K12_MACROS is the single frozen source of KaTeX macros shared by the design tool and the Swift client; regenerating the Swift copy is a manual step guarded by a drift test.",
+      "evidence": [
+        {
+          "resource": "repo://packages/schema/src/macros.ts#L1-L16",
+          "version": "repo-lines-v1:sha256:72a682791512a49142aa4f292c188ec18e9b6889ba360c4f7d3b52c07a3c286f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhZjliMTBhNDAxZGFlN2YwOWExYjcxNTkwNTIxNzA4ZDU1YjZiMjc2MTUxMGUzMzliMzk2ZDRmNDFhNTQ3ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://packages/schema/test/macros.test.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:6f9f200c9ebf93d3ad256c51949b7a7c7dd596d35005877497f22d71fa816377:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NzFlYTkzMTc4YmU0NTUzYTljYzY5MzZiOWJmZTk5NmQwMzIwODJmZTZhZWJhNDk1MDIyZTkwNjg5YmMyMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Y2I2NTQxNzRlYTI1ZDgxNzQ2MGY5YWFjYjE0MzAwZjYxYWE5NGJmOWMyYzg0NmI3ZTJlMzk5ODE0OTY4YjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyMzE2MDQ1YjkwYWEwY2Q0YzM3YzRkNTIwYWEwOTk0NGVjODk3NDQ1MzFjMDhjODM2YzY0MTZiNDBkM2NjMzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5972a2c9994e47dd9e56dc655396e3d3",
+      "statement": "The schema package's main and types entry points resolve to built dist files, so consumers see schema changes only after bun run build.",
+      "evidence": [
+        {
+          "resource": "repo://packages/schema/package.json#L1-L12",
+          "version": "repo-lines-v1:sha256:79ce1b4e48a049e2c3262d326a7466b012ae0895594d10018cdd58b97cce9afb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmMWI3NTgxNmNlMTMwNTVkYzg4YjY2Y2YwZmYxZjE3OTNiNDc4OWJhMGZjMDliYzQ4YTg1YmFhMDc0NDI2YTYifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/index.ts#L1-L6",
+          "version": "repo-lines-v1:sha256:8f06992447db345315b0b5fe69351f77f5ab4b4d94f373ac06734c6cc05db456:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2EzMzU3NTAyOGViY2ZkNmM5ZTg0MGEwNjI4YTdmYzIzZWMzNDA4NWU1YjNjNWIwZmVkYjEyNWQyNzZjMjg0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmUzOTc0YzBiMTc4NzIxNmI1ODIwNzlhY2IzOGQ3MWE2ZDI3ZDMyNjFiOGZlYjVjMWUyNWI3Mjg3YzdmOTY5MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

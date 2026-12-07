@@ -30,6 +30,39 @@ openwiki:
     - Duplicate always produces a live Draft copy; attempts, sittings, shares and per-student overrides are not carried over, and the source is left unchanged.
   validation_commands:
     - cd design-tool && DATABASE_URL=postgres://$USER@localhost:5432/secure_test_design_tool_test bun test test/assessments-api.test.ts
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:03:27.802Z
+sources:
+  - id: openwiki-source-4c482d31eed6e6fcbcd9f384
+    resource: repo://design-tool/app/api/assessments/%5Bid%5D/duplicate/route.ts
+  - id: openwiki-source-b5bb520bf9d57597a4bb8a6a
+    resource: repo://design-tool/app/api/assessments/%5Bid%5D/route.ts
+  - id: openwiki-source-9b931dc0da931488dc721564
+    resource: repo://design-tool/app/api/assessments/route.ts
+  - id: openwiki-source-0200c893d7cee9c85690fa56
+    resource: repo://design-tool/app/api/test-sessions/route.ts
+  - id: openwiki-source-8f31aca9dd6f315657e14763
+    resource: repo://design-tool/db/schema.ts
+  - id: openwiki-source-247c2d776a1e062df6e23784
+    resource: repo://design-tool/lib/api/access.ts
+  - id: openwiki-source-86a6a7b43ebdec04e52c4541
+    resource: repo://design-tool/lib/api/duplicateAssessment.ts
+  - id: openwiki-source-af99a3708adfe5c197ca26d9
+    resource: repo://design-tool/lib/api/requireDraft.ts
+  - id: openwiki-source-8d3c194415e93a7f92172086
+    resource: repo://design-tool/lib/api/visibleAssessments.ts
+  - id: openwiki-source-83de1e98baa6a3653da880f5
+    resource: repo://design-tool/test/assessments-api.test.ts
+  - id: openwiki-source-faab1c49e9e840bc74fedd5f
+    resource: repo://design-tool/test/duplicate-assessment.test.ts
+  - id: openwiki-source-a0886f1b8784d35d5143f98f
+    resource: repo://design-tool/test/grants-api.test.ts
+  - id: openwiki-source-9c258819bb55e0269c4e022a
+    resource: repo://design-tool/test/instant-feedback-api.test.ts
+  - id: openwiki-source-b7fac0d88b979078ce9258ad
+    resource: repo://design-tool/test/items-api.test.ts
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
 ---
 
 # Assessment lifecycle
@@ -80,7 +113,7 @@ When the draft has no attempts, the cascade removes items, item sets, overrides,
 
 `POST /api/assessments/[id]/duplicate` (`lib/api/duplicateAssessment.ts`) is owner-level and works on draft, published and archived sources. It builds the same lossless export bundle used for sharing and re-imports it as a new row owned by the same teacher, so the copy is named "<name> (copy)" or the next free number.
 
-Five settings do not ride the bundle, so the route applies them after the import: description, time limit and the allow flags. The copy keeps the per-period `section_accommodations`. The copy never carries `status` (it is always `draft`), `archived_at` (it is always live), per-student overrides, attempts, sittings or shares. Duplicating an archived or published source does not change the source. Because the import runs in its own transaction, a crash between import and settings update leaves a valid draft with default settings rather than a corrupt row; the code comment in `duplicateAssessment.ts` describes that window.
+The bundle carries no field for the description, the time limit (`time_limit_seconds` and `time_limit_mode`), the two allow flags (`allow_clipboard` and `allow_llm_authoring`) or the per-period `section_accommodations`, and import forces the description to empty. The route therefore writes those values onto the new row in a separate update after the import, so the copy keeps its per-period settings whole. The copy never carries `status` (it is always `draft`), `archived_at` (it is always live), per-student overrides, attempts, sittings or shares. Duplicating an archived or published source does not change the source. Because the import runs in its own transaction, a crash between import and settings update leaves a valid draft with default settings rather than a corrupt row; the code comment in `duplicateAssessment.ts` describes that window.
 
 Bundle structure and the import rules are in [wire formats](../architecture/wire-formats.md) and [authoring](authoring.md#getting-content-in-and-out).
 
@@ -88,6 +121,7 @@ Bundle structure and the import rules are in [wire formats](../architecture/wire
 
 - To add a new status-only PATCH, decide its level first: archive is `own`, edits are `edit`. Add it beside the existing archive branch in `app/api/assessments/[id]/route.ts`, and keep it status-only so the lock is not bypassed.
 - Any new route that writes an assessment's content must call `requireDraft` (or `isAnswerKeyOnlyPatch` for the answer-key exception).
+- Lifecycle routes (PATCH, DELETE, duplicate) authorize with `authorizeAssessment` and `write` intent. An admin who is not impersonating resolves to `own` for reads, but `admitted()` refuses the same write with a 404, so a new lifecycle write must use that intent too.
 - `visibleAssessments` decides what the list shows for owners and grantees. Change archived semantics there, not in the page.
 - Any new cascade or delete path for an assessment must also revoke its assessment-scope grants, because the grant table has no foreign key to `assessments`. Keep it in the same transaction as the row delete.
 

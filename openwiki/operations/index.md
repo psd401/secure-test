@@ -1,3 +1,3 @@
 # Files
 
-- [Deployment, infrastructure, observability and retention](deployment-and-observability.md) - How the design tool is packaged (Docker standalone build and container entrypoint modes), deployed (CDK stack with Aurora, ECS Fargate, S3, roster-sync Lambda), observed (request ids, structured logs, error capture, health check, alarms, admission refusal logs and the read-only student lookup) and pruned (retention sweeps and in-app timers).
+- [Deployment and observability](deployment-and-observability.md) - How the design tool image is built and started (container entrypoint, boot-time migrations, health check, CDK and Fargate summary), and how it records request ids, structured logs, server error records, client error reports and feedback, including the rate limits on each.

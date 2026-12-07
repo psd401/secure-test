@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:29c18e3e134342fc3bc3e99efb10201c379c347c9522a1b6106c054782c0b85a",
+  "claims": [
+    {
+      "id": "claim_df017be19cb142f5b33719f9b73a8e5a",
+      "statement": "A graph item stores a required graph_board and an optional graph_key; the item schema makes key optional so a keyless graph item is a valid draft, and a stored graph item without a board is refused as incomplete.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/itemIntegrity.ts#L49-L50",
+          "version": "repo-lines-v1:sha256:f5dc9e90ce12ad69f5f0933c3631535ff006f0fcb22f17aaf046ab47a0b3c0e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODdiZjVjZjcwNDExYmFjNzc1NjZmNTJkOGVmYmJlMjg0MmUyM2RiMmU5Y2E0OTFjYmI3NWUyNGNmZDAxMGU4MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmY2N2IyNDRjNGQzYWM2Y2QxZDY1YTRlZGVhNzdiNzg0M2JlYTZmYjA5N2Q4OTg2YjI3YzIxMjJhM2E2MTQ2MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODVjMmFhYTAxMjRjYzU1NGM2ZDFlZGQ0MzU0NWY4NmJiNDMzYTQ4MmYzNzMwNmRkNDg2OTViNGU0YTQzZWU3MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzkxY2I4YTZlYzQ3OTFlOThiNGNkMWM3OTFkNmRjYjljZjY4Zjk3YzJkNzcxYjA5ZTA5NDhjYmJkNDViNGFjZSJ9"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts",
+          "version": "repo-file-v1:sha256:d48f31be6e64fc8672a426500047e13eee355533858a91722ad5c0d5b9092b9d"
+        }
+      ]
+    },
+    {
+      "id": "claim_4bde6792782840e08ade93a6015e6c27",
+      "statement": "Graph answers are compared by canonical shape on snapped integer coordinates, so two different point pairs on the same line, or the same circle, produce the same key and count as the same answer; objects that are off-grid, out of bounds, degenerate or invalid parabolas are reported as invalid and never match.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/engine/graphAnswer.ts",
+          "version": "repo-file-v1:sha256:951de9d7be7bdc14bb8f93dbe154ced521d8d2383c94012fac02e6113ba42670"
+        }
+      ]
+    },
+    {
+      "id": "claim_984e650674aa4a49a628e68cff4010ec",
+      "statement": "In all-or-nothing scoring a graph response earns full credit only when every key shape is present and the response contains no extra shape; in per_object scoring the score is the share of key shapes present, but it is zero when the response has more distinct valid shapes than the key, and repeated or off-board-tool objects do not add to the count.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/engine/graphAnswer.ts",
+          "version": "repo-file-v1:sha256:951de9d7be7bdc14bb8f93dbe154ced521d8d2383c94012fac02e6113ba42670"
+        }
+      ]
+    },
+    {
+      "id": "claim_f0ba11e9708741f4ad8e1e89006ea0bf",
+      "statement": "A graph item's maximum is one point for all-or-nothing scoring and otherwise one point per distinct key shape, and graded points are rounded to whole points; a keyless graph item is worth one point and is not auto-scored.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts",
+          "version": "repo-file-v1:sha256:00c5dcb77d2b1c129f616bfcdd791ca73add5de58bdb201bb9fc4fabb9117c5f"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/maxPoints.ts",
+          "version": "repo-file-v1:sha256:90e62063f4fab88fd64ace4ccac5d17aee23bfb485d1451cce80232c510a5fe2"
+        },
+        {
+          "resource": "repo://packages/graphing/src/engine/graphAnswer.ts",
+          "version": "repo-file-v1:sha256:951de9d7be7bdc14bb8f93dbe154ced521d8d2383c94012fac02e6113ba42670"
+        }
+      ]
+    },
+    {
+      "id": "claim_8c959f14f3004cf8bb7ba07db326fd23",
+      "statement": "A graph item's effective scoring method is auto when it has a key and human otherwise, unless the teacher stored an explicit method; the only methods allowed for graph items are auto and human.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/items.ts",
+          "version": "repo-file-v1:sha256:0a9e083c84e221c8b5c27c1bef5c529b40fae26af30a46a99eda315aca9ee7fd"
+        }
+      ]
+    },
+    {
+      "id": "claim_9508a91a632340428ad03b53b0968df3",
+      "statement": "The shared graphIssues check rejects a board or key containing objects that are not shapes on the board, objects whose tool the board does not offer, or a key with more objects than max_objects; it runs on item create and PATCH and on bundle import, where failures are reported with the question number.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/importBundle.ts",
+          "version": "repo-file-v1:sha256:80032a80cc16dbb0ed279b5407817c4148a2ee8dd43bf5fd5df5f9422cf1bd51"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/items.ts",
+          "version": "repo-file-v1:sha256:0a9e083c84e221c8b5c27c1bef5c529b40fae26af30a46a99eda315aca9ee7fd"
+        }
+      ]
+    },
+    {
+      "id": "claim_0884dca52b0548a98dab1ec0cf069413",
+      "statement": "A student's graph response is refused at write time when it has more objects than board.max_objects, uses a tool the board does not offer, or contains an object that is not a valid shape on the board.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/studentAttempt.ts#L219-L226",
+          "version": "repo-lines-v1:sha256:d966b9a8f0587466ab0a540622892f74bda7f4cd9fbad966bcd1b80760b410e2:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdhMzQ1ZDBjNWVlNTFiODU0NWFjZTg4Zjk3YTEzNTQzN2RiNjRmMmRjZDM4YmNmMjkxZmNkZWI0NjE5ZmY0ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWYwOTZjNWMwN2FjOWYzMDIyZGNkYWMwN2NmNjVkNDk3ZTBlZDVkMThjMmZkMzc0YmY4NjY0NzI5MmY3Yjg3YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWIyZjYwYWNlZTc0MjcxNzdkZTE2ODYwZTlkYTJkOGZjNTg0NWE1YjMwMjU2YzVlZjgzM2MwMGJkMjI1MTQ2NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d1b7b053421042dba4d6dcce60c47237",
+      "statement": "The student delivery bundle for a graph item includes only the board, never graph_key, while the teacher export includes the key only when one exists.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/deliveryItem.ts#L186-L196",
+          "version": "repo-lines-v1:sha256:3a008d11f23aad6861c49387ceb19a1b2b1e8322bed45bfdb9ab429158dbc43f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5ZDk4NTQ2NmZhYmNjN2IxNTBiN2VkZTRhYjhhZGRlMThmZmFiYmUzZmZkOTE4MDE0ZWU3MDEwNGFmYjE3MjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4YjMwYTg2OTA3YTFjMmNmZTdmNmMyZTdkYjU4NzhiNDhlZTU4NjE3Y2FhN2VlNDc5MzAyZDI2N2VkZDg2MjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwNDU0YjRiNjY0NjdhNzE0YjIxYmYxM2QyYTBmNDQ4MWEyNGNmNGYwODI4MzVmZDEzY2U5NGRkMTRhMDdhNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/exportBundle.ts#L240-L249",
+          "version": "repo-lines-v1:sha256:64d6d5ba7d1e0720b0d9b3d26afb84e8e97469849fd008810b721322bba7f20e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2YjAyNjg5Y2Y4N2Y0MDA3YTBjOTkwNGViMjI2OTc0MzVlMGI0ZGM2OTNlMzg0NzBiNmEyNDZmYWM3Y2QyYjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxY2Y0NjE2NGJkNjdiZTk0NTBjYmI2YjU4M2VkODI1MWRlZTQyMWU5NTMyMDU1NDI5YmUyODI2OTQ1MmQwZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlNmFhNzEzNzNiOWY1YWUxZDQzNDU4YzE4NGU1ZDIyZTA4OTkzMTg0MjU0NDk3YzkxOWJkZWM1ODI4ZDJlN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlYjQ5MTkzYjQ2ZGY3ZjdiNTRkNzQwOTI1ZjUxNDk5MjVhZGE4YjUzMmJmOGVmNzdiZmYwZGJlM2EzOGNlNDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4c80f7b4dde04352bbb63cf9df952361",
+      "statement": "Editing graph_key on a published test is allowed as an answer-key-only change, while changes to graph_board are not key-only and remain locked.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/requireDraft.ts#L56-L85",
+          "version": "repo-lines-v1:sha256:415dd640c16582c950d1e141c84c9322f934aa3805c644806e9a0f45f9dfabce:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0NmY0NTg1MmIyMTY0MjE4YTFkYzllZTc1MDhhZjljYjJhMmNkZTIxZjY0NGU5MzhmMzc2N2QwNDM3MGQ3NWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0NzkwNGVmOTQzMzQwNzhkZTY4MzA3ZjRkMmRlNGZjYWNlNjFjMTgxNGE3ZjZmZmY4YmFiMTE3YjcxZWMxMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4OTZhODA4YzAwNzVjZmQ5ZjBlOThiYmQxMzkxOGJjNDg3N2UxY2EzMTUxMTM0YWNhMWViZTBlZjEyMGE5NzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ab35ff7831fe416399dfb161b25997fb",
+      "statement": "Teacher answer-key boards allow typed exact coordinates, whereas the student board offers placement by click and keyboard cursor and does not show the typed-coordinate form.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/GraphItemEditor.tsx",
+          "version": "repo-file-v1:sha256:5c167a30afc6a794eab341199a321626a71fbeed73f7688e94405581e8614f49"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/graphAnswer.ts",
+          "version": "repo-file-v1:sha256:80a15d73d581512ec177b3d2291104696c26a7799acec213f8edbc7a6f67167d"
+        }
+      ]
+    },
+    {
+      "id": "claim_c4c421fbbdfb44d68f1dc062fadfc145",
+      "statement": "On the client, each student change to a graph board posts {type:'graph', objects} through the generic answer channel, and clearing the last object withdraws the saved answer instead of storing an empty graph answer.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift#L245-L300",
+          "version": "repo-lines-v1:sha256:45e8e8aaa34c897a3bcd037cb1293c4d783ff418439ab3c756453a967da0e586:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0Njg3Njg5NmJhN2E2MmRmMDRkZjlmMGNhYTk5NTMyNzk2YTU4ZDg3ZGNiOTlhNWQwZGM4MDFhYWYxMDEyMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2NTcxZTk1NGQ2ODNiY2FlYjdkNmZhNTU0OWJjNjZkZDhkMmUyNzRhMDgwMWIzYTE0YTVhM2FhN2FkNTczNDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjZmU5OTE5Nzc3NGZkZWRjOTEzNDM2MmQ4YTkyZjJmYjQxYjhkZmRkN2YxOGI0MWVkNmEyNTEwZTQ4MDA2ZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNDYyNDdhYWU0ZTA4OThiYTQwMTZjMGFkYmNjY2JlNWQ4OGQ1YTQxZjEyOGNiN2ViMGEzNThjZGNjMWYyNzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_744d9ab6f22e4f44b58dba0330da399c",
+      "statement": "Graph answers are surfaced to teachers as readable lines (such as 'y = 2x + 1') marked right or wrong against the key by the review queue, reporting answer view and Google Docs export, using graphAnswerLines.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/review-queue/route.ts",
+          "version": "repo-file-v1:sha256:e88763cb7e54b7abb754239eae16fdbcc119909eff787741bad2cfd2c0dffce4"
+        },
+        {
+          "resource": "repo://design-tool/lib/reporting/answerView.ts",
+          "version": "repo-file-v1:sha256:f32969f53e9cef9f8d18d1b784e4713d32f5e030c3a2a99ed6dcf551b703c96f"
+        },
+        {
+          "resource": "repo://packages/graphing/src/engine/graphAnswer.ts",
+          "version": "repo-file-v1:sha256:951de9d7be7bdc14bb8f93dbe154ced521d8d2383c94012fac02e6113ba42670"
+        }
+      ]
+    },
+    {
+      "id": "claim_caef3da00304439fa6aedbbddc9d82e7",
+      "statement": "A stimulus graph is optional content attached to any item, holding one to twenty LaTeX rows, a view window whose minimums are below its maximums and required alt text; it is delivered to students and rendered as SVG in the no-script preview and print path.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/preview/renderHtml.ts#L374-L374",
+          "version": "repo-lines-v1:sha256:a1f104cdbb936ea5b1f3d689e38d08fadc20fd148240d5c2a749b4f6840aa214:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTFmMTA0Y2RiYjkzNmVhNWIxZjNkNjg5ZTM4ZDA4ZmFkYzIwZmQxNDgyNDBkNWMyYTc0OWI0ZjY4NDBhYTIxNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTFmMTA0Y2RiYjkzNmVhNWIxZjNkNjg5ZTM4ZDA4ZmFkYzIwZmQxNDgyNDBkNWMyYTc0OWI0ZjY4NDBhYTIxNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDNkNzg2MjNjYTBkMjg2NzdmMmQzYjMxYWFhMzY0MDgzN2I1YWM0NDhlZDZjMGYxYmZlNDhlNjI1MjhkYjA2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWZkNWI1NjM3NjY4ODc5MzVmYmUzNWRjYWIzZDliYWI3ZWQ0ZjExYTczMmVjYWM0NzFjN2EwZGVhODZkNjYxYyJ9"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts",
+          "version": "repo-file-v1:sha256:d48f31be6e64fc8672a426500047e13eee355533858a91722ad5c0d5b9092b9d"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

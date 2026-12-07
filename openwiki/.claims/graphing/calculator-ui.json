@@ -1,0 +1,336 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:7724007e8e06c35f68407eccffe78f09387def886dc4022bd1ab2f701ab6a7b3",
+  "claims": [
+    {
+      "id": "claim_738a6e64ffa24105bdb9726c3a088bc9",
+      "statement": "The browser entry src/page.ts exposes mountGraphing, MathfieldElement, presetFor, isMode, mountStimulus and mountGraphAnswer as the page script's API, and scripts/build-page.ts wraps that module into the graphingScript bundle consumed by the client.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/scripts/build-page.ts",
+          "version": "repo-file-v1:sha256:ebb89400f97d8844e65930856f702df076d3b8d82c87bab83c08fb03adf85034"
+        },
+        {
+          "resource": "repo://packages/graphing/src/page.ts",
+          "version": "repo-file-v1:sha256:4a440fdc95a7876ecd5e0dc12f1215c579e1e8eb8deb13250200adcd85c0e367"
+        }
+      ]
+    },
+    {
+      "id": "claim_4432aa3743cd446b80999e2932872da6",
+      "statement": "The ./ui package export (src/ui/index.ts) re-exports the calculator, GraphView, state, viewport, stimulus and graph answer modules; the design tool's graph item and graph stimulus editors load the UI through that export.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/GraphItemEditor.tsx#L78-L78",
+          "version": "repo-lines-v1:sha256:01d39b2b6e95b144b995059997728c543ec908ba4a928cfaa06e7d3f338b107d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFkMzliMmI2ZTk1YjE0NGI5OTUwNTk5OTc3MjhjNTQzZWM5MDhiYTRhOTI4Y2ZhYTA2ZTdkM2YzMzhiMTA3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFkMzliMmI2ZTk1YjE0NGI5OTUwNTk5OTc3MjhjNTQzZWM5MDhiYTRhOTI4Y2ZhYTA2ZTdkM2YzMzhiMTA3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTA5ZjJmYTE3MDNhMTYwZGU5NTkxZTQyNTlmZjY2ZWVkNjUzODExMzUzOTk0MTMwY2UyNWM5Y2NmMzYzYzA0OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTFlNjE5MTJjZTg3YTU4ODQ4YzQwZDBmMGU1YzY3Yzc2NWEwOGYxYzk0YzM1NjJkZDA0NmQ1NTc2OTU4M2QxMyJ9"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/GraphStimulusEditor.tsx#L66-L66",
+          "version": "repo-lines-v1:sha256:e67d8d3e0891dd3ac25ddf5f26bc15448556f235235fda491ab14895ee814175:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTY3ZDhkM2UwODkxZGQzYWMyNWRkZjVmMjZiYzE1NDQ4NTU2ZjIzNTIzNWZkYTQ5MWFiMTQ4OTVlZTgxNDE3NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTY3ZDhkM2UwODkxZGQzYWMyNWRkZjVmMjZiYzE1NDQ4NTU2ZjIzNTIzNWZkYTQ5MWFiMTQ4OTVlZTgxNDE3NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2I5ZTVhNjZjNTEwZWFjZTQ1MGI0YjdiZWE1M2I3NDYxYzFiMzk3MzI1NjhjYTc5ZTUyNjlmMDZhOGVmMjUwNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmQ5ZWFiOTQ0MzE3NTEzOTNhMDlhNjY4Y2UxMTY3OTYyNGU5MTdmOGNlYzZmZmE2MDZjMzhiN2Q2NWQ0NzBmMCJ9"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/index.ts",
+          "version": "repo-file-v1:sha256:7c9331bfff56ee81abef01f3bf222054063438f97306b09b72e6adebdb5dd500"
+        }
+      ]
+    },
+    {
+      "id": "claim_eebce4d7ce454ab09f32a6963f9cacdf",
+      "statement": "mountGraphing builds the calculator panel with an expression list on the left, a GraphView on the right (only in graphing mode), and a keypad beneath, and keeps all editable state (rows, degrees, viewport) in a closure that every edit updates before re-rendering and emitting the saved graph through onChange.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/calculator.ts#L370-L400",
+          "version": "repo-lines-v1:sha256:08f7b40f2ec596dfc899a192d40dd8dc5ff7baae36dae18069cd2c66e040f112:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1N2ViN2QzY2E2OTcxYThkMGVhMWQ1MGRlNjg2ZGI4OTc4MzEyMjMzNmViYzZkMTI1MzJkN2MwYzVmOTRkYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMDU3ZDBmYzY2NTRlZGJkYzQ0Mzk0MjhkNmZmM2IyMjRkNjZkYzhjZjMyOTgwNzgwNWJhMTU2MDdlZjNlYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmZmVlNWQ1OTIwMmU1YzRkNDU1MWYxMzZmN2RlMzY1Yzk5ZmNiMDM2ODc3NTAwYTFjZDAzOTVkMjc3MGU2MTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlYzA2NmE5ZDYzNWY4ZmQ5YzdkYWEyMmFmZjFkOTE3NDY2MzgwMWJhNjE2OTFlMzc2MWYxN2IwNDZmYTdkMDEifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/calculator.ts#L96-L130",
+          "version": "repo-lines-v1:sha256:3841480a02f248e835cb7082d0be54e6900be04f236cb94f0a46237051830bdb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MDQ1Y2FmOWFhZjczNmMwZmZkOTU0MGVlZmExZTNlZThiZDM0ZjYzYTVmMWVkNDcxMDVhMDE0MzdiNjAzMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhZTRmNzFjMWJjY2E1ODBmODhmNDkzYTA3MTllNGM2NTUyM2RlMmJhOTM3YmM1ZTg4NTVhZjU2ZDY0ZGQ3MTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlZjA1YTIyNmFmZTk2YWViYWJiZjE4YThjYzg0NzhlZDI2ODI3N2ExYzM5NWFhZTJjMGEyYjgzZjk3Zjk3ZTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_44ed00dc627645fab9e9a0482a38479f",
+      "statement": "The CalculatorHandle returned by mountGraphing is the only surface the page uses: it offers focus, save (returns rows, degrees and view bounds as a SavedGraph), load (restores a SavedGraph and fits its view), closeHelp (returns true only when help was open) and destroy.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/calculator.ts#L30-L75",
+          "version": "repo-lines-v1:sha256:97ab0953d0049beaf2ce25f70936cd57daac0738cee9e4b5f362276834486d71:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5NDM5NDJkZjRiNzI1MjYyMGIxMWNhMTcxOThkYjkyM2Y3ZjAxMDk5NWM4MGM0NjQ1MTc5YzA5MzIxNzhiZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2NjYwMTJiMzNiNzhkZmM5ZDMwZjIwM2M2OTA2MjQzYzk2MzI1NTIyZmE3MGRjOGVkMmRlNzJmOGI5ZWNhZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyYzAzMTUwNzczNGI3YWFkZWEzYjZjYzViMDY1OGQ2ZDk4ZWEwZDJlNzkzZWU5NDI3ZmRjNzRlMzg1ODBkN2EifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/calculator.ts#L392-L420",
+          "version": "repo-lines-v1:sha256:d67e742d090fc2061eb20ad7fb229370a2b1293b6fbc0881c771d1af55ea24fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmZDVmZTZhODg4MmQ3ZDFjOTdiM2QzZjg1ZmZlNWU0YzE2ZWMzZGEzZmE4MWVkOWQ2NjM2ZjI2YTVlYjc4YTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliYTA5ZjBjYjM0MTU4NjNmZjAxYTEyNTNhMThkNGJjMzhjMzZkNWIzM2U2OGUyNDBmNzRmMDU3ZDdiNjNiNzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlYWQxOTE2MDdhMTA5MmVlMjk2YWU4OTJlNGNlNjg3OGFiMGEwYmEzZjQwNzJiZjk2MTg3ZTNjYjc1YzMwNWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fd321970650d4ee4a3b4d57b07ff6105",
+      "statement": "configureMathLive turns off MathLive's fonts and sounds and replaces its sound playback with a no-op, so the calculator loads no resource from the network; this matches the page's Content Security Policy, and the UI modules perform no network fetches.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/calculator.ts#L84-L94",
+          "version": "repo-lines-v1:sha256:f51d5757a6141ac88ad90edb08931c1a683070717aad091874ebf68450b9e5a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3M2E4ZTZjOTVhMmE4ODJiYzQyOTFiNGE2YjBlYTAzZDJhMjgyMTM5MDgxNzc1NDU2YjBmYTc2NzMxODZlYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1ODlkYzM0NTBhOGFhN2Q3ODg0ZmU1Mzc5YzlhOTRkMTk4Mjg2ODQxZTI5ZDA3MGE1NDVhYjQ0MWIzMWI1NjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d7b9734f599144a29d50f0a6bba9fc11",
+      "statement": "Each math field's MathLive options (smart fences, smart superscripts, inline shortcuts, Escape-filtered keybindings, and a thin math-mode space) are applied when the field mounts, and typed 'ans' maps to an upright operatorname only outside graphing mode.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/calculator.ts#L136-L160",
+          "version": "repo-lines-v1:sha256:886ce7d5498d1d1e13a56b970831a80ad9fc7b2aff9b42770221a3e4f0a6c2db:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyNzQ3OGMxNDk4NjY0NWJkODIwZTNhMGU4MmVhYWIxMzcxMmNjOGNmYzM2YmMyYzBjYTdhMGFmY2Y0NWE2MGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMTFmNmViOTU5Yjc3Y2UxZGEyMDUyYzcxYWU3ZWQ5YjI3NjUxNTZhMDJiOWYxNzQ2MmQzMzBlOWJkNDZmZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjNDAwYmRmMjFhZWI0MWNmODg4NTZiOWEwNDljY2ViM2VkNDI1NDk0NmQwYTIzMDNmZGYzNDVhNDVmOGQyZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiYzJjMzc4MmYzYTBhNjI4NzM1ZTQyODk3M2IzYTUxMGUxM2RjMGQyNGQwZGYxMWQwOWUxYjc5NjBhNjk2ZDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a901efea6c374674a6a66223e88ff6f6",
+      "statement": "press is the single dispatch point for keypad keys: an enter key calls the caller's onEnter, command keys run MathLive commands (deleteAll, undo, redo, deleteBackward, moveToPreviousChar, moveToNextChar), keys with type send typedText so smart fences apply, and keys with insert insert LaTeX with a placeholder selection.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/keypad.ts#L252-L270",
+          "version": "repo-lines-v1:sha256:aedda82e44ee4a23c1500b98a6fc152fb9d37f0d72e31623ca813f4d0b28b798:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0YWU0OWYxNjc4NDMzZmI0Y2Y4YThmNjgwMzBiYTcwYzIxNjczNzQ1OTFlNDJiNDY1N2VjOGMzN2QzNmViYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMDA3ZDQ3OTNiOTZhOTk3OTE1OWRjMWQwY2U0ZWM0MjUyY2ZmMDQxMjk2YzhlZGNmMjU3Y2MzZGM5NTVmY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzMmFkYjZkNmE1ZDAzOTU5NjllZTE1NGYwOTU5OWRhMDAyYzExMDAxN2Y5ODAxMzIwZDExZDlkZmUxM2E1MTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ee8c8a8181224b7db2d5103fc3ef8db8",
+      "statement": "The keypad renders only the pages named by the preset, in tab order, and omits any key whose function group is disabled by the preset or mode, leaving a blank gap in the grid so layouts keep their shape; the keypad types into the expression field that last had focus.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/keypad.ts#L274-L357",
+          "version": "repo-lines-v1:sha256:7fd88d1340a41423df624d1c31e5338056ddc68ee0d568113fac180807d9d059:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3NWJhMTFmYWQ1ZGQ2OGZiYjQyNzUzMzhiOTI0NDNiNjdjYzFiZmQzYzQxMWE1OWQ2ODZkYjk5NTBlMjFkMzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzMmFkYjZkNmE1ZDAzOTU5NjllZTE1NGYwOTU5OWRhMDAyYzExMDAxN2Y5ODAxMzIwZDExZDlkZmUxM2E1MTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/list.ts#L47-L60",
+          "version": "repo-lines-v1:sha256:3d8b176ce8377223734cea56ce8dec046fbedde95cb6ee08ec6c49543a50c07c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkNmFhMTMyMDZlMThiNmMxNTY0MDFmNGUwMDc1MmE3NGIyNTgyYTM4YmZmZDQwYjkzOWU3ZjhhNDMzZGY5Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4ODliZTA3OTA0OWIwOTk4MmYyMWU1NTkyNDYxZTllNTE1YjVjZTYwMGYwMDYxMjRhMmU2ZWNmZmIzMTIyYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyM2I2MWJjZTExN2NjYTg2NDRmNzRkZmNmNDU1ZThiNTRhMDAwNzlmODE0YTc5MjM1ZjVkMTQ5Y2M5MTkxMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0MTA2NGY2MjkwNTU5MDkwYjdiNDIwMDFmNTIzNDc3OGY2NjI4NjEwZjYyMjYzMDYyNTNhZmE3NjU0NmI4OTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b7513d00d7ad481a84e477895a6e2e93",
+      "statement": "Visibility follows the mode: in graphing mode the keypad starts collapsed behind its toggle, scientific and four-function modes show it, only graphing mode constructs a GraphView, and angle radio buttons are hidden in four-function mode and in read-only panels.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/calculator.ts#L226-L245",
+          "version": "repo-lines-v1:sha256:d97674ea7bf4aa4a0dfcd2982d779e00e3f428b3b70230fb42950fb1253ebf2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2MmViZmQzNGE4MWNhMGVlOTVkOTgyNGYyMDMwZmY0MTViNDg0NGM3MTAxODA5NDg2ZGM4YmQ2OWQ3N2Q0YzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmMmVjODA5MTQ0ZWViYTFiODIwOWNlMWM0YmE3MThlOWY4Mjc5M2NjZjZjNWI1MjhlMzA1YmFjNGM2MWM0YWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkZDUzMTlkNDM2ODQyZTc3NTRmOTRjN2Y3Y2M4NDkyYWYxYmYyZjg0ZTNhZDNhMDQwZGYyMGU5OTYxMzU1MWQifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/calculator.ts#L351-L353",
+          "version": "repo-lines-v1:sha256:cecf77a32fedd51f70d597808d29af3254db87fc821a27310d1ed29c6607de66:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTg3ZDViOTJiNGM3YWVlNDFkYWE2NGU5M2VmMGVkZmJlMTAxNDFhYTFhNGE4ZDM1ZjA4MmFjZDNhY2UwNDkwZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzJlNDE4MGVhYjNkZWYzMzI2YjgxZTc1YmI3MjY1NDM4MDQyNDQyNzBlMGNmZWRiZDZiM2Y5MWYxZDAxODIxMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZThlNmNjMTBiMjNhMzc4YzZkYTkyOGM0YThiZWM1MmE5ZjRiYmM1MmU1MjI3NDgwMjMwOWIwYThjYzAwNWExNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_cd8450db451e4670839ab9f90f4f0af0",
+      "statement": "ExpressionList renders one row per expression with a colour swatch that toggles visibility, a math field and an info line showing a value, a slider or an error with add-slider buttons; Enter adds a row below, Backspace in an empty row removes it, and arrow moves at a field's edge move focus to the adjacent row.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/list.ts#L1-L12",
+          "version": "repo-lines-v1:sha256:b32ebe3de23e8a5488646018ba0f6df02598c762bd23863fbfc094478cc58cab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlMDUxYzk0OTQ4NDk1NzRiOTE5YmZkMGFkYjlkMWI5MDczNGE2NzkyZTkxZmNjZTZmZjhlMjMwZDY2ZjA1MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MjAwOTY0YTk3ODYzNTUyMmIyYWIwOTBjNjUwNjVkOGVmOGU4NWM0NzMwYmIyZWIwNDYwZDM0YzY3N2RkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwZDgyNWJmZjE2OGE3ZjkyNDc3ZDU5M2IyYzVjMzNlOTc2MDcxNTk4OGZkY2EyNmIzOTU0NDEzYjE2YjNkNjgifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/list.ts#L140-L185",
+          "version": "repo-lines-v1:sha256:5785fe7054ba3983a16f43d711e3ffb256398fc9d668c6f21f6c9532c4980872:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxYjY1MjcwNDM5Y2VmYWYxZGRjMzYwMzY5N2Q0NzkxZTkwODBmYzRiZWM3OWVjNTlhZDExZjdlODEzZDkyOWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5NTJmMDE2NGU4OGE3OTIxNGU4ZTRjOGZjNTQ2ZTM5MjVkNzIyNTA1MDQ5NDExNTE2YTAxZjJlNDFmODIwZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlNDNmOTQyNDFjYWI3YjhmMWU2NDdjMjYxNmU1MTcxZjU2ZjE5ZWM0YmVhOGQ4ZTlkYjlkNzlhODIxNGEzYjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6a406fb9104546e0af8dc0727bee9ef1",
+      "statement": "Escape reaches the calculator panel because withoutEscape removes every MathLive keybinding whose key is Escape; without this filter MathLive's LaTeX-mode binding would consume Escape before the panel closes the calculator.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/shortcuts.ts#L40-L49",
+          "version": "repo-lines-v1:sha256:ac0d35dc3ab1d34364b2b69540028c5f03fa0bab8b05558e31e71d87249f9ca8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkODk5OGEyNzA4MTFjMDk1ZTgyY2FjMDViMmE5NmM2NjFlNDZmYmVhYWQ3ZWM0MGFiNDA0NDcxMjQ2N2NhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/test/ui-pure.test.ts#L148-L158",
+          "version": "repo-lines-v1:sha256:04bcf2baceb5e2829344822da2598426f3ddd3b4e9b9a54509a2118a7b577b63:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkYjZmMThkOGY3YzM5MDVkMjUzNGU1NzBmZjNlODczZjJmZWQ0ZWYxZWMwYjZhZWE2YzEzMjkzN2NjMjA4ZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NzlkMTE4ZDZlM2NiZjQ1MDUzOTc0OGRlZTdhNDMwN2FjYmU2NDQ2Y2JhMjk3ZjI3NjBmYTVkMGJiYTFiYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0ee27f81b2b54c3292169d8175cede12",
+      "statement": "INLINE_SHORTCUTS is deliberately a short table of words MathLive converts to symbols while typing, limited to names the calculator's parser reads (for example sqrt, ln, log as base 10, >= and <=), so ordinary products such as c·h do not become commands like cosh.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/shortcuts.ts#L1-L38",
+          "version": "repo-lines-v1:sha256:30a8a7bbb2a0f5abf1fe02e1e2ab7d119724e75d0d21020ff2cc63f77873a258:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxZjhlM2JiMjczNjVmY2Q1YTBkZWM3YTU4ZThlYmE0MmM1NmM5NGYxZjAyMTE4OTlkMDc0ZjVmZmRjMGEyZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5MmRkMDYxNTljMmQ4OGMwYmQ3ZmVlZTMxNTc4NjBhMzNhZmE2MjcxNGJlMjZjYWQ4YWE1MzZjNWE5OGY1ZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhNGZmMzU4NjJmZjRiMzExNDU1ZjIxZWY4ZmIxMmQwMjI1MzA1MzA0ZjFhMTU1ZTUxMWZiMDMxYzRkZjdkZDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_907e8b58f9834e9d82ae0fed2ce14744",
+      "statement": "While the caret is inside a power, fraction, root or subscript, the calculator shows a one-line exit hint in a polite live region; the hint is computed from MathLive's getElementInfo depth and latex on selection change, and is cleared when the field loses focus or in read-only panels.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/calculator.ts#L115-L122",
+          "version": "repo-lines-v1:sha256:8133919e56d4283968d740b01fd0176b741be8ee0bcb1944795ed837529c426d:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWVkYmVjMWZiM2VmNzFhNzBmODYxMjUwYmNhMWIxZmFiMzU1NDk2YzJiYjNjMWU1MmU5YjlmZDBhNWRlNDQzNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmNhOGFjNmFiZDdiNWUzZGE5MTU0MWM5YzdkMzQzZDdiYmM4Zjc2Y2U1Yjk3ZTgzNTEwYzE1ZGFkNzFmMDI3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWI0NDBlMTNhZjFkODgzZjNmODAwY2Q4YTc3NDI3YjhhNTRjNTFiNmRlNTRiMTlhOTZjYjMyMzVjMmMzMTRmMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWQ2MTMwNThiYzQ4NzQ4YjQxNWMxOWEwY2E4NjVlOWNkMWZiYjMzZTg4MjFmODFkNjg1M2MxN2JjYzQ3MjVmMyJ9"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/calculator.ts#L149-L153",
+          "version": "repo-lines-v1:sha256:a92d8ef1d7273021b5adc3dad54ac82199440349e8072bd063f014ac1cd18221:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDhjMTQ5OTczOGRkOWE4MjBlNGI3NTAxMmI0ZDg0ZThhYjkwNzIyMTUyZWFhZTVhZmYyYmJmMGU3ZWU0ZDZlYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjY4YTdkMzI5MjExNTQyNzBmN2VkZDQ4YzAzZTQ2MTVlOGQ1MDExM2RlNTgwMzY2YTMxNWExNWI0MTFlMjVhOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYThhYWU0MDlmMTUxNzNmMDcwNjY4NWZmM2U3NTYyMmQ0ODJlZjZmODhjOGRjYTNhZTg4MjU4YzVmZjA1NDg0YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGNkZjkwNjZkZWYxY2U4YmRiN2JlZjUyMzk2YjAwMDM1OWQ4ODczN2FlN2M1OTEwNWVmOGFhYTNkNmFiNmM0NCJ9"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/help.ts#L99-L137",
+          "version": "repo-lines-v1:sha256:7ac5050f007aeda52adf8b5682993547274b66adaf1c23e878cc47a8f7838b1a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4YThiYzI1YzMxN2MxOTNmYjJiMWYzNjhmNDg0NTQxNzRlNTBjYzNiNjZiYzBlMjczZGY5OGQ0ZjEzYWQwNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxMjY3NjMyOTQyYmQzODM2MmI0NWZhMjg1ZTFiZGMyZjBmOWI2MzE4MWE5YWIyNWM4NTkzMzY5NmM1Mjk3MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_96d021c642c44d5598c69635d11207df",
+      "statement": "The in-panel help is generated from helpSections for the current mode and keypad, is opened by a ? button and closed by its own button or Escape (which is cancelled so the surrounding panel stays open), and is reported to the page through onHelp so the page can relabel its close control.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/calculator.ts#L296-L345",
+          "version": "repo-lines-v1:sha256:c7b4ddc63da6a432076f076a97b9b6f854bc0d81cb9dfd5854e906eb1320e18e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhZTkyNTJlYmYwZTFmNmNmMjlhMWZlYWEyOTdmNTZlY2I1M2M3YzBkOWVjNmY2MGY4MGUxMzE1Yzk1ZjlhODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ODA5MWE0NjZmNDIyZmY4NTY0ZjJiMjY1NzU1M2Y2YzFlYzg4YjRhNDJlMTQ3YmRjNjU5OGIwODIwYjY2OTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmOTk0ZmU5NTMyYTA2YjM5ZGE5NGVkZTM0NmE4MjgwMjQ2ODM3ODI2NDQzZmFmZDhkODg1YTk0MjU4ZTc3ZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhODQyOTBiNGE0NDE0OWQ4MjBiYzA0MGNlODRjZWQ2ZDVjZjZmOGUzMzQyZGM1ZDQxNTU0ZjI3OTllOTcyMzEifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/help.ts#L19-L40",
+          "version": "repo-lines-v1:sha256:e9c855e65675eba097127b83c767e975716572efacc881d8694955d4891d06de:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1OWFhOGRhYjNjY2FjYjU0ZTY2MWMzMGZlN2ViZjNlMzY5OWYyMWNmZDFiYTg3MDFjZDc5OTRmMjNjMmE3YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwN2Y5N2JmZDgxMzk1MDgzMjE1ZGIwZWU2OTE0Mzk2MzU0MzQzYTdhNzM0N2FlOGRiYmZlMmU1MWVlMDllNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2OTk0Y2IyZTIyNmQxMTBiODBhYzExNzBjNzc5ZGEzOWI3ZDQ5MjUyN2NhOGE5NmEyNGU3MjE2MDBkZGRiNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzNDAxYmQwODdjOGNmZTE0MWY2MjM1NmU2NTJlNTA2ZDQ4M2VhNzFlZTU1N2RkN2Q4ZTJmYTkwMjRmNmFhYWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b159d215175c46e39aaf91679b2fc1d6",
+      "statement": "The viewport module is pure: it maps between graph and pixel coordinates, zooms about a point, pans, resizes while keeping scale and centre, and chooses grid steps of 1, 2 or 5 times a power of ten, so these behaviours can be tested without a canvas.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/viewport.ts#L1-L116",
+          "version": "repo-lines-v1:sha256:725e888c62dcdebf286ea2ddb8d59d52282635f43584d12580b29e4689891abc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiMmYwMjg3YzZiZGI3ZTJjNzZkYTYwZTM5OGE2NGQzNTFjZGU3NDk1YjVmNjA2MzFhMzM2OWEzOTU0NDcwZTU5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_53cf776878a244ecbc1272569fd7c22b",
+      "statement": "The row state module is pure: insertRow, removeRow, updateRow and addSliders return new row arrays, nextColor picks the least-used palette colour, and slider helpers snap values to the step or to 1/100 of the range and keep the name=value LaTeX in sync.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/state.ts#L36-L125",
+          "version": "repo-lines-v1:sha256:6953fb358bc024ff56041717637a4b8b9719aa82c56fef11a738312f7ff97a71:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlOTIxMjI2YTM4YzNjY2MzMTQwODU1ZmQ4MjM4NTZiMDhhOWY0OTRlMzhkMjY1ZDRmZWFiZTAzYTVmYTg4OGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjMTkyYWNkMGI1M2MwODFhNDkyNjMwOTQxYjdlZmE1MDU4MWIzMGVmM2MzYzdkMzUzNDBiYzJlYzYyNjc3M2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9c1cfeb32ad7461aa6607c97784b694e",
+      "statement": "GraphView is the shared plotting surface for the calculator and the read-only stimulus, and its accessible label lists the graph keys (arrow keys move the view, plus and minus zoom, 0 resets, S describes, T traces, H plays the graph as sound).",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/graph.ts#L153-L175",
+          "version": "repo-lines-v1:sha256:c65637266bfa3bd1507933b4762d82614adbf2b0fd540dbc655c36126a82c8ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNjhkZmZhMTE2YzM3YWQ2ZDMwM2FlZGMwNzJjMjY4ZjUyNDExMjdkY2QyNzhmNzBiOWQyMTg2M2FhZmU3YTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5MjJiNDBhODYyOTMzM2UxZTFkYWI0ODA2NzYyZjM3MTNmYjNiYTZhYzJmY2M1NjQ1NzZhMDMwYjYyZGMzZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjYzAwYTYzNzRjNjlhNzI4ODRmOWY0Njc2YWVhY2Y2ZTI3YmViNDQyMDYyYjY4YTY2MmE1YjIwNTkxNDlkYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4Y2EwMGVhZmVlNjMxYTEwNzEzMGE3NzY3NDY4YmViOTZkOTM0M2YzOTA1OTg3MzNmYTA1MDFmMDQzYjM1MDcifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/graph.ts#L30-L36",
+          "version": "repo-lines-v1:sha256:92c97e1f004ad8f878f43629e5b5c74ccd5c24728fece3ceacb741f9d2a16af6:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTk5ZDlhNDM3YTUxNDJjMmNlZTA3N2QwNzljNTA3MDllN2Y0OTQ2ZmE2ZGNhNDE2MWY2NTAwM2VjMGFkOGUxMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTdmNTc5MzRlNTkwN2MwODM5ODU3MGYwZTVjN2FhZDIzNTU5OGY4ZmQyNmM1NDQyZTc2ZTVlODdiMzY2Y2FiZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjhlMDQxZWM4NTYzN2ZjZjg1MDEwZGFkYWY5YzU5NzBmNDhmZmQ2NjZlMGViYTUzZmRlZjAyZjY5NGYwZWE5OCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_bc3efe0a6c8a40199b9799f8e6a1edff",
+      "statement": "Tones creates its Web Audio context only on the first sound requested, falls back from AudioContext to webkitAudioContext, and marks itself unavailable and silent when Web Audio is missing or fails, so a failure never breaks the graph.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/audio.ts#L1-L50",
+          "version": "repo-lines-v1:sha256:d44c3f0f3672abcd2f01c40750901f015f6e424c26c2823dc2cc57799f6548bb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwM2Y5ODBmN2ViMzdlZTkyNGM3YWVlOGExYjUyYmNkYWU3MzJlN2MzY2I0OWZjMTU5OTg4YThmMThjNTc4MDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmOTA5ODJkN2JkY2ZlZjc2YTc5MjYzYjgwZDNkZDAwZDJjM2Q5OTgyM2QyOWQyNmI3YzMxMmU0ZTViN2RhYTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2YTY0NThhODMwY2UwOWQyOWExYWZhNzVjMWNjYWUxYTA1YjVkOWE1MGJmZTc3ZjdkNWI1MzlhMjQ5NWVhMGUifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/audio.ts#L98-L110",
+          "version": "repo-lines-v1:sha256:3284a64f5486e88bdbfc3ee6d6c7323c0db7d3ebbb2bacf78bc4c2586d86f95b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4NDI4Yzg3NGNkNmVhYjk5ZDNjYmE2OWZlMDgyZjhiNzJlZmRmMzA2NTVmMTlkMDQxY2Y3NjgyNmUxN2NlOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMjUwOWZlM2E3YTAzOWU0N2FiMDM2NWFhOWEzMGM5YmM4ZjBhNmFkMjczMWJlMTJjYzRlMmFlNmY3ODcyYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlNWFjZjJjYjg0Y2NhOGEzMDc2ZmZiNzRlOGQ5NTM0NDU4ZmE0NmMwNDlhY2RkMjJmYWViNDdjNzZjZDU0ZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0YzM4OWRjNjk3ZTI0NjI2MjY3MTRlNDg5NmRkZGVhOGFiZDUyMGJlZDMwMTQ4Mzk3Mzc0ZmQwMWIyNGQ3NjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c5e30c24a5f741149141e7b125cf3605",
+      "statement": "mountStimulus renders a read-only teacher graph with no MathLive: the teacher's alt text becomes the graph's accessible name and a details disclosure, expressions appear as a legend typeset with KaTeX when present or as plain text otherwise, and hidden rows are omitted from the legend.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/stimulus.ts#L1-L108",
+          "version": "repo-lines-v1:sha256:94603b965c598d1e268e5d1ac471822946771e80438b9bef06666c1b2409a0a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhYzk5YTY2ZjI4OTQ4OTQzYzU5NGJkYTlkNjNiOWU4ODU4MWYzNzE4NjI3ZGVlOWFhOGU3NDgzZWI3ODdmN2M0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_77829ab43cc24d77afff6f741d72ee36",
+      "statement": "The typed-coordinate form of the graph answer board is added only when the typedEntry option is true, which only the teacher's key board uses; the student board never shows it, and the package test pins this in source.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/graphAnswer.ts#L225-L226",
+          "version": "repo-lines-v1:sha256:c7a2b9a06f7e16d77ca84bfd2aec88f68cbf27c99620ff02daa790f8268199b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBkMzM3NzBlZDFhZjRjNTFiNmE2YTAzNjBhYTZhYmRmOWRlYTRiNmU0MWE5NWFlYTM1MDQzN2EyMDM1MGMyOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjg2MDc1M2FjYTVjNjcyYjQxYWQzMWJiNWQ4MjkxOGVhNzFiODZlMWZiYWFlYjQwMGUyMzhmYTU3ZjZkYTVhOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDUyZGQ3NmJkMTI1MDkwOGNlNjNiNTA4YTA0ZThjYWYxNmIyNzAwOWFkY2M5Zjk5MzQwODBjZmYzMDMwNjBhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWRiNTJmYzEyODVkZmVjZDEyNTM2YWUyNGU3ZWQ0NzZmZGEyNWI2MTljNGYxZjc0ZGUzMTAwYzU3ZTlkMjYzMSJ9"
+        },
+        {
+          "resource": "repo://packages/graphing/test/graphAnswer.test.ts#L293-L297",
+          "version": "repo-lines-v1:sha256:dc976b28e9172ad475b660a6f3f179042d4933d4675ae67a97630fef4aa3ba4f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzc3N2I0NTcwYTY2ODgzNWU3YmJhZDg2NjQwMTdkZTU4ZTNkN2NhYmI0ZjY1NDU0M2ViYTdhNzc1N2Q1ZTk4MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWUyNmJjNmE4YTE5ODVlYjI1MzI2OWU1YzBjYjQ4NmY3YWYwZTVjNDllY2NlZTk3NTQ0NzExNGQwNjU0OTExYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjc3OWQxMThkNmUzY2JmNDUwNTM5NzQ4ZGVlN2E0MzA3YWNiZTY0NDZjYmEyOTdmMjc2MGZhNWQwYmJhMWJjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDgxN2ZiYjczYzkyYjM2ZDVlNDg5NmZmNTFjMWI1OGVlYzMzMGJiZTk2MWJhMDVmYzYyMDVmODY3ZWExYmNmNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7ae0652c7bc3490ab81ddf5d2dd38f31",
+      "statement": "presetFor selects per-mode configurations (full, or the state_wa limits for graphing, scientific and four-function modes), each setting disabled function groups, the default angle mode, whether function definitions are allowed, the keypad pages and whether the four-function keypad shows a square-root key or a fraction key.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/presets.ts#L1-L67",
+          "version": "repo-lines-v1:sha256:e28cc103d2b98bfb4a75327e214c43d192941e89c9187a00437789c19dc2d896:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjYzk2ZGY5NDU1MzUyOTEwYTJjMjM2ZThlZDUzYjBhMmMwOTVlZmI1Y2Y0ZGFlMWI2NzQ2NzFiOWFmZmVhNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_61caa369701c496ca7382e880429e16e",
+      "statement": "The client loads the calculator lazily: the vendored script defines nothing until __secureTestGraphing() is called, mountCalculator passes the page's MathfieldElement, mode, preset and degrees into mountGraphing, and if mounting throws the page shows a failure message in place of the panel body.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift#L2-L12",
+          "version": "repo-lines-v1:sha256:dbb659dc346ff7e200ed26703a96a492da6f6855b1bc2c4afe756e08b1282c2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhYzM1YmY3NmI0Y2I5MDY5MjIxMzkxMzVkODZjYjk0OWQ2YjZjYTY3ZGNjOGNjNmQwOWRiNWNjZWRjMTFhYTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkYTliNzVmNjRiMTA2ZWI1NDRkZTIwMWY1OTkxMjJkNzVhYmM0ODNjNWIxNTZiYmE2YzA1YzBmOTU2ZGJjM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiOTk1OWY1NTM1Mzg5ZWE0YTA3NjhjOTI2ZWYxNGY4YTdmNmM3Y2QzNzVlY2E3MDJlY2ZjYWNhMTAzZDY2NDUifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift#L300-L322",
+          "version": "repo-lines-v1:sha256:5c5196f117557a5349754c83b3fe2545b83b26a592c448ce8440c45956893be5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2NTcxZTk1NGQ2ODNiY2FlYjdkNmZhNTU0OWJjNjZkZDhkMmUyNzRhMDgwMWIzYTE0YTVhM2FhN2FkNTczNDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyNjc3MTI1YmJjODlhZTc5Y2VkNmZmNTZjMjAwNDc4MDdiZTk1MjlkZmYzMGU2N2I1MGMxNjA4OTQ2ZWU3NWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5ZDU2NzZmZGIwOWZiZTMxOWQ0NjRlNGE2OGVkODU2OTI4YTZkNDZhNWQ3MTMxNWViNDBlNzQ5YTc2MTg5NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f247a62f277540ceb120c366ee3fcc7c",
+      "statement": "In the client, the calculator's × button closes open help first and closes the panel only when help was not open, the panel's Escape handler closes the panel, and mountStimulusGraphs mounts each stimulus through lib.mountStimulus.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift#L129-L158",
+          "version": "repo-lines-v1:sha256:37c2a379db78898d08fb26ab36b0771a878c6a959b42ec3a55a475ef6c9ec0da:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0Y2U0YWJmMDc2MTY1NGM2YWVjMmNiZWJmNjk4YjhkMzI2YzA3ZmQ0NWIwNjA0ZWE1MTQwOGY2YmM0YzRjODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkODllNTk5MTE2OTRiZjUzMWUzOGVkMTM4MTQzMTdlMjE2N2M4N2VhNmFjNDVkZDYwNTg2Yjg4MTFkMDQyOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4ZjRkYTk2ZWUwZmQ4NjQ2MzVhYjUzYzQzYTQ5NzgyMThhNDI4ZTk5MGU4ZTRiNmExNmEyYzI0ODIwZmYwYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2MzBlMDU3NmQzNzMxMTdjY2JlMDQ0Y2IxZTRkMWUwZGEyY2IzY2UyYmViNjZlZDA3YjIyYzgyNzE1YzkxMWQifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift#L224-L240",
+          "version": "repo-lines-v1:sha256:ef1f92f442fb852f6b0343371392fddce08325dc29fc25ce7ea3604299f5e67b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxNjZjOGU5MTY0NWFlYWZjYjQyNTk4YjgyYzhlOWVlZTZjYzcwZDQ1ZGRjZTExY2EzOGZkZmIyODc1OWVhY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MDA1ZDU3MTA2YTM2MmViMDAwZGFmM2RhNDY3NGM4MmI1MThmZjVhMmUyZjY3ZWU4ZTc1N2EzMzNjMmFmNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlNWI4MmEyZDNkMGFhMzEyNTVhMmI2NDg2MWQ2MWM2Y2RlOTMxNzc3ODdjYjkwMzI0ZTY5YTVhMjQ5ZjZlMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhZDlhZWU1OWNlMWQ4MWEwMTYwMGEzMjg3MTJhYTQ5ZTZjZmM5ZjdmOTRiNzcyMWFmZWVlNDgxN2U5ZTM3Y2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ec1b78ddecf446e79a9541ad66a040f1",
+      "statement": "The graph answer board's onChange in the client posts the board's objects as the student's graph answer, and withdraws the saved answer instead when the board is empty so an empty board is never stored as answered.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift#L281-L290",
+          "version": "repo-lines-v1:sha256:443c447986810e0b0d10a3b662b7e8f577d44c2988694816700cc396b0f4d0d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3YWEzMzY4MjQ3NmJmODFlMzg5MDExN2U0ZjhlMDFiMWQyYjg2Yjg2ODdiYmY2YWQyMTJjOTRiNzlkYTdkMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlNDYyYmQ4NWVhMzUyMjgyMmE5YWQzZWIyNDA5OWIwMzJhMWI2MjdiZWNmZDdjNTgzMWU5OTI3ZDRiYWM0MGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzMzcyNTNhZjVmZDVlYjU4OTgyOTlkZDQ5ZmEwYTY3ZTA2NTc4OTZkNDhkZjgxYTJiOGVmYWU4NWM1NGQzMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyN2ZmNzkwYTJjNmJkMmMxNzkwMTUzNjM2NzBjNjQ4MzRlOTM3ZWE1OTBkYmQ2ZjFlOGNjZGIyNDE1MWNkOTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b07ec91e48494cfbb331ad1d30d792ab",
+      "statement": "Pure UI modules (state, viewport, shortcuts and help logic) are covered by package tests without a browser, while the DOM mounts (mountGraphing, Keypad, ExpressionList) have no automated package test, and mountStimulus has no DOM test; stimulus.test.ts covers only the engine-side description and SVG.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/test/help.test.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:28fb54e0a7de5ef8f7865a98a2fb0c6b81f672ab5ae10c571fe30461d14a3543:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NzFlYTkzMTc4YmU0NTUzYTljYzY5MzZiOWJmZTk5NmQwMzIwODJmZTZhZWJhNDk1MDIyZTkwNjg5YmMyMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzZjFlZWUxMjQ2MDQ3ZjFlYzNlYjcyZTM4OWU4MzMyZmM4MTkxYjYzOTU5NTQ0NjE4YTQ4ZDI1NWM3YWYzOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiMzFhOWMzNGYyMGRiOTlmNmM3OGEzZDVkZjk1ZmQ4YTYzNTViNjY5NzE4MGFjZmYxY2Y1ZjE4YWNmOWUzZjgifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/test/stimulus.test.ts#L1-L10",
+          "version": "repo-lines-v1:sha256:91a117d4c719987decc6bdbabd0b6367f0ea0466dacdad17f7fc1b6eafcaf3ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NzFlYTkzMTc4YmU0NTUzYTljYzY5MzZiOWJmZTk5NmQwMzIwODJmZTZhZWJhNDk1MDIyZTkwNjg5YmMyMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2MDBlOWRiOTY4NjFhM2QwNDNlODJiMzUzMTgzN2Y4MTg1MDRlZTk5NzAwODk1NTg2YjAxOTI3Y2UyYmM3OWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwMzc3ZjZiMWNmNjZhNjQ0ZTVlODBmMDlmYjFmNmU2ZDYxMjAxODM3M2E5Y2ZkZDU4OTkyNWM4ZjkxMzgzNTYifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/test/ui-pure.test.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:960757fc60e7edfb31dd03390368dfba6a43b7f9d0ea3ca935aa5107b5b35950:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NzFlYTkzMTc4YmU0NTUzYTljYzY5MzZiOWJmZTk5NmQwMzIwODJmZTZhZWJhNDk1MDIyZTkwNjg5YmMyMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjOTgzMmIwMzc5NjFhNDViYzJkYWU2ZDc0MWQ1ODg3MjJmZjU4OTZjNzRiYWQxNTk0MTg0MmJiOGEyOWQ5YzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkODE4MTM3YmYyYjViZjcxNzU1N2FhMDJkNmU5NDQxZGZjZjI4ODlmMzkzNzMyNWM2MmE2MTA4YmEzODQyYWUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

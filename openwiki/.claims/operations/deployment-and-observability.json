@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:137585d9fcd0aab0e329d4a644ac287c486480a2a45c83f0c3efa09b32afd0d8",
+  "pageVersion": "sha256:69417a914e82c0e49ee2514f8d0a971d29189584e8d40bb758f4abad9f6be4bd",
   "claims": [
     {
       "id": "claim_0be4e94f4c274329ab6c7e69e0e2b424",
@@ -14,25 +14,11 @@
     },
     {
       "id": "claim_95b5d42c58814d8d98a751320b9e750a",
-      "statement": "The Dockerfile bundles operator scripts with bun build --target=node because the runtime image has no bun and the standalone trace does not carry drizzle or postgres as resolvable modules; the bundled targets are db/migrate.mjs and the score-corpus, compare-runs, seed-essays, roster-health, ps-reach, student-lookup, payload-sizes and seed-staging scripts.",
+      "statement": "The Dockerfile bundles the migration script and the one-off operator scripts with bun build --target=node, because the runtime image has no bun and the standalone trace does not carry drizzle or postgres as resolvable modules.",
       "evidence": [
         {
           "resource": "repo://design-tool/Dockerfile",
           "version": "repo-file-v1:sha256:f1e73ed11a827f7f334e3929cc29d9d94f79e964b801d877ba77325741e93d5e"
-        }
-      ]
-    },
-    {
-      "id": "claim_90c692d2c8cb4026922b3cc2989fc0bb",
-      "statement": "Five of the bundled operator scripts (seed-essays, roster-health, ps-reach, student-lookup and seed-staging) are named by bun build lines in the Dockerfile but their source files are not present under design-tool/scripts in this checkout, so an image build from this tree cannot be verified for those lines.",
-      "evidence": [
-        {
-          "resource": "repo://design-tool/Dockerfile",
-          "version": "repo-file-v1:sha256:f1e73ed11a827f7f334e3929cc29d9d94f79e964b801d877ba77325741e93d5e"
-        },
-        {
-          "resource": "repo://design-tool/scripts/docker-entrypoint.mjs",
-          "version": "repo-file-v1:sha256:3226908df41e6b21f4eac67461a47836e04d770df09f1e15c1181e3fe112b0d8"
         }
       ]
     },
@@ -66,7 +52,7 @@
     },
     {
       "id": "claim_a6849667883642e5a500279f1ba21424",
-      "statement": "The container entrypoint boots the Next server only when started with no argument; any first argument must name a bundled one-off mode (migrate, corpus, compare, seed-essays, roster-health, ps-reach, student-lookup, payload-sizes, seed-staging), and an unknown argument exits 64 so a stray invocation cannot start a web server without a load balancer.",
+      "statement": "The container entrypoint boots the Next server only when started with no argument; any first argument must name a bundled one-off mode, and an unknown argument exits 64 so a stray invocation cannot start a web server without a load balancer.",
       "evidence": [
         {
           "resource": "repo://design-tool/scripts/docker-entrypoint.mjs",
@@ -310,15 +296,15 @@
     },
     {
       "id": "claim_ccd7963b998a4cb49672d2db01811848",
-      "statement": "The proxy gives every non-static request a request id: it reuses an inbound x-request-id or x-amzn-trace-id only when the value matches a bounded safe pattern, otherwise mints a UUID, and echoes it as the x-request-id response header; WordPress and PHP scanner paths receive an empty 404 before authentication.",
+      "statement": "The proxy assigns a request id to each request its matcher covers (every path except /api/ routes, Next static output, the image optimiser, favicon, icon and woff2 assets): it reuses an inbound x-request-id or x-amzn-trace-id only when the value matches a bounded 1 to 128 character safe alphabet, otherwise mints a UUID, and echoes it as the x-request-id response header; WordPress and PHP scanner paths receive an empty 404 before authentication.",
       "evidence": [
         {
           "resource": "repo://design-tool/lib/observability/requestId.ts",
-          "version": "repo-file-v1:sha256:6da5ee34078ce05f6208875006ade0ec9c677dbdb69b7e4bb7aa8200f5700288"
+          "version": "repo-file-v1:sha256:b2ff8380e4619b628ee5b562770017149772f26c9318176421ccf6cc706bb438"
         },
         {
           "resource": "repo://design-tool/proxy.ts",
-          "version": "repo-file-v1:sha256:c8a2afeca2d539283ef90d579012b017e64d217fccf95dae6849b3d74ac4f196"
+          "version": "repo-file-v1:sha256:eeefb31c39dbe7af6c078502075bd5c876cc8abccd42d4ec4eee591b6fb24f51"
         }
       ]
     },
@@ -334,7 +320,7 @@
     },
     {
       "id": "claim_da8dfa58f7024d7e95a03f86e65be67c",
-      "statement": "Server error capture runs from Next's onRequestError hook on the Node runtime: a browser-initiated stream abort is logged as a warn request_aborted line with no database row, while any other error writes one level-error request_error line and one server_error_events row joined by request_id, and a failed row write is logged rather than thrown.",
+      "statement": "Server error capture runs from Next's onRequestError hook on the Node runtime and awaits recordServerError: a browser-initiated stream abort is logged as a warn request_aborted line with no database row; any other error that passes the per-window throttle writes one level-error request_error line and one server_error_events row joined by request_id; and a failed row write is logged as request_error_not_recorded rather than thrown.",
       "evidence": [
         {
           "resource": "repo://design-tool/instrumentation.ts",
@@ -342,17 +328,21 @@
         },
         {
           "resource": "repo://design-tool/lib/observability/serverError.ts",
-          "version": "repo-file-v1:sha256:2bac9f4fbb53086167ad4a0cc30185b02e9f0a6e775dec2455e0af9176f9f334"
+          "version": "repo-file-v1:sha256:fbf0a5d0c3a5cf58be6afbde0951cfa19c1aee6c58996d46ba626e7ba9303051"
         }
       ]
     },
     {
       "id": "claim_f86cde3b9449428bbc2dbe1a428ffda6",
-      "statement": "Server error records carry the sub from the session and, for an admin acting as a teacher, a separate actor_sub, so the logged subject matches the teacher whose data the request touched.",
+      "statement": "Server error log lines carry the sub from the session and, for an admin acting as a teacher, a separate actor_sub, while the server_error_events row stores only the sub (it has no actor_sub column), so the recorded subject matches the teacher whose data the request touched.",
       "evidence": [
         {
+          "resource": "repo://design-tool/db/schema.ts#L1749-L1770",
+          "version": "repo-lines-v1:sha256:e2b71b8917e0337c86e218d7e0b9ea8dc70791634b9f2fbb4fbf55ca6659b61b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmZjk2MTZkYjQzZmRlMzBhODQxNDQzOWIxZmFlY2RmN2VlOTIwNTYyZTQ4MDIwYzNlMzVjZWZkYzhhNzE3ZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwMTZhYjhmODA1OWFkYjQyOGVjOGZmYzM1ZTliMThhZWYxOTgwYWMzNWI1ZmY1ODhhMDViMDc3Mzk3MTI2NTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhN2Q0OTQ4ZmM2MTIwNjhhNDljYjA3ZGM3MGI5MmRhODA0OTY3MTE1ZGRlMWUzZmVkNjA5YjYwYjc4Yjc2ZGMifQ"
+        },
+        {
           "resource": "repo://design-tool/lib/observability/serverError.ts",
-          "version": "repo-file-v1:sha256:2bac9f4fbb53086167ad4a0cc30185b02e9f0a6e775dec2455e0af9176f9f334"
+          "version": "repo-file-v1:sha256:fbf0a5d0c3a5cf58be6afbde0951cfa19c1aee6c58996d46ba626e7ba9303051"
         }
       ]
     },
@@ -394,7 +384,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/client-errors/route.ts",
-          "version": "repo-file-v1:sha256:913bffacb4bc9c2ad6a1c463be4b1fa9e66448a5ec8bf86cba2977ae9282ded2"
+          "version": "repo-file-v1:sha256:61e2e481515dc73f0c8dad5bfdf82906dab460638af4a667965666ce069a779a"
         },
         {
           "resource": "repo://design-tool/app/api/feedback/route.ts",
@@ -425,10 +415,68 @@
           "version": "repo-file-v1:sha256:57806856c5fe4a0ff7167a87d567be6ad1c3b81943f1a838be2a122dd0fa66d9"
         }
       ]
+    },
+    {
+      "id": "claim_a6a97b66f3734bf581595366e59cc82e",
+      "statement": "Server error recording is throttled in process per one-minute window: errors are keyed by stack hash (or message when there is no stack); at most five per key and thirty across all keys are recorded. Suppressed errors write no row; the first suppression per key logs a warn request_error_throttled line, and the next recorded error for that key carries suppressed_before.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/serverError.ts",
+          "version": "repo-file-v1:sha256:fbf0a5d0c3a5cf58be6afbde0951cfa19c1aee6c58996d46ba626e7ba9303051"
+        }
+      ]
+    },
+    {
+      "id": "claim_e5563db37474423d8db4f273d51c5337",
+      "statement": "The error recorder's requestIdFrom reads x-request-id or x-amzn-trace-id from the request headers without the safe-alphabet check that requestIdOf applies, so the request_id stored for an error on an /api route can be an unvalidated inbound header value.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/requestId.ts",
+          "version": "repo-file-v1:sha256:b2ff8380e4619b628ee5b562770017149772f26c9318176421ccf6cc706bb438"
+        },
+        {
+          "resource": "repo://design-tool/lib/observability/serverError.ts",
+          "version": "repo-file-v1:sha256:fbf0a5d0c3a5cf58be6afbde0951cfa19c1aee6c58996d46ba626e7ba9303051"
+        }
+      ]
+    },
+    {
+      "id": "claim_64fcc6d5afc6479381ad886e574be285",
+      "statement": "API routes bypass the proxy because the proxy matcher excludes /api/ paths; an API route reads an existing request id with requestIdOf, which returns the inbound id only when it is safe-alphabet shaped and null otherwise.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/requestId.ts",
+          "version": "repo-file-v1:sha256:b2ff8380e4619b628ee5b562770017149772f26c9318176421ccf6cc706bb438"
+        },
+        {
+          "resource": "repo://design-tool/proxy.ts",
+          "version": "repo-file-v1:sha256:eeefb31c39dbe7af6c078502075bd5c876cc8abccd42d4ec4eee591b6fb24f51"
+        }
+      ]
+    },
+    {
+      "id": "claim_cf14151111cf4e9c9dd9a7100b1a00a4",
+      "statement": "The proxy answers a multipart POST that carries no next-action header and no server-action field with an empty 400 before the page renders, because Next would otherwise fail on such a body with a 500.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/proxy.ts",
+          "version": "repo-file-v1:sha256:eeefb31c39dbe7af6c078502075bd5c876cc8abccd42d4ec4eee591b6fb24f51"
+        }
+      ]
+    },
+    {
+      "id": "claim_11e3329c43d04c47a13da6f77c696163",
+      "statement": "The client error endpoint accepts at most 50 entries per request (more is a 413), truncates messages to 2000 characters, drops a context object over 4 KB, and caps each account at 1000 rows per rolling hour under a per-account advisory lock: an over-cap batch gets a 429 with nothing written, and each accepted batch logs one client_errors_received warn line with the sub and counts only.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/client-errors/route.ts",
+          "version": "repo-file-v1:sha256:61e2e481515dc73f0c8dad5bfdf82906dab460638af4a667965666ce069a779a"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T08:04:01.699Z"
+    "at": "2026-12-07T08:03:27.802Z"
   }
 }

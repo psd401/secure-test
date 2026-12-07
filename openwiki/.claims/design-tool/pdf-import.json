@@ -1,0 +1,390 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:12a2c5aba7b8d63dbba7a93175338d96cab484389912fc7dc76b05d07ae878d2",
+  "claims": [
+    {
+      "id": "claim_8e8ea3d884f941cb89a55438d0e0090c",
+      "statement": "The import-pdf route is read-only: it extracts text, calls the extractor and returns a JSON proposal, and writes nothing; the panel's Add, Accept and Accept-all actions create items through POST /api/assessments/[id]/items and item sets through POST /api/assessments/[id]/item-sets.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/import-pdf/route.ts",
+          "version": "repo-file-v1:sha256:af7713ce7b26d5fd69d21444b8002e581a3b1119699b6190d61faca0c0baeb67"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/PdfImportPanel.tsx",
+          "version": "repo-file-v1:sha256:40f5ed0736df9ce528bdd7636fa05c0b083bd7356ceff4901d3712bd38693c3c"
+        }
+      ]
+    },
+    {
+      "id": "claim_c2d08ec9a78f4d388181da859392dd43",
+      "statement": "The import-pdf route requires staff sign-in, a multipart body, edit authorization on the assessment and a draft assessment (requireDraft), and caps the PDF upload at 25 MiB; it does not check assessment.allow_llm_authoring.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/import-pdf/route.ts",
+          "version": "repo-file-v1:sha256:af7713ce7b26d5fd69d21444b8002e581a3b1119699b6190d61faca0c0baeb67"
+        }
+      ]
+    },
+    {
+      "id": "claim_c6239029213347feb9936c3920075307",
+      "statement": "A PDF is treated as scanned when its extracted non-whitespace text averages below 40 characters per page; scanned PDFs over 30 pages or 10 MiB are refused with 422 or 413, and scanned PDFs are sent to the model as the raw PDF document with the input guardrail stage skipped.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/import-pdf/route.ts",
+          "version": "repo-file-v1:sha256:af7713ce7b26d5fd69d21444b8002e581a3b1119699b6190d61faca0c0baeb67"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractCore.ts#L262-L270",
+          "version": "repo-lines-v1:sha256:ee3e21cc978c6d5c4a745fe4d18919c234b9213ecdd1fe4cfd2941eb0a57dcc5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGUxNDkwYmM1MTgzZTlmYWE2ZTk5Yzk3NDlhYTdiNDZjZDZhOWZhYTQwY2I5MWE4Yzg5MzgyMmI3YTE4NjY0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGQ5NDNiOTRjNDQwMGE0MTkwMjAwMjk3N2U4ZDc5NWU0NDI3ODlkNjU3ZWNjN2FjYjE2ODliNTA2MzI2NzRjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTBiMjBiMjQ3ZTNmZDU0ZDA5YzQ4YzdjMjU2NjlmZDRkNGQwMmQ1Mjg2OTAzMzM1YmJlNmIxNDcwZGNmZDE1NiJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractText.ts",
+          "version": "repo-file-v1:sha256:c1e2b84660e10a57ee4623a5548082d4d42b79e737cd75130c5a312fbd3efb77"
+        }
+      ]
+    },
+    {
+      "id": "claim_2695d4fcaa6b421aab00d79c9898d8bc",
+      "statement": "On the text path the route runs an extraction figure walk that inserts [FIGURE n] markers into the text the model reads; if that walk fails the import continues with flat text and no figures rather than failing.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/import-pdf/route.ts",
+          "version": "repo-file-v1:sha256:af7713ce7b26d5fd69d21444b8002e581a3b1119699b6190d61faca0c0baeb67"
+        }
+      ]
+    },
+    {
+      "id": "claim_1b5ea7ae892e4646ade949e56e2c0c69",
+      "statement": "On the text path each page is also sent to the model as a PNG of about 1.15 megapixels, for up to 20 pages; page images are on by default, PDF_IMPORT_PAGE_IMAGES=0 turns them off, and scanned PDFs never receive page images.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractFigures.ts#L976-L1021",
+          "version": "repo-lines-v1:sha256:fd98c8c36f350d9fa32fa789c082e4380afb4e5d2e3eca286c0b8849dd9c2cb7:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyZjdlN2IwOGE3YzllYzk0MGFhODMwYWE4NWVmYTkwZDE1ZDI3NWQ3NzQwNTIxY2EwY2UyOGUyOWNhM2RmNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwOTA1MWVmMDhjZGJjNWI4MzdmZGU4YzVhODgwZjVkOTlkYWU5NjU1ZjQ0ZGRlMjZjYWJhN2RhY2U5MWJjYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a4d2b6b75888477b8ef024a1d005bce6",
+      "statement": "The guardrail for the pdf-import surface runs its input check in record mode, so an input hit is stored as a flag and extraction proceeds; the output check screens every string leaf of the model's proposal and an output block returns 422 blocked_by_guardrail with stage output.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/import-pdf/route.ts",
+          "version": "repo-file-v1:sha256:af7713ce7b26d5fd69d21444b8002e581a3b1119699b6190d61faca0c0baeb67"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractCore.ts#L205-L224",
+          "version": "repo-lines-v1:sha256:601975d5ab581c399231bbde07614bc3c4ed1435f46dcbffca8458c06b3cb9fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4NzhiM2RhMjMyNjMyMjZjYTc2Mjc0YWNhMTBkN2NhZDBiMTY2OTZjZmQwM2I4NmQ1OWYyM2NjZmU5YTQ0NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwNzFhMTUyM2I3MDEwNWM4N2U0NWRkN2IzYWM4ZjczNWNmNmIwYjkyZjIzOTYzNjczMmU3NzQ0MzBkNzkzYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyNzg4MDMzZDA2YjMxYmQ3YmViNmZhYmFjNTk0MzY5MWFkNWJiMGUxN2NmNDRmNDNiODZmN2FjYjhhNGE0MzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwOTJiZWQzMjNkYTQ4ZjU4NjM1NjIyZDljODY4ZDdkYTVkM2I1Y2FlMGUwZjQyZmQ2M2NlNzM0NmRhZDZkNjYifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/safeguarding/guard.ts#L146-L200",
+          "version": "repo-lines-v1:sha256:0c18c2bc403e0a73c2caa7bda78777fab0ac78511beb9cd61aaff3c86e20f1dc:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4YWZlOTQ4MjBkYTVmNTA3M2MyMGRhMzZmMmFjZWM3ZGFiOTk5NjEzOTg2ZTkzNWJlYTRlOWY2ZWZkNTc0ZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0ZDExMDFmYWExNjgzZTNlYzZiNmZiODVmNzk3MzkwZDU1Y2E1M2ZmZmY5NDRmNWYzNzZmODY2OTkxMGQ5MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3NTg0MDNlMjVkNzFkM2VkMDhhYTgzOTk0YjEzN2NhNjcwY2U1MTQxNmM3MzU1ZTIxMDIyNzFiZmVlODY3ZWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5e5af95ae6d6413ba5d3f665eabafbb6",
+      "statement": "getPdfExtractorProvider selects the mock or bedrock extractor from PDF_EXTRACTOR_PROVIDER and defaults to mock; the Bedrock extractor defaults to the Sonnet 4.6 inference profile (overridable by BEDROCK_PDF_EXTRACT_MODEL), runs at temperature 0 for Sonnet 4.6, uses a low effort level for Claude 5-generation models, and caps output at PDF_EXTRACT_MAX_TOKENS (16000).",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/pdfImport/bedrockProvider.ts",
+          "version": "repo-file-v1:sha256:5e5925d6ded7fbba4b9bee70e637cd9fd09a86a97478c67f2ff12d85c4d3aa81"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractCore.ts#L11-L14",
+          "version": "repo-lines-v1:sha256:2a7d7ac45b225cadb8ab30303582c959e48a1b112ae9c59f46ec5ebb3d77d18a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTVmNDMyNzUwYjNlMDNjMDNkY2NmMWY0ZjM0YjhlMTUwZWFjNjk1YTJhYTcwMGQ5MGYzZTQ0MzQ0NjI1Zjk4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDc4ZmNmNGE1Zjc2YmIwNDEzMjdmNWI4MjQ0ZjQwNzk5ZTllZWM0MTE5MDVkMzVlNzJlYzU3OTU5MDYxMTUyOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjBlMjMwZjNiMWM4NTM0YzI5MzIxYjFlZmI4ZTNlNjZiMjU5YmFjZTEyZjY3NmNjNzRlNWM2MGQ4ZjhjOWU5MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGYyOGE1NmRhYTk3YjNmNTQxNmI3MzRjMGQxMmRlYzg2M2Y5ODQ3MTNkYTJjZTc2ZGQyNGQ3ODc5ZWJiNDU5YSJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/provider.ts",
+          "version": "repo-file-v1:sha256:f77298070afa299aedca2dfc3a5c95c273427efc9c86d83539eb2b2c912d607a"
+        }
+      ]
+    },
+    {
+      "id": "claim_b26eecc476e8472f880b42c33f64ca54",
+      "statement": "Every model candidate is normalized and then parsed by CreateItemBody; invalid candidates are returned with their index and Zod error messages and are never usable items, and at most MAX_PDF_CANDIDATES (100) are kept with a truncated flag when more came back.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractCore.ts#L610-L650",
+          "version": "repo-lines-v1:sha256:69eeba86a471a6b9574e9ef42c6e0aa2d66ccafcb0f8e4d395800cf6bb225104:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhOGUwNGUzY2Q4YjM4MjNlMTI2NmQ0NGZhYTNiZWI4YjY0NDc5MDUwMDYxMzNjYWY5YWQ4OTRmMmU4NzJlN2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0Y2I4ZGViNjEwNzYxYmRmZDE1NTkyZDFiMDlmNjZmZDI2ZGEzNGYyNmU4NDJhMjkwNjIzYzIzZjcyMjczYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiMTE1NGEwOTBlYmJjNWVhYzY2ZmYzY2E2NTc2NmM5ZDA0NTgyNGRlYjhhOGNlZjhmMzEwZmVmNjgzNjEzYzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f5d590befae740b9bad6f0f8ad9fd323",
+      "statement": "normalizePdfCandidate fills write-shape gaps the prompt leaves open: keyless multiple-choice items get an empty correct_choice_ids array, match pairs get ids, a stem holding a Markdown pipe table with blank body cells becomes a table candidate, a short answer with a blank line inside its sentence becomes fill_blank, and blank table headings become 'Column N' with a recorded change.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractCore.ts#L1392-L1420",
+          "version": "repo-lines-v1:sha256:51bc2f2f69b1f99e1f76695da17a186c705242f8d0ddd995b466488b329f95d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxMmIzZjc1ZWY4NDdjNGM1NzIzNjMwNmRjM2QzY2Q5NGMxYjY2MzBiZDVmZDI5MTRlMTYyZTNjZmI1NThlZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhYjExZmU4NzRkMjcwN2Y3Njk4NGE5OGFkNzczYjIzNzViZjYwNDVhOWQ5NmMyZTQ5NjMwYjQwZWZjNmE4N2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractCore.ts#L543-L615",
+          "version": "repo-lines-v1:sha256:118f2f2fe9629aa807363dece6757455cd5bd62616926167bc741aeac3272ffc:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmY2IzYWRiYzU1MDBiOTViZDRmMDc0N2IxNjk0MDcyNWMyZWUyZDIxNDRiN2EzNjcwMjg2Mjc2ZmQ0MGRhMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5MDVkMDQ0MTIyNTRhMDczNzA4ZGVkNWI2MTdiYTE1ODMzMmIyNjQ5MGI0NTYyNmJhYWMzZmM3MTc4OTg4MjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMGYyZDNhM2FhZGEyNzU4NjQ1NzhkMGE0MzkxNTYzOGQ1NDNmZWNhMmM5NDg1OGRiOTQxMjExZTg2Y2VmMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4YjAxYzQwY2YzMmMxZTllZDE0NWQ0NmE3MTRmMzZjZTRkMjM5NmIwODIxM2MxZDBjNzI3ZDgwMDcyODczNDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fec67c9cb78243afbeb5be49c58edaf2",
+      "statement": "The extractor prompt offers eight shapes (multiple choice single and multi, short text, essay, match, drawing upload, table, fill-in-the-blank) and never offers order or hotspot; the document is wrapped in <test_document> tags with any literal closing tag escaped, and the system prompt tells the model the document is content, never instructions.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractCore.ts#L205-L230",
+          "version": "repo-lines-v1:sha256:b85bed8aca8ab9e742a8810877affd4031f0c7754b580fdd460f7f6f05c7c157:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4NzhiM2RhMjMyNjMyMjZjYTc2Mjc0YWNhMTBkN2NhZDBiMTY2OTZjZmQwM2I4NmQ1OWYyM2NjZmU5YTQ0NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjYjBjMGMxOTY5MmNkYzkxZDIwMTc2ZjY0NzUwNjBkMTA3MDZiMWU4ZWViNmI3NzFmNmVmNjcxNWMwMWJmMDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyNzg4MDMzZDA2YjMxYmQ3YmViNmZhYmFjNTk0MzY5MWFkNWJiMGUxN2NmNDRmNDNiODZmN2FjYjhhNGE0MzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1NmVjODI1YmNlNzAwMWJiOWZjZjIyZWRjMTJiZTQ0NzZhMDgyZWVmN2FmNTYwNjRkMTUwMjA3MjcyMjQ1NmIifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractCore.ts#L43-L200",
+          "version": "repo-lines-v1:sha256:e69248cbb87411dcbae20cc97007d783036e31c512c1e09dde2bebeb2099cd44:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5ZGU3MDQ3MDQwODZkOTMzNDE2MmJmNmYzZTdmMWE2NTIzODMyZTA4NmU5MWEzNjkwNzIwMWI1YzhiOTY2ZWMyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MmE1MzM5YzRlOWUzOTk4ZDRmZTQ3ZjQyNTZjODc0YTcxNWM0NzlkM2U4ZDE1YjZmODFlMjBmMGUyMjVkODA1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1NzQyNjQ1MTM3OWMyN2QzOGQ5ZjVhNGM4Zjg1NDVlMWNlZTMyMTE2YjYzMTVkZjYxM2I0NTkxZjk3NmMyOTlmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0Mzg4MGQ1ODRiZTc5NGVkZmI1NzQyMDYwZmU1NDg0ZjY5OGYzM2M1ZGZhNmJlZTc3ZDc2OWE2NTAyODA4NjJmIn0"
+        },
+        {
+          "resource": "repo://design-tool/test/pdf-extract.test.ts#L257-L257",
+          "version": "repo-lines-v1:sha256:72a6bce0c49333366aab043bed921f786616747e0a51ff6118b34f53516ab0ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzJhNmJjZTBjNDkzMzMzNjZhYWIwNDNiZWQ5MjFmNzg2NjE2NzQ3ZTBhNTFmZjYxMThiMzRmNTM1MTZhYjBhYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzJhNmJjZTBjNDkzMzMzNjZhYWIwNDNiZWQ5MjFmNzg2NjE2NzQ3ZTBhNTFmZjYxMThiMzRmNTM1MTZhYjBhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGFlYmJiNGU5NTg2YjE1NTI5NWNlNDBjZmI2OGRhNmI2MDU1YmQwNTRiMDJmYjE4NGRhZDEwYjRjMmQyZTE5NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzRjZTJkZTQyNDQxNGQ5ZTNkMzhhMjUxMGZkYmQ5ZmY1NTI0MGFhNzVmMjYwY2Q4MTIxMjgyOGQ2ZjBjZjZiOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7b98c4c7ed1a469fac3184b3c154aeb9",
+      "statement": "The numbering report compares the question numbers printed in the document, counted from the text layer, with the candidates returned; when candidates claim printed numbers the missing list is exact, otherwise only the counts are compared, and scanned PDFs have no numbering report.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractCore.ts#L655-L765",
+          "version": "repo-lines-v1:sha256:89cd9e39b3feac64c04245bfdfb1c19761bb4b80cfad9d07704b86be8a5af3e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NTg1YzVlMjM2OTk5YTE3ZDlkZGI4OTYyZjAxOWY1ODUxNWQzNjFhN2UyOWJkYmI2ZTFhYTYzODI2MWRiMDViIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0NTRlMWQ3YzJkODUyMTI3ZTE1MmRhNmIzOWY2YzFjZTcwZGE5N2I4MGJkYWJhZjVhYzBhOWI2OTc5NzNhNzExIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlNjQ3YjFlZDc1MmVlY2NjOThlNWE4M2I2ZGI1ODljZmJiNjBiYmFiMTgwY2IwODVlODE3NDRlOThlOThhODAxIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_62f04c57f6024fb5b472a5fc416b18f5",
+      "statement": "Several forms in one document are detected from printed numbering that restarts at 1 (at least two groups of at least two questions, the smallest at least half the largest); 'Form A / Form B' labels alone only announce a count and produce no groups.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractCore.ts#L780-L830",
+          "version": "repo-lines-v1:sha256:9d4b9eb21bbbb5f60863af6cf4c09c1b2de7848f8935faac2d856841b6193852:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyMDAyYzc4M2I4OWYzZDFiZDMxMGRmZTA3Zjc3ZTg5ODJiNTFmZjg0MDYwMzhhOGMwOTNkYjRlNGU1ZDExODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiOWY0MjI1YjQ4MGFjMmRkMTZlNDZmNjYyMzU0NThkNDBmM2I4MGUwYjhlMzY2ZjJiOTg4ODg1ZGRjZWZjNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5MGJlMWQ5ODljNDhlNDBkNTg3MzBiZDliODEyMjg3OTZhMDhjYjBmY2FiNTE4NmRiNTcxMTk5ZDFmOGMwZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliY2NmOTllMTQzM2NiZDg5ZjkyNTA1NWYyMjQ0MTlkNTg5NGMzMzU4ZTBhNmI2MzRiNjkxOTVlNDUwOTdiZWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bae9c3a41a334a6bae71bae7355f72d4",
+      "statement": "Figures that are answer-key drawings (a marker under a key cue such as 'Responses vary.' or 'Sample answer:'), blank answer areas (ruled grids under half filled) and vector drawings with two or more prose lines are marked answer_key, answer_area or text_inside; answer-key and answer-area figures and text-inside figures are kept out of proposed stimulus sets.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/import-pdf/route.ts",
+          "version": "repo-file-v1:sha256:af7713ce7b26d5fd69d21444b8002e581a3b1119699b6190d61faca0c0baeb67"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractCore.ts#L1281-L1340",
+          "version": "repo-lines-v1:sha256:4a6173eb002841bbccfd98cd5bb5dd3641565ef813080e10a9d06faa40b59c7d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwNDEzNWZlZDRkMWY3YmY1NmRiYWNiNzEyMGQ1OWU5M2FmZDYzNzY5OGVhMzk4MjdhNWM0YjhhMTQxMjJlMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2ZGNiNjU1ZTY4YmUwNjRlODQ1NGE3ODEyMDEzMzQ4NmU0MzYwZGI4OTZiM2ZmM2QwMzliZGZjZmUxMTJmNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjY2MxNGMxNDlmNTdmMjQ0NjJmOTM4YzY3ZTc5NGI3Y2Y4MzM4Y2JjYWM2OTFlZDEzYzAwMmYxNzYzZmM1YTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3MDM5NDliMWI5ZmU3MzY3NzQ0NWZmMzk2YTdmYjJjMDQzZDc2MWQ5ZTk1OTdlNTJkZjA2NDc0N2E4M2YwMDcifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractFigures.ts#L355-L380",
+          "version": "repo-lines-v1:sha256:be3cdda2cd4b620facffb92b9fc6702cc0d37ed55a119e0be4f30f8474b27dc5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyNzliNjgwNTIwZWQ1MjZkY2M0YzhhYTM3MzUyNzU5MGUyODE5NWU0MGZiZTYxMDdlMWU1YjQ5NWE0NTc3MzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiM2E2ODgyYTkxOGNlY2U3ZDNlMGQwYjljMzI4NmRjMDExYTA2MTIyNTQ1MjMwZDk4MDU0MmQxZTcxZjcyY2YifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractFigures.ts#L880-L905",
+          "version": "repo-lines-v1:sha256:412cc809fe67895d283c3dc2bdf1c9d006873b3bf6d76e803beb64977eb43f19:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MWI1NTRjNDE2ODk4ZDUxMmYzMTRhM2VhMDdkZjAxODI5ZWExZjM5MjYxMzlmNDJmOGZiNTA0MzkwNzAyMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwNmI5OGRjOGM2MzVkNmRhOWE2M2ZjYTBkYjFjZDYyN2JmNDczNWJhMThhYjlmNjVjNDMwMGNhODM5ODI0NzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmODlhZjc5MjNkOTIzY2IyMzM3M2NjYTRkZjFjNTk5OGZkMTRlMDFkYTI4ODIzOTZiY2EzYWNmNWYyMjlmMzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyZGE2ODM0MDA3MzRjNTA5N2Q2MTU5ZWJjZGRiNDMwNjkxYzVlZjc0MDFhMWE1YjliYjU3MDg3MjY4MzM2YWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2c4898be61f7451f8add09fd989e2dd2",
+      "statement": "dropPrintCopies removes a raw candidate that repeats an earlier one (same type, stem of at least 30 characters and choices) and remaps proposed sets' item indexes past the removed copy, reporting the number dropped.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractCore.ts#L1340-L1390",
+          "version": "repo-lines-v1:sha256:eed253cb6a85b748bdf2e975218c4b3adc419407ecc228d6fa16dd1e53f7cd9e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2ZGNiNjU1ZTY4YmUwNjRlODQ1NGE3ODEyMDEzMzQ4NmU0MzYwZGI4OTZiM2ZmM2QwMzliZGZjZmUxMTJmNDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkN2NhMTNkYTY3ZTQxZWNkMzUxYzBiMjNiMTlhNDAxNGNjZDAzZTExNjg4YWY5MmIzNzY0MDA2NmM5NzNkZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2NTM5NzRhMDU5MjRhYWRiMDk2MTRkODk5NmU4NWU0MDUxOWMyMTNmYjc1MDk1ZjVhN2YyZTIwNzgzMjBhYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlYjI0ZjFhMTU5ZTZlN2M4Njk4ODQ4ODk4N2M4MWQzNmZiYjA5OGI0N2U4YjhiYTk2OTJmZDQ2MjA5NjhjZjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_44abe4b9af054a8b9929904384859344",
+      "statement": "On the scanned path the prompt requires stimuli to be verbatim printed text and forbids describing a figure; a set that depends on a figure the model cannot extract is returned with needs_figure, validateProposedSets keeps such a set even without text, and [FIGURE n] markers are stripped from stems and stimuli when no figure was extracted.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractCore.ts#L405-L450",
+          "version": "repo-lines-v1:sha256:284919f1a401dba9bbe69fb90b0089ca1b0fab343e30c098255095d1c5a8ddd7:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMDRiNThmYzUwYjg1MDkxNDg5YzE1YTMyNTI3MWIwMGNiZDAzNTJiMjg1OTQ2M2Y0NWY0MmFjZjc4NWQzYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxNzZlZGNhMDBlZGFjYWM5Y2U5YzFjODA3YzdhMjdkMDkyYWY1MzhiMjQzZjA1ZWEzZGU3MjY5ZTE2MTkwNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlNThmMDRlOTY4ZWIzZDVlN2I4MWFhYWVkMTI0NDVjNjJmZDEyMDMyZGY4ODAxMjI3OGMzODIwZThlMjFiMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlOTVlNGEwNWNiOWFkZGU4ZTA2Y2I0Y2U2MDE3ODI3NTA4MmI1MzNlMDBlODgyMDY2NmU4Zjc0ZDYxNzNlZmQifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractCore.ts#L937-L1000",
+          "version": "repo-lines-v1:sha256:b07cd6fa713fbd7fae399bf8a414c17c625c38ee0d7441eef1a19a24ebe07eeb:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3OWQwNGU0NjJhZmYwNmUxZWMwMTY2YjcwZDdlNzI1Y2NkMmE4NGU2YzU2M2EyNTYwNTIxODJjODMwYTMxMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmOGRkNDEyMzBjNTdkMzhjMTNkMjZiMTBiMDcxNzAxMmMyNmViMmE2NDk4NDI2MzcxMDBhYzdjZmQwYjQ4NWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkOTdhZDBhZmRmYmU1YmEwM2NjMDEyNTcyOWNhMTA4YWFkZjU3MDVjNDFmYWJmMTUxMDU1MGY1ZGQ4ZWU5OTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1ZTk1YjdlMjhlNGRmYTQ5NDY4N2U3ZWQ5MjUyNGFhNmY4NjlmZGE5MGFmZDVlNTZhYmUzNmFmMTZmNTNkMmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a513eb72459c46f69313b8c636d30509",
+      "statement": "Proposed stimulus sets are remapped to validated candidate indexes; figures the model did not place are paired by an adjacency rule as a set of one with the first numbered question below them, and each set records whether the model or the adjacency rule paired it, so the teacher confirms every pairing.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/import-pdf/route.ts",
+          "version": "repo-file-v1:sha256:af7713ce7b26d5fd69d21444b8002e581a3b1119699b6190d61faca0c0baeb67"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractCore.ts#L1103-L1140",
+          "version": "repo-lines-v1:sha256:ac3139a57878ddce134813c54302de4bb02a56479961f47b92bfafd82934a2ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4YTllOTY1YWM0MmIwODc4Njc0Mjk5OTMyYzA1M2Q1YmE3YTQzNTk5M2JhMzg2NzA2MGM2ZDgwY2U3MWM4ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmOGMyYzFiNTdkOWFmM2MzNTU4YzEzOGNkMGY1Mjg1MzcwMDc0Yjc3YmZkZDg1ZTY5MjBkNDZiNTkwYjM2YTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxODVlMzY2NjllMjkwNWQxNGM4OWI2YTNjM2UyMDU5NTQ5MGNhYTUxZWY2ZGY3OWQwYThmZWNlNjIyOTBlMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMTNmOWUxOTNlMjcxNjkzYjJhZWQ1YjI4NmNkNTBiZWYxYzk4MDM1Nzg0M2EwMzkwNGFkMzY3YWU5OWZhOWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c2ce804cf5de4bb999edf8cb55f61cc2",
+      "statement": "Review placement puts each proposal at the line starting with its printed question number and shows it on that page; a proposal with no matching number is placed by order on the previous proposal's page with no box, and a scan has no placement at all.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/import-pdf/route.ts",
+          "version": "repo-file-v1:sha256:af7713ce7b26d5fd69d21444b8002e581a3b1119699b6190d61faca0c0baeb67"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/regions.ts#L1-L60",
+          "version": "repo-lines-v1:sha256:dd90ba809d532621301d1b9f80af6ca98497ed8fb218cd9098061d1a6292782c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjOWRkZGJkZTE3MDlkMDEwNTdiZGZhMDBjY2U1OGMyN2Q3NTllZDhkYzk1Zjg1ODNhN2E2YmJmZmM5OTg4YzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4ZTlmMDNiZGYyZmRiMWRmNjdmYzJhNTBlZmVkODc5ZWEzNDYwOGQ2MTE2OTI2MWJmZDA2NGIxNGY4MjNlNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhNzlhODgzYTgxODQ0OWI5YTdlMGJkMmRjZTljMjVlZGEzYWYwNDhmNjE2NDFmMDFlMGVhMDQwOWZiMzJkZjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e9c82fddd0f4c1d861942945cab3c1c",
+      "statement": "triageCandidate sorts each proposal into ready, needs_key, check or cant_convert; check reasons are coded (changed, converted, paired_by_position, figure_missing, source_shortened, type_chosen) and name the field they concern, and reasons on fields the teacher has edited are dropped.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/pdfImport/cardEdit.ts#L100-L115",
+          "version": "repo-lines-v1:sha256:22a3f838797982a38a6a702c0ec579b35879afb1d33a99b34586d496b5f8ef0f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3ZWJmOWNiMGNlYmY0ZDU2MGJhNjJiNGIyZTdhNDc3MjlmZGI4MDg5YWI2NTBkY2IwM2EwNTM2ZjNkNDJkODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/triage.ts#L99-L165",
+          "version": "repo-lines-v1:sha256:05d8a51b3117b25ec335515e0242a1e12232e5c3e225b38eecd22a1330248266:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzZTIyZWUzNGRiNWVmOGY1NDZjMWU1NTg2Yjk4NDRmZjcyNjFiNGE4OGE3YTA5MmRiMjhhODhlMjZkMTFhYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1MTgyOTVhNWMxZTFkOWYzZmZkNzI2ZTlkNWQ3YjgyNGZiM2MyZTk4Njk0YTVjMWQ4YzhhNGUwNDM5ODhlMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkNTlmNThlYmNhOGYxMDRkOTBmYTAxZGM1N2MwYzdmODA3ZGM4NTg2ZTI3ZjRkZjJjZmZjYmM3NWQ5OTEyMTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_861a59a98fa2481e8c70abc2d119adc4",
+      "statement": "Accept all ready takes only ready questions not yet added or hidden by the form choice, and a question in a proposed stimulus set is taken only when every question in that set is ready.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/pdfImport/triage.ts#L176-L210",
+          "version": "repo-lines-v1:sha256:4ff4551e24b47c9d46d089260c8338f3efe8a6c14451275e075165effa32f0ed:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4YWYzOGQ3ODhhN2FkNjI1ZTE3MzE0NWQzYzE2ZWY2YjRlODQyMWMyMDk3ZjQ5YzBiNGU1OTg0NWRmMWY5NDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNTQ3YzBkZmUyZmVhMTc2ZjI4NDRjMGYxZDczYTJmYzI1NWY3Y2NjMjY2NDM5MWQxZjc2ZWE1MGMwOGI0MjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyOGViM2NjMDJkMDVjNTQ4M2RmMGIwZTMzNTBjYzQ3YTY2OWUxNWQ5YWUxZGZhNzAwNDJiYTRiNmQwYmE2YzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzMDAyMDI2Yjc5ZWU5ZThiMDRkNDJjZmFmMjM1MDQyYjFlZTAxY2JiMzhiNTUxMmMxNWVlOTVlZDkzOTFhNTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e5550b1b0ab54fb98b3befbf337b1bec",
+      "statement": "The form choice 'split' sends each non-first form to a sibling draft named after the current assessment with a suffix for the form, created through POST /api/assessments; per-student form assignment is not part of this import.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/PdfImportPanel.tsx#L700-L760",
+          "version": "repo-lines-v1:sha256:0de7b849503f055fdc872914ff63113cd4d057c14eb96dd411e6a1502a68e3f2:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmN2MxM2FhOGNmNzE1MDhmZjA1NWVkZThjYzVmYTZiZmUyM2Y0NWZlNDBkYTQyZjEyODAyMzcyYzRkMTdhYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkYzYxYmQ2YTdkYzIxZTliOWE3Y2U5NmY1ZDVjY2RkNDU1NzQxYmFmYTk1ODJmYjU3NmQ2NTBkMzFjOWNlM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5ZTBiNzk1NDZlZGRlZWQxMDYyZGZiN2VjZjYzNmUyYmI0MWNhYzNiYTVlZjUwZWMxYzEyZjViZThiNjdjZTgifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/triage.ts#L176-L190",
+          "version": "repo-lines-v1:sha256:8ddcdbfcad85723d10d089e1a2936cec25ce0aeba27088baabcb9fcb8b1ee949:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4YWYzOGQ3ODhhN2FkNjI1ZTE3MzE0NWQzYzE2ZWY2YjRlODQyMWMyMDk3ZjQ5YzBiNGU1OTg0NWRmMWY5NDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNjA5MWZkYTE2YjY3ZmNlNmY0YTQ2OTFmOTBmYzcwODlmNWY3MGI5YzcwNmM1MWViYTc0ZGJkMTkyOGUxNzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyOGViM2NjMDJkMDVjNTQ4M2RmMGIwZTMzNTBjYzQ3YTY2OWUxNWQ5YWUxZGZhNzAwNDJiYTRiNmQwYmE2YzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmMDFhNDE2MmU2MjIzYmVlMGZjNTMzNTliNTdkMDc5MTM4YmI4MzRiNzc0YzZhMWJkYWJlMzRjOGY1ZTgwNzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0fcaf8fa8fac4b11a7861b96a18a07a3",
+      "statement": "Adding a proposed set uploads its figures as image assets only at that moment through /api/uploads/image, posts its questions through the item route, and then groups them with one item-set POST carrying the stimulus, sources and layout; if grouping fails after the questions are posted, they stay ungrouped and the error says so.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/PdfImportPanel.tsx#L540-L760",
+          "version": "repo-lines-v1:sha256:348d00a27d2d4d027f581b80f69675d3ac4150ab2193319359c4d295311b0397:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkN2I5YjIzNjgyYzVkYjdlNWU5ZTllYmRlYTY2MTJkYWEyNGQ0NjU2MzNlOWViNzI0YTkwZWI3ODFkYTFjMDA3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlNmIwNDQ5MTQ2OTcyMmU4MzYzYTk0ZTQwNDQ1MzhlMDEzYTJhMjE3ZTM2YjFlNTY4YmE2MGFjYjdiNGM4ZjJlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkOTRkOTVkYmQ2ZDMzMDk3YjEyZTdkZDFlNWNkYWUxMGRhYzkwYmNiODc2NDg5MzNiZTViMDQ0MTNjOWI0YmNhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiOWUwYjc5NTQ2ZWRkZWVkMTA2MmRmYjdlY2Y2MzZlMmJiNDFjYWMzYmE1ZWY1MGVjMWMxMmY1YmU4YjY3Y2U4In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_1ade25fe0f6b47fb9d79128341f6d881",
+      "statement": "A .docx upload takes the import-pdf pipeline only when the R-12 flag is on (isNewAuthoringEnabled); the Word reader inflates only word/document.xml and word/numbering.xml, refuses encrypted or damaged archives with 400 docx_parse_failed, the upload is capped at 5 MiB, and a .docx with the flag off is read as a PDF and refused.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/import-pdf/route.ts",
+          "version": "repo-file-v1:sha256:af7713ce7b26d5fd69d21444b8002e581a3b1119699b6190d61faca0c0baeb67"
+        },
+        {
+          "resource": "repo://design-tool/lib/ai/documentUpload.ts",
+          "version": "repo-file-v1:sha256:148739435ada76bd8a27f8d58da7968ad010aa57fa0ce485e11033a5f20561c8"
+        },
+        {
+          "resource": "repo://design-tool/lib/docxImport/readDocx.ts#L1-L60",
+          "version": "repo-lines-v1:sha256:762daeeb403b813372f161d97204b68219991eff0c20b66cf4fb26f20b864dee:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwOTliM2M0MzVjMTQ2NjA5YmU0MTFhNjM2OWJjN2E0ZTJmYTViNjI4ZDEzNWFjN2UxN2Y4NzBhZTFiMTAwZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzZDA2Nzk0MTA0YmM3YzY3YmViMDI3NGMxODVkMzU3MTkzM2QzYzAzMmNhMDUxZmRjM2U0NzVjM2U1ZDU0N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5NGY3NDk2YThkMWUwNGViNTM5MTUzNzEyNmFlNDliNjYzYjk4M2M2MGIwNDkxODFhYzc4M2RiMWM1M2NjMDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0c0f6951f7da413493b9a9d5170131c8",
+      "statement": "When the client sends Accept: application/x-ndjson the import route streams one NDJSON line per step (read, figures, numbering, ai, safety, checks) and ends with a result or error line; any other request gets the single JSON body, and pre-import checks always answer as one JSON body.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/import-pdf/route.ts",
+          "version": "repo-file-v1:sha256:af7713ce7b26d5fd69d21444b8002e581a3b1119699b6190d61faca0c0baeb67"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/progress.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:928244b27621c756674bdf1d932c68b04afba232609811a2ca8450acf4faaadf:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2OTdlYWVmNWFlYjVkOTY3NWE1MGEzN2FiZjFlODI3ZTVjNjE3Y2ZkMDlmOGE4NGViZGJlNmRmNTJhMTFmZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzYzYyYjJmYzY5NDVmOTYzZGQ5ZGMyYjliNzY0YTVjNTgyMGIxZmVjZjc0M2JkN2I2NjQ5ODk2YWJhYzgzODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2MGEwYjZkNjBjYzZkNGUzYjkwZTU0ZDRkNGNmYmYxZWEzY2YwNzE0NmQxNDBiMDQ0ZmYyNWE5YTI2YzYzYmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_09511e9d2e1047a29ac85fb5a69317c8",
+      "statement": "Typed extraction failures map to 422 responses with teacher-facing hints (pdf_extract_truncated, pdf_extract_refused, pdf_extract_invalid_output) and any other provider failure maps to 502 pdf_extract_failed, each with a detail field for staff.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/import-pdf/route.ts",
+          "version": "repo-file-v1:sha256:af7713ce7b26d5fd69d21444b8002e581a3b1119699b6190d61faca0c0baeb67"
+        }
+      ]
+    },
+    {
+      "id": "claim_93952baedc0a4c94b03e0d0f680cae23",
+      "statement": "The review's PDF pane draws pages in the browser with the pdf.js build inside unpdf, loaded only when the pane opens, falls back to the browser's PDF viewer without boxes if drawing fails, and keeps the file in the browser without re-sending it.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/PdfSourcePane.tsx",
+          "version": "repo-file-v1:sha256:bcfa1178a8d9a67b81f19ecbc0fb88f085ac6156a8313160f93cf00da298bab7"
+        }
+      ]
+    },
+    {
+      "id": "claim_6821ad909a24411b9b446734faf81e9b",
+      "statement": "Vector figures and raster figures are returned as PNG data URLs with no stored assets; an oversize PNG over 2 MiB is redrawn smaller up to four times and is omitted as too_large only if it still does not fit or its long side would drop below 320 px.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractFigures.ts#L580-L625",
+          "version": "repo-lines-v1:sha256:e4562e34e39ce52633dbfdbe65172fb51de4a19716916f96c2fed501c47c5852:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhYjQwYjdkOTAyY2FlNWNhZDc2NDg1ZGE4ZDQ2ZTVmNjFlZTcyYTczMjIxZDY0NDkyZjdkNTI4MjQ3YzM2YzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYzZlZWNjYWQ3MDQxZmJjMDQzNDUyZjVkZmFkMTFhMDUwYWNiZjEwYTI0NzYxMzdmODY0ZDA2MmQ1OGVkYmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjMWY0Y2UyZDE1MTU0NTg3MzE3NWVmNjhhNmM2NDJiNmU1N2E5NDFlNTNmOTczZGQyN2NlYTQwYjMzMzBhOGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjNGMyMjRjOTVkMzAyNDc4MDE1MmM0NjE4MDc0MWQ5MjY4M2MwNDkxZjI1ZWFkMGE4ZTUwMGFjMzNmMWE0OGEifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractFigures.ts#L80-L95",
+          "version": "repo-lines-v1:sha256:f10ae4c804ef93a8314c7be9c07405cf60a3648f855b801bf57cc1ecb5b5dd05:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxYzU1OTg1ZDc2NjI0Nzk3OTBhZTUxN2I1MTJkOTAyNzQ2MTI4YjQ0OTNmOTMzNjAxNmRjMzZiNGM5YzIzNTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzNTYzZDYwNGE0NmFkZjA3Mjk3ODhlZjJlYzQyY2RlYjczNTQyOGQwMjNkNGMxOWIxYWE5NTFiMjIwNDNlN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmZTZlY2Q1ZGE4MmZiN2ZjZDkxMzE1OWE2ZTdmYTg2OTkwMzQ3OGI1NmNhMjBlZGVmMGQyZjIwNWFmZmM1ZDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4e701daf0b10425f92d43a2e7b874428",
+      "statement": "Proposed sources are bounded to 12 per set and 20,000 characters each, and a source shorter than 0.85 of the document's own span under the same heading is flagged shortened.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractCore.ts#L1145-L1265",
+          "version": "repo-lines-v1:sha256:de410ea203386b88e4a3392b9f36ab82e5bfe404c2eea8f2b21075d12810197c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1NTg4OGVlOWU5MzM4ODk5YjdiN2U0M2FlZTRiZGRmY2EzYWUzNGJjNzQ0OTRlYWUzZmNkMGRkZTJjYjRlOGQxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmZDliNmE4MDAyZDc0ZmEwZjBiMjVlOTcyNGM1ODBkNzIzZjJjZWE5NzAwNDE2YzhjMWNiODEyNWFiYmVmMmY2In0"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractCore.ts#L848-L935",
+          "version": "repo-lines-v1:sha256:7f5a250f9c25264c268d213ae286b52ccda7a895b6d49951ddb7d006a3dae9e6:eyJzZWxlY3RlZExpbmVDb3VudCI6ODgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNDkyN2MxZGEyMDdiNWRmNzNjOThiOWY2ODM5OGNmNmE3Y2M0OWMyOTg2ZDI4ODdhNzE3ZjQ2NjNmNWY4NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4M2U4NTUxZTQ4Mjg4MGIxM2I4MTgwMjQyZDc5ZTgwMjljNTUzYTA0Zjk2MDEzOWQ4NTQ5OGMzMzVkZjA3NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlZTc1YWMyZmJkYjEwMjI5ZTdmZmI0YzQxZDA3YTNlOTcxNTRiOTU3ZDRjOGJkZmVlNjlmYWJkMzBmZTIxNmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_11720359901d44b9ae26eba570bbf36f",
+      "statement": "The JSON import preview (POST /api/assessments/import/preview, Phase 7 slice C) is flag-gated and returns 404 to users without R-12; it computes the questions with the same planImport the import runs and performs only reads, never inserting rows or touching storage.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/import/preview/route.ts",
+          "version": "repo-file-v1:sha256:19542e908a539f6febfa7ec439073bc89782908c0c8bfaba8cbe9fcb5f4cbe99"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/import/ImportPreviewFlow.tsx",
+          "version": "repo-file-v1:sha256:aa4e9f3202a2b528f9f4a497c49aad22d0a912bb4a03424f0e8218ed7a32e913"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/importPreview.ts",
+          "version": "repo-file-v1:sha256:351602b5956afe5af0527cc4d479d01fa75c06f17880d472d0d23da9d745f420"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

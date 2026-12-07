@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3e8b6214b9f83d0c63378789ebf7ae1d3dd09480721410aa5699f991aeb02d1c",
+  "claims": [
+    {
+      "id": "claim_def43d44769f4723ae1a7deb2707aa2d",
+      "statement": "An assessment's status is either draft or published, while archiving is tracked separately in archived_at; archive and unarchive change only archived_at and updated_at, never status or content.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
+          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        }
+      ]
+    },
+    {
+      "id": "claim_682e3d8bf109477684f080529d1ebfa8",
+      "statement": "A PATCH carrying archived is status-only: a body that includes archived together with any other key is refused with 400 invalid_body and nothing is applied.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
+          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+        },
+        {
+          "resource": "repo://design-tool/test/assessments-api.test.ts#L349-L466",
+          "version": "repo-lines-v1:sha256:274031fbb04a3df946f835399a03eb7516a708a58b134379ec7892a8f0a2c062:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkMWU2OTg3NWEzMTM2YTE2Y2Y0MDIyNGNjYTFmZjI4MTExMjIxYWUwMTQ1MzJiYzk4MWI4ZTllNmJlMDk1ZTY4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlZGM0NjdhOGE4YzU0OGEwZGIxYmEzZGIyNzMxNDc2MWU0MzhiN2FjYjdmZGU1ODZjZWVlNWE1YjdkYzkyNTU5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzMzdiYWVlMGNiYzRiM2ZmZjIyYmM4NDM2OGM5MjE1NDVhMDg5MzQ4ZjcxZDZiNTRhNWFiYWVlZWMyZWFlOTcyIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_694104412b854e2695bf146d3836d127",
+      "statement": "Archiving is accepted on a published assessment, runs before the publish lock, and leaves the status published so that unarchiving restores it exactly.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
+          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+        },
+        {
+          "resource": "repo://design-tool/test/assessments-api.test.ts#L349-L466",
+          "version": "repo-lines-v1:sha256:274031fbb04a3df946f835399a03eb7516a708a58b134379ec7892a8f0a2c062:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkMWU2OTg3NWEzMTM2YTE2Y2Y0MDIyNGNjYTFmZjI4MTExMjIxYWUwMTQ1MzJiYzk4MWI4ZTllNmJlMDk1ZTY4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlZGM0NjdhOGE4YzU0OGEwZGIxYmEzZGIyNzMxNDc2MWU0MzhiN2FjYjdmZGU1ODZjZWVlNWE1YjdkYzkyNTU5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzMzdiYWVlMGNiYzRiM2ZmZjIyYmM4NDM2OGM5MjE1NDVhMDg5MzQ4ZjcxZDZiNTRhNWFiYWVlZWMyZWFlOTcyIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_f9ef37f1f2d246dea65575c5f17f30e5",
+      "statement": "Archiving is refused with 409 session_open while the assessment has an open sitting whose expiry is in the future; an open sitting past its expiry does not block archiving.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
+          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+        },
+        {
+          "resource": "repo://design-tool/test/assessments-api.test.ts#L349-L466",
+          "version": "repo-lines-v1:sha256:274031fbb04a3df946f835399a03eb7516a708a58b134379ec7892a8f0a2c062:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkMWU2OTg3NWEzMTM2YTE2Y2Y0MDIyNGNjYTFmZjI4MTExMjIxYWUwMTQ1MzJiYzk4MWI4ZTllNmJlMDk1ZTY4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlZGM0NjdhOGE4YzU0OGEwZGIxYmEzZGIyNzMxNDc2MWU0MzhiN2FjYjdmZGU1ODZjZWVlNWE1YjdkYzkyNTU5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzMzdiYWVlMGNiYzRiM2ZmZjIyYmM4NDM2OGM5MjE1NDVhMDg5MzQ4ZjcxZDZiNTRhNWFiYWVlZWMyZWFlOTcyIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_36e24a49718b4a09ae12d17773f90c9f",
+      "statement": "Archiving an already archived assessment, or unarchiving an active one, is a no-op that keeps the original archived_at timestamp rather than re-stamping it.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
+          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+        },
+        {
+          "resource": "repo://design-tool/test/assessments-api.test.ts#L349-L466",
+          "version": "repo-lines-v1:sha256:274031fbb04a3df946f835399a03eb7516a708a58b134379ec7892a8f0a2c062:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkMWU2OTg3NWEzMTM2YTE2Y2Y0MDIyNGNjYTFmZjI4MTExMjIxYWUwMTQ1MzJiYzk4MWI4ZTllNmJlMDk1ZTY4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlZGM0NjdhOGE4YzU0OGEwZGIxYmEzZGIyNzMxNDc2MWU0MzhiN2FjYjdmZGU1ODZjZWVlNWE1YjdkYzkyNTU5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzMzdiYWVlMGNiYzRiM2ZmZjIyYmM4NDM2OGM5MjE1NDVhMDg5MzQ4ZjcxZDZiNTRhNWFiYWVlZWMyZWFlOTcyIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_d6cc9736995c445abf763c1a33f4a6df",
+      "statement": "While an assessment is published, a PATCH is accepted only if it is an unlock (status set to draft with every other field equal to the stored value) or a feedback-settings-only change; any other PATCH returns 409 assessment_published_editing_locked.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
+          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/requireDraft.ts",
+          "version": "repo-file-v1:sha256:488c86e15881241ea9a46160a2381bd7ecce8d3464f5cdab9962a37cd7115c5a"
+        },
+        {
+          "resource": "repo://design-tool/test/assessments-api.test.ts#L744-L854",
+          "version": "repo-lines-v1:sha256:44467ca052466195f9d28ad49f306550340670cc556777afb3e0f3401c74bd5a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2MWQ1YzMzNjdhZDExNDc2Yjk3ZGRjOTA4ZmVhMDNkYTVhOWQwYjljZGI0NGY4MjgzMDlhMzIzYzhkNzBiYmQzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmZDRiYjM3MGVlYzY4ZGIwMTQ5YWEwZjllNGM2OTlkYzVhYjJiMzc2OTEzM2E5NDFiMjkyNmQ3ZTFjMjE5ZDRmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNzc5ZDExOGQ2ZTNjYmY0NTA1Mzk3NDhkZWU3YTQzMDdhY2JlNjQ0NmNiYTI5N2YyNzYwZmE1ZDBiYmExYmMyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5M2NjYjJiYWU1ODE0Mzk0ZTUyMDZhOGJmZmVlYjI0ZTgzNTkzN2NiNDIwYWUxMjBlMzY2NTMwMmFmOTIzMDFhIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_19b3c44079ac45a3ba819cf6846e4222",
+      "statement": "The unlock check compares only changed fields, so an editor that resends all metadata with status draft unlocks successfully, while the same request that also changes a field is refused and leaves the row published.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/requireDraft.ts",
+          "version": "repo-file-v1:sha256:488c86e15881241ea9a46160a2381bd7ecce8d3464f5cdab9962a37cd7115c5a"
+        },
+        {
+          "resource": "repo://design-tool/test/assessments-api.test.ts#L803-L854",
+          "version": "repo-lines-v1:sha256:9552c79612484e2bb5236099f3690c1765b257ac2d6bd02f1e6a72f225d75497:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2OTg5MTU3MmExY2E5YzMzMWQ1NzY5OWJhNzNhZjNlYjhjOWRhYmVkZmYyOTkxYzg1ZTc5ZDIwYzRjZjllZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNGJiMzcwZWVjNjhkYjAxNDlhYTBmOWU0YzY5OWRjNWFiMmIzNzY5MTMzYTk0MWIyOTI2ZDdlMWMyMTlkNGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhYWEyZWIyYTBmYjUzN2FkOWQwMWExNjdhZTFkYTRmOTFmOWYzNTQzZDgxMWJmZjM3MDdkYTc1NThjNWEwNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzY2NiMmJhZTU4MTQzOTRlNTIwNmE4YmZmZWViMjRlODM1OTM3Y2I0MjBhZTEyMGUzNjY1MzAyYWY5MjMwMWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2e50660cd2f645318096e610c5beb9ad",
+      "statement": "The feedback-settings door admits a published-row PATCH only when it changes student_feedback, answers_release or allow_highlighting and no other field; a no-op PATCH of those settings still meets the lock.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/requireDraft.ts",
+          "version": "repo-file-v1:sha256:488c86e15881241ea9a46160a2381bd7ecce8d3464f5cdab9962a37cd7115c5a"
+        },
+        {
+          "resource": "repo://design-tool/test/instant-feedback-api.test.ts#L403-L441",
+          "version": "repo-lines-v1:sha256:3f1f115b6034baac8e9e180688867a231ce9a871f8e6c690e2af92613307ad70:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyMWM3YTY3NzZhNWI5MjZkYjdkODBmMjhlNTA2MDljYTVjMTM0Mjk5YWY4YTBlN2RhMWMyNTY5OGYwYTIyZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NzlkMTE4ZDZlM2NiZjQ1MDUzOTc0OGRlZTdhNDMwN2FjYmU2NDQ2Y2JhMjk3ZjI3NjBmYTVkMGJiYTFiYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmNDhhY2Q2MTg2MWNlZTYwYWE5MTBkOTQwNTVhMjA3MDlkMmE2NWYwY2VmZDU3OTJjYmQxYzQ1YTA4MTk2MzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_90b70a7bb8154480ae996926c72cee1d",
+      "statement": "Item and other content-writing routes are guarded by requireDraft / requireDraftStatus, which refuse writes when the parent assessment is published, with an answer-key-only item edit admitted as the only exception.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/requireDraft.ts",
+          "version": "repo-file-v1:sha256:488c86e15881241ea9a46160a2381bd7ecce8d3464f5cdab9962a37cd7115c5a"
+        },
+        {
+          "resource": "repo://design-tool/test/items-api.test.ts#L450-L519",
+          "version": "repo-lines-v1:sha256:2798e2cf100f93e95d03823e5b5742f93161475acf26707b0889950108752b24:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjMjE1ZDI0YmZhN2I2ODk4MjhmMTExZWI0MTY3ZGZjNDE5MzUzZDRhOTllZDc5NjVjNDZlNzY2ZmJmNjM5YWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NzlkMTE4ZDZlM2NiZjQ1MDUzOTc0OGRlZTdhNDMwN2FjYmU2NDQ2Y2JhMjk3ZjI3NjBmYTVkMGJiYTFiYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiZmY1MTY3MjcyYWY0ZjY2YTFmMjc1OGFiNGNjYTRmMjg3OTNjMjI0NWIyMjkzMTVhMTJlYTg1YTJhZWIyNWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b0f7a620bc394806a481bdc3b14a4453",
+      "statement": "DELETE of an assessment is owner-only and refused with 409 assessment_published_editing_locked on a published row before the attempt count is checked.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
+          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+        },
+        {
+          "resource": "repo://design-tool/test/assessments-api.test.ts#L744-L802",
+          "version": "repo-lines-v1:sha256:fd8d161d53637c04df105ab2c9be1dbd454ef4e83ccf2b8bc9bba38174cecda2:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxZDVjMzM2N2FkMTE0NzZiOTdkZGM5MDhmZWEwM2RhNWE5ZDBiOWNkYjQ0ZjgyODMwOWEzMjNjOGQ3MGJiZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0MmE4ZTFhOGFlOTdlODVjMmNjOWVhZjFlNDMzMjk3YjMxMWMzMjdhNDc2MmU3MTMwOWJiMTE2OWEwMTZkOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NzlkMTE4ZDZlM2NiZjQ1MDUzOTc0OGRlZTdhNDMwN2FjYmU2NDQ2Y2JhMjk3ZjI3NjBmYTVkMGJiYTFiYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmODliNDI3MmQxZTViNzkyNjcwOTZjMWM5ZDg3MzgxNDg5NzA3NDhjYjIwMjcxYTdmOTM2MmI1MjA1NTNmM2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_581607cccb184e5f82c624ae415a6475",
+      "statement": "DELETE of a draft that has any attempts is refused with 409 has_attempts and the attempt count, deleting nothing; student work must be removed through the per-attempt delete route.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
+          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+        },
+        {
+          "resource": "repo://design-tool/test/assessments-api.test.ts#L312-L348",
+          "version": "repo-lines-v1:sha256:a13fcc9cd1f4da489dcb1932143d17b64cb4d4f113a47fc1e64c2b33a5100863:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4M2IxNzhiMDBhMjY0MDAwZjM5NDY0MjFkZjA5NjViNTM2YTI1ZGUzZjJjM2Y5ZjE1NTQ4YWIyZWQ0ODM1NzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZGFjNzYzYTYxYTcyYTMwYjc3ZmM0NTMwMTA5OWZjMzIyOGRmZjE2NDUyZmQ5MjE0ZWNhOWE1Mzc0YTEzYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1MDQzNmRkNjg4ZjNiODdhMmY0ZjZlODRmYjk2ZjEyNmE1YTBiMzM2ZDE5OGZlMmNlYjdhMWQ3OGFlYWU3ZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3MWFiOWExYjg0MDdhYjBlNTRmOWUxNWYzNzBhNDExMzgwZTQyMjk4MzIyOTExZTRmMzE2MjcyMmEyODExNWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_00fa2b25ce15447db53b796c917c922a",
+      "statement": "Deleting a draft with no attempts hard-deletes the assessment row in a transaction that first sets revoked_at on its live assessment-scope access grants, because access_grants stores the assessment id as text with no foreign key; child rows such as items, sittings and shares are removed by database cascades.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
+          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        },
+        {
+          "resource": "repo://design-tool/test/grants-api.test.ts#L258-L308",
+          "version": "repo-lines-v1:sha256:ad78c45957abe35c3d075bdfefd638c6c536eb0bd6f24fe6367fdea2643b54dd:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwOTZiODJkM2E5NDI2OWU2YzkyNmYzM2QzYmFmNmI3MTc3NzQ1YTQ0MjI5MDIyZmExODE5NjIxMTgwNTczYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwMzQyZTQ0YzJlZTgwMTJkYmRmNDE2MmRlM2UxODEwNTExYWZkODFjNzE4ZTRlNTJmMDc2MmQzNjE3NjJjOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiMmM4MmRmYjQ2MjNhYWM4M2JkMTdjMzllZDM0ZDhjNzQwZjlkNDc5YjVmODdlYmMwNzc0ODNjYTcyOTBmZTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3d6bb81fe87c4b95b5003b39b98d06fe",
+      "statement": "Creating a sitting requires the assessment to be published (409 not_published) and not archived (409 archived), so a draft or archived assessment cannot be sat.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/test-sessions/route.ts",
+          "version": "repo-file-v1:sha256:02c4aae7c5f58258383b87a0276e02cec2661bb842394c366327c35954729e44"
+        }
+      ]
+    },
+    {
+      "id": "claim_ecf9ffdcce5442368d437c2a73535320",
+      "statement": "Duplicate is owner-only (own, write intent), is allowed on draft, published and archived sources, and always yields a new live Draft owned by the caller, named with a copy suffix, leaving the source unchanged.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/duplicate/route.ts",
+          "version": "repo-file-v1:sha256:5e476cfadc2dbf300a733484fc2670fe614b7d7a2e55e422d5ebf3b9cba445f3"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/duplicateAssessment.ts",
+          "version": "repo-file-v1:sha256:d8d24434d4e8d041ebd621edad737933a6b2d3afc29444ad3785b23dbd81ed0e"
+        },
+        {
+          "resource": "repo://design-tool/test/duplicate-assessment.test.ts#L200-L337",
+          "version": "repo-lines-v1:sha256:bac8f3e2450829f06f1913adb3dbd74aead0ca7807f0c8d02b30f2e3e2335a75:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhMzYzZTE4NWYxZjgyYjE0MDExYWFmYWFlMzI3MGI0MTQ3YjMzMDFiODY0NGRjZTkzY2Q4YjcyZTA1MzA0NWY5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxZGVhMjAxMDEwNDM0NjhkYzMxMjFhMTM5YTI5NWMxZWQ1ZjU0ZjA4MDY4YTQ3MDA1NGI3Mjk4NWE1NzZiNjBkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_6bdd3dada65c425681ea5389bc1348cd",
+      "statement": "A duplicate does not carry status, archived_at, per-student overrides, attempts, sittings or shares; it is built from the same export bundle as sharing and the settings the bundle omits are written onto the copy in a separate update after import.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/duplicateAssessment.ts",
+          "version": "repo-file-v1:sha256:d8d24434d4e8d041ebd621edad737933a6b2d3afc29444ad3785b23dbd81ed0e"
+        },
+        {
+          "resource": "repo://design-tool/test/duplicate-assessment.test.ts#L200-L337",
+          "version": "repo-lines-v1:sha256:bac8f3e2450829f06f1913adb3dbd74aead0ca7807f0c8d02b30f2e3e2335a75:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhMzYzZTE4NWYxZjgyYjE0MDExYWFmYWFlMzI3MGI0MTQ3YjMzMDFiODY0NGRjZTkzY2Q4YjcyZTA1MzA0NWY5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxZGVhMjAxMDEwNDM0NjhkYzMxMjFhMTM5YTI5NWMxZWQ1ZjU0ZjA4MDY4YTQ3MDA1NGI3Mjk4NWE1NzZiNjBkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_f973921e970342eeb7860ed82b9e1b07",
+      "statement": "Lifecycle writes (archive, delete, duplicate) pass authorizeAssessment with write intent, so an admin who is not impersonating is refused with 404 on these writes even though admin reads resolve to own.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
+          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/access.ts",
+          "version": "repo-file-v1:sha256:fb2d2bb1c86f1c70403d924d33422c151074d3d859043d8702a9ae573daf93cf"
+        }
+      ]
+    },
+    {
+      "id": "claim_2a330550fab14409afcf501ace92f8cc",
+      "statement": "The assessments list hides archived rows by default and ?archived=1 returns only archived rows, so the two lists partition what the caller can see; visibleAssessments implements this filter for owned and granted rows.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/route.ts",
+          "version": "repo-file-v1:sha256:c95f7a1bef352aac84207021f8e68692976c112dcce9b0752321dbd8c10f06d7"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/visibleAssessments.ts",
+          "version": "repo-file-v1:sha256:cfd0dbe08df753f4f40925191454fe1c76c4b892ec39b6d8eda728bf9fee4c98"
+        },
+        {
+          "resource": "repo://design-tool/test/assessments-api.test.ts#L349-L466",
+          "version": "repo-lines-v1:sha256:274031fbb04a3df946f835399a03eb7516a708a58b134379ec7892a8f0a2c062:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkMWU2OTg3NWEzMTM2YTE2Y2Y0MDIyNGNjYTFmZjI4MTExMjIxYWUwMTQ1MzJiYzk4MWI4ZTllNmJlMDk1ZTY4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlZGM0NjdhOGE4YzU0OGEwZGIxYmEzZGIyNzMxNDc2MWU0MzhiN2FjYjdmZGU1ODZjZWVlNWE1YjdkYzkyNTU5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzMzdiYWVlMGNiYzRiM2ZmZjIyYmM4NDM2OGM5MjE1NDVhMDg5MzQ4ZjcxZDZiNTRhNWFiYWVlZWMyZWFlOTcyIn0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

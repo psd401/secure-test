@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:665d1f11bb4e03eb78f44204d0d1ec5caf546384799f8a3d817cf3024ee2c148",
+  "pageVersion": "sha256:4cee6db8cd17c67862201589a0943c26f0d201eb5ae3d250c8cad5ce306870f9",
   "claims": [
     {
       "id": "claim_1904bd0a87ba46e5b94a5f4b84839480",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/package.json",
-          "version": "repo-file-v1:sha256:06f211e24d25381fc79869c77f365608054c3ab28a6add3fc96839212a4dee1b"
+          "version": "repo-file-v1:sha256:280e5496ac958d3930d3bf9395678ac36a1026ac51428f1fe46d0a81252ca2fc"
         },
         {
           "resource": "repo://package.json",
@@ -30,7 +30,7 @@
         },
         {
           "resource": "repo://design-tool/package.json",
-          "version": "repo-file-v1:sha256:06f211e24d25381fc79869c77f365608054c3ab28a6add3fc96839212a4dee1b"
+          "version": "repo-file-v1:sha256:280e5496ac958d3930d3bf9395678ac36a1026ac51428f1fe46d0a81252ca2fc"
         },
         {
           "resource": "repo://packages/schema/package.json",
@@ -54,7 +54,7 @@
     },
     {
       "id": "claim_78c5865fa3fb4c12903fa1b5f88ab710",
-      "statement": "The shared Zod schema package deliberately defines two wire formats: the teacher export bundle carries answer keys, and the student delivery bundle has no field able to hold one.",
+      "statement": "The shared Zod schema package deliberately defines two wire formats: the teacher export bundle (ItemBundleSchema) carries answer keys, and the student delivery bundle (DeliveryBundleSchema) has no field able to hold one.",
       "evidence": [
         {
           "resource": "repo://README.md",
@@ -62,7 +62,11 @@
         },
         {
           "resource": "repo://packages/schema/src/delivery.ts",
-          "version": "repo-file-v1:sha256:ec3f5bba062ea948796dc6e0b4c5f25dff02df3baf09a7255c7c3e9b7d3dd739"
+          "version": "repo-file-v1:sha256:5d6bcc51d9a1af8b4e0bc023f1c30e171bc4880d29498d0542263effb6688d32"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts#L571-L571",
+          "version": "repo-lines-v1:sha256:c67199174c6449d07b3b2b1f3b846fbd1823ef69fe55dfc4804baf258ed1f529:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY3MTk5MTc0YzY0NDlkMDdiM2IyYjFmM2I4NDZmYmQxODIzZWY2OWZlNTVkZmM0ODA0YmFmMjU4ZWQxZjUyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY3MTk5MTc0YzY0NDlkMDdiM2IyYjFmM2I4NDZmYmQxODIzZWY2OWZlNTVkZmM0ODA0YmFmMjU4ZWQxZjUyOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWM2MjIzMTU2ZmI0YmJjYTc2MTA4ZGNjNDNlODc5YzAyOTYwYzY5MDdmZmZlOWIwYmMyMzZlNzYxN2E4YmE2MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2I3MzNkMzY0ZDgxMzU2OWZkNzM4ZjQxYjc4NWZmZDQ5ODNjZjI5Y2ZmZDZjOWY3MjBjMTNiNzYxM2JjOTc0ZCJ9"
         }
       ]
     },
@@ -80,11 +84,11 @@
         },
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
-          "version": "repo-file-v1:sha256:88ed226001d816b1818cb97dabd079d16b4d5c6cb87449e3c0790fcacbbcc35d"
+          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
         },
         {
           "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts",
-          "version": "repo-file-v1:sha256:7b8fc82b35b1603d4f79d010d98372306a963f0914235e7623710cde2dba7d4b"
+          "version": "repo-file-v1:sha256:413097bbd3da0f702f2b291085124fef15cf3b8fbe833368da387b5ae280fc1a"
         },
         {
           "resource": "repo://design-tool/app/api/test-sessions/redeem/route.ts",
@@ -95,6 +99,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T08:04:01.699Z"
+    "at": "2026-12-07T08:03:27.802Z"
   }
 }

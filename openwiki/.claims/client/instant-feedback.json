@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:19ec8cfc5ab0eabfb8e0817e2ec893a3a3b5065d38c9e3ace825fa90931deda5",
+  "claims": [
+    {
+      "id": "claim_22de450b55d7472aa7e8596a0b89ed67",
+      "statement": "The hand-in never waits on instant feedback: the submit route answers the hand-in after auto-scoring, and any failure while building or recording feedback is logged and leaves the hand-in successful with no feedback field.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts",
+          "version": "repo-file-v1:sha256:413097bbd3da0f702f2b291085124fef15cf3b8fbe833368da387b5ae280fc1a"
+        }
+      ]
+    },
+    {
+      "id": "claim_128c797dfa2d40009b3d2fcd107546ff",
+      "statement": "The design-tool builds feedback only for the student's own hand-in: teacher hand-in, hand-in-all and time-out paths never build it, and a passed-back attempt (pass_back_count greater than 0) gets no feedback on re-hand-in.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts",
+          "version": "repo-file-v1:sha256:413097bbd3da0f702f2b291085124fef15cf3b8fbe833368da387b5ae280fc1a"
+        },
+        {
+          "resource": "repo://design-tool/test/instant-feedback-api.test.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:1ccb164e82d18654737166a24a8394521c603073e7363a68db1cff6c8c94c262:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0YjBiYTkxYWY3MjE1ZDQyOTM3YmJmMjY2ZThiZTgzYTZkZmFmNjU0ZDg4ODI3YmIzYmJkMmJhZTM4MjY2YWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyY2U2OGFmZWZhNzhkZjk5MTYzNDljMjlkNGExY2IwNTIwNjg2MDY2NDIwZTk2YjM3YWM3ZjkxOWQ5NjRmMjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3YmExMDhmZTM2MTk4OTUxODNkYmI3YmUwNzhmOWU3OWFhMjBmMjkyNWQwNjU2MDEyMTkzOWRmYTBjZTY2ZTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c2953fd692854a1d97f08dff8b13c9ba",
+      "statement": "Feedback is built from the attempt's FINAL scores after the auto-scoring pass has written them, using the assessment's student_feedback level, answers_release setting and answers_released_at stamp; feedbackForAttempt returns null at level off.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/feedback/attemptFeedback.ts",
+          "version": "repo-file-v1:sha256:6b3e8860ea48d632fa12a7cf01808172f743974556ea131606f1b53d4d49de2a"
+        },
+        {
+          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts",
+          "version": "repo-file-v1:sha256:667e5c494ce37fbb523b068f4fce63c233accc7b965548bad02ee5b5e9b8520f"
+        }
+      ]
+    },
+    {
+      "id": "claim_6cbe9158f0314baebb9a69a0fa064082",
+      "statement": "Each shown feedback is recorded as one feedback_shown attempt event whose detail holds level, earned, max_auto and answers_shown; this kind is server-written only and is not client-postable.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/feedback/attemptFeedback.ts",
+          "version": "repo-file-v1:sha256:6b3e8860ea48d632fa12a7cf01808172f743974556ea131606f1b53d4d49de2a"
+        },
+        {
+          "resource": "repo://design-tool/test/instant-feedback-api.test.ts#L265-L275",
+          "version": "repo-lines-v1:sha256:c14de00a51f9fbb1aae79e23cdfa950995aa1b0ea09872a4e10927e0bbc1c1c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4ZjcwZWYyOTA4Mjc5MTBhNDNmZmU0NjNkMTE3NzFjNjI0ZmZiNWZlYzZmYTkwMjFmYTc1MzUwMzQ3MzdlYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2YzZhY2NhZWFkYTMzMmE1ZWNjYzFiOWI0ZDUwYWU3YTE0OWVmMmRlY2U5MjE5YjM1NmRiNzA2ZTZmMWZhZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMGVlNzMyNDdhYmY0MGZiOWViYTY1NzlkMjc1ZDhhNTNlN2MzNjBiNjlmYmRlNWMxNmU4MzFmM2ZkOGI2YTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3MmE4MDliYzgwYzFmN2U4Mjg1ZTNjOWY0M2FlOGFjZjg4MGU2NThhNGIwZTIyYjVhZjVjMzEyOWQwNTEzMjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_80aadac5d62b4dcba67d0226d7ea51c6",
+      "statement": "A retry of an already-submitted hand-in re-sends feedback only when a feedback_shown event exists for it, rebuilt from that event's recorded level and answers_shown flag capped by current settings, and it writes no second event; a key is never re-sent unless the first response showed it.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts",
+          "version": "repo-file-v1:sha256:413097bbd3da0f702f2b291085124fef15cf3b8fbe833368da387b5ae280fc1a"
+        },
+        {
+          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts",
+          "version": "repo-file-v1:sha256:667e5c494ce37fbb523b068f4fce63c233accc7b965548bad02ee5b5e9b8520f"
+        },
+        {
+          "resource": "repo://design-tool/test/instant-feedback-api.test.ts#L240-L268",
+          "version": "repo-lines-v1:sha256:ac3212c3bf1d47c9687cdc4817bfbd80f3dfb1ea70659ca364696976352f33b9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwOTNlMTI5MDZhNjFmZDVjMDg5ZmVlOGZjYWZkOTUyZTU3YTU5MDlhMjQ5ZGQxMjUwOTQ5OGQyNzFhNzFjOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4NTg4NjA2YTUwY2E5NDZjZjMwNGYyZjI2OTFhNjNiMDBhNjVlMDcwNDA1OWQ4NzJmNjNlMGFiZDlmN2M2MGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1MGE2NmE4NDhiMjRiMjg1ZjY2ZGZkN2ZlNmI4MjBjYTQxMzk5MjAwN2EwNzJkZWUyNGIxZWZlNDM2MDUwN2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_79f9ba57767e440b922d55570ef4bcb8",
+      "statement": "The correct answer key appears in a feedback response only at the answers level, only once answers are shown (answers_release at_hand_in or answers_released_at set), and only on incorrect or partial rows; at the score and right_wrong levels, and at answers before release, the response carries no correct_answer.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts",
+          "version": "repo-file-v1:sha256:667e5c494ce37fbb523b068f4fce63c233accc7b965548bad02ee5b5e9b8520f"
+        },
+        {
+          "resource": "repo://design-tool/test/instant-feedback-api.test.ts#L215-L265",
+          "version": "repo-lines-v1:sha256:7085a22179eb9ed315379e66655be4de750d0b307f199b97919546362c4eea41:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNjgyNWMwM2ZlZDhiYzI1N2VhYTI1NDQ5MDE4YjQ0ZDVkZjk4NjFkZDVhNzIwMDE0ZmRjZjJjYjc0ZmY3YzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4ZjcwZWYyOTA4Mjc5MTBhNDNmZmU0NjNkMTE3NzFjNjI0ZmZiNWZlYzZmYTkwMjFmYTc1MzUwMzQ3MzdlYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5NGZjMGMxNzNkMWVjM2ZjNTAxZDdkZmE5Mjg1NTAxYzUyN2NmYjQ3MTI1ODNkYTNjYzM2MTgwNTY2YjRiZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0NWVkYjEzNjEwZmIzMjc3Y2YzOWY2Yjk3YjlkYTRmNTQ4ZTdjOThiNzEyNTAyMzZiMTNhZjYyZjI1YjA2YjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_52b9719fb339400ca87672fb0e4a6807",
+      "statement": "Feedback rows are per-question results of right (correct), partly right (partial), not right (incorrect) or pending; an unanswered auto-scored item with a key counts as incorrect with zero points inside max_auto, while essays, drawings, keyless items and human, ai or hybrid methods are pending and counted in pending_count.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts",
+          "version": "repo-file-v1:sha256:667e5c494ce37fbb523b068f4fce63c233accc7b965548bad02ee5b5e9b8520f"
+        },
+        {
+          "resource": "repo://design-tool/test/instant-feedback-builder.test.ts#L243-L339",
+          "version": "repo-lines-v1:sha256:78516a1f5f6db0d516f28201b0cbda3982d37340a4a145ad2f41d2d7e3264c95:eyJzZWxlY3RlZExpbmVDb3VudCI6OTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjMTBmMWU5YTBlMDFiOTkwMTY4ZDQxMzljYzM5ZDQxNDgwZDVmNDA2NDZhZDkxNThhNzliYjc2YmE4NmRiYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2ZTc0YWJhNzQ2ZDNhNTM4MTQyMWFhNzI5ZmFiNWYxMjA0ZjVhMTIzMWFmOWJkMjlhY2RlNzhlODUwNjI5Y2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NzlkMTE4ZDZlM2NiZjQ1MDUzOTc0OGRlZTdhNDMwN2FjYmU2NDQ2Y2JhMjk3ZjI3NjBmYTVkMGJiYTFiYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjOGUzMjc5NDc3NDRmYzYyYWZjM2ZjNWNkNzg2MDZmY2U1NjRlYTk4MGM4ZDUwYjNiMzJlYTM3N2ZmZDU3NTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4faf032a48074964a9659b20ed222892",
+      "statement": "The feedback earned total equals the results matrix's total_points for the same attempt, because the builder sums the same final scores the results matrix sums.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts",
+          "version": "repo-file-v1:sha256:667e5c494ce37fbb523b068f4fce63c233accc7b965548bad02ee5b5e9b8520f"
+        },
+        {
+          "resource": "repo://design-tool/test/instant-feedback-api.test.ts#L256-L270",
+          "version": "repo-lines-v1:sha256:fab3839cd6fbabe9e589e1e9afc7a86d91b4dfac92e9061dde3a4ea8d1e6278c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3MGI5YWEyYWQ0ODFjMDFjYmE5YTIyMjYwMzVlMjFiMDE2ZjE3NWRiYjdhY2NjZmY2M2E2ZTJmMzU4MWVjNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2ZjY2MTNlNzY3Y2I3ZWZlNDdmYWRmNzIwNzQwZTNjMGFhZWVhYjIzYjY2NGJkMjQ0ZWRmMGMwZGY4MjMzNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0YjZiZmU2ZGIzNjBjZDM5YWIxYzY0YzZhN2IyMmJjZWI5ODViMWYxYmNkMzM0ZGRmMTVjYjk5MTg5YmUyNDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d374e44b359a4c2285a7d17465b72cb9",
+      "statement": "A pending row never carries points or a correct answer: the server emits earned and max as null and no key, and the Swift decoder forces earned, max and correctAnswer to nil for any pending row regardless of the wire payload.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/InstantFeedback.swift",
+          "version": "repo-file-v1:sha256:f01bac5edc5e43c01d028c363e1d46e5af9be0ff6b97ff71ba7ea557b87c531d"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/InstantFeedbackTests.swift#L109-L118",
+          "version": "repo-lines-v1:sha256:6096953c198c19442feb2dae8a2f8ffa7340a3d50731b5e4d578e8e372d0cc28:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1ZGFmZjhmY2YzZjViMjM5MzI1ZWU0ZTc4NjY0N2FlMWJmNGU3ZTY1ZDMxNjhmZTRiODNmZjMwZTkwYjczMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmMjJjMGEzNGZlNjYzNDUzYjg2NmQwNjAzOWU4Y2I3NWVkN2I5ZGYxY2U4NGRkNTM1NzAwYmVkM2RiYWI2Y2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0ODVmNDlhNTIzYTliNTFkMDMxZjdjZmUwM2IzMmE5NDczYzQ3NTEwZmQ2OGRhMmE1YWM0OTk5OGRhYWYxNGMifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts",
+          "version": "repo-file-v1:sha256:667e5c494ce37fbb523b068f4fce63c233accc7b965548bad02ee5b5e9b8520f"
+        }
+      ]
+    },
+    {
+      "id": "claim_a0d8282d1ec1443a90375c7b3a8b1175",
+      "statement": "The Swift decoder InstantFeedback(json:) returns nil for the whole feedback object when the level is unknown or earned, max_auto or pending_count is missing, non-numeric or a Boolean; an item with an unknown result word or a missing number is dropped while the rest of the object is kept.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/InstantFeedback.swift",
+          "version": "repo-file-v1:sha256:f01bac5edc5e43c01d028c363e1d46e5af9be0ff6b97ff71ba7ea557b87c531d"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/InstantFeedbackTests.swift#L81-L108",
+          "version": "repo-lines-v1:sha256:7f0eebb3dbd83c6f82ec8580fc9e8a28eca6b8b4e367828a1f37a24ffd4ae0bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1MjIzOWZmNzVlMGE1NDViYmJiNDlmNmM4NzAyYjJiZWYwMDhlYzJlNTFhMTdmNjI3ZTQzMjhmZmY0MWViYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5N2E1ZDE3NmUwMjlmZDAxM2VlZjA0ZGQ2ZTY0OWFjNDBmOTk0YWQ1MTc4NTAzZWVjODI1ZjBhOTJlYTI0NzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmMjI2ZmI0NDE2M2I3YmE2YjdhMjE2NmVjYTJjNzkyM2JmMDhlMzE2MTRiYTY4YzdkZjlkNWI4YzhiNmIwMGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_66f278aad82d48698515e529b0568056",
+      "statement": "The client never fails a hand-in because of feedback: APIClient.submit returns the decoded feedback, and fromSubmitResponse returns nil for a non-JSON body or a body without a feedback key, so an older server is treated as having no feedback.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/InstantFeedback.swift",
+          "version": "repo-file-v1:sha256:f01bac5edc5e43c01d028c363e1d46e5af9be0ff6b97ff71ba7ea557b87c531d"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/InstantFeedbackTests.swift#L120-L143",
+          "version": "repo-lines-v1:sha256:12ac5f413f8d7b5390f0b26086a193faf5cd19391602a77af0467451e6871a3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjOWRiMjE5MzI3NzAyNDNhZjNkY2Y5MmFjNDI4ZTAzYjQxYjk0MjJjYjJhNDc5MWQ2NDYzNTM0ZjgzYmY5YjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MWM0N2M5MmVlYWJjMGVhMjQ1YjlkMmE2YjAzZDhlYzM4YThkYjFjMDg2NjYzZmYzMmI3NmJhZjI1NzU1NzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4YjUxODkxYjBhZTgyYTY1MGIwNDE2ZGFmMWQ4NzBmNDA2MjI2ZWE2NjFiMDE1ZGJmM2UyYTdkMTYxZTI5YjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5MDgwNDcxMjYxZTY4M2NmOGUwMThmNjBmMDg3ZGQyZTE3NWUzODExZTgxNjEyYjEwMTM5MmY4YTM5YTlhYjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e05b268a4b054f228ff8c46c43990d20",
+      "statement": "The pending line in the score summary uses the singular or plural form for the count of questions still to be scored by the teacher, and when nothing is scored right away it states that all questions will be scored by the teacher instead of giving a score total.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/InstantFeedback.swift",
+          "version": "repo-file-v1:sha256:f01bac5edc5e43c01d028c363e1d46e5af9be0ff6b97ff71ba7ea557b87c531d"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/InstantFeedbackTests.swift#L145-L170",
+          "version": "repo-lines-v1:sha256:8c187cb0d7ca335a4a044e4412fd02ce5650f91412ed80be8dd9663d1bbdb2c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxMTk5ZDhhMjBlODRlODgyNzQxYWNlOTA5M2ZjZGQ5YzJmYWI4MTFhY2IwYzk5MDM1ZDk0YWVhMmZjNmZiM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxZGUxZDRkNTQ4YzFkM2FiMzZlMWY1OTVjZmYyYTQ5YTdiYTc3YTBlM2U1MDA0NjVlNDBjOWU2MWM4ZWJlOGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyNzBhYjI0YmZiMjJjMmZmMGYyMDY4Yzk1NmI4YjRjMTg5MzMyZmNlNTg2ZThkMjQzZjc3Y2NhMTliZjQ2YTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkNWEwZTc3ZThmNGZmMDRiYmU4YjY0MDc3YTYwZGQyMTNmMzU3MWIwMTBmZGYwY2VhNTJmZDgwOTA0YzUxZjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a9e9f0f33bef4ab383858f04a73d592b",
+      "statement": "Row headings are words, not marks: Right, Not right, Scored by your teacher, or Partly right with points shown only on partial rows; numbers print as whole values with at most two decimals.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/InstantFeedback.swift",
+          "version": "repo-file-v1:sha256:f01bac5edc5e43c01d028c363e1d46e5af9be0ff6b97ff71ba7ea557b87c531d"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/InstantFeedbackTests.swift#L170-L186",
+          "version": "repo-lines-v1:sha256:aab7f58d296f7cb1983eb9641666808453d5e57873202e48a042856ca41a437d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxZGUxZDRkNTQ4YzFkM2FiMzZlMWY1OTVjZmYyYTQ5YTdiYTc3YTBlM2U1MDA0NjVlNDBjOWU2MWM4ZWJlOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YTVkZmRjNGZhMWRjNTAwMzU5MzY1YTlkOWNmYWViNTk4YWNmYWIxYjZhNjA0NjM0ZTYyYmZkZDFhMWI4ZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJmYzc1MzQ5NjUyYTk1MzQ4YWI0YmYxZjIyMDQ2MzlkM2UzZmM5ZTUxNDhkZjc5YWIxZGU4MzBhZjkyZWQzZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmODk4NjUxYTA0ZDEzYjZjZjJhZWMwMzY1NjE2ZWMwMmQ5YTZlZTJjYzE2NmEyNzJiNzU2MTk3YWI2ZDBlM2EifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_da3dc69662c9405aa85d0a8c56c5915c",
+      "statement": "The client places the instant feedback after the secure session ends: onHandedIn stores the feedback (or a handed-in flag when there is none) and ends lockdown, and showPendingFeedback displays it only from the session-ended state on the server attempt screen when the attempt is handed in and no session is active.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AppDelegate.swift",
+          "version": "repo-file-v1:sha256:fb9092f8a1f2cc30f3bd6ea316b9f1ea045964b0b2ba5fd8ab36f2491e0ac67d"
+        },
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift",
+          "version": "repo-file-v1:sha256:ab55b4872d3035636fe2a2b0310774f0b88e5e9bb91495b49a9c8b6c08c9164e"
+        }
+      ]
+    },
+    {
+      "id": "claim_37bb1653793440b5a9505ec79ff75c85",
+      "statement": "After a hand-in with no feedback, the client replaces the test page with the handed-in page instead of leaving the editable test on screen; that page shows Handed in, a saved-answers line and a single Done button that returns home.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AppDelegate.swift",
+          "version": "repo-file-v1:sha256:fb9092f8a1f2cc30f3bd6ea316b9f1ea045964b0b2ba5fd8ab36f2491e0ac67d"
+        },
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift",
+          "version": "repo-file-v1:sha256:ab55b4872d3035636fe2a2b0310774f0b88e5e9bb91495b49a9c8b6c08c9164e"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/InstantFeedbackPage.swift",
+          "version": "repo-file-v1:sha256:49a08e154099ec20f46e5fef9c9362cf06e6aa8b9ecda49d30e4caf10fa6ed43"
+        }
+      ]
+    },
+    {
+      "id": "claim_0bac444c9066489a8c713a719b23dab3",
+      "statement": "Pressing Back to your tests before the secure session has ended is deferred: the client shows a finishing-session notice and leaves only when the session ends, so the feedback page is not dropped and a live session is never abandoned.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AppDelegate.swift",
+          "version": "repo-file-v1:sha256:fb9092f8a1f2cc30f3bd6ea316b9f1ea045964b0b2ba5fd8ab36f2491e0ac67d"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/BackToTestsTests.swift",
+          "version": "repo-file-v1:sha256:207a5c51ecd226887dd92093c3551e4f28212a0707c0085d2509f593743c0665"
+        }
+      ]
+    },
+    {
+      "id": "claim_3b9f19b5ae474da1af8168c11a4961e4",
+      "statement": "The feedback page is rendered in the attempt's own web view with the same PageShell as the test, so the bundle's contrast, font and zoom accommodations, the Content-Security-Policy and the test's KaTeX assets apply unchanged.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift",
+          "version": "repo-file-v1:sha256:ab55b4872d3035636fe2a2b0310774f0b88e5e9bb91495b49a9c8b6c08c9164e"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/InstantFeedbackPage.swift",
+          "version": "repo-file-v1:sha256:49a08e154099ec20f46e5fef9c9362cf06e6aa8b9ecda49d30e4caf10fa6ed43"
+        }
+      ]
+    },
+    {
+      "id": "claim_004f0be986504a3380be48716574a284",
+      "statement": "Every server-supplied string on the feedback page is HTML-escaped in Swift before insertion, and only afterwards does the shared $…$ math pass convert text nodes to KaTeX, so authored or server text is never parsed as markup.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/InstantFeedbackPage.swift",
+          "version": "repo-file-v1:sha256:49a08e154099ec20f46e5fef9c9362cf06e6aa8b9ecda49d30e4caf10fa6ed43"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/InstantFeedbackTests.swift#L232-L247",
+          "version": "repo-lines-v1:sha256:de468ae777fb30301170a65d60c7f4c9b025d12b5caa876e069f01f018aa7551:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2N2UyODdiNGYzZTY1Mjg4ZTlhOTUxNTVlOTU0NjcxOTc2MmJjODdhYWJjZjEwN2U1NTJiMjk4ZDQwMDU3MjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmNjY0NTRhYzljNWY2NTNlMmJmMTI2YmMxNmJkNjUwNGU0MjE0OWQ2MTE3NzA1MjUyYjZiNmI1NDY1YmJmNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlZTEyMzg0NGQ3MzEyZGRjM2E4Y2Q4ODE1ZjliZTk4MDJhN2JjNzYyZGQyMTA4NzEwZDZmNzVhZTRiNWQ1YjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a9111595b3594a9ab885270d280d17d9",
+      "statement": "The feedback page's accessibility order is heading first (focused), then the score line, pending line, note and one list item per question; the result is always written as words and the decorative marks are aria-hidden.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/InstantFeedbackPage.swift",
+          "version": "repo-file-v1:sha256:49a08e154099ec20f46e5fef9c9362cf06e6aa8b9ecda49d30e4caf10fa6ed43"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/InstantFeedbackTests.swift#L200-L230",
+          "version": "repo-lines-v1:sha256:93d4e46450f87a644e592e11476b757cd39b40a9d00b227a229302b3ad933cfa:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5N2FkZmY1YjFmMTViMWRlY2E3ZGQ0Y2FkZjc3MzUzODFjZTlhMzBjNTQyOWM0Y2NjZDczZmRhODFkOTk4NjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmNzllOWY4ZGY2OTg2MDYzMzcwZTlmNTQ4N2JmZTM3NTg0MjAxOTI0YTU5MjMyOThkOGEwNDIyYWI3MjU0ZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2Mzk2NmU2YmY2OTU3N2EzOTRlOTM0MTFhZWNkMmIxMmQyZmQ0MDg5MGQ4MmRlZjI0MWJkZjgyMWM2YjQ2M2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_97f408a4a28e43a58244980dc2fe4247",
+      "statement": "Done and Return on the feedback page post the home channel exactly once; Escape is not handled by the page, and a Read aloud button is shown only when the attempt has a read-aloud (text-to-speech) grant.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/InstantFeedbackPage.swift",
+          "version": "repo-file-v1:sha256:49a08e154099ec20f46e5fef9c9362cf06e6aa8b9ecda49d30e4caf10fa6ed43"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/InstantFeedbackTests.swift#L253-L263",
+          "version": "repo-lines-v1:sha256:ae86e25ca8e42bd09207a3b492ccfbbdf061d0e1108e9d024066dd3baa811e81:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3YWRlODAyNDFkNzI3MDEyOGRmN2ExZDQxZjdjZGI1YTExNzJlMTAyZTg2YWYzZWFkYjk4MTkxMzgyNzI1OWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3ODkwOTRhMWVjZGVkZTQwZTZiOTI3NjMyYWU2MDIzYTNlOTEwZThhZmJiYTJkYzZlOGE0NzhmYjM0Y2QzZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwNjFhMjA2ODUzNmZhZWNkM2YwYjI4ZGU2NjNjODMyNDMzOGQ5NTYzOGMxMThiM2QyZWE4MGRmMGUxYmNiZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzNDBkZDE1NGE3ZTFiZjE5N2MxNmVkYTAzMTA1ZTAyN2JiZWM3MzEzYWJkNzNkZjY0ODA5ZWU5ZDA5OTIzMTIifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

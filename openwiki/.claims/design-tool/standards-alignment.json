@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:f9b3a971a0d5c6931538ddfd40ce83e85cdc53241a60081699a296e9fb40da8b",
+  "claims": [
+    {
+      "id": "claim_6fd477dd6823408f90975d4f6f06141f",
+      "statement": "A stored item tag is either a catalog pick in the form scheme:code (wa2026, ccss2010 or ngss) or a teacher's free text kept exactly as typed; a string with a known scheme prefix whose code the catalog lacks is also kept as typed.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/standards/catalog.ts",
+          "version": "repo-file-v1:sha256:7cb08010e3c47f710a0c592a005238267e7c877ddc3976c2f08397ad67cc3d91"
+        },
+        {
+          "resource": "repo://design-tool/lib/standards/tags.ts",
+          "version": "repo-file-v1:sha256:8b20f85691c3d4d5dbdca570efd793c2cb686f3ea713d13842f613825498b503"
+        },
+        {
+          "resource": "repo://design-tool/test/item-standards.test.ts",
+          "version": "repo-file-v1:sha256:85ade5aabf149017bc30ab0c3d0b8ad56e66992a6f05faf53ee93db797d220c4"
+        }
+      ]
+    },
+    {
+      "id": "claim_950ef6f50b414655823bfdcea44eacef",
+      "statement": "items.standards is a jsonb column defaulting to an empty array, stored separately from items.config, so the answer-key comparison used by the publish lock never sees tag changes.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/migrations/0050_item_standards.sql",
+          "version": "repo-file-v1:sha256:6816bd4224064a1f15490e2b40e154a8fc20bf5772903c729963cf7a04d50b42"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/requireDraft.ts",
+          "version": "repo-file-v1:sha256:488c86e15881241ea9a46160a2381bd7ecce8d3464f5cdab9962a37cd7115c5a"
+        }
+      ]
+    },
+    {
+      "id": "claim_04e37161ac3f4c6c9bac6526af41e44b",
+      "statement": "StandardsField normalizes tags first (trim, drop empties, dedupe keeping the first occurrence) and only then enforces at most 10 tags and at most 80 characters per tag, so duplicates do not count toward the limit; on PATCH an omitted standards field preserves stored tags while an array, even empty, replaces them.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/items.ts",
+          "version": "repo-file-v1:sha256:0a9e083c84e221c8b5c27c1bef5c529b40fae26af30a46a99eda315aca9ee7fd"
+        },
+        {
+          "resource": "repo://design-tool/lib/standards/tags.ts",
+          "version": "repo-file-v1:sha256:8b20f85691c3d4d5dbdca570efd793c2cb686f3ea713d13842f613825498b503"
+        },
+        {
+          "resource": "repo://design-tool/test/item-standards.test.ts",
+          "version": "repo-file-v1:sha256:85ade5aabf149017bc30ab0c3d0b8ad56e66992a6f05faf53ee93db797d220c4"
+        }
+      ]
+    },
+    {
+      "id": "claim_cff911734070482f90c2fa4bb393d193",
+      "statement": "The editor's addTag applies the same tag limits as the server before a change is sent, so the editor does not submit a standards body the server would reject with 400.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/components/app/StandardsTagInput.tsx",
+          "version": "repo-file-v1:sha256:c615f654f0bc5ce91ec7e5e0d61af5e8f62aa398e18dbafa8ef3972e751721c1"
+        },
+        {
+          "resource": "repo://design-tool/lib/standards/tags.ts",
+          "version": "repo-file-v1:sha256:8b20f85691c3d4d5dbdca570efd793c2cb686f3ea713d13842f613825498b503"
+        }
+      ]
+    },
+    {
+      "id": "claim_05ab511234a14bc7bb62b05c0cb434e7",
+      "statement": "Standards-only edits pass the publish lock on a published assessment while stem, choices and other config changes are still rejected with 409, because isAnswerKeyOnlyPatch treats standards as authoring metadata that is never delivered.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/requireDraft.ts",
+          "version": "repo-file-v1:sha256:488c86e15881241ea9a46160a2381bd7ecce8d3464f5cdab9962a37cd7115c5a"
+        },
+        {
+          "resource": "repo://design-tool/test/item-standards.test.ts",
+          "version": "repo-file-v1:sha256:85ade5aabf149017bc30ab0c3d0b8ad56e66992a6f05faf53ee93db797d220c4"
+        }
+      ]
+    },
+    {
+      "id": "claim_bca9f05058dd426ebad90ccd6873958e",
+      "statement": "The catalog is generated: scripts/build-standards.ts checks each source file's pinned sha256 and then runs the pure buildStandards transform to write catalog.json and crosswalk.json, and a test re-runs the build in memory and compares it with the committed JSON so hand edits or stale artifacts fail.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/standards/build.ts",
+          "version": "repo-file-v1:sha256:448e26ff855ce4cb24f083e2040e4f813f53658e67459f335eca3ed5ab951c6a"
+        },
+        {
+          "resource": "repo://design-tool/package.json",
+          "version": "repo-file-v1:sha256:280e5496ac958d3930d3bf9395678ac36a1026ac51428f1fe46d0a81252ca2fc"
+        },
+        {
+          "resource": "repo://design-tool/scripts/build-standards.ts",
+          "version": "repo-file-v1:sha256:319a062556cc0aa02c1e4f893797cfc08cfbe8609c236f4f34428a0d09c20a20"
+        },
+        {
+          "resource": "repo://design-tool/test/standards-catalog.test.ts",
+          "version": "repo-file-v1:sha256:fef2a6383666871423c2306e82eeeeb7f8ed6b38f24b7245d62c6e629416f162"
+        }
+      ]
+    },
+    {
+      "id": "claim_4993e83e6dd64e6389fc468997ea38cc",
+      "statement": "Only catalog.ts imports the generated catalog JSON, at module load, and builds in-memory indexes by tag, bare code and crosswalk pair; counterparts follows the crosswalk in both directions.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/standards/catalog.ts",
+          "version": "repo-file-v1:sha256:7cb08010e3c47f710a0c592a005238267e7c877ddc3976c2f08397ad67cc3d91"
+        }
+      ]
+    },
+    {
+      "id": "claim_79318e3742814a53ad0059acb0153939",
+      "statement": "The catalog never reaches the browser: client-safe helpers in lib/standards/tags.ts avoid importing the catalog, and the test suite fails if a client-side module imports the catalog or search modules.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/standards/search.ts",
+          "version": "repo-file-v1:sha256:992a99ba585f61c29ccdadc818ebb157134e132d438ca1d11f620b210b9bff71"
+        },
+        {
+          "resource": "repo://design-tool/lib/standards/tags.ts",
+          "version": "repo-file-v1:sha256:8b20f85691c3d4d5dbdca570efd793c2cb686f3ea713d13842f613825498b503"
+        },
+        {
+          "resource": "repo://design-tool/test/standards-api.test.ts",
+          "version": "repo-file-v1:sha256:0a23b2ed5dfd02786539de3faf707541e5ae67a10f1c4fa82f9946544a529e5d"
+        }
+      ]
+    },
+    {
+      "id": "claim_84477106c19f4738b425a5cb2ffd5877",
+      "statement": "GET /api/standards is staff-only and is the only page path to catalog search; it validates subject, scheme, prefer and limit, and returns results, an exact tag for the query and filter facets.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/standards/route.ts",
+          "version": "repo-file-v1:sha256:60239467ea1bc6659459a9676c1cc6386e1575ccac4798aaad91fd2007c0c739"
+        },
+        {
+          "resource": "repo://design-tool/lib/standards/search.ts",
+          "version": "repo-file-v1:sha256:992a99ba585f61c29ccdadc818ebb157134e132d438ca1d11f620b210b9bff71"
+        }
+      ]
+    },
+    {
+      "id": "claim_17d627cedd014563a1e007f733dc70c7",
+      "statement": "The exact field of the picker search is the catalog tag only when the query is a bare code that exists in exactly one scheme; a code in several schemes or none yields no exact tag and the typed text is kept as a custom designation.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/standards/route.ts",
+          "version": "repo-file-v1:sha256:60239467ea1bc6659459a9676c1cc6386e1575ccac4798aaad91fd2007c0c739"
+        },
+        {
+          "resource": "repo://design-tool/lib/standards/search.ts",
+          "version": "repo-file-v1:sha256:992a99ba585f61c29ccdadc818ebb157134e132d438ca1d11f620b210b9bff71"
+        },
+        {
+          "resource": "repo://design-tool/test/standards-api.test.ts",
+          "version": "repo-file-v1:sha256:0a23b2ed5dfd02786539de3faf707541e5ae67a10f1c4fa82f9946544a529e5d"
+        }
+      ]
+    },
+    {
+      "id": "claim_2c7619996122407e9e409243635309ef",
+      "statement": "Search ranks matches by exact code, then code prefix, then code substring, then text; with a preferred scheme, a hit in another scheme also brings its crosswalk counterparts in the preferred scheme forward at the same rank.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/standards/search.ts",
+          "version": "repo-file-v1:sha256:992a99ba585f61c29ccdadc818ebb157134e132d438ca1d11f620b210b9bff71"
+        }
+      ]
+    },
+    {
+      "id": "claim_85da6e3d3c6b4650a41d9cb7043300f5",
+      "statement": "GET /api/standards/lookup returns chip data keyed by stored tag, with null for custom designations or unknown codes, and rejects more than 20 distinct tags with 400 too_many_tags.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/standards/lookup/route.ts",
+          "version": "repo-file-v1:sha256:0a4aada10237eae8a1b9ffe5a8c3b71c9857dac5d3a1edafa135ee06b46ca751"
+        },
+        {
+          "resource": "repo://design-tool/lib/standards/search.ts",
+          "version": "repo-file-v1:sha256:992a99ba585f61c29ccdadc818ebb157134e132d438ca1d11f620b210b9bff71"
+        }
+      ]
+    },
+    {
+      "id": "claim_39bcacbbfc81463db5066ccadbb751d7",
+      "statement": "The StandardsTagInput picker debounces search by 250 ms, discards superseded responses, resolves typed text to its exact catalog tag before adding it, and closes the list after each add so a later click does not pick a standard from a stale list.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/components/app/StandardsTagInput.tsx",
+          "version": "repo-file-v1:sha256:c615f654f0bc5ce91ec7e5e0d61af5e8f62aa398e18dbafa8ef3972e751721c1"
+        }
+      ]
+    },
+    {
+      "id": "claim_f831bf3db1f746b0bafa7b91812f51b0",
+      "statement": "Picker chips for catalog tags show the code without its scheme prefix while the lookup is pending, and the picker's subject, grade, course and scheme-preference choices are stored in localStorage under one shared key, with storage failures ignored.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/components/app/StandardsTagInput.tsx",
+          "version": "repo-file-v1:sha256:c615f654f0bc5ce91ec7e5e0d61af5e8f62aa398e18dbafa8ef3972e751721c1"
+        }
+      ]
+    },
+    {
+      "id": "claim_e5a5bafa62864870b309d8f2f496fdb3",
+      "statement": "POST /api/ai/suggest-standards writes nothing: it returns suggestions for the teacher to accept, and an accepted tag is saved only through the ordinary item save.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/ai/suggest-standards/route.ts",
+          "version": "repo-file-v1:sha256:47317728b0d197f1baa13ad5563a51539ce0469ce383fdd7ee8265e69c8221f0"
+        },
+        {
+          "resource": "repo://design-tool/test/ai-suggest-standards.test.ts",
+          "version": "repo-file-v1:sha256:874255eaa31132bffc4f55c5dc990faf9a9e3a2940ef84a0f7b839e8bf6ca21b"
+        }
+      ]
+    },
+    {
+      "id": "claim_b8ce1bb8a92a4f9fb761839d505f6daf",
+      "statement": "The suggest-standards route requires staff, edit access to the assessment and allow_llm_authoring on that assessment, and the Suggest standards button in the Questions toolbar is shown only when allow_llm_authoring is on and is not blocked by the publish lock.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/ai/suggest-standards/route.ts",
+          "version": "repo-file-v1:sha256:47317728b0d197f1baa13ad5563a51539ce0469ce383fdd7ee8265e69c8221f0"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/QuestionsToolbar.tsx",
+          "version": "repo-file-v1:sha256:0a46d41b439568947ba4c37aabfd70200086c27b77a94026a5b0869c4a97cedc"
+        }
+      ]
+    },
+    {
+      "id": "claim_4f6e6cf8516f4f43805845cdc05b2e7c",
+      "statement": "The candidate set for suggestions is the catalog slice for the subject, grade band and optional HS math course in one scheme (ngss for science, otherwise the preferred scheme defaulting to wa2026), capped at 250, and a pasted unit list narrows it to the codes it names when any match.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/standardsSuggestCore.ts",
+          "version": "repo-file-v1:sha256:6f06209669333b60169b82c5873247d8e73cf16295ebdaf4ea34d1077b1b9a44"
+        },
+        {
+          "resource": "repo://design-tool/lib/ai/types.ts",
+          "version": "repo-file-v1:sha256:dcd4e8b2969e00511d8691b6d8adf23669932e587295e93f658f86119443a12d"
+        }
+      ]
+    },
+    {
+      "id": "claim_9de644343adf487484e2cb6c08b22d98",
+      "statement": "At most 40 untagged items, in item order, are sent to the model per call; the response reports how many untagged items were left out so a later run covers them after tags are accepted.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/ai/suggest-standards/route.ts",
+          "version": "repo-file-v1:sha256:47317728b0d197f1baa13ad5563a51539ce0469ce383fdd7ee8265e69c8221f0"
+        },
+        {
+          "resource": "repo://design-tool/lib/ai/standardsSuggestCore.ts",
+          "version": "repo-file-v1:sha256:6f06209669333b60169b82c5873247d8e73cf16295ebdaf4ea34d1077b1b9a44"
+        }
+      ]
+    },
+    {
+      "id": "claim_925addcd4154453bae55797284db5349",
+      "statement": "Only the pasted unit list is screened by the guardrail as input (surface tag-suggest) and the model's kept reasons are screened as output; a blocked result returns 422 guardrail_blocked and a provider failure returns 502.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/ai/suggest-standards/route.ts",
+          "version": "repo-file-v1:sha256:47317728b0d197f1baa13ad5563a51539ce0469ce383fdd7ee8265e69c8221f0"
+        }
+      ]
+    },
+    {
+      "id": "claim_bb136909b4434677af3769040791f8f4",
+      "statement": "validateSuggestions resolves every model-returned code against the candidates sent, accepting a scheme-prefixed or differently cased code as the same code, drops anything else, removes repeats and keeps at most three tags per item, so suggestions cannot introduce tags outside the candidate slice.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/standardsSuggestCore.ts",
+          "version": "repo-file-v1:sha256:6f06209669333b60169b82c5873247d8e73cf16295ebdaf4ea34d1077b1b9a44"
+        },
+        {
+          "resource": "repo://design-tool/test/standards-suggest-core.test.ts",
+          "version": "repo-file-v1:sha256:f64cdfbe99f9cbdeef4d3e091367a2b4442a65cf53c35b5d4b8a5b8eb4b690a3"
+        }
+      ]
+    },
+    {
+      "id": "claim_bb417f3fc8f7463093dd1d12c98ab92e",
+      "statement": "Class insights group standards by the exact stored tag string, and display tag text through lookupTags and chipLabel so unknown tags appear as stored.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/insights/evidencePack.ts",
+          "version": "repo-file-v1:sha256:a0e5182177e226b115cd782d41a0f270826c9ef589abaabe6cd8d9d3a52ebf7c"
+        },
+        {
+          "resource": "repo://design-tool/lib/insights/reportView.ts",
+          "version": "repo-file-v1:sha256:9f9617eda62fa22bd4f2aeff49dd0b73509fe44b7855bb51ac3333f01442a71f"
+        }
+      ]
+    },
+    {
+      "id": "claim_302162baf69741b090c415070b38b7a4",
+      "statement": "resolveForReporting, which maps a 2011 tag to one linked 2026 standard, has no production caller in lib, app or scripts; only standards tests exercise it, so insights do not use it.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/standards/catalog.ts",
+          "version": "repo-file-v1:sha256:7cb08010e3c47f710a0c592a005238267e7c877ddc3976c2f08397ad67cc3d91"
+        },
+        {
+          "resource": "repo://design-tool/test/standards-catalog.test.ts",
+          "version": "repo-file-v1:sha256:fef2a6383666871423c2306e82eeeeb7f8ed6b38f24b7245d62c6e629416f162"
+        },
+        {
+          "resource": "repo://design-tool/test/standards-ngss.test.ts",
+          "version": "repo-file-v1:sha256:0893f470fc6bb0a2e4bfd9af38f43a3cfa48655c10e98f88e46071f9ddb6aab2"
+        }
+      ]
+    },
+    {
+      "id": "claim_003a16c708c341e3a8733dd2a52fec6b",
+      "statement": "Export emits an item's standards only when the list is non-empty, and import normalizes them, so bundles without tags stay unchanged; duplicating an assessment carries its tags.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/exportBundle.ts",
+          "version": "repo-file-v1:sha256:93439b050f4d128868d66884b707c87814228d3ba99b92fdddb993388078cce9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/importBundle.ts",
+          "version": "repo-file-v1:sha256:80032a80cc16dbb0ed279b5407817c4148a2ee8dd43bf5fd5df5f9422cf1bd51"
+        },
+        {
+          "resource": "repo://design-tool/test/item-standards.test.ts",
+          "version": "repo-file-v1:sha256:85ade5aabf149017bc30ab0c3d0b8ad56e66992a6f05faf53ee93db797d220c4"
+        }
+      ]
+    },
+    {
+      "id": "claim_7e76f08efab54358af27b72d79575b68",
+      "statement": "The student delivery bundle never includes standards tags, a rule enforced by a test that searches the built bundle for the standards key and tag text.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/buildDeliveryBundle.ts",
+          "version": "repo-file-v1:sha256:b693b0b541bf2fd87e7da79ff831cd04c12ea5b6fb774a1bbae51f44a956ae61"
+        },
+        {
+          "resource": "repo://design-tool/test/item-standards.test.ts",
+          "version": "repo-file-v1:sha256:85ade5aabf149017bc30ab0c3d0b8ad56e66992a6f05faf53ee93db797d220c4"
+        }
+      ]
+    },
+    {
+      "id": "claim_e96d3075436a4453905fae334f883093",
+      "statement": "Batch question generation sends teacher-chosen standards to the model with their catalog codes and text, and removes any standards the model returns from generated proposals so the teacher's tags are the only ones attached.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/itemBatchCore.ts",
+          "version": "repo-file-v1:sha256:5132c19679c99cbd0ed1ca299a81610f876af4f33da8bb14deda9d5d787e0594"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:10a1e01341b035e87851ee4505ddb6230fad7b4296dd4dd3d842d0e1e94df832",
+  "claims": [
+    {
+      "id": "claim_9564809911a84c93a1e10e1bcd3bd449",
+      "statement": "A match item stores its answer key as items.config.pairs, where each pair has a non-empty id of at most 64 characters and non-empty left and right texts of at most 2,000 characters; a match requires at least two pairs.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/items.ts#L164-L178",
+          "version": "repo-lines-v1:sha256:3837844e977d5e60c3975c64b433e3d5a924664e3f8241c70ea99f6fcc4d4711:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MDY0ZDJlM2NkYWE3NTVhZWU3NGNhZTBkYTk3MTVjN2IxMjk1MjkzYWFiNTFmODY2NDk5ZDAxY2IxYWQwNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzZmFjMTIyMjE4YjY5MzNhMTIyZTYwNzAwMGMwZTQ0OWNhMDgxNjMyYTI4Zjk1MTE2MWNmODdmNmQwNmE5Y2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4OTBmNjI1ZTE5NjMzYTNmZGVkMGRkYjM5NzRmOTc5ZmRjZTIzZmUyMTE5YTkyZTRhYTJkYmU5YWU0N2ZlZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4NGE2YWExODVlM2NkYzhkNDljOWQ2ODIwNzJiYTViOGM3YzYzMzJmMDg4MDM4MTNkNmY0MWQ2OTM1NzVkMTQifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts#L214-L224",
+          "version": "repo-lines-v1:sha256:f9fc7e9ecc3131b32d1b49fa1fe5078ded25277a1e15ff4c194ad3535a4039d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3Yjg3YjllNmMzMzNjNTc0MWRkODBmZmQ1ZmFjNTgwNDRlMTBhZGQwNDdkYjdlODU2ZGFlMGNlYWNmZDg2NzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyMWM4ODIzNTBiMDI5ZDFkZDMxZGJhZDg5NjYxNzczZDlmNjg5N2RkNWE4YWU4NmJmOGMzMjkwNmFmNjY3NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4MDMxM2MwOTE1YjYxYTdlMGRjOTAwOTRlZTcyMWVkOGI2MzcxNDE2Y2E4NzRhNThjYTQ0OGQ3MmM2OTdlZjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2773756d55be4ec091f88051fb237694",
+      "statement": "The design-tool write boundary refuses a match or order body whose pair or sequence entry ids repeat, with the message \"pair ids must be unique\" for matches.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/items.ts#L489-L510",
+          "version": "repo-lines-v1:sha256:fb0711e0ec08195ef79cef1b8b2e77f565e62182dd3476c0df9960d4c783125f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5ZjI4MmIwYjljYjdiOTAyNmQ3Yjk4Y2Q4Y2ZiZGRkNTNlN2IzNzhmNzNmMjc2ZmI5ZDdmMjA5MWI4MTA3MjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmNDE3ZDM4YTQ0OWZhY2RjODRjY2NmNTNjMGIwZGZkMmI2NWJiNzQyNzQzYjhhZGQwNjcwYjFkOGZiMjg0ZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkZjkzNTQwZGIxMTYwMmJkYjFhNjUwY2ZhYzEyOTE5NjdhODJhYjMwOWU1M2QyOTA1N2Y4YThlNjc2MGNkNzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2087b4f311a0455a9463136ca363bb71",
+      "statement": "A stored match with fewer than two pairs is refused at bundle time by assertItemsAreBundleable via IncompleteItemError, so an incomplete match cannot be delivered to a student.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/itemIntegrity.ts#L28-L33",
+          "version": "repo-lines-v1:sha256:6861ef26ce6b3c9155cb3e29f9f9aa2dd1e0fdddd5e308712ade1a2037f15021:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2VhMGY5YWZhMWJiNjBkNWExMGVhYTEwMjNlMDViOWFjZDhjYWU0OTFlNjM1NmJmMWM5MjY4NzcwNzQ4ODVmNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGI4ZGI1OTBiZTFhN2NjZWMwZmI5NzU2YTM0NjdkZGQzZTJiNjc2NGQ1NTFlZDE0NjliZGQ3NTQ1M2MzMjhkYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1ODBlOTY0ZjgzYTQ3M2Y0M2Q0NDM4NDYyOTQ5ZDY4YjU2MDBmZGE3ODdmMTYzNzQ1ZDAwZGU4OWNiZjM2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzY4NjczMzc0ZWExNzg3YmM4ODg5MDI1NTA5NGQ2OTlhMzQxZDAzNzlhMGNlNWE5ZTAyMGM1ZjcyZTI4MGM0MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fe8aa39cb34b4cbc812dc725c79bebcf",
+      "statement": "Match items may only be scored automatically or by a human; the scoring method ai is not allowed for match, and the default is auto.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/items.ts#L350-L354",
+          "version": "repo-lines-v1:sha256:b89b9c0fb0bf40142e01e734f3522af0d5e2a91cd7d57c0d7d830f4d63f1706b:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWRjMTViYmUxOTU0MTkyYjcwNzZmYzBlNzhkNzg0ZjlmZjZkNzE1ZjViMTk0NDY5ZmI1YmI5ZTc0MjU5OTJlNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDA0NWVmMTM4MDZlMjQ3M2FkZWFiZTY2NTk3MTk5MzZkYzE4YTczNDAxNTEwNDY1ZmY4ZDY4ZTM5MjQxM2JjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2RmYjVkNzQzZmZiMjVhMDBjYjc5YTljYzA0MTljOGU5OWVhY2Y0NzQ3ODVlYmVjZWMwYmFiMTI3ZWJkYTgwYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWZmMThhODRkZjkwZDdiNzJkOTRjODIzMTdmZTZkOTg1MDQxOWQwMWUzMGU1OTk3ZmI5ODVkYzU0Mzc4ZDAyNCJ9"
+        },
+        {
+          "resource": "repo://design-tool/test/items-api.test.ts#L827-L840",
+          "version": "repo-lines-v1:sha256:e72434c22656c25a74ef8b65f4d6a299e7c5f8e9f1eb7b4c294b65e8263a7c10:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxYzVkMDU1MmY5YjVmYWNiZjY5ODVlMzU5YjEzNDQ5NjJkNjlkMWEwMTlkZjQxZjBiZGI2OTAxNGRjNzc1MDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiNGFkMTcyNTZmNDBiZTk5ZmIyMzM5NzQ1MDlhZTY0OWU4MGJjNDc2NjQzMjgwNmU1ODZjMGNmNDQ5MTBmYTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxYzczMTFhYjY5ZjkyYWQ0MDNhOTY2NDYyNjQ5NmQxMzFmYjU3YmQyNjgzZTkxYjMyMmFhZjg2YzdiMjEzYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyMDQ5ZGRlYzIyMGZmMTk3ODM4YjdhMzFkZWFiYTk2ZWNkNzdhMWY1YjExZDY4OWY0NDAxNWEyNmM3MTg3ZmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_86716f66eff140d9a1a1dee32520b591",
+      "statement": "The publish readiness checklist reports a match with fewer than two pairs as needing at least 2 pairs and a match with a blank pair as having an empty pair.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/readiness.ts#L153-L156",
+          "version": "repo-lines-v1:sha256:5d577e01b7d24e3a3aeaac53fcc9851121ea1edbd0b2e2a8d64c8f485982a90a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODdlMTM4ZWViMjE0NmNhM2JjMWU0MzJlYTExNTdhZDU1NDRiNWY5Mzg2OWFkM2U2ZmMyMjgzNWZkMzg1Y2YxZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzBiYjYzMzdkODVmYWRkYWRlOWNmNjc2YWFmYjg0NzhhMTNhYjIwMTg2MGZjZmVhMzhjNGJjNzAzNjYyMmE2NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjY5M2NlZWRhYTY2MThlMzgzMDIyMWY5YjdlY2EwNjhlODc5NzBlODc5MzA2YTdmOTM5ZWE3MDY5NjE5MjllMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzQyZjMxNzUwNmU4ZjdhZTE5Njc5N2NiMGQ2MWIzNDg1OTA1ZTdlY2ZiMGNiNTIxZTZkMGM5MTEwZWEwNzRhZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ed876b0ab5ae41fd8d905b2dcfe9802b",
+      "statement": "The pair editor generates new pair ids as p1, p2, and so on, keeps the ids hidden from teachers, and disables removal when only two pairs remain.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/MatchPairsEditor.tsx#L22-L32",
+          "version": "repo-lines-v1:sha256:063e0f183aeb29c20f14a1d22ff5574827241a7747ee8f0a0664a618826c0648:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3ZThhNDgyOGM4ZmQzZTg4ZGNmNTIzNTczNjFmYzk2YWIzZmFhNDQ3YTRmZWIzNmNlOTZmNDI0NTQ4YWZlMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2YjZmYTE2YTQzODVjZGJiMjAyNWRjMWZkODcyYjQ2NDYyY2FhMmZiOGRhNzFhNWY0M2RkYzhjODdlZmQ1MzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyZWY1MDQwM2I4ZDJiMWY5MDA1ZTg2YmI4YzFhODI3NGNiY2ZiMmY1Zjc2NzU5MjdkNzdiNzM1ZWY3OGM0OWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c0705e0f0e1c4cdcbe9a51b653ed6174",
+      "statement": "The student-facing match wire shape DeliveryMatchItemSchema has no pair identity: it carries independent lefts and rights arrays of {id,text} choices, each requiring at least two entries, and never a pairs field.",
+      "evidence": [
+        {
+          "resource": "repo://packages/schema/src/delivery.ts#L110-L118",
+          "version": "repo-lines-v1:sha256:ee485229893ca126711721b97c3bb88fa4c359f3c6dc8a48be61cc7756fc73f5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGM2MTkzZWUzZDg2NmYwNjk1YjRiMGJkZDk0NjY4NTQ0ZjI3YTIwYTkwMTViZWI2NTE1ZDhhNThhZGJjNDcyYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZmNWI0MGIxNTg0NTdkMTc4NjRmMjE3OTA3ODZkZDVhMmVjZGI2NGI2NmE2NTFmNzg4ZDRlMjVjZDMzMDNkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDNmZjJmYzI5MDM2ODA4ZWYzODVkYzFjM2NjMTVmMTAxNTdmMzg0YmY4ZjQwODgyZDkzYjc4NzA2NTMxMWE1NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODg1YTY3ZjM5ODlmYmU1ZjAwOGIxZDg2NjVjNDhkNzEwMWE3NWM2OGE2NDFkNDY4NzM5YzA4NjZmN2NlZWVhOCJ9"
+        },
+        {
+          "resource": "repo://packages/schema/src/delivery.ts#L48-L60",
+          "version": "repo-lines-v1:sha256:ae9c8ec4c54d7248ffe84858400b6da7160052b75f8f24ffeee701a3ebf492a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZThiMDJmMzIxNjBjZWYwMmI1YjJiNWU3NWRkZmQ5ODg5Nzk3ZDM5ODI4Zjk4OWU1ZmExODMzNTJhNWQ4NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhNDZhMzg3ZWJlYWQ1MjMxYTc0ZjgwN2E5NDM4ZWJiNzNhZDViOWM5NDBiODQ3MWFjYmQ0ZDk1NjQ5ZGFjOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiNTYwYzFkNjhhOTgzNzJiMjg3ZGJiZjQ3NGZlMmRjNzdmNjY3Y2Q3Y2NmYjZmNGQzYzI3YmIzMzNmNjM2OWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjNWJjZjYzZGE2MDk1NWRiYmIwZGY5MmE2MTY3YjQ2MDE1NjliMjVjZTVhYzI2MzBjMWNkYmU2NzdhNGFlYjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_37063ed82e0341e3a560eceaa235dd01",
+      "statement": "The delivery projection for a match builds lefts in authored order and shuffles rights, and seals both sides of every pair with the per-attempt opaque ids MATCH_LEFT and MATCH_RIGHT, so the bundle does not reveal which left belongs with which right.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/buildDeliveryBundle.ts#L99-L107",
+          "version": "repo-lines-v1:sha256:200a784b8e131067ff75c68a9f56514ed07c91b20b690bcfdf5eaef20111d930:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2UwNDhhNDIwZmViNzMxODIzM2VmOGEzYmVmZmQxYjQ0ZTk0MzJmNTZiMmRlYjRiMzczNDdkNTA0ZjI3NGFjMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzAyYzQxNGI1NGNmODZkZmI0ZjkwZGZlN2Q3YmRiZmE2NjZiN2RkZGQzMmYxMjg2ZjIzMGE1YjUzMjQxODE4YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjgxYjY3MTY2YTg3MmQxZWI3ZTBhNzc1NDA0MTE5YzQ4ZjdiZjNmYTIyOWI4MTE4MDc3M2RmZDEyYWJkNmY2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDBlZWUxMDI0ZjM5MTk1YmFiYTMxNTExOGRlYTEyYmE0YmUxNWQ2NDJhNmExYjk4MGY1MGU0NGI5NmFiMzQxMSJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/deliveryItem.ts#L21-L34",
+          "version": "repo-lines-v1:sha256:22692d824cb54e2427f8ad856315719dff654e939b6ba5b0c84a0146f3bee364:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1OTc4NDQzM2M0MDFhNmE0NGMwYjVkNmVlYWE3M2VlMGZiMTk1Nzc1Y2E0N2RhZWJkOGMzNzNiMGJiNmEzNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyYTlkY2U3NDUwMmQ4OTI0MGVjZTBhZDhjNTQ5NTZjODM1YWY0ZWQ3NjQ1ZTM5YmYzYTQ0MjlmMmU3NTNjZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjNGIyZTViZjZjOTliYjc3Y2MzMTU0MTIwNTlhNGY5MmE5OTI4ZDBjZDE0N2I4MjRjNDIyZGUwNjBiNWUyOGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3MjM5M2UwN2MyNDE3YTVmZjVhM2FhZGViOTBmODA2ZDE2Yjc5NjdiZDZmNGJlMDcyMjljMDc3NDdmNzA0NzcifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/deliveryItem.ts#L97-L116",
+          "version": "repo-lines-v1:sha256:4ac05ea175186a1e4f937b6e46c67d1188946ead4477bf6d9b438721973e5161:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyNTEyZDJmZDIzY2I0M2QxNjA5OTQ4NTAyMDI0NWNjZTAxZjRlNDg4YjkyNjg5YzYzNWJkYjU0ZmNiOWI1NmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiNTdkZWJhOGM5YWZjMmNiYmZjNGUxMTVjMzM5N2QyZWZiMzMwZmM4YjQyMjJjYzg3MWZlMWM5YTUwMDYzYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjYzRjNTVmOTMzOTQyNjEyMWU2NjNlYzhmMmM3MzgxMzdkYzBhMjY1NWRiZjk4NGRhMzU5MTI2NDczN2IyOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyNDg5NTNiZDUxYTM5Nzc4OGYxYWI1MmYyNjIzMDQxZTc1NDg0MDVmMjMxZGRhODZjZWUzYjYxYTE3YmE2ZTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f74d7c811cc242fb88c290863eac5c69",
+      "statement": "buildDeliveryBundle delegates each item's per-type mapping to mapItemForDelivery in lib/api/deliveryItem.ts, and the builder finally parses the whole bundle with DeliveryBundleSchema, which has no field able to hold an answer key.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/buildDeliveryBundle.ts",
+          "version": "repo-file-v1:sha256:b693b0b541bf2fd87e7da79ff831cd04c12ea5b6fb774a1bbae51f44a956ae61"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/deliveryItem.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:bb8903fbc9fec5ce116bb820379f8fcea70550ad28bf009d2e71d08b0cc9fd3c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MjNhNmI3ZTk4NWFjNjUyNjM5MGY4N2Q2NDFlYTE1MTVlM2MxNTI1M2Y5MGJlYWEzZTFiZmJjMmI0NzE4ZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzMDcxYmJhZDI1OGQ0Y2RkZWNlNWYwMzg5ZGIwODQxZjRkMmVhZGQ3MjgxODRiZmI2NTc4Zjg1NjMxMDA4ZjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b6865c1a404141698b2b03196da70304",
+      "statement": "Opaque ids for match and order are derived, not stored: opaqueId is an HMAC-SHA256 of attemptId, itemId, scope and real id, truncated to 24 hex characters, so the same attempt re-fetches the same ids and different attempts get different ids. The secret is DESIGN_TOOL_DELIVERY_SECRET, falling back to DESIGN_TOOL_SESSION_SECRET with a one-time warning, and sealing throws when neither is set.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/opaqueIds.ts",
+          "version": "repo-file-v1:sha256:4e0449be013d07c6b8e8ef6905442b874d8e689f581f48fcdd51880ac9ce0d2f"
+        }
+      ]
+    },
+    {
+      "id": "claim_b28a4f454bd6494b909692e4c6ca67cb",
+      "statement": "A response write for a match translates every sealed left and right id back to authoring ids through unsealResponseIds; if any id does not resolve, the whole write is refused with a 400 unknown_option_id, so a half-translated answer is never stored.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/route.ts#L131-L144",
+          "version": "repo-lines-v1:sha256:baabec299c7198a9a862c702d1b89c6117d8b43e8904f3aefa9a087781473c54:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzOWRhY2FiZTdiOGQyMGVhOGRlOGFmOGQ3Y2I1NDRlMDAxYzdmOGYxZTNmNTM2MWRhZDJlMzgxYjNjMGExNzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyOTMwYmFjZjk1OTY5NDVkY2Q1OWEyNTAwYzIwNDczODk5MjZhNThmZTgxZDA3M2FjNzViMjM4MDI2OTgzMmUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/studentAttempt.ts#L177-L202",
+          "version": "repo-lines-v1:sha256:c62118b7eb52b2e509ba8195b9ebe6030b3dc6a6662824aa3e2423fc8502e254:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwNzVhZDY3YjU2YTNkYThkMzYxNTkyMGRmODNjNDU5N2VmNDQxMjQ5MDk4N2ExMGJiMTU5NDY4ZTYyMWY1MGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyMmJkNWEyZjUyMjBhZjE0OGViZDlmNTk1M2ZjNjU1MWRhNjVkMzk0ODdhZGZjYTQ1YmVlZDU0MDZjY2I1NWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyYjc5YzYxYTEwOGI0NmVmNWRjOThkNGE4YmMzOTI3OWIwMjU3ZmVjZmRiNTEyMjk0NjA5NzQwNjQyZjZkYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkOGVjNjFjYzg3YzkzNGJhOWM3YmQ2M2VkNGI3ZDNiM2E0NGMyYTQxNTU2MTExOTFmMGVlYzZiYjc3NTI2OWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_83d27f9210f04e55b064168ad4126e8d",
+      "statement": "Resume prefill re-seals a stored match answer with sealResponseIds, dropping pairs whose ids no longer exist on the item; when no pair survives, the item is omitted from saved_responses rather than restored half-filled.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/savedResponses.ts#L88-L94",
+          "version": "repo-lines-v1:sha256:e3aa7b6b748b708a352618da87a1ef3b675887633113e2b531bb988682fe2c0c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODhlZmQ5ODI5MDFlNjRjOTE5OGM0Y2JiNmY3MTI3Y2QwZGZkMzM1ODFmNjA0YTVkYzcyMDNlMTBhZWQzODUyMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzdmN2M2ZjFhMWMwY2M5ZTJmYjQ4NjNiY2EwMTJlMzBmZjI2MzA5Zjk1NmEzZDVjMjAzMTEwOWM5YjE0MmRlMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWE3ZTMxMzM2ZGRhY2M0OWE5ZGRmYmMwZWU5MWZlN2EwNDBjYzc5ZTBmMzEyMjk0MGY5MTQ1Y2FiZjk4NmUyMyJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/studentAttempt.ts#L261-L281",
+          "version": "repo-lines-v1:sha256:871db7207f1233e2b64b2ba6986ae8b3fa1bdf27c12e80211d413466037fb6f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZGMyNTQ5MzkwMDQ0YzViMWY0YzlmOGU2YTZiMmMzYTZiZmIxZGE4NjRkOGIyMTIyNjk2NjFjMmQxZDBlM2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzYzFhOWJmNmZlM2Q1NTdiM2Y5M2I2YTZmOTMyMmVmNGE3ODk0ZjYxNzQwYmE0ZGMyYzYyMjUyYzM1YWYwM2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4MTRhMTQ4YTFhM2U0MjEzZGEwNTZhYjk3ZjdiYzU4NGUyNGJjYzg3NjM5MjQwZTRlZDNkMGFjNjhjOTI5MWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlNTFlYTViMTk2Njg2MGI5YjUxN2NmMGE5NzliNjExNjRlNGZkN2NiYWFkZTMxYjM2ZWEzY2IyYjU5YjNhY2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a15abf2a49ca49848169f28bcd8bc476",
+      "statement": "Match scoring is exact and all-or-nothing: a response earns one point only when it has exactly as many keys as pairs and every pair id maps to itself; swaps, missing keys and extra keys score 0, and an item with no pairs is unscorable.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts#L506-L517",
+          "version": "repo-lines-v1:sha256:82fb2db49df4ea3683409938dd2da2e71513cb9fcd7e0d1eb00684dc43aa3f81:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhMGI0ODZlZjEwNWQ0ODg0MDEzZGE4YzkyNmM3OGRlYTBlNGU3YmQwODA0NGQwNDZhMTJhMzVjODIyOTY3ZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4M2Q0YzM3NjEzYjEyMWY2YmQ5NWE5MjE2NGI2NjVmYzM4YzgzZWRlMTVhMGE1YzU0MDY3NmE2MDJiMzcwYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5NWQzMzBiNDRhNWVkMWMxZmY4N2VjNzU5Y2JiYTllNTAxNjdhOGYxZWEyODY5NGQ2ODY0MzVmMThmNzQ0MzgifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/scoring-auto.test.ts#L215-L225",
+          "version": "repo-lines-v1:sha256:ea0b5abbe204c623e4d278175be72e170519b0483ee1c13b6ca82b62be0508f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4NjAxOWVhZGNjNzM5MGI5MDViZmMwZGQ1ZmU4Mzc4NDA3YjNkMjgyNTg1OTlkZmY4MGYyZGU5MjYwN2E1NGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkOWE4NGJhZTIxMzA4MDM2ZjUxNTM4ZWM4ZmM5ZWE2ZWZmYmJlNWI5NTdjMTZjZWUxZjAwMTMzNDAzNWE0NjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkODc5Yjk3MTRiNzVkOWFkZWFhNjBjZWU4YTQ2ZTY4M2Y5Y2ZmN2Y5NjZkOTc2ZmM1MTNhNWYwODgwNTcxMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyMGMxMGJlNDRjNmYyNzNjNTNhZDBiNDg5ZjI3ZjFhNTM1OTIyOWU3NDEyYWI2NmVhZTRiYTg3YzI4MTNlN2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f5f2f6859bc843be8eae79d86999a96e",
+      "statement": "The MatchResponseSchema wire shape is a matches record from sealed or authoring left id to right id; the client posts only the rows the student has filled, and the item is marked answered only when every left has a right.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L3652-L3730",
+          "version": "repo-lines-v1:sha256:3142e4183b34a163b807aa7e017774ee1d72da50d00aa286f5f59c007970e4d6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3N2ZjNGJiOGJiZjcyMTlmN2QwYTgzMGQ4MjVhYjg2ODIwMGMxMDZjMzNlYzAzNTdiMDAxOGRlZWQwNjc1NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4M2MzY2M2YjA0M2FjNjdkMDFlNWRlMzE4OGZlMTZkZWQ0YjM1NzQ3ZTAwZWVjODM1YzRjNTg3ZTE2M2M0ZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyZjVlZTViMDI3YWY0MTY5ZGRmYWJiYWRhNDJlZWMzZWZiNmU3OTBiZjBlZmVlZTJhYTg4YWU1ZWYxYTc4ZWMifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/responses.ts#L73-L79",
+          "version": "repo-lines-v1:sha256:501c25430a3a039473d90dd854e8fbec16bb1f1876f47a76b93d181fb9f954ca:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWM4MTBlZGIwY2Q5ZjRlOTExYmE4OWNjZWYwYzY4OGU2ZjQ1YTNmNTEyYTE4NzJlYjJkNGMzY2ViZjZlN2E1ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZmNWI0MGIxNTg0NTdkMTc4NjRmMjE3OTA3ODZkZDVhMmVjZGI2NGI2NmE2NTFmNzg4ZDRlMjVjZDMzMDNkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzQ3MTIwOGRmMWJkN2I3MWMzNmU2Y2MwNDA0NmM3OWM2OGZmMWM5ZjYzOGEyMzc4M2I4NjI5OTFmZWY2NGY5OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWY4N2ZiN2JjNmMxMTNmMWM3Njk4YzFjM2QzY2MzZmIzZmYwYjkzZjllZjQ5YmJjOGI0ODc0N2U4YTRhNGMxMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c923d3238e61474cb4829b0df3bd1417",
+      "statement": "AI batch generation proposes match items only when a match count is requested, never through the Mix option; a proposed match has its pair ids renumbered p1..pn server-side and is dropped if its lefts or rights repeat.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/itemBatchCore.ts#L133-L134",
+          "version": "repo-lines-v1:sha256:1ac10d13d28bda74bd64bc3ad59af8a2b03fd2c5b5ce9f9c329e1ffa8dd00c56:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ0NGY3OTVmNzI3NTA3ZjQ1Mzc4NjI3YmEwNTc5MjE4OWE0YjM2NmZlMTcwZGMwODYxMmQzNTdkNjhiMzc5OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjYyMDFjNDlkOGY4MDVkYmYzZjc3ODQ0ZjhhMzk0MGZhYzM0MGVjMjEyMDU4ZGY2NDIxMjc0ZWZkOTAwNmU0MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTUxNjZiNzI5ZDM4NGQ3MDMyZWM3OTA0ZDAzZmQwNDE0NTk2YTRmMGE1ZmQ3YTk0YjFhZDE0Yjc0MWJlYzliOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWY2MTcxNWNmN2VlZDI3MjhjYzM0NDJiZDIyZTM0OGNiMjA1MjUzMjFmMzE3YjYwZDJjYmJjYzFiODg2YTI3ZSJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/ai/itemBatchCore.ts#L344-L362",
+          "version": "repo-lines-v1:sha256:66a9a3293fd632d332acb291aa9601af2dce7542d397bc5bf807d32fcb5a3ac0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4MGYxY2YxOGY5NWU5YzY0MDJmMzljNjY0MGE0OTY0NWRhMDljMWFlYmM2MGQwODU4MGZiOGUzZWNmYjg0YWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0MTRlMWNmZjQzYWY2Zjg4OGVjZmNmMWZhNTdlMGVhZGYxODE3YmQ0NTFlYzBlNDdiYWJjNjg4Y2U2MzQ4NzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1ODI1NWFlODgwNWY5MjY2NzVlMTEwMjlmNThjOTE3NzNjNGRkMWM2YWVlZjE2MTE2NWJlMmMxYmM3ODg5OTEifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/ai/types.ts#L38-L47",
+          "version": "repo-lines-v1:sha256:545f6f75eb0b4271d5353ee9fa6c5330aef4f69f54a92d1814598c08353b36e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5ZDdmZTlkOWVhZmQ3ZGM0NGZlMTMyNTM0ZGU4MjA5ZDYwNjAzYWM5MDI2MTFkODIwOGQ0YWZjMjcyNzU1NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3YjUxMzdlOWU5N2Y4MTU2ODVmYzBhNWIxMzRjZTE5YTAzZGNiYjVlYzk0YzFiYTA5ODY4ZTY4NTZmNTIwNWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiMTI2MDhiMGEyMTEzNWIzNGI0YjAwNDhhMzQ4YmUyZmI5YmZlOWUxMzg3MzFkNTA0MWJiOTU2ZWU4Y2E1ZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5YjI4OTcwZGVlMWIxNGZlNDJkOTk4M2QyNDg2YzQzN2RkNTAyN2NhYmFlNDhiYzllMGE5Njc2YWUzZjViZGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ec222e66fb924674bad68108268c7519",
+      "statement": "The CSV importer refuses match rows as a structural type the row-per-question template cannot carry, so pairs must be authored in the editor, imported from a bundle, or accepted from an AI proposal.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/importItemsCsv.ts#L104-L112",
+          "version": "repo-lines-v1:sha256:32a795c546d7d177b8d8f161ded2aa6c24efbaed70d5556c8adb00bef66b6df7:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmIxODdmN2E3ZDkwMDQ2ZmEzODAyMGQyZTkxMmMyNzRhNmU3YmM0MGViZjZiY2E1NDdiNDdmMWM2MGEyY2FlNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTcwNGViNDEyYzAyNGM3OWYzZjU0OTg1YjJlZTQ0YjgxMTJiYmU4M2MzOWNiOWRlNzAyODZmNDU1N2RmMGRmNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWE3YjcwYmE1YWFmN2IyY2FlMjVlMWU0NDQ5MzA3YjY4NmY4MmVhOGZkYzJjYWQxYjE3MzZmMTg5Mjc3Zjg1ZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9940a4fb64064d2fa0793128d0986e68",
+      "statement": "The preview renders a match as a static table whose rights are sorted alphabetically rather than in authored order, so the layout does not reveal the answer.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/preview/renderHtml.ts#L450-L460",
+          "version": "repo-lines-v1:sha256:9ef9f4f93aec64e5ee83413e13b17af42c5ac91a48a17f22eea9270c9d8c3328:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzYjU5ZDRiNGFhYjhhMTQ3YTBlYWMyMzQ3YWNlNmZhNTM1OTFmYzEwM2UyNzk1NzViYWJmM2Q1OGQwYWIxNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0YTgwZjUxYzNlZTlkYjI1YjU1OTVmZmMxMjZmYjI5MTM1MTNhOGQ1ZjEwN2I3ODY1ODBmNGMxNDVmOTVjNWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyYTMwN2FjOTk4Mjk3NTk2OTQwOGMyN2JiZDEzYzNkMDUwYmNiNjIwZDczMGQ1YjkzZmE0ZTM5ZmFhNzFlY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3ODM5ZjRhZDAzZTIwZTJjMGM1YWZkMmVhODRlY2FhY2I5MjFlZWExOTg1NTc2NDE0Yzc3OThjNGZjMmEwYmEifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

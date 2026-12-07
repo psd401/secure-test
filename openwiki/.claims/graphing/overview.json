@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:2baeae0e696523f4e5b74b60bd48e59e1d47d00394433199bfeaca3dd60b57d8",
+  "claims": [
+    {
+      "id": "claim_44bf7325d97f484c93b2f9f472ecb143",
+      "statement": "packages/graphing exposes four package entry points: '.' (a barrel over the engine), './server' (DOM-free SVG, alt-text, analysis and graph-answer scoring used by the design tool's server), './ui' (browser calculator, stimulus and graph-answer UI) and './mathlive' (a re-export of the pinned MathfieldElement).",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/package.json#L1-L31",
+          "version": "repo-lines-v1:sha256:310d5c221c57d93d4d9a9a75529d5bd49a60018d1e74e62556da406d1cce595a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/index.ts#L1-L1",
+          "version": "repo-lines-v1:sha256:097bc157f41f70467929014985bea99b406673b6d738a0f496a32e256d6b7718:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDk3YmMxNTdmNDFmNzA0Njc5MjkwMTQ5ODViZWE5OWI0MDY2NzNiNmQ3MzhhMGY0OTZhMzJlMjU2ZDZiNzcxOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDk3YmMxNTdmNDFmNzA0Njc5MjkwMTQ5ODViZWE5OWI0MDY2NzNiNmQ3MzhhMGY0OTZhMzJlMjU2ZDZiNzcxOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://packages/graphing/src/mathlive.ts#L1-L11",
+          "version": "repo-lines-v1:sha256:3ffa3c53b91f97f755363d22b4f9b61ab3afabdc868802f95a1dfe0cbdaa0336:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5Mjc5ZmE5ZWFkMjQ0OThkYWY2OGI0ZmYwYjY0MmZhNmU0NDljNWE2N2QyY2M2YTYzM2I0NDYyYjU3ZTJhNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzYmNmYWExNGUyMzMyNDE3MzYwMTNhYWQ5OTZhYWExYTU5NTQ3N2Q5MmUwMGY3OWE2MzFlZWUwNmZmOWM0NTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/server.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:688a711b9c0f7f0a6987daa0d61b9259a14116a0be51d2bd7857048253c7caeb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlNDUzZDViNTdiN2I5NWZhMDQ5NDI4YjMzZGQ3MDAzYzc3ZjRhYTVhNDg2MmY1ODlmY2ZlYjBjNWVkMGIzOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYzRhNDQxNWRjN2RjOTgzMGQzZDRhOGRhOTM0MzMzYzQyNThiYjU5NTlmZDNiZjkwZWFlNGY4OWM2YjlkZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/index.ts#L1-L7",
+          "version": "repo-lines-v1:sha256:7c9331bfff56ee81abef01f3bf222054063438f97306b09b72e6adebdb5dd500:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWViY2IzNTMzNWIyYjE1YjNiNzNmOWE3MmMyZWM1YzVmMzhiOTFhMWVhMDU1N2EyZjFhNzVhZjMzM2IwMWQ4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY4NzFiYzdkODU1OThmYjZmNjFjY2UxMTRiY2E2Y2YyZDZjNWU3YWZhNWVmZDBlNDY5MzMyMzUzMDc3NWE4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_88857807c1824199a152ca8b8c2cf798",
+      "statement": "The design tool's server-side code consumes @secure-test/graphing through the ./server entry for scoring, feedback, reporting, review and preview, while the browser editors load ./ui and ./mathlive only through dynamic imports.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/review-queue/route.ts#L31-L31",
+          "version": "repo-lines-v1:sha256:cc5dfca82d0f7b4eab1204710de3577a7c4c60c2bbadabd362e3fb6601436f7b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2M1ZGZjYTgyZDBmN2I0ZWFiMTIwNDcxMGRlMzU3N2E3YzRjNjBjMmJiYWRhYmQzNjJlM2ZiNjYwMTQzNmY3YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2M1ZGZjYTgyZDBmN2I0ZWFiMTIwNDcxMGRlMzU3N2E3YzRjNjBjMmJiYWRhYmQzNjJlM2ZiNjYwMTQzNmY3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTRkMmQ3YjhiOWVlNjU2Mjg5ZGU5MjNlYTRhMDYwOTY0ZDllYTI3MTc2OWQzZDhmNjY2N2MzMTVmZTBhMmM5YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWE0YzQzMWY4ODVlNGZiNjcxYWE0M2MxOTVlNWM1NTQ1NmJkZGU3YmIzNDdkMTc4YzU5ZmRjZTQ2NTkyZTg4NyJ9"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/GraphItemEditor.tsx#L78-L78",
+          "version": "repo-lines-v1:sha256:01d39b2b6e95b144b995059997728c543ec908ba4a928cfaa06e7d3f338b107d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFkMzliMmI2ZTk1YjE0NGI5OTUwNTk5OTc3MjhjNTQzZWM5MDhiYTRhOTI4Y2ZhYTA2ZTdkM2YzMzhiMTA3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFkMzliMmI2ZTk1YjE0NGI5OTUwNTk5OTc3MjhjNTQzZWM5MDhiYTRhOTI4Y2ZhYTA2ZTdkM2YzMzhiMTA3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTA5ZjJmYTE3MDNhMTYwZGU5NTkxZTQyNTlmZjY2ZWVkNjUzODExMzUzOTk0MTMwY2UyNWM5Y2NmMzYzYzA0OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTFlNjE5MTJjZTg3YTU4ODQ4YzQwZDBmMGU1YzY3Yzc2NWEwOGYxYzk0YzM1NjJkZDA0NmQ1NTc2OTU4M2QxMyJ9"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/GraphStimulusEditor.tsx#L60-L70",
+          "version": "repo-lines-v1:sha256:4e62d5c0663aa8bc0a57b459d8497bc57765839bb30e3f3f2160da16173a7db4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzYmMyNTg5NmY5NjNlN2JkODgxNjU0NDVjY2RiYTA3ZTI2MzM5MTdiMzAyZTI5YmFiZTE1OGI3Yjk3NThlZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzZDI5OTA2NWM4NjY1ZjU2N2E2YjZmYWQzNGI5OTY2MTVhNmFiOGVhODNkNmRmMDgxZGM0NjFhNTdmNGJmMzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkZjg0OWE1ZGIxYTE2YjcyODJiNjdhMzdmZTZiMGI1NWQ1NDMwY2Q1N2ZiNTgzYzZhZDdjZTFlMDI1MWUzNzQifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts#L18-L18",
+          "version": "repo-lines-v1:sha256:efb9d32decd837b480c029016c090a01808a189955ecbd5b1ce1b0efd290505a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZiOWQzMmRlY2Q4MzdiNDgwYzAyOTAxNmMwOTBhMDE4MDhhMTg5OTU1ZWNiZDViMWNlMWIwZWZkMjkwNTA1YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZiOWQzMmRlY2Q4MzdiNDgwYzAyOTAxNmMwOTBhMDE4MDhhMTg5OTU1ZWNiZDViMWNlMWIwZWZkMjkwNTA1YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTA2OTE0YjRkMmQwMzcwZDQ5ZmFkZjg3YzAwM2YwODZiOTZiZTI0MWRlMzhjODQzYjE2MTZlNjZlNzE3ZjcwYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTgwMjY0NTJlYmQ2OTEwNWMzYmUwZDNmNTc3NmI3YTQxNDNjZjhmZmM5YjRiNTViNGRlODZiMjhiOGJmNjJiOSJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts#L1-L10",
+          "version": "repo-lines-v1:sha256:8deec480dc474362208e7e855f324c83a9b1fbe7aad3e2419700dec1f764d5b2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4NmM5OTIwMzQ0NWE0ZjI2NjAxMzc5YTg4YzVjM2I5ZWU0YWZmODg2ZjY2ZWM2ZTVmODlkYWE2NzJlYzYxYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmOGJkOGQ5ODIwYzUzNTNiM2ZhZWU2NWQzNmE5ZDcyYjMwODRmMTE1ZDkzY2YwNTJjMzlmYWYxMDM1NDE0ZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyNjljOGFiMDE1ZmM2YmM3MDQ4NmJhNjViM2JkNmE0YzBmNjY1NWUxNzJiODRjOTJlNGY4Y2YxYmY2YTEwMDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5cbee6540aad4a1e9163d400a68dc5fd",
+      "statement": "The engine is intended to be DOM-free so one implementation runs in the student page, the JSC harness and the design tool server; the only DOM code lives in the src/ui modules that create elements on document.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/engine/index.ts#L1-L5",
+          "version": "repo-lines-v1:sha256:5352d24530bf8d348e5f45e78696e1a8417bbd271d8615f643820fecc2d181d8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDE1MjIwYTNlZWE2ZjhjZDI2NGUyMzY0MjIxMDhiNWIyZmUxYzc2MDZjNWZjMzQzMTg0MWU1ZDMzZjgxZWM2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODQ2YWY3MmRmODA0ZjYyM2JmOTdmNWRjMzJiMWIxN2ZhNzJjYjdhMzNjNmQ1Mjg0MTY0YWNiN2Q4YWYzYjM0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTU3NjQyMWY3NWM0MmNmMjg3M2RkOTcyMWExMjFhNWRiMGViNTA4ODAxMjg1MDgzYzRkNTY2Yzk1Yjc1NTQ0MCJ9"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/calculator.ts#L76-L83",
+          "version": "repo-lines-v1:sha256:e14a854a4eac635bacedafc7155df45f4d3bb571ab14c77921cf784dfd0c7160:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjk4NmYzYzViZDFjNTdjMzFjOTM5ZGQ2MTA4YjliNGMwYmVjZTIwZjYwNDQ3MjhiMGRlODIxOTNmYTc4OWZmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTM5MWUyYTk4MDMzNGMzYTIwNWU4ZWJjMjNlNzJlZTM3Zjk0MDIwMDNkNjdiOGZjYjhjZWY1ZDk1MWZmYzQ2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGM5MDQ3YmIwYzdlNmYyMmQ2NTE2YTcxODhhYTZmY2UwMjU1ZTk0MGNjY2M2NmRmZDA3NjZlMGUzNTk3ZTQ1MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmVlOTIyNTBjZjllMmVmOTczMzczMmJlYWM2ZGEzOWVmMzdjZDY5ODg3YzVlNGI5ODIzMTRmNmM5MTk0MDkxNyJ9"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/graph.ts#L185-L194",
+          "version": "repo-lines-v1:sha256:641f9ca366a47af8c38977fc605ed1367df958d7791366ea46f116ef32beabd5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkZDhiNGI2YjA1ZjVhMWVkNTM1ZWMxNDEzMjE1NTAyZGJlY2M1ZjI0ZjczYzc1ODI0MjdkZGEzOTY3ZGZiZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiYmJiNGMwZDA2YzY1NWY1NjQ4MDZjMzAzNzA4NjE4ODgxZmEzZGZhMTY0MDU0NTZkNjljYzE5MjIwMjhjOTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0YmM0ZDQ5M2ExYWIwMzhkNDUwZDFiMmJhZmVkOWEzYzI4NWE2ZTA5ODVkNTMyZDBmZDNkMGIxNTI5YWIwYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3MTdlYzNkYWM4MzA1OWJlMTA5YzgwMzI5YTU5MDRjMTkwNTg2ODg3NGYxMjg3NWU0MWYyMDFhNzNmYzMxMjYifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/viewport.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:f715ee7d41892c3ea42fbe20104289d3b33c5f623dfcbc7f2f9e3db519f0b673:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyZjAyODdjNmJkYjdlMmM3NmRhNjBlMzk4YTY0ZDM1MWNkZTc0OTViNWY2MDYzMWEzMzY5YTM5NTQ0NzBlNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2ZTZlZDQ3ZjNlMzZmNzM2ZDg0MWQ2OWM3OThlMWIyYWI1ZTY2ZDc5ZWQ2OTAzMWVkYzdiMjI5MWVlZjhlOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmM2I3ZmEwNTYyMjg2YmEwMTM1NjRjYWEwMTA4ZGM5OTRkYjYzZDMyMTU4ZDhhYjJlZmFiMTAxODAwOTAwMTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_72951394936949cb871579ccb7d03c49",
+      "statement": "The server SVG path depends on a UI module: engine/svg.ts imports the axis helpers gridStep, tickLabel and ticks from ui/viewport.ts, so ui/viewport.ts must stay free of DOM access.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/engine/svg.ts#L1-L11",
+          "version": "repo-lines-v1:sha256:42c7642a4341466ea06bbbc3921cfc30c53e5d6e0316285d26a09a971277c0ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhOWViNWI2OGU3NDU2MTFkZjAxYzBhZDg4OWQ2NDY4NmM0MDY5OTQ3YjE1NmFkNWM2ZGVjOTFkN2RlZTdlMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3NWMxNDhiZDRlM2YzOTQyMzA4M2MxMWYwNDhlYzQ1YTAwMmQ0NmFmOWRiNjIxN2ExMzM2ZTlhODRkYjEwZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhMDQzMzhlMTFiMDViN2JhYTEwNGNmZmNkZDc0OWZjMzU2Yjk1YTlkYjM1YTg1YmJhZjUyOGFhN2M0MjY5NmQifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/viewport.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:1b9206de62046d8ce27f7c88ece9c63bc1d182b41847e41cfbbe7fc4b39d89d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyZjAyODdjNmJkYjdlMmM3NmRhNjBlMzk4YTY0ZDM1MWNkZTc0OTViNWY2MDYzMWEzMzY5YTM5NTQ0NzBlNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlMDEzZTU0YmNhZGYzNmEwY2M2OGY2ZWUwZmQ4MjQ1ZmExOGFkNWVhNjU4NmRhODU4Y2VhMWQwMDZiODY3YmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3a5a9ce4aa2d452eb59fe5549ff8859b",
+      "statement": "server.ts re-exports helpSections from ui/help.ts, which imports only a type from ui/presets.ts, so the help module must remain free of DOM imports for the server entry to build.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/server.ts#L17-L20",
+          "version": "repo-lines-v1:sha256:54b155fe64bad9650b128d506fcf88f0bf3bb62a5f339312521e2b154026922b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDJhMmVhYWQ4Y2RkMDI3YWU3MzA0ZTQ1MjdlN2YxOTk5MWEyMDcyZjkyNGJkOWM3MDFkYWJkZWQzOWNlOTc2YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWNjNGE0NDE1ZGM3ZGM5ODMwZDNkNGE4ZGE5MzQzMzNjNDI1OGJiNTk1OWZkM2JmOTBlYWU0Zjg5YzZiOWRmMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjE1NDg0ZjhkMjliZjc1NWMyNjBlNjhlNTc2OTFmNjVmOTBkMjk2MjBjMzQzZjA5NWE1MDI4NDg0NWIyOTQyOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/help.ts#L1-L12",
+          "version": "repo-lines-v1:sha256:d1c294d4c45b54a7540f8d3bec98a26247cfd00dc866faf3431babd4539dc608:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkNzVkM2JkZDQzMDhmZWVkODBkNzc4YjlmMjdiMjNkZjhlOGJhMTQ1NDQwZDVmODE4NjQwOTg1OWQyYWMwYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlNjA5NTU3YmY2NjQ4OTk1MTFiMzE5N2I1NGQ3OGUwNDhjZmM5MzZmODY2Njg0MWRhNTFhOWUwOGNlYjRkOWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlNDI1YzQzZjkzNDcyNzRjYWQzYTlhNzMwM2JhNTNlNjlkNDA5MzdjNGIwOWE4YTU3NWIwNDUzZjIyMjFlYzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b6a80301b95e40989948ed0c8fd0f96c",
+      "statement": "src/page.ts is the student test page's build entry; it exposes the calculator, stimulus, graph-answer and MathLive pieces through one global and scripts/build-page.ts wraps the bundle into a single IIFE function body that is written as the Swift literal GeneratedGraphing.swift, which must not be hand-edited.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/GeneratedGraphing.swift",
+          "version": "repo-file-v1:sha256:4cda7fb7d117d3a7eb63ce7011cbd60a365895af1835bd662b5bbff7915e67a5"
+        },
+        {
+          "resource": "repo://packages/graphing/scripts/build-page.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:c57775c0256d0683f94a83d65b9ec3e1d3d3d06b0079193924d8ee01356a19a2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNzRiYWY5NTMxMGIwZjcxYWJiMzM2Zjc1Y2RmYzY5MDVhY2NjNDM2ZjcyNDZiNTQyOWFiMGFhYzRjNTRhYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmNGNiY2ZiZWEzZWI0ODk1MDQxOTUyZTc2NTRhYzY4Njk4NWRjODIwNWYxMGUxY2Y3YjViNzM5OGMxZjRhYTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwNDBlZTY0OWI0NmMyNDMwMTE3Yjk4YmJkZDk5NTI3YmE1YzhmNTY1MGZkOTU5YWQ0OGU2MWJjYTJhNWEwYmUifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/scripts/build-page.ts#L120-L169",
+          "version": "repo-lines-v1:sha256:e7a2ffda02923b25ccb9f0e7f0a5ae5240ccbbdbd0b5d99840db7ba72675be1d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1OWQxNDM3ODZjNmYxODZhNjQzYjhmZWY2ZjZjNThhZDk2YTU0ZDc2ZGIzYWY1YzdjMTY4YThiZDM5MTI1YzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkZmRkODM0ZmMxNzlkZjliZmYxNGUxN2U4YzI5N2QxZTEyZGZkMzI0YmU1NmNjNjg0ZjE1NTc4ZGM2NTY0YjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/page.ts#L1-L13",
+          "version": "repo-lines-v1:sha256:4a440fdc95a7876ecd5e0dc12f1215c579e1e8eb8deb13250200adcd85c0e367:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4NTllY2QyMGRiMTIwNzNkNTc2ZDhmM2I4OWZjZTcwNmJlZjc0ZDA4MzgwOTFkNGU5ZmMwNDFkNmQxYjdmMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZTNjZjM0NmZhNWU4OTBiY2E3ZTEyNTU1ZjEyN2IxNWY4NTUwZjE2NDRlMjcwNTQzOTJlMDYzNjViYzJjYWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a92268538acc424dac7a8df78109fe7c",
+      "statement": "The page build rewrites every '</' token by token kind so the bundle can be inlined in a script element, then re-tokenises and re-parses the output to confirm the program is unchanged, failing the build if any '</' survives or the program changes.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/scripts/build-page.ts#L24-L95",
+          "version": "repo-lines-v1:sha256:87df263a60e3d84bfe07b314cbe0019809a019dddca9bac945080fc57ec09f27:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNjUxOTM4MzdmMzk1MDY4ZGIwZTU4MDFhMmM1N2M0MDM1YzFhYjJmYzZkMDA1ZTc1MWEzMjYyMmM1MTc4N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhM2M4ZTIwMTU2YTkzZWYwZjNmZTRiYWZlZTY3MDA0ZmUxM2VmYTA1ZjY5MmIxZjY3MmMyNGFjNzUxOWFiZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjZTgzMWEwOWU3YzhkYzhmOWI4NjQyYzMzMzE5NDQxN2RiY2Y1YmFiYTg3MjEwMWU1YTM2YzNiOTRhMjM2MTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3ZDVlOWNmODMxOTlmNTcyMmU0MzE3MTFhYjQ2NjcwZmNkZTFjYzQ1ZjNkMzczZDM3OGMwODRlYjE2ZWRiYjgifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/scripts/build-page.ts#L96-L130",
+          "version": "repo-lines-v1:sha256:3f0245c5051bd39cb104d86bbf3d34663b06b84f58b85dd78e664f29ad6527e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwMGM3NjRlNDIyNmU5YTM3MjUwZDBmZWI5NmU3YTYxNWU2OWU3N2E5MjM0ODBhOTcxOGExZDBkZWEzZDc4NGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3MThmZGNmODFmOTcwYmI5OWM0MDY3YTlhOWE4ZDNkMmUyMTc5YmQ1YTNkNWJhZjE4MjZmMWY4NGYwMjBhZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzMzljMmExYTBhZDY4OTdkNzI2Y2E4NWM5MGYxMjEzZjk3MzM1YWZlYTRhMDU4OWIyYjlhMDY3YzY1MzE4NDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c3c613af2dfd4b7abcc5059aa0fec797",
+      "statement": "The graphing script stays inert until the page calls it, because MathLive's top level needs navigator and HTMLElement, which the JSC test harness does not provide.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/scripts/build-page.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:d9f9cb5cbf5cd90d41a4700b94f64f5a821693e98454643337cd2b4d50bbca77:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNzRiYWY5NTMxMGIwZjcxYWJiMzM2Zjc1Y2RmYzY5MDVhY2NjNDM2ZjcyNDZiNTQyOWFiMGFhYzRjNTRhYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNWNiMzA1ZjMxZDdkMGMxNmEzMzU2ZTMxMDMyYTVhNmU1NjEwODM2MGZjMGEyN2I4ZDkxNzkxOTQ5YjQzYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjZTgzMWEwOWU3YzhkYzhmOWI4NjQyYzMzMzE5NDQxN2RiY2Y1YmFiYTg3MjEwMWU1YTM2YzNiOTRhMjM2MTcifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/page.ts#L1-L13",
+          "version": "repo-lines-v1:sha256:4a440fdc95a7876ecd5e0dc12f1215c579e1e8eb8deb13250200adcd85c0e367:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4NTllY2QyMGRiMTIwNzNkNTc2ZDhmM2I4OWZjZTcwNmJlZjc0ZDA4MzgwOTFkNGU5ZmMwNDFkNmQxYjdmMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZTNjZjM0NmZhNWU4OTBiY2E3ZTEyNTU1ZjEyN2IxNWY4NTUwZjE2NDRlMjcwNTQzOTJlMDYzNjViYzJjYWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ee927037c1ab4ec2ab7d6337575cb580",
+      "statement": "Graph items, the calculator and stimulus graphs require SecureTest client 2.0.0 or later: MIN_CLIENT_VERSION_FOR_TYPE maps graph to 2.0.0 and MIN_CLIENT_VERSION_FOR_FEATURE maps calculator and graph_stimulus to 2.0.0, and a missing or unparseable client version counts as too old.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/items/clientSupport.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:03eefbc222135e46bac2c876db9c8c3e23640e8a5916af3ec8638fd3c9471c02:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjYmE3NDkyOTVlYjUyMWY4OTg1ZDcyOWRjYjBkZDFiMTQ1NTE5MmEzNjNjOTM1YzBmNWMxNGM2MTAwZmMwMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkMWVjYjMzMTUyMWUyYjY2YTU1YzVlZWNmNTFhOTE0MWI1MDMzM2QyMTFlMTYyMjkzYmYwNzk2Y2IzMzRjMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhYjY1ZTUxM2EzMDUxNDJkZWY0OTBhNjZmNTU5ZmQyN2Y3OWNjMzBjMjhlNDgwMjhlNTY0MThmM2NjM2E0Y2QifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/items/clientSupport.ts#L60-L100",
+          "version": "repo-lines-v1:sha256:a46158e7cecc06f851b383ef18430cafe19c100537eb96cbc8fdec8a7c944e7b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5MDk2NmZjMDM0MjBlNTUwYTViZjQ4ZjUyMjVhYWU3NDQ1NmU0NmIzYWQ2NGYwMGY4YjVmZDkzMTcwMzliMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2M2IyZjQwMWY0MDkwOWJkNTMxZGE0ZjAyNzlmYzlmNDk3YzUxODIwNWIwOWU0OTU5NWI1Y2MxMGNhMGVjNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmYTA1MTM0YjYwODE1MDgxYmNmZWJjNDk2MmU5MmE3NjNjNGUyMmU5YTQ0ZmY0YzhhMzMxNDIwMmE1YjViZWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8ad3b202a6bc40f58b9d719d6c717621",
+      "statement": "The delivery route refuses a test with HTTP 409 client_update_required when the client version is below the floor for any item type or for the calculator or graph-stimulus feature present in the bundle, and does so before the client begins the test.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts#L125-L200",
+          "version": "repo-lines-v1:sha256:f9983a1fc2f1acaddc05b0fff91e60d64cebbc0861747468eb0ca198d80d4ecb:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiNTI2NWQ3NDlkYzBkZDc1ZDZhMjRhYmY0Y2RlMGUxNzliMzEzY2JkNjk2NTBiMmZmMzc0NjI0M2U2NTBhMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5NDE5MTE5Nzk5YTUwNDVmOWY5OTkxY2YxZjkxMGE0OGZjYmNlNDU4MmRlMDE3NmM4MzJhNjRhYmM3ZmYzNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0OTQzYmQzMzBkYTdjZTQ1ZDU3ODViYmVkYjFmYTg2YzM0YzljMzJiNDVhYjBmZTYyOWUxMTA2ZTEzMTJlZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmNDI0ZjcxODQxYjU5NTYyM2MxMWVmNTVjMzM4YzY2ZDRjNGM0YTVjMWIyYzBhNmJiNGViZTk4OTQyMDdjNzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_baec6652b16845fabc4fb50a150f807c",
+      "statement": "Calculator refusal is a hard 409, unlike passage highlighting, which is never refused for older clients and is simply omitted from the bundle.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts#L125-L200",
+          "version": "repo-lines-v1:sha256:f9983a1fc2f1acaddc05b0fff91e60d64cebbc0861747468eb0ca198d80d4ecb:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiNTI2NWQ3NDlkYzBkZDc1ZDZhMjRhYmY0Y2RlMGUxNzliMzEzY2JkNjk2NTBiMmZmMzc0NjI0M2U2NTBhMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5NDE5MTE5Nzk5YTUwNDVmOWY5OTkxY2YxZjkxMGE0OGZjYmNlNDU4MmRlMDE3NmM4MzJhNjRhYmM3ZmYzNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0OTQzYmQzMzBkYTdjZTQ1ZDU3ODViYmVkYjFmYTg2YzM0YzljMzJiNDVhYjBmZTYyOWUxMTA2ZTEzMTJlZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmNDI0ZjcxODQxYjU5NTYyM2MxMWVmNTVjMzM4YzY2ZDRjNGM0YTVjMWIyYzBhNmJiNGViZTk4OTQyMDdjNzUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/items/clientSupport.ts#L36-L60",
+          "version": "repo-lines-v1:sha256:166123e9168f60432dc6788521900a37f92a2630c1a0ca122b0dfa6234d4deef:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiMjUwMmQ2ZTcyZTQ2YWVhNzM3Nzc3ODY2NWU4OGZhN2JlYjllNjk4ODU4MDNmNGM3YjM0YTk0NzM5YjY4YzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5MDk2NmZjMDM0MjBlNTUwYTViZjQ4ZjUyMjVhYWU3NDQ1NmU0NmIzYWQ2NGYwMGY4YjVmZDkzMTcwMzliMzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkNjkyZTIzZDVmNjYwMGU4YmNjZjljZjZmMGMyZTI4YzIxMzczNDA2MjJkNmNkYzYzYTM2NDIwNGNjNDczZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5OGVhY2VmMGE4YjAzZWYzZTM0NzRlYTQzNDY0ZjU4NDg1YTg0MzYzODhiNjNjNzlhNTMxYzBlY2ViOGRjYTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1015331fcf6441d28a70fd9114d08788",
+      "statement": "The answer key for a graph item never reaches the student bundle: buildDeliveryBundle emits only the graph board for a graph item, and graph_key is read only by scoring, feedback and review code.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/deliveryItem.ts#L183-L195",
+          "version": "repo-lines-v1:sha256:d8308013caf5c5b8b7ba1a12b524a2bc7313c7d732087d3fcf85403a737adf89:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2OWNiY2YwYzgxYzkzMTkxMzg4MGQ5OWZmZTJkMDQxZTFkYzNjZGFkNWQ3MDNjOTdiZTE5Nzc4M2RiMTE1MGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyOGZkZWIwMzY0OGNkMjRiMmMzYTM3MjIyNGEzMzkwYjdjMWRhMzliNDY0NjRlMGVlZjM2MmJmNTVkMWFhODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzMGVjMDI4YzBiY2E5MjU5YmYyMDQ5MTZhYTliNWY0ZGVlODNkMmY5ODhkYTI2OWEwMmYyZWNiNWJkOWIyMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5OTIyOWZmYWFkYjA0MTk3NThiYjNiMjkyYTZhNzMyZTY4MThjMmQyYWEyOTNkMThhMTVkNTgwZmM3NDEyNWMifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts#L586-L596",
+          "version": "repo-lines-v1:sha256:8689ba7d2ae9b058914b69ff3a8237ac601c5463dda87390607faf99fab55159:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiMzJjYWE4YTVkZDM5YmQ2Y2ZlNDEwODY2MmEwNzBjMjBhZTRjMDg0NTBiYzM4ZTU1ODgyZjFkMWY0OGRjNTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxODMyMThjNTBmZDY0YTZhOWIyNThkZDhlMmVmMzJmY2Q4ZTNhMzYwZjM2YzFkZGQ4MTdlNWI4YjBmZGY0YjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwNTdlMWMzMmEyNWRlY2M5M2JhZGU4YmQ1MmEzYThlNGQxNTQ4YzQ1MTAzODdlODM2ZjNkZWIzNTE5Y2ExMTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_50d5a37905b347d0944d00b100e86625",
+      "statement": "Graph answers are canonicalised on snapped integer coordinates (snap units), so shape comparison uses exact integer arithmetic and no click tolerance; changing the tolerance would change scoring.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/engine/graphAnswer.ts#L1-L12",
+          "version": "repo-lines-v1:sha256:6019b8284c2abf122ae0008cdb231a0eedd816beecf9644b27b2438dc042cead:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwYTA3NDYwOWIyZWE0MTNiNTNlNjA4OGFlN2ZiNTNmZjc1NTJkMzAwOThkZWVjMDYwNTVlMWQ5MDc5N2EzNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmNDYwMWQyMGRmZDBkZDVjOTRhZmJhNTI5OTFiZTBkNTBiM2IzN2RlNmMwYWJlZjE3M2M2NDk2YzYwODYzYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzNzhjMDhkZGYzZGYyNmM5ZDQ1MmU4NWY5Yjk3YmNmNzBjMzkwMTQ1Y2U4NzQzZDk4M2FjMjU3ZWNmMzQxZDEifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/engine/graphAnswer.ts#L60-L140",
+          "version": "repo-lines-v1:sha256:6505d1b8ac9e4962f736d80dafacfdc806c07febc74c331cd69056f74de9fe0d:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczZjAzMDk2NjJlMmY0ZjczZDY5NmQ4YjFhMmQ5MDcwZjJmMzAzMTFkODJiNzQ1YjE1ZGM1ODc1YzI0YjVkNjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzMGNkNmMzMTEwZGExZDM3ZGIxMGUyMWMyM2JmZDI4OWY3YjNhM2U2YjM0MzEzOTRhZDY3ODkxMDUzMGVmNzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxNzM0YTgyZTkzODUxYzc5OTFhNDAzYTM4MTQ5M2E4MTUwMjE2MzFiZDliNzYxZjhlN2E2MmE3N2I1OGUxY2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fce9f4304a3148ef83a1f370419593ae",
+      "statement": "In 'all' scoring a graph response earns full credit only when it contains exactly the key's shapes with no extra shapes; in 'per_object' scoring it earns the share of key shapes present, but zero when it has more distinct shapes than the key.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/engine/graphAnswer.ts#L150-L185",
+          "version": "repo-lines-v1:sha256:8e5fdc43d05f5854dcebdaa639bf50c8f206b66f8333664085348cbe7f013958:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNDgwYzhmMDBhN2MwOTE3M2I0M2Y4MTBmNDk1MjE1YTQwNzE3N2FmYjU2ZTgxOWU1Y2VkM2NiY2UxOGIzYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjODVmZDk2ODAzODVlNGYwMTdkNzQyZjVlZWIyNzZmYTYyYjQ2YWM3YWFlYjU0YTkzNTkyMzk4ZmQxYTdmMjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1YzkxZjNmMDJmZTk0Mzk0NzM2ODBhODExYTEwZWMyZWFlZWQyZjRkNGQwNTcxZmI0YjAxNmRjZGEyN2YwMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkYThiNzY3OWNkZmZiY2RiYmNiZTZlYjM3NWQ0Yjg5NjY5YTYwMDNlOTcwNWE5ZTVkYjVjNzA2ODkwZjE5N2YifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/engine/graphAnswer.ts#L291-L316",
+          "version": "repo-lines-v1:sha256:0f821395e2d3d35fd411a82c93d84ec149a275d13e0a8cf7f775b166c049885f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwNDJjOTM5N2M0OWZhYTBlZmM1YjgzMTAzZWU5NjgyNDA3MmVlOTE1Mzk2YjgyZDQ2ZmU5MzdlMWY4NTkxNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MGNjOTdjYWJjNzYwNzM0YTMwNTAxZTYwY2Y2NzJmZjU1ZDYxNGNiMDc0ZWY0YzI2YzBiNDdkMGE4NTRlNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyNzZkNjZjODRkYzkzNmQzODNkZTIxYTY5ZmM4ODAyMjI1YmI1ODU3YjM2MjdiYTY2Njc0OGRjMTRmNjFmMDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_980d08d67eb846cc908dc79849ad2bae",
+      "statement": "Student graph submissions are validated on the server: at most the board's max_objects objects, each using a tool the board offers and canonicalising to a valid shape; otherwise the response is refused rather than stored.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/studentAttempt.ts#L212-L226",
+          "version": "repo-lines-v1:sha256:0c5015a339d2c96d999fc4cfba8ecf769eff97ad6ca8eba43f2b40c557286edf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzMmEyNWZiNDJkYjYxMzE3NmYwNTg3YjYwNjRiZjhmY2I3YTY5NGMwMDlkNTlkZTM1YjNlMzY0NTc5MTA1ZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwNDkwZjQ3YmYzY2Q2MDEyMzA1OTNhZWE5NmEyMDU3ODE5NDI2MTFkZWRiZWE4NWEzNjJkNzUyY2Y2ZmUxN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiMmY2MGFjZWU3NDI3MTc3ZGUxNjg2MGU5ZGEyZDhmYzU4NDVhNWIzMDI1NmM1ZWY4MzNjMDBiZDIyNTE0NjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d8036d21fca54ee1bbbbb0433a4a9d90",
+      "statement": "Scoring of graph items goes through graphPoints and graphMaxPoints from the graphing server entry, which use scoreGraph internally, and items without a key are not auto-scored.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts#L586-L596",
+          "version": "repo-lines-v1:sha256:8689ba7d2ae9b058914b69ff3a8237ac601c5463dda87390607faf99fab55159:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiMzJjYWE4YTVkZDM5YmQ2Y2ZlNDEwODY2MmEwNzBjMjBhZTRjMDg0NTBiYzM4ZTU1ODgyZjFkMWY0OGRjNTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxODMyMThjNTBmZDY0YTZhOWIyNThkZDhlMmVmMzJmY2Q4ZTNhMzYwZjM2YzFkZGQ4MTdlNWI4YjBmZGY0YjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwNTdlMWMzMmEyNWRlY2M5M2JhZGU4YmQ1MmEzYThlNGQxNTQ4YzQ1MTAzODdlODM2ZjNkZWIzNTE5Y2ExMTgifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/engine/graphAnswer.ts#L291-L306",
+          "version": "repo-lines-v1:sha256:6d669d015427abd4aa166fc97af9bc735bbefcb7c3fcc9504055717958e9c4af:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwNDJjOTM5N2M0OWZhYTBlZmM1YjgzMTAzZWU5NjgyNDA3MmVlOTE1Mzk2YjgyZDQ2ZmU5MzdlMWY4NTkxNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3OTU0OTU5MzlmZDAyMWQ5MTM5NDUzMWZjOGFiYjI0NWU5YTgyOTM4YzUzZThkM2UzZTEwNTJjM2M0NDcyNWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6d4d57c59f8f41a99e5d738b46132ab8",
+      "statement": "Adding a graph tool requires coordinated changes in GRAPH_TOOLS and the canonical and describeObject functions in graphAnswer.ts, the graph wire shapes in packages/schema/src/graph.ts, and the UI in src/ui/graphAnswer.ts.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/engine/graphAnswer.ts#L20-L30",
+          "version": "repo-lines-v1:sha256:d10a8e43cefcd479b553457733342d5c77a2847ff9a292bba43b05a253525894:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0MWE5NzllN2UwYzM1ZTc2ZjZlNjljNDBlOGU3MzRkYzI2MTgyYjg3MmE4MTMyM2Q0ZjkyODIzYTU5ZmJmMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MDMzMDliYWY4ZDU5MzllNzVjOWVhYzgyNGNlYWQ4ODY3OWE4YTNkOTgwZGU5ZTVhZWY5OTQyYjA0M2UwZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1NDljOTc4YzU3ODQwYjA4MTdiYzcwYWFjN2ExZmM0N2M5ZWJjYjQyZjNmOGRlOGM1NTcxMDE1ODBjNWU5NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzY2JkNDg0N2VjMzA0ZDJjZDJlZTIzNDY0YjNhYjA0M2U4ODQxNDIwZWIyYTk0YzlkMmRlN2RhZmVmMzk1MTMifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/graphAnswer.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:962c76b753610100eb188fe45399d8c26f9ded5de51e4b6e14db9e1ee3b48a77:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1YmQxY2UzZTRmZGQwZjFjYjY2MjUyYmYyOTljNjkxYzU1ZDYyMjU3OTRlZTI5YzYyOGFlMGRjOGI5ZWM4MmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2OThlMTA2OTk1NTk3MTBhZWU5NTRkODBkYmI5OTVlNmY3ZDRjZTEyYWFmZGQ4ZjdjYzdmYzhlYjMzOTY1NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxYWVhZGRmNTZjZGYzZWZkYTRkZTgyMzIyNjA2MjJiNTJlOGZlNTMzYWE1OGU3NzJlMzMwZGZhMzcwNGJhZTIifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/graph.ts#L1-L5",
+          "version": "repo-lines-v1:sha256:0e60e0cb1c9f54c8e98f8eab958e0f9c95802ceb6f8587182a902a796b1bd9c5:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODE0NTI4NjRiMGQ5NmVmZTg2OTE2ZmY3NDVhMGY3N2FjNzBiMzI2NTg1YzBlYWY1YzM0ZjllNGE0ZjZmYmY2MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjJiNzlhZWM2NGE1NzQ1ZmMzYzZlNzhhZThlNmM5YTE1MTZmYWYxM2NlOTA0MjdjYzY2NGUxN2NlN2U3MWFkNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWQ4YzNiOTJmNjdiMmU0MDY4N2FlOTFkMDQ0ZGI5OWYyMzExNDQ0N2I2ZWI1NGE1NDA2Y2JmMjA5YzM5NTIxZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ca34b9721c3244e7a7ee922d35777753",
+      "statement": "The packages/graphing playground directory and scripts/playground.ts are developer tools, not product runtime code.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/package.json#L18-L25",
+          "version": "repo-lines-v1:sha256:1015eb314447ec4dbf59d249d8202ac7fae62bd4056cd0f4d7e384e28b4ee056:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjE2MTM0MzMwZDVmZWE0N2ZlNjg1ZjY3MDgyYTI5MGNkNjgzODkxMzJlY2ZiYzZhNjM5YzEyMTFkZmM0YTU4ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGUwYWIxZjNmYmU2OGQ0ZWEzNmEwMWEwMTNmMjQyYmU3ZjgzODdkYTVjNzc2OTk0MTExYzI5MWFjNTUzNTQ5OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTE2MWNhOGMxZmQyNGEzOTA5NGVmZmQ2ZjUzMDg4ZDExMjkwMGRkODczMGM0ZWI2ZmI4YmVjMmFlZjRiNjJkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjA5ZGE3ZDQ2ODlhY2E2ZWJhOTliY2U2NmNmOTA1NmRkMTBmZjJiZDRmZjg5ZGMxOTg5NDQ0NzcyNjA4NWQ5MyJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

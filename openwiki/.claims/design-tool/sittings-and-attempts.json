@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:07496c61d518d9f72c4c4cafeab32f7671727489852ad6766f898af2b57aff77",
+  "claims": [
+    {
+      "id": "claim_4c701c4f6ff64886acf76cc11f08e750",
+      "statement": "deadlineFor resolves an attempt's deadline in this order: a removed time limit yields no deadline; a positive limit on the working-time clock uses the working-time rule and ignores deadline_override_at; otherwise deadline_override_at applies, then started_at plus time_limit_seconds; a non-positive limit means no limit.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/attemptDeadline.ts",
+          "version": "repo-file-v1:sha256:52e9186565f267037ec050ac429386479b9c16d141ab7aa0153f038153249b3a"
+        }
+      ]
+    },
+    {
+      "id": "claim_df5970b75d9a4138b3dc179ec5f7545b",
+      "statement": "The working-time clock stores time spent on the attempt and recomputes the deadline as now plus (limit plus extension_seconds minus time spent); between sessions the clock is paused, and a used-up attempt that is not live is given a fixed instant past the 30 second grace so it cannot be rejoined through the grace.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/attemptDeadline.ts",
+          "version": "repo-file-v1:sha256:52e9186565f267037ec050ac429386479b9c16d141ab7aa0153f038153249b3a"
+        },
+        {
+          "resource": "repo://docs/working-time-clock-design.md",
+          "version": "repo-file-v1:sha256:a4ef576097249a196f9e74ec5ef1c866dec7b774c1653747ef79c7d371eaa9a2"
+        }
+      ]
+    },
+    {
+      "id": "claim_3387496afe25476bb3b3a9c2ac87e665",
+      "statement": "The working-time tick runs under a row lock and differs by caller: a delivery join only moves last_tick_at and never counts the gap; the peek poll counts a gap only when it is at most 120 seconds; an answer write, drawing upload or submit counts the whole gap since the last tick and logs a clock_gap event with counted true when the gap exceeds the cap.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/workingClock.ts",
+          "version": "repo-file-v1:sha256:bef377c201233831391546f72cda3ff0cc767867dd080ae2060c50000db3a0a6"
+        }
+      ]
+    },
+    {
+      "id": "claim_645bc1c231e848e293cf3bcd6bf1a078",
+      "statement": "For 60 seconds after a counted clock gap, a student write is judged against the time left before the gap, so answers queued during an outage are not refused with time_expired; the gap remains charged for later writes.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/workingClock.ts",
+          "version": "repo-file-v1:sha256:bef377c201233831391546f72cda3ff0cc767867dd080ae2060c50000db3a0a6"
+        }
+      ]
+    },
+    {
+      "id": "claim_63c192a7f290490a80c911999c96a74c",
+      "statement": "A rejoin into the same sitting after leaving it needs the teacher's approval on a working-time test: approval is required only for non-practice attempts on the working-time clock that have joined before, when the join is to the sitting last joined (or to a still-open sitting the attempt moved from), outside a 60-second repeat-fetch window, and without a live approval; the first join to a new sitting after the previous one is over is free.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
+          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/rejoinApproval.ts",
+          "version": "repo-file-v1:sha256:7dd0cfa38f2b46b0b6c0e6d8ee6e82839e483abf960aded1334b1419c8da87e0"
+        }
+      ]
+    },
+    {
+      "id": "claim_91b75376623743ea9270410f24b72cc4",
+      "statement": "The delivery join refuses a rejoin that needs approval with 409 rejoin_needs_approval, records one rejoin_requested event for the request, and on admission clears the request, uses up any approval and records the sitting and time joined.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/rejoinApproval.ts",
+          "version": "repo-file-v1:sha256:7dd0cfa38f2b46b0b6c0e6d8ee6e82839e483abf960aded1334b1419c8da87e0"
+        }
+      ]
+    },
+    {
+      "id": "claim_5d761ca768a7427b87b4856d76606558",
+      "statement": "The teacher's Let back in route requires run and write access, refuses attempts that are not in progress (not_in_progress) or not on the working-time clock (not_working_time), and grants a 10-minute approval that the next admitted join consumes and that also ends the rejoin wait.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/let-back-in/route.ts",
+          "version": "repo-file-v1:sha256:2592c423d3d0cb0fd227ab138b3e36f003a4aea96b604f8b3d3bc2c4a32b1a18"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/rejoinApproval.ts",
+          "version": "repo-file-v1:sha256:7dd0cfa38f2b46b0b6c0e6d8ee6e82839e483abf960aded1334b1419c8da87e0"
+        }
+      ]
+    },
+    {
+      "id": "claim_ef776eacb2d0411193d425b20c9b705e",
+      "statement": "While a rejoin is waiting for the teacher, the student's answer writes, drawing uploads and submit are refused with 409 rejoin_needs_approval through tickForWrite.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:b7b45dfd192d37a648b0ceb1fadf2d16bc8eb8edd3d80a9a02cd907787b7e1de"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/workingClock.ts",
+          "version": "repo-file-v1:sha256:bef377c201233831391546f72cda3ff0cc767867dd080ae2060c50000db3a0a6"
+        }
+      ]
+    },
+    {
+      "id": "claim_b487de48039542e8bf5376ee9234b518",
+      "statement": "The answer write route checks, in order: own attempt (404 otherwise), attempt in progress, sitting not closed or expired (sitting_closed, 10-second grace), working-time tick, the attempt's deadline on the judged row (time_expired, 30-second grace), locked correction items, then item existence and response type.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:b7b45dfd192d37a648b0ceb1fadf2d16bc8eb8edd3d80a9a02cd907787b7e1de"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/attemptDeadline.ts",
+          "version": "repo-file-v1:sha256:52e9186565f267037ec050ac429386479b9c16d141ab7aa0153f038153249b3a"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/sittingOver.ts",
+          "version": "repo-file-v1:sha256:52f91e974e2a44cee83fe92c5cfcbf951db105215779f6ad2bc4e5dbf0934c34"
+        }
+      ]
+    },
+    {
+      "id": "claim_f50f2c6eaa2e470abe1979ce29afe5d7",
+      "statement": "A student's own submit is refused with sitting_closed when the sitting is closed or expired, with no grace, and with time_expired when the time is up; a teacher's hand-in is the route that remains open after the deadline.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts",
+          "version": "repo-file-v1:sha256:413097bbd3da0f702f2b291085124fef15cf3b8fbe833368da387b5ae280fc1a"
+        }
+      ]
+    },
+    {
+      "id": "claim_b19428a8a16b4aa99cc94279dd30d4b0",
+      "statement": "The teacher's per-attempt hand-in refuses already_submitted for any attempt not in progress, and refuses session_open while the sitting is open unless the attempt's own deadline has passed; the sitting-wide hand-in-all applies the same rule per row and selects only in-progress attempts.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/hand-in/route.ts",
+          "version": "repo-file-v1:sha256:c519bddf34136b31a37e00741ed4b98adc3ff4391f26d4a291330ea23faca63c"
+        },
+        {
+          "resource": "repo://design-tool/app/api/test-sessions/%5BsessionId%5D/hand-in-all/route.ts",
+          "version": "repo-file-v1:sha256:8eb42502398abeee968fb48df9d07e73f745ae13850481876dce12cdfd9d6590"
+        }
+      ]
+    },
+    {
+      "id": "claim_41f05b99f65546709a7aa0712a2fcc59",
+      "statement": "A teacher's hand-in writes the submitted status and a teacher_hand_in event, schedules safeguarding screening, and runs auto-scoring, with scoring failures logged rather than failing the hand-in.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/handInAttempt.ts",
+          "version": "repo-file-v1:sha256:ae2e8e96286209ecef776dd406f3800aef04fb3be72c70a4d3b96a15a8a65a67"
+        }
+      ]
+    },
+    {
+      "id": "claim_a36a0c46b38f42e4b2499400fe1f0a5b",
+      "statement": "An extend request must name exactly one of ends_at, no_limit or add_minutes; add_minutes adds to extension_seconds on a working-time test, and is refused on wall-clock or untimed tests with add_minutes_needs_working_time.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/extend/route.ts",
+          "version": "repo-file-v1:sha256:afa3948aecf1fc47b6cfe93ce2f391d0bdda2fbca017865996d97cab01776115"
+        },
+        {
+          "resource": "repo://design-tool/app/api/test-sessions/%5BsessionId%5D/extend/route.ts",
+          "version": "repo-file-v1:sha256:2ad2b39c50155774d77c6b00149a6dbc9e4216ee1ad31b830bfceb82211c177e"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/extendAttempt.ts",
+          "version": "repo-file-v1:sha256:8b4e7cef847d8f98093c6a14e243614251b96fd4314db27f165bde9ca418446b"
+        }
+      ]
+    },
+    {
+      "id": "claim_b441db65fb7b4d7c8d01738e50f6e566",
+      "statement": "The sitting-wide extend without attempt_ids sets the sitting's time_limit_removed flag from the choice made, and a student who later joins or resumes that sitting receives the no-limit state through applySittingNoLimit.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/test-sessions/%5BsessionId%5D/extend/route.ts",
+          "version": "repo-file-v1:sha256:2ad2b39c50155774d77c6b00149a6dbc9e4216ee1ad31b830bfceb82211c177e"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/extendAttempt.ts",
+          "version": "repo-file-v1:sha256:8b4e7cef847d8f98093c6a14e243614251b96fd4314db27f165bde9ca418446b"
+        }
+      ]
+    },
+    {
+      "id": "claim_f0b967b687f64fe0a973112a6c0afbbe",
+      "statement": "The events route refuses client events once an attempt has been submitted past a 15-minute grace or the sitting is over, caps each attempt at 1,000 events with a per-kind allowance for end-of-test kinds, and treats teacher actions, clock_gap, rejoin_requested and rejoin_approved as server-written kinds that clients cannot post.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/events/route.ts",
+          "version": "repo-file-v1:sha256:fa6f264fa5571acf0304140d902a756001f39d148fd8ec4988836c1e4c0dd724"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        }
+      ]
+    },
+    {
+      "id": "claim_405aed496c5a428e8288392ab5c330c9",
+      "statement": "The peek poll reports the sitting as open or closed, returns the attempt's effective deadline as time_limit_ends_at with server_now, reports time_limit_removed when applicable, and ticks the working-time clock without counting long gaps.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/peek/pending/route.ts",
+          "version": "repo-file-v1:sha256:67e34b8e215dbe0d7dbc43452c4575a1b00bd71ebba9f168ab2a25b5f419d40b"
+        }
+      ]
+    },
+    {
+      "id": "claim_233b8de3c34b4ba6a9527dc80b1f8ce0",
+      "statement": "Attendance status submitted_earlier marks a student with no attempt on the current sitting who already handed the assessment in through an earlier sitting; it is counted apart from this sitting's own hand-ins and carries no per-attempt action.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/sittingAttendance.ts",
+          "version": "repo-file-v1:sha256:d7f3c26ca17f5a28c6a37eb604c255beccad66b315d317cd27c7303d4b1822bf"
+        }
+      ]
+    },
+    {
+      "id": "claim_120010fc60604a46aae72b8beb481be9",
+      "statement": "Deleting a practice attempt skips the open-sitting refusal, while hand-in and answer restore still refuse an attempt whose sitting is open.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/route.ts",
+          "version": "repo-file-v1:sha256:004d7a19f00f19869d92fcc27813cc39b384b08d99e9bd9bed088b76fa978699"
+        },
+        {
+          "resource": "repo://design-tool/app/api/response-revisions/%5BrevisionId%5D/restore/route.ts",
+          "version": "repo-file-v1:sha256:03bf6c78cb173c06f8ff6b24db3dd453fe6d9c0ad0e0c1c41522bfc3762cd09a"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/staffAttempt.ts",
+          "version": "repo-file-v1:sha256:6e50afaac1786d8a6715e3ab1c22fcabed3eeba11be1dd3d5f321e589ff44a1d"
+        }
+      ]
+    },
+    {
+      "id": "claim_0bda2e19c3bf4f329eafc7e809d0bcec",
+      "statement": "A working-time test is the default clock: assessments.time_limit_mode defaults to working and accepts only working or wall values.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/migrations/0074_working_time_clock.sql",
+          "version": "repo-file-v1:sha256:4e018d4b3d3f935f77097d6e57684389c96d92be42a9a1c130b275c100b3f22a"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        }
+      ]
+    },
+    {
+      "id": "claim_3160f7b6423a4ad9b8dc9cbe6a63f21e",
+      "statement": "Redeeming a code answers an unknown, closed or expired sitting, a student not on the roster, and a student outside the sitting's scope with the same session_unavailable 404, so a student cannot tell which codes are live; no_email and identity_conflict are returned as they are.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/test-sessions/redeem/route.ts",
+          "version": "repo-file-v1:sha256:0ad73ee28bc132e3fce388dd3f617330731a203499156506d42c461047936cd0"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/resolveStudent.ts",
+          "version": "repo-file-v1:sha256:2174453568b24b4d57992c7a8dd18e83990d916a63059a93d6c503162bf53398"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

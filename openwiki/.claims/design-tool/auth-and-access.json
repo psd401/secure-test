@@ -1,0 +1,380 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:8587628189f49e3642779298d7abe363ab0a8f639a8b29f35c71210a6640a685",
+  "claims": [
+    {
+      "id": "claim_0da748c80a2245bd9d6479ba3efa8a19",
+      "statement": "Session role is derived from the verified email domain at login: psd401.net yields staff, edtools.psd401.net yields student, and any other domain or an unverified address is denied with no session minted; no token role claim is trusted.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/auth/identity.ts#L1-L62",
+          "version": "repo-lines-v1:sha256:21cca8b7f436c799f48bee36c62f893de1fd607312e3f00308c887a4cc6ae056:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NDNjOGM3YjVmZTU1NmZkNWYwZmE4NzAwZTU1NDIyNTgyZGE3ZTA0MWVlNGQxYjEzZjY2MTZlMjkwMzEyMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/auth/roles.ts#L1-L82",
+          "version": "repo-lines-v1:sha256:3ffe9a8b682045ff2345c149a3a82c1e865b231497e3ff8bbf1aa183a11117a0:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmM0ODQ0ZDZiYzQ3NmJkZDFjZDI2NGU4ZTgwMjIyODM2YzU4MmRlODZlZDRiZmIwNWEyMjlmOThhYjIxY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3680c48a475d4577ba1f0d3dbd8f05db",
+      "statement": "On each request the session role is read back through mapRole, which accepts only the exact strings staff and student; sessions carrying any other role value, including pre-slice-77 ClassLink titles, are denied.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/auth/roles.ts#L60-L82",
+          "version": "repo-lines-v1:sha256:688909baecd67785d31ae89d9a85f9a72734a0caa04573a6be1314eedca429ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1OTEwOGU1OTlmNWYyNjdiZDFiMGI4OTlhMDFjYWIwZDY3ZmFkYTY1ZGM0ZTRlMDc4ZjliZmM4Y2ZjZDc4YzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0MGMwZWQ1YTc2YzBlN2Q4YjI5NDI5ZWI0MTU3OTNhNmZlNzQ3NWNiMGM2OWMzMTNhNTMyMjAyZmUzNTVlMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9e807453bf3d436dad83d192aa6f4765",
+      "statement": "The session is an HS256 JWT with issuer secure-test/design-tool and an 8-hour TTL. The web cookie secure-test-session and the native client's bearer token carry the same token type, and readSession checks the bearer first and does not fall back to the cookie when a bearer is present but invalid.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/requireSession.ts#L1-L60",
+          "version": "repo-lines-v1:sha256:b4f07a2bebfb4ba1042dc2b389accc8e2eb857f68e110a0e3ac7eefb8a025a2c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MzZhNTk0Nzk5MWMxYzc4OTI4MTQxMjZiMGNjNjBjMGNhN2ExYThiYjYwZTI1MmQ2NmNjNTcwYWY2OGEyMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyMzFkZDUwMWE3MmQzZWI0OTFlMzE5ZjM5ZTg0N2Q3OWQ4Y2YwNzllOWUyN2NkZDQ5NzMzMWJmMDk1ZjRjYzQifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/auth/session.ts#L1-L100",
+          "version": "repo-lines-v1:sha256:bf4cb8249b34612a42ec839efc7bd7d0cf836e2a1919b1445709d43ce1c3ebc9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjYmVhZThlMTc3MGVjMWRhY2E1ODFmNjBhODJmZGMwMzI4NjU3ZTNkZGU0Y2NlZWJhMzQ4OTEyM2Y4YjFiYTM5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_4ebeae33f4fe4eb5a4ecac68cfc63487",
+      "statement": "The browser OIDC callback mints a session cookie only for a staff principal; a student account is redirected to /login?error=student_account with no session, and the token exchange route returns the session_token for any allowed principal but sets the cookie only for staff.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/auth/callback/route.ts#L80-L150",
+          "version": "repo-lines-v1:sha256:c16bd9639f4bf178381f119a6f73a3ab6f5450596cdbf9a1c0b321a284d18d11:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjMjVhYzU3ZTYyYTdhMDdiNGJiYzRjZGY2OTQ1MzUyNjNiYTBjN2Q5MzM0N2JiMTAxM2ZhNzU5YTkyMTEyZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNjRiMmFhZWU3ZjFkN2M4NzQzZDc1YzgwMzU1Njc4OTM2MTBmNzRmNGMwMTBhYWExNDAxNzlkMzMyZDY0YzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhZWJmMjI1MTFhMzU3ZDVhZDhhNjA1MzhkMzZjYmE5YjMxNzY1MzMwZDZiNzhjNWJkNDIzMzY5NmFmNzZiYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiMTYwYTE1ZTAxN2I2MjFiOWViOTRlZTFjNzI0ZTJjYTliNzdiZTg1YTcxOTJmYmZkNGE3YTdhODM2YWM5MGEifQ"
+        },
+        {
+          "resource": "repo://design-tool/app/api/auth/exchange/route.ts#L90-L149",
+          "version": "repo-lines-v1:sha256:60139ddd534a0c85ca812f936cfbc06f18e302584d1e3f3501fab694a1e92800:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MWEyOGViYWNkNzJiOWE4MDVjNmViZTUzMzA2ZGU5NThmNzM3ZTNkMzFkZWMyOWM2OTA0YTgxNzYxZjE0NmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlMTAyOWRiYmIzYzcxMjNiNTFiOTBiN2Q3YmFkNzU5ODAyNWRhM2FmMDBkMzUxMTMxZTJhMTlmMzc4NmJmZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4134aa6a014940829c8e77a05fe5ed7f",
+      "statement": "The token exchange refuses a student token minted for the web client id with 403 student_account when the configured audience list also names another client, and the ALLOW_TEST_ISSUER test-issuer override is ignored in production and makes the route answer 500 when set there.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/auth/exchange/route.ts#L100-L149",
+          "version": "repo-lines-v1:sha256:07ad6319ed64d762e06ab66e71ed3d74aec849aef3b8e701145bee311ed6ade3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyMDE0OTZlYTVkYWFhZTUzY2YzMGUwYTY0YzI4MWM5MjQwNmI4ODkzM2JiZWRhMjkwMDc5NWIyNGUwZjU3OWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5NDk5ZDUwMjVkNjEzMzUyYzhjZjEwOTUxOGI5MmZlZjI2NzU5Y2E4ZDhmYTdjYjExMjBhNDJkNmFiMGI0MjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/app/api/auth/exchange/route.ts#L19-L40",
+          "version": "repo-lines-v1:sha256:dad27f74d8b9a3c833031ed09c509d080ea09031e9fee010e3bc72b78d3a1063:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhYzk2NmQyYzQzZTc5MDZmMDQ4NjlkYjI2N2RkYjEzMjgwODY0MTI5NzY3N2FjNDdhM2ZhMDg3NDQ2ZGYyYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmZmU5YjE5MmMzMTc2NTYzNjcwYTc5ZjcwMzcyMjNjNmU4MjkxMDBiMDAyNmZkZTEyMzMyMDQ3MjI2NWZkMzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmMzk5NmIyNTAzMzZmOTI5NjE0ZmU3NjhhZDMwOWViMzIyNGQ3MzU0MjZmNmM4OTg0NDU0OWIxMjI2Mjg3YjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiMzM5YjU4ZTg0NzI3ODJhMWViMTYwNWVkZWI2YzM1ZDliMjc1NDMxZjJkNDQ3MTM3ZjgwY2M3OTQ3ZmE1ZjkifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/auth-exchange-route.test.ts",
+          "version": "repo-file-v1:sha256:668134b4735f757431d91df09af89a189449ef0a1c15a8e52f0cec27f9cabebb"
+        }
+      ]
+    },
+    {
+      "id": "claim_43d794da025945939fb631a9f59dbf33",
+      "statement": "proxy.ts gates only the /dashboard and /admin prefixes: a request without a verified session cookie is redirected to /login with next, a student session is redirected to /login?error=student_account, and a missing DESIGN_TOOL_SESSION_SECRET yields a hand-written 500 page; the proxy never checks row ownership.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/proxy.ts#L1-L190",
+          "version": "repo-lines-v1:sha256:eeefb31c39dbe7af6c078502075bd5c876cc8abccd42d4ec4eee591b6fb24f51:eyJzZWxlY3RlZExpbmVDb3VudCI6MTkwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYWRhYzViZTMwYzI1MzZhODgzNmEzNzg1MTNlZDE4ODZhNTIzMTU3OTBiZTY3OWVkNDcyNDVmOTg4YWI1Yjk0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhYTFkMWE2MzM5MDIyOWM3OTgzNDdlODNhMDQwNTQ0MWM5NDAwMDM1Mjg0YWQxNjhjMWJmNmNkZjFkNzBhMzcwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_d2f9e86302e5474b9cc94807f0ca93b1",
+      "statement": "The proxy matcher excludes /api/ paths, so API routes are not gated by proxy.ts and each route calls its own guard; the proxy instead answers WordPress/PHP scanner probes with an empty 404 and answers unactionable multipart POSTs with 400 before the renderer.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/proxy.ts#L168-L190",
+          "version": "repo-lines-v1:sha256:7d5d0c8f403ffc3e199905dce6d7712d67b69e1b7a38aab47c09f373623637c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlYjk2ZTUxMTUwNGJhYjAyYjg5MDM3OTZlOGJmMTk5MGY1ZDk3NzJmYzVjN2MwMWQxMzU2MWQzMmJkN2UzYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/proxy.ts#L40-L118",
+          "version": "repo-lines-v1:sha256:6cdabc2e60725e779f817f7f0957bc2326d3e93cef338aee3e04fade73fcd555:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlYWIxMTlhYmNjZmMyOGE4N2YzMzE3ZmI1YWU3OTdjNDMzYTJjNGFlMzI1NzQzOTMzMTdmOTBiOTY3MDMxMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1MDRhYzZkNWRmN2I2YzcwOGQ0MGI5NWQ5YjQ4MDhjODBlZjdiZDc2YjY5MzBjOWZhMjI4YWMyODdhNDdhMTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2ZWJmYTcwMGZlZDI1NmUyODMwYzM5ODgxMWQxNzk4Zjc0NGMzNTUxMzRiOTk3NThmMGE0OWMyOWIxOGQ5NmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwNjA0NWEzMDI4MWIzOGQ3ZDg1NjIxN2ExMTY4ODM1MjFlNmJiMjY0ZWVjMGNiZTVjY2M5ZDk3ZDBhNjU3ZjgifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/proxy-scanner-probe.test.ts",
+          "version": "repo-file-v1:sha256:27ef638d510219071c59d594b19163b220f98adc69ef86140cd5fa260d968a7c"
+        }
+      ]
+    },
+    {
+      "id": "claim_7cba2d7532194689a65ec0a7181091f9",
+      "statement": "requireStaff, requireStudent and requireStudentOrPractice return 401 unauthenticated when no valid session exists and 403 forbidden when the session role is the wrong kind; the guards answer only the principal kind, and ownership is checked separately by each route.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/requireSession.ts#L38-L80",
+          "version": "repo-lines-v1:sha256:8e5803850360d23bb73080f80fa9f45fe7b5e2a61c79694544758fae59e18d2a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiMTU2YjJmYmYxM2QwMzQ4NGMyMDQwZGE3OTJmMDkwMzNjYjFjMjM3NTk2Nzc0M2JlYjJlOWNiMTE4YjVmMzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlNzNjYjNlZGI4Yzk3MWRlN2ZkMWU5ZmI0MDQ1ZWFlYzA0NzYwZWJlZGYyYzlmZTEzYmE1ZWZmOTI5ODZjMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxZWMwYjg2M2ZmNzJlOTIxYzRjYmE4OTQ1YzllNDQ2ZWZiMjU0ODk1YjkxMTQ4NzBhOTIxYTQyZGRiMWQxM2MifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/auth-role-enforcement.test.ts",
+          "version": "repo-file-v1:sha256:3854b96d8f48f43787a5edb283076b49af6854ff7a1677d4739e66d846ac7aac"
+        }
+      ]
+    },
+    {
+      "id": "claim_d017d892004547119df9bce45c434cb5",
+      "statement": "requireStudentOrPractice admits a staff principal alongside students, and it refuses with 409 client_update_required any request whose X-SecureTest-Version header is missing or below 2.0.0 unless the caller opts out for the drawing-upload PUT.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/requireSession.ts#L82-L140",
+          "version": "repo-lines-v1:sha256:5916615a7da7fe544ea8c39a2c3cfdaefaea6f7ea4f03f10403d277c598c9c34:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjMzkzNWM4NWVhYWM0ZTI4MDU3YmQ1NTMwYmY0YTM4YmZkMjVmNTc0OWY0NzE5OGMzNDZiODI0NzVhY2U5ZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlYTQ4OWFiZjIzNDVkYTBmZWMzNDMwNTcxZTFiNjBlNDY5OGMxZWFkMDBjYzI3NDQ2NzczYjA2ZWY3ZjQ2MWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhM2Q2ZTNjZDcwMWY5ZGYzZDIwMDc2OTBlOWQyN2ZmMjExMjM2Y2UwOTEwYTIzYzBlZjFjOWE4MDBiOGI2NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4YjJmNTgxNjJlNjg0MDZiMzcyYWIwZThkOWE5ZjBlYjhkMWNiZmQ0ZTJmYzZlMzNlOTNiN2RjZDE4YTAxYTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ebf0428e7a2340e08d70ffa27421074e",
+      "statement": "Access resolution is ordered: the assessment owner resolves to own via owner; an admin from the ADMIN_EMAILS list resolves to own via admin; otherwise the highest live grant applies; and no match yields a 404 not_found, while a malformed id yields a 400 invalid_id.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/access.ts#L128-L160",
+          "version": "repo-lines-v1:sha256:0ff574c77b456e7e167a898520631d5e60b46fc838cbd6a5cb196a82f9ce1f83:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhMDk3ZjIzMjU5MTc0NGExNzU0NTc1ZmIwNTRhNWM2NWVkM2MwYzdhMWRhMjAzYWFmM2RlOTYxNzk0NWJlMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1YzJjOGVmNmYxZGNkMjA2MzdkY2I4ZWQxNWVlYmIwYzUxNDRkODcwOWVlYTQ2MjczZmI2ODJiNDhhMDcyODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhY2ZhMzA4ZjgwZTAyMDMyZTJhYmY2OTAyZGI2ZDJjYWU3YjE0MzRkMjc1NDQ4N2IyMjA0MTQ4ZDA4YTc0ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/access.ts#L60-L110",
+          "version": "repo-lines-v1:sha256:e33d0bc861490d56e9e1ca373d4ea71e30e5a8a74c2b613b0d8e524d31cf0e55:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2Y2FmY2E3ZmIzMTA4YThiY2E3YTFmMGRiMWY4OWE5ODBmZDYyNDcwODY3ODA4NmU2ZTcwMjcxYWNlNGM1ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzYzllMTZiYmMxZDM5ODMxZWMxODcwYjMwMDQxMGU5NzAzOWIzZGYyOGMyNDNjNjhhM2Q1MTFmNjc0ODQ2YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyNjc3YzdkYTA5ZTA1NWIyMWYyYjFjYWIwOTJmMGM4YzQ0Mzk3MDI2MDU5ZmIxYTMwNTBiMzNiN2MwYjc5NzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmM2RkZGMzYjljMTQ1ZTE2MzMwM2JiN2FkMjE3MDMzOGQ2N2NkZjQyNzZlY2U5YjRjZjhmOWNmYzhiYzVkNzAifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/grants.ts#L200-L225",
+          "version": "repo-lines-v1:sha256:9f3ef7a3c81ff24c51890fdde7c2b9e34590d12d4c79385935a42ce84c6efa45:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZmMyZTYxNzBkOWM0ODkxODMxYjc0ZTgxZjhhODc1NWFhYmMyZGQxYWRkYThiNGUzNTQwMDZmMjBlM2RhMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1OGQ1Nzk4NjZmNmExMjMzYjNhY2UzNzk5YmNjYmY4MTJiZjY2ZWUxODI2ZGEzN2NhMDMxYWU0NmU5YmI4MDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2NGJlYTg2OGI3ZTg3MDkzZDE5YzVhZGVhNjVmZDE4YTljODRlYjc1YzU5OTBmNmY4OTczMWY3MjdjMGFmM2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ed754d4fa3914cb9a0f7a75c94d19660",
+      "statement": "A write (intent write) is refused with the same 404 when the only access resolution is through the admin list, so a non-impersonating admin cannot modify another teacher's rows; the admin changes a teacher's row only by acting as that teacher.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/access.ts#L95-L115",
+          "version": "repo-lines-v1:sha256:0af985ea5b7703b8726eb420eed50e0052d61bbf625c982069e7ba36ff0b8538:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4M2I4NzZiNTk4YWVlNDI2Yjk5NDlhMWE5YzAxZWYwMGJhZWFkYThkMGVjMjhlNTVkMDJkZjUwMWMzZGIwNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhOGRhNTExNzM0MmU5YTYxMmRlMmZjNzYwOTJhMDcyZTlhOWU4MzdkYjc5NTUzNDAzM2UwMDJmY2Y0ZDYxZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkYTNiYjVmOTlmZmRmYjQwZDYwYjk3MjZlN2YzYzQxNzU5ZGRlOGY1NjFjMDg0YTYyZDk4MDZkNTQwOTRkZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1ZjI5ZWQwOTJlNmM2NmYzMjQ0ZGY3ZWJjNTQwNDZkN2Q3ODJmZWY3YmZkNGE0NDZjODJmZTM3MDUyM2U0NzIifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/accessLevels.ts#L20-L45",
+          "version": "repo-lines-v1:sha256:b22715e4316104ad308b425b7317c226869c8e00a859a075f3fdf3a035e9da56:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5ZTk3NWE3ZjZmZWZmNzBkYmZlYmU1NmZjNTdkYTEzYmYwOTkwOGNkZGY1Y2QxNGY4NmFmMWM5YTljNmExNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyMzE3YjE2NDI3YjVkN2EwZGYyNDRjMWFjOWYzNDM3ZjkxNDY2M2M1OWQ4NGM2ZDg4YmFlZTY3YTNlYTc5MDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzZTk5MmQ5YmNlNjZhYmE4NmM4YTE3ZmZhMDUyYWFmMWJlYTRiMmJjYTZmZGU3ZjcyYWU0YzkxNmYwYjdjNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0NTk3Njg2ZDhlYzk0MzE2MjUxNzk0MmQ3MTk1ZTM1N2U0OGI0NDdkZDhhOWJkZjhkY2MyZGIzZTFkNGY0ZDEifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/access-grants.test.ts",
+          "version": "repo-file-v1:sha256:27ef40a8f6372bd3b1f623242785a95ded88b02f58cd13b2c2ff2d3be9b2f851"
+        }
+      ]
+    },
+    {
+      "id": "claim_f9ae412355e44bc686679ce5ba0ef579",
+      "statement": "The access ladder orders view below run, run below score, score below edit and edit below own; each higher level satisfies every lower one, and score allows the review queue and scoring actions without items or settings.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/accessLevels.ts#L1-L76",
+          "version": "repo-lines-v1:sha256:b6453a7ba8f6e827d17ed867524843a3d2abcd5c08fd99038445a0af2742027c:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhZWE2NTM3ZjY0YTYzOGM1OTc4NjA1Y2Y4ODAyNjlhYTRjYWI1MmI2ZWUyN2U4Mzk2OTk0MWViZGVkODIzYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/access-enforcement.test.ts",
+          "version": "repo-file-v1:sha256:4af1003ddf6b131d93b07eada6f595d88614b536435343f318522abc0e7df227"
+        }
+      ]
+    },
+    {
+      "id": "claim_2164a31208c046a59a20b559c94649d2",
+      "statement": "Grants are keyed on the grantee's normalised email and count only while not revoked, started and not ended; liveness is evaluated in one SQL query per request. Only assessment and teacher scopes are resolved; a school-scope grant is stored but confers nothing.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/grants.ts#L1-L120",
+          "version": "repo-lines-v1:sha256:a76f90f30926bf354539cba051c6558b8c09f55e160899505044eaed5c839bb7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNmIzNzU3N2IzZWU2ZDUwNDFmNWVkYjNhYmUwMDU3MWJlMjI5ZjZmNTY3MzJlZjM4N2Y4NDIyOTdhZWFhZTgyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzMWFlNzE3NDFjYjkxNjk3NGYwMDkxYTA2N2JkYTBhMmJjYzE4ZmFiNzYxYWJiY2MxOTc2NjQwNjYyNDYyMzU3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxZmRhYjVjNjk3MzlkYWU1M2Y0MDViNmVlOTA0YjFiOWMwZDdhN2E3NmIzYTg4ZmYyM2FjNGY2ZTViZmM4YzdjIn0"
+        },
+        {
+          "resource": "repo://design-tool/test/access-grants.test.ts",
+          "version": "repo-file-v1:sha256:27ef40a8f6372bd3b1f623242785a95ded88b02f58cd13b2c2ff2d3be9b2f851"
+        }
+      ]
+    },
+    {
+      "id": "claim_65e4c9b36e354753880d051973a09206",
+      "statement": "When an assessment and a teacher-scope grant both match, the higher level wins; on a tie the assessment scope is reported, and a teacher-scope match depends on the assessment's owner_email, so an assessment with NULL owner_email resolves no teacher-scope grant.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/grants.ts#L120-L175",
+          "version": "repo-lines-v1:sha256:ab8052406a87c95a1e642b60bc7d33d1c7211aa697aff06d562a5864ccd3cc9f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxYWU3MTc0MWNiOTE2OTc0ZjAwOTFhMDY3YmRhMGEyYmNjMThmYWI3NjFhYmJjYzE5NzY2NDA2NjI0NjIzNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxZjNmOTUyZTYxNTg5NzcwMjY0NmIzZTIwYzgxZGMzZGJkMmZlOGU4YTczMmU3ODI5ZTFjYjVkOTA4OTU0ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmYTlhYjhlOWZjMDZmMWFiN2Q1YWVkODE0MmE2NWNkMDg0NTBmYTZiOGE1YmZjMDczOThiNjQzMTVkNDRhNTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmYWNlYzdjMjY3YzMxNmYwMjg4MTI3YzYyNGEyN2FlYTI0YmQ1YmYxM2ZmOGQ0MzZmYWMyODJiODczOTNiZjEifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/access-grants.test.ts",
+          "version": "repo-file-v1:sha256:27ef40a8f6372bd3b1f623242785a95ded88b02f58cd13b2c2ff2d3be9b2f851"
+        }
+      ]
+    },
+    {
+      "id": "claim_955195428cbf423f93e9a899dc9dd766",
+      "statement": "POST /api/grants (the admin grant surface) returns 404 to non-admins and refuses teacher-scope grant creation with 400 teacher_scope_disabled, although teacher-scope grants already in the table still resolve.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/grants/route.ts#L1-L123",
+          "version": "repo-lines-v1:sha256:c116c82c7a787fbf4ff909492e60d67a77aa162fbdb10ae383b83078f422f4d7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3MzAzZjIwMTAzM2UxZWQ0OTA2MTlkNmFkNmQ0NDJhZTExNzM2MmVkMTA4ZWM4ZTI2MjJlYzk5NTgwNTE1NDhjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_bde3a19342a142219e14d7c20e0d86de",
+      "statement": "An owner's assessment-scope grant request requires own with write intent, fixes the scope to the assessment, refuses a non-staff or self grantee, refuses an own grant from a non-admin, requires a future end date for score grants, and returns 409 already_granted on a second live grant for the same scope.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/grants/route.ts#L1-L119",
+          "version": "repo-lines-v1:sha256:96734da08db07ecf15eea036a360e0d1f3cf655b3cefd115071112ea66ede74f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyNTAwMmVlODI0YjVjODkyNGYzOWU5NTMxZmY5ZTQzZmNmMDI2NmU0NzRmMzg2NzU4NTgxNmU0M2ZmOTU5NGNhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/grants.ts#L240-L285",
+          "version": "repo-lines-v1:sha256:044215d4d26e0a4e51e25b3445af26d030ba89f2f1b67a9db4bb9674f7f7805f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NGZiYzc3YzU3MDU0ZDU1YmI3ZThmZTk5MTE1MDRiYjliOGVlNWE3ZGUxNTk5ODQyY2VlNzE5Njg3NGY4NDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZDVjNmU1Y2ZkNmU1MmJlYWNiYTNiZGNmZjg1OTk4YThkYjg5OWNiZTRlZGIyNmYyYWYwOTRkMTJkZWVkNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwN2JjM2YyOWZjMDc0ZjYyMzMyOWM3OTVlMmU5NDc1Y2E4ODViNzE2Nzc2MTM4NjJjYTFjZWMzMTllOWZjNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjNzk2MDU3MDhhZjNkZWI5NDJjOTExOGVhYTY5OGMxY2YwNTZhMWY0ZWQxYTJkMzZhYjkzZjVlNzQ2YWUyOWEifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/grants.ts#L300-L340",
+          "version": "repo-lines-v1:sha256:dad4a53e9a8e2587289ffbb7e7feee24d0a0f4a166290c3403b7fc30918da9fa:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1M2I1MDczNjUzZTQ5NzU3MzgwNDdhMzhmZDI5MzJmMzBhNDJmNzJkYWZjOWZlY2FjMTc3MzAzNGM4YmYxMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5OWViNGQwNmJkMTI5NDIxODdlZDgyOTFjZTYwZWUzMDAwZmQ0ZjQ2ZWM2ZWE5OGYzMDIyNjFlODczM2JiMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiOTRiNWY1YTM1MTQ0MTQ1YmJiNDhkNDM5MGNiYTFhZTI5MzQyNDBjYzAwYTVhMTQ2YTJiZTNjZTQxZmU0M2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczN2ViZGExNTBhMmEyMjIxMDgzMjNhNmJhY2MyODA0NWU5N2ZmZjE0YjNkYWEzNzY0YjY5ZGU2NTQwMzE1MmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_93f8fbf9d0d24211be404e8e3ce20ee7",
+      "statement": "Revoking a grant is a soft revoke (revoked_at is stamped) scoped to the URL assessment, so an owner cannot revoke another assessment's grant by id; a revoke that touches no live grant answers 404.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/grants/%5BgrantId%5D/route.ts#L1-L37",
+          "version": "repo-lines-v1:sha256:3694f197f5950e5a2b4945d7a0aad7fae08cda819d07bfa29b3f7d604602c989:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4ZThiOWJhZTQxMWMzMWE0YWYxMjQ0OTA4MTZhMTMzMjdiZjcyYTRhZWI2MzBmMDg5Mzc0MzU4MDRlMWI1NjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/grants.ts#L285-L300",
+          "version": "repo-lines-v1:sha256:c3e440de9d86b54649cd26c4db2644154ae8a2efb413dc8584d377922dc3d04a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZDVjNmU1Y2ZkNmU1MmJlYWNiYTNiZGNmZjg1OTk4YThkYjg5OWNiZTRlZGIyNmYyYWYwOTRkMTJkZWVkNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1M2I1MDczNjUzZTQ5NzU3MzgwNDdhMzhmZDI5MzJmMzBhNDJmNzJkYWZjOWZlY2FjMTc3MzAzNGM4YmYxMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmYjY2YTgxOGZlYWFiOTRjYzFhZGFiNDcxOTdhOGJmZThiNmI1YjIzYzA3ZDE3NTg5YjY5YWU4MDU4YjQ4NGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_11b229cb93ac4f8eb63ab748b3e70cad",
+      "statement": "An assessment grant makes the grantee a co-teacher, with class periods, class lists and records shared with the owner, only after the grantee accepts it; the accept route acts only on the caller's own email, refuses act-as sessions with 403 not_while_acting_as, and is idempotent. Co-teacher record sharing counts only accepted grants.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/grants/accept/route.ts#L1-L35",
+          "version": "repo-lines-v1:sha256:c38b8709638c76f25984b326300ec1e8be334ad7377b248e4d1065b9d5e68e4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxYmJiMDVhZDE5ODY3NGE0NDA0YWJlNmQ5OWYzM2JmMDI5ZTRkYjc5ZWFmODM5ZTY1YjM5YTBmN2VjNWI5ZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/accommodations/coTeacherRecords.ts#L60-L80",
+          "version": "repo-lines-v1:sha256:e66115d54cee726afe1fbd9f0768e86746378b46e66c8a497f7b5dc27575d90a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkZjQzYjU5NGNmYzhmZTUzMWU2MDZjZDZkYzY2NTk0ODUzMTNhZjJiMDUzNGQxZjRiMzVmZGFjYjFiYzBkOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViZDU4ZDc4ZjY3NTI3NmE4N2E1YTZjMDEyOTE5Y2YzMDRjZGRiY2QxNTY5NGJhYzIwYzU3Y2RjYjEzZjM2Y2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhYWEzNzUzOTFiZDFhZDBhMTA3ZWZjMDJmZTk4Nzc4YjQ5YmYxMjM1N2JiMmJkMGRkYjFhYjYyN2MxNmNhZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkODgyNmUwMmVhYmY5NGI3NDBhOGVjOTc2MGFiMmY3ZTgwM2U4NzMxODNmMzkxZDYxM2E5ZjQ5YzJkNDFkZDgifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/grants.ts#L345-L375",
+          "version": "repo-lines-v1:sha256:93b46b47ec2a8ebaf15ab98ba7bd8534e6a57fb90e9bc23deda0d80e555db2e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzNDEzMDA3ZWZlNGUzODJjNGU2MTZmYmU4MmExMzNjMWZiYjMyZjlhMTM2MjFkNTVlNTM3MDVlODgyYzI2MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZTRkYzFkOTIyYjg1ODRlOTM1Mzc4MjUxODlhOWU4MTg0MzM0NGVhZmQwZDkwZWQ3MzFlM2NmMjQ5OWQ3MDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3NjVlMjU3ZDJlYWQ3NGI1ODNjMDYzNjk3MzAxYmNjNjAxYmNjYjIzYzQ5YTQ4NmJjMDg4YTM2MWU4OTIzZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkNzliOTRiMDY2Yzg3OTE4NTBiN2FiOTE4NGI0NDFkY2ExN2NkYWZlZjZhNmNmMzMwYjQzMmIyY2UyMDRmNmYifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/coteach-accommodations.test.ts",
+          "version": "repo-file-v1:sha256:5b1ca80dff1ed4a2378a77f20a7d952205104476278c41fc403f8cd2ed2722a7"
+        }
+      ]
+    },
+    {
+      "id": "claim_3fac96b7cedb409fa7816705a84908ab",
+      "statement": "System admin is a configuration list (ADMIN_EMAILS), not a role; isAdmin returns false for any impersonated session that carries actor_sub, so act-as sessions cannot reach admin surfaces or chain another impersonation.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/auth/admin.ts#L1-L118",
+          "version": "repo-lines-v1:sha256:02671504cef2aa88ae7a39be246ecf8594ed1fc6c1055d8855a116d410e03bf7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhZmUxYmFkYWFmZmE1YjVmN2I2YmUwMmNiZmU5ODNkY2Y0NzNlNjYwMTIxMTM0NmFlZmY5NWFhZDM1ODJmNDBhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://design-tool/test/admin.test.ts",
+          "version": "repo-file-v1:sha256:d245e3968b0094f9f6e0d70400ead2f022cb2a8c1e88586567ebde30f0f74845"
+        }
+      ]
+    },
+    {
+      "id": "claim_c8ace7f5aecd4fd8b36a175d457f0d23",
+      "statement": "POST /api/admin/impersonate returns 404 to non-admins and to already-impersonated sessions, refuses a non-staff or self target, resolves the target's sub from their newest assessment owner_email then their newest sitting, answers 404 no_account_rows when neither exists, writes one impersonation_sessions row, and mints an 8-hour session for the target with actor_sub and actor_email set to the admin.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/admin/impersonate/route.ts#L1-L106",
+          "version": "repo-lines-v1:sha256:c5e1466ee8f8794e271af913d74c9f7fe51dc8fe7d9cff4dac7e3cd33f7ee34d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyODg3ZTQzN2FlZGM2OGUzMDViOTkxN2EwYWQzMmRhZDUzOTA2MTM3MDYzMzU5NDM5N2ZiZTFjNmNjY2U3MjJiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/impersonation.ts#L1-L137",
+          "version": "repo-lines-v1:sha256:500976c5d903f6c815495cf01cd072c9f0547f631d042d04bdd8154563cb4674:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNmNkOTA4NWY3NTlhMjA4YWRlMWJkMTgxNDU0NmMzYzA4ZDYzYjNmMjFlNjdiMTM5MTA3NGNjOTcyMjdiMTkxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://design-tool/test/impersonation-api.test.ts",
+          "version": "repo-file-v1:sha256:1863ef15b628a0b8f9f49b1c118a487e1e8bf77847c3d341682074555cce4047"
+        }
+      ]
+    },
+    {
+      "id": "claim_d3e307375dd34f549ae2a6b1cef2d590",
+      "statement": "POST /api/admin/impersonate/stop works only for a session that carries actor claims, closes the newest open audit row for that actor and target pair, mints a fresh admin session from the actor claims, and answers with a 303 redirect to /dashboard.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/admin/impersonate/stop/route.ts#L1-L70",
+          "version": "repo-lines-v1:sha256:77e26df8519084294ec54c53222b9598f64746b12827543b68f287d9775d3738:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlZTc4YTdjNDhmNjdhYmJmNjEyNTkzNjQwZjdkNDViMmFlZWY5OTg2MDA2NmE0NDU2OGQwYjM1YmNmYmY2Y2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/impersonation.ts#L100-L137",
+          "version": "repo-lines-v1:sha256:2ed23eecce0d8903c3379733b2d8f55c45e05f16e529a9d7fc9c6bb0d3b15e7d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0YWFhMmEyMjVkMmU2Mzg3ZDMzYjQ5Yzg1OTg5YTFiZmI1MDVlYmNhNTAzYTVlOTM1NmFlMWI3YzFhNzJhZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzYzY2MzFjNmM2YWI3NDQ2ZTE5YmEyNGFmZjBiMDZlMWUxOGViNzMyMzZhMDI4MTk0YTA1OGMxYjI3MDA1MDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_31e01e0033bc4a8a85da32d3153388bb",
+      "statement": "A live competency assignment naming the caller as proctor grants run only on district-scope assessments and only through three doors (sitting creation, the proctor's own sitting, and an attempt of a student they proctor); it never reaches authorizeAssessment, so results, review and editor access stay closed.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/access.ts#L140-L185",
+          "version": "repo-lines-v1:sha256:f2d612737ecb91e4482d7e2e0b9bddadbcbb102a0898216c383c545ed144863b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjOWEyNzNiODc2MTNiZTgzOTU2MTUzYzNmZDlkMDA5ODNhNTYyZDNkYTU2N2RkMTEwYzYyYWIzNjdjNTQ2MjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwOWVmNzFiOTBhYTM0MGU1MTQ5ZDEyYWViYjQxOWQ4MTFjOTI3OTg1MjE5ZWZkMzEzODAzZjQ2OTY1ZDY5OTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiMmFiOGEwMDJiNzQ4YjAxNGMxM2M2YjdkZmJlZDZjOGQ2ZWVhOWM0Y2YxOGEyODU3Y2E4YzUwMGU2ZGZkZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0MDc4NzY0ZjYzNGJiOGE2ZjgwYTM2YzczMGQzM2RmNGZkYzIxMDE2MTAyZGRmMjZhOTMxZGFkNWFkMTAzMDcifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/access.ts#L210-L260",
+          "version": "repo-lines-v1:sha256:f3c26dfc9775837f3b1c1631ab8fbaf7271cecd1d9636d7c6a9388d66bd1ad0d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwZGRhYWUwMjljNzY1MGFmYmZjZGNhZjIzNzBkZGZlYzU0YTU3YzUxYThjYWU5MDEyMWRlNWI5YmZiYmFkZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMmZlMGNkMGJmNzc4NWFjZGNlYjYwNzk4YWZiZTU1MzE0NGQwYTZhNDMwMWYzMmYwMGIwZDAxZTM5ZjA2YzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjOWQ5MzBlMWVjYjE3ZGM2YmU4MDhlN2M1MTVjODMxZmJjMzdiZTA3NTc2YzZlMGE5NjNhYjJjZmUwMTc3NTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2ZWI4ZWUwYWVlN2RlNzE4YjI2ZmY1N2M0MTQwYTI5YTczOTI1MDQxOTY1ZjM0ZDk4NmVkMGI3YjU0NWZhYjcifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/competency-proctor.test.ts",
+          "version": "repo-file-v1:sha256:a2c6e7c12518945c52b197a715c187cba157875604b224b41070dc142a5c7cdf"
+        }
+      ]
+    },
+    {
+      "id": "claim_3b693ed07b8c4878bb9324a71b16218f",
+      "statement": "The access-enforcement test enumerates every route file under app/api and app/preview from disk and fails when a teacher route that addresses an owned row does not import the access helpers, contains an inline owner_sub comparison, or is missing from the classification lists.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/access-enforcement.test.ts#L1-L60",
+          "version": "repo-lines-v1:sha256:7d8d094544dae9fcac92e2186240384c8410a78b8eeffe5cf9584fcee7b32407:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ZWQ1NWUwZGI3ZDlkYjNiNGRlYmQ4ZTI3NTc1NjE1NTY2OTk1ZWQ5OTVmZjZiZGI0NTVlODk4ZDk0OWE3ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMjBlODNhNjQ3M2RlMzE1YjgzMmNjMTU3ODc5NTJjYjUyMzY0ZmQ0MTJlYzU3Mzg5OGNlZjgwNmU1OWQwZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxZDc3NmVlZTZkZThjZGMxYjIyN2M2MGExYTE2ZTJhYWRkZDEwYzg5MWFhYjQ2ZTk4NDA1Y2VkYWQzMDRkYjAifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/access-enforcement.test.ts#L369-L430",
+          "version": "repo-lines-v1:sha256:b9b340ddf06f4994c40333aef8d53ee12cb560fc48bf7491b27572a6c3d53620:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YTA3MjNhMmJhNjU1ZjBkM2Q0ZTgyODlhYThiOGEwYmJjMTJiODk1ZWY2Y2FjNjZjOTBiMTg5YTA1MzA4NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZGIxZDYzN2VlYTQ0YWVjODFiY2YxMzk3Y2NlYjMxYzNmYTIwMGY5OWJlZjJmYzM1N2U0N2Y2NDhiMDRkMDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiNTI1NDU4YzllN2UyMDY5OWI4NzdjZTNmNDNlOTc3N2IxMzQ3NWNmMjFkNDZlNjAzY2VmNTIzODZmNjYzMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViNmRjOGQyNjIzZjM1OTI4MTM1MjM3NjdlODYzNTE1MzQwZmU2MzQyNjNjYzkzODc5YWVhMDNkN2YyOGU0Y2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1ef637b2876b4f9b97c1036223e3df99",
+      "statement": "The owner_email of an assessment is filled only when the owner opens it from their own non-act-as session and only where it is NULL; no other caller can write it through this path.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/grants.ts#L300-L320",
+          "version": "repo-lines-v1:sha256:403f4cc052a8e79e2a4e6f8b12b57fdef1a2dbc87c42745148f4415e3ee3e294:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1M2I1MDczNjUzZTQ5NzU3MzgwNDdhMzhmZDI5MzJmMzBhNDJmNzJkYWZjOWZlY2FjMTc3MzAzNGM4YmYxMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5OWViNGQwNmJkMTI5NDIxODdlZDgyOTFjZTYwZWUzMDAwZmQ0ZjQ2ZWM2ZWE5OGYzMDIyNjFlODczM2JiMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiOTRiNWY1YTM1MTQ0MTQ1YmJiNDhkNDM5MGNiYTFhZTI5MzQyNDBjYzAwYTVhMTQ2YTJiZTNjZTQxZmU0M2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwODE4OTY3MmI1M2ViODY5NWU5MDljMGMyZjMxMDc4ZDJkZTllMjAzYWQ4ODQwZDEyYzdhMTBjYjIzN2Y5YTEifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/owner-email-heal.test.ts",
+          "version": "repo-file-v1:sha256:327486574b917d9084c99df16f23759a615f87c29fa12d69312a32df35f9cc63"
+        }
+      ]
+    },
+    {
+      "id": "claim_5451d30f7fe34091a72f3e2d4bfb0ee3",
+      "statement": "Each grantee's assessment-scope grants carry a seen_at column; the grantee's home list shows New for live assessment grants whose seen_at is still null, and opening the assessment clears the mark for that grantee only.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/grants.ts#L235-L260",
+          "version": "repo-lines-v1:sha256:5db4f75413224980810c85f239d5aafbeb0b4db6afdc125e795c8c9e9c0df857:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZmMyZTYxNzBkOWM0ODkxODMxYjc0ZTgxZjhhODc1NWFhYmMyZGQxYWRkYThiNGUzNTQwMDZmMjBlM2RhMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5OWViNGQwNmJkMTI5NDIxODdlZDgyOTFjZTYwZWUzMDAwZmQ0ZjQ2ZWM2ZWE5OGYzMDIyNjFlODczM2JiMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3NzMxZGRjZDZhYTc1OTYzNzgwZmQ3ODg1MDllZTJjMDA5YmZkYWRhM2Q1NjQxODNkMmM2NjY3MTU2NWEwM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5NTYxZTc0MmJiODkwNTRiY2JjY2JmMmViZTBiM2U0OWViZjI4ZDU0ZDkwMzc4NWIyYmQ3YjZlY2M3NjM5NDcifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/grants.ts#L440-L462",
+          "version": "repo-lines-v1:sha256:2fa93c5184a045fbaca6b293eeee0605722732be2a2581019dac975a69aeb28f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjM2YxNTMwZGQxZmFhZDJkM2IzMzhlYTk1NmZmNWMzMTRlNjhiMmNhZWI3MzgwNDJmMjA3MWYyMmQ1YzI1ZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1N2Y5MzUxOWI0NDg1NjgzZDNjNzE3MjI1OTc1OGMyNjViZmExOWM5MDU2MTRlY2VkM2NkNDkyMmZmM2YxNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyNWUwN2ZlMWIyODE5MDcwODM0MjVjOTAzZjQ0MGFkMjgxN2VlYjY3M2EzNGFiMzU1YTEzOWU2OWZlYWNkZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyZGM4NGRjZmU2MzcwNmZhMTA4MmU5NWE2NDJiZjMzN2U3MzgwY2ViNWU5NjAyMzBkOWJhMzEzMzc2NmFkOTMifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

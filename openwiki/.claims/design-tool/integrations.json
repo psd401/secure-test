@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:7bc9191e2d2aca20f5da9e32530d030df31c9f82430a0c99a32cccfcd1e47760",
+  "claims": [
+    {
+      "id": "claim_7cd9b193420b4b4d828dd2a1dc0f7163",
+      "statement": "A gradebook send is authorized twice: the caller needs edit-level access to the assessment (a run-level substitute is refused), and the sender's own address must currently teach the target section on the roster; both refusals are 404. The users_dcid passed to PowerSchool comes from the roster row, never from the request body.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/gradebook-send/route.ts",
+          "version": "repo-file-v1:sha256:087cb61ec91fe6af46695a6f2fa021dd26ad999af88b28ee6b619e021c2f6b9e"
+        },
+        {
+          "resource": "repo://design-tool/lib/gradebook/authorizeSend.ts",
+          "version": "repo-file-v1:sha256:ffbbbe552c72be0f77ea9603b550eeef8417a8606477baaa6f99ba0762ce143c"
+        }
+      ]
+    },
+    {
+      "id": "claim_1327aa9f69df498bbae8a2f9b39db216",
+      "statement": "The gradebook-send route validates target as powerschool or schoology, but only powerschool is implemented; any other target after authorization is answered 400 unsupported_target.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/gradebook-send/route.ts",
+          "version": "repo-file-v1:sha256:087cb61ec91fe6af46695a6f2fa021dd26ad999af88b28ee6b619e021c2f6b9e"
+        }
+      ]
+    },
+    {
+      "id": "claim_82f7833b5d5f4b138485376ef4491803",
+      "statement": "A gradebook send writes only fully scored attempts, in points only against the assessment maximum; attempts not sent are counted as held back with a reason from unscored, not_on_roster or no_dcid, and never sent as partial points.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/gradebook/sendPowerSchool.ts",
+          "version": "repo-file-v1:sha256:bb77b405adf56de17a6acede3a9851e51f91bc80aa1d2b07dea686e960b3d3a5"
+        },
+        {
+          "resource": "repo://design-tool/lib/gradebook/types.ts",
+          "version": "repo-file-v1:sha256:f291b13022d6517dcfb01ca23ceb3948adaea6cdf241b8f6c3deab5cde603af9"
+        }
+      ]
+    },
+    {
+      "id": "claim_edefc871225844c7bdd7735c9df4ca10",
+      "statement": "A first gradebook send claims its (assessment, section, target) push row before creating anything externally; a fresh claim without an external assignment id answers 409 send_in_progress, while a claim older than two minutes is treated as a crashed send and replaced.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/gradebook/sendPowerSchool.ts",
+          "version": "repo-file-v1:sha256:bb77b405adf56de17a6acede3a9851e51f91bc80aa1d2b07dea686e960b3d3a5"
+        }
+      ]
+    },
+    {
+      "id": "claim_d4de923a09fa4f2caa863e1f82feeb13",
+      "statement": "The PowerSchool client is selected by GRADEBOOK_PROVIDER: unset or mock gives an in-memory client that records calls, live gives the plugin client, and live without all three POWERSCHOOL_* variables throws GradebookConfigError, which the route answers as 503 gradebook_not_configured.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/gradebook-send/route.ts",
+          "version": "repo-file-v1:sha256:087cb61ec91fe6af46695a6f2fa021dd26ad999af88b28ee6b619e021c2f6b9e"
+        },
+        {
+          "resource": "repo://design-tool/lib/gradebook/powerschool.ts",
+          "version": "repo-file-v1:sha256:481ea5225a5f0009b433b9853d81b5a7cd4065e16830c235c0813c7051c1f855"
+        }
+      ]
+    },
+    {
+      "id": "claim_a65208ef0d7347dd8ad5ab96e830aa19",
+      "statement": "The Send to gradebook button is rendered only when GRADEBOOK_PROVIDER is explicitly set to live or mock, so an unconfigured origin does not report a send that only reached the in-memory mock.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/results/page.tsx#L135-L138",
+          "version": "repo-lines-v1:sha256:0708385c10ee09f7d77dc43525f32c133d3dbc8ef61c6b1ff3f5f83aaac68e63:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTY2MTMyNjQ1OTZiOWZmZmM4MjgwNjVkZGZjZWNhMTJmZDdmN2Y3YTQ5MTcwMDRkY2QxZGVlZjM0MDA1NzYyYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzgxMTZlNTQ3MGViOGZhYzJkMmJmMDQxNWY1MWIxYjRkNGRjNThkMzU1NzgxN2Y5OTYxZGMxZmE0OGExYWUzOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWY2NzMxMDY4NGUxMTBjYTRkYzIyYmEyNWZkZTg0YWMzMjExZDg2YTA4NjUxNGU5MDBkNjQ2MGE5NWY1N2JlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTQwMDI5ZWZlOGVlM2UwNjRjMzA2MGNjMWE2ZTI1YWI2MjEwNDU5YjE5Yzk0Zjc0N2JlZWRlZjFlZjM3YjA4NyJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/gradebook/sendDialog.ts#L48-L58",
+          "version": "repo-lines-v1:sha256:0e69d1e331d9bdbabf849593ae002eca8e6f4c16e1213338c75e23ed94dd521e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyYjIzY2RkYjJkZjVjMDIwZjY1YzhlZmM4N2M4Y2UxYWI2MDlmZDI4NGJlYjRjY2JkOTU4NzJmN2YwMzU2ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiZWVjOGE0Njk1ZTZlZWE3Zjg2ZTUxMmRhMDcxMzBjNjZjZmM4YTY2ZDdlZTQ5Y2U5YzU2YTMyMmU0ODhmMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1NTBkODczZjM0ZWViZmU0MmYyZWNhOTg2MTJiNDQ2MWJmMTQyYTQxNmY1M2Q3MjBmODg5YWE1ZjUwYTE0NDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5e5a596e5c2f448cae847147de7f6075",
+      "statement": "Before a re-send writes scores, sendToPowerSchool lists the section's assignments; if the stored assignment is missing, the push is archived, every student is failed as assignment_missing and no score is written, and an unreadable list answers 502 gradebook_unavailable without archiving the push.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/gradebook/powerschool.ts",
+          "version": "repo-file-v1:sha256:481ea5225a5f0009b433b9853d81b5a7cd4065e16830c235c0813c7051c1f855"
+        },
+        {
+          "resource": "repo://design-tool/lib/gradebook/sendPowerSchool.ts",
+          "version": "repo-file-v1:sha256:bb77b405adf56de17a6acede3a9851e51f91bc80aa1d2b07dea686e960b3d3a5"
+        }
+      ]
+    },
+    {
+      "id": "claim_e9697194ca374e60aa0bc32b546c0a7f",
+      "statement": "When PowerTeacher Pro refuses a score batch with a 409 naming students not associated with the assignment, those students are reported as not_in_powerschool_section and the remaining batch is written once more.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/gradebook/sendPowerSchool.ts",
+          "version": "repo-file-v1:sha256:bb77b405adf56de17a6acede3a9851e51f91bc80aa1d2b07dea686e960b3d3a5"
+        }
+      ]
+    },
+    {
+      "id": "claim_968c11a430e6443da7dc6fcdf883328c",
+      "statement": "If an assignment create carrying isscorespublish is refused with a 4xx, the send retries the create once without that field and notes that Publish Scores must be turned on manually when the category default was on; a 5xx or transport failure is not retried, and a null category default sends no field and is not retried.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/gradebook/powerschoolPayloads.ts",
+          "version": "repo-file-v1:sha256:8a11b71882d61ab1ab5657316616afa3cfe93013e1f32a6b616970e7ae7c842a"
+        },
+        {
+          "resource": "repo://design-tool/lib/gradebook/sendPowerSchool.ts",
+          "version": "repo-file-v1:sha256:bb77b405adf56de17a6acede3a9851e51f91bc80aa1d2b07dea686e960b3d3a5"
+        }
+      ]
+    },
+    {
+      "id": "claim_da90fe2de5e04b8db81711f6d4944ab8",
+      "statement": "On a re-send, Publish Scores is turned on for an existing assignment only when the push's category defaults it on; the assignment is PUT back with only the section's isscorespublish changed, Publish Scores is never turned off, and any failure leaves the assignment unchanged while the score write still proceeds.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/gradebook/powerschoolPayloads.ts",
+          "version": "repo-file-v1:sha256:8a11b71882d61ab1ab5657316616afa3cfe93013e1f32a6b616970e7ae7c842a"
+        },
+        {
+          "resource": "repo://design-tool/lib/gradebook/sendPowerSchool.ts",
+          "version": "repo-file-v1:sha256:bb77b405adf56de17a6acede3a9851e51f91bc80aa1d2b07dea686e960b3d3a5"
+        }
+      ]
+    },
+    {
+      "id": "claim_9043329bfe854911932047b4cbc667f9",
+      "statement": "The send's basis (latest or attempt_one) is stored on the push row by every send and offered again on the next send, and under attempt_one a row with an attempt 1 sends that score while unfinished rows with no attempt 1 are held back as unscored.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/gradebook/mapping.ts",
+          "version": "repo-file-v1:sha256:a14910603667a87802503d59d573f4723cd9e6f320e78ce39edcf9c87788f5e1"
+        },
+        {
+          "resource": "repo://design-tool/lib/gradebook/sendPowerSchool.ts",
+          "version": "repo-file-v1:sha256:bb77b405adf56de17a6acede3a9851e51f91bc80aa1d2b07dea686e960b3d3a5"
+        }
+      ]
+    },
+    {
+      "id": "claim_2244a8593d41478395f1302ce8bf6fdb",
+      "statement": "The remembered gradebook destination per teacher and section is written only when a send reached the gradebook, and each written score records a server-only gradebook_sent attempt event.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/gradebook/sendPowerSchool.ts",
+          "version": "repo-file-v1:sha256:bb77b405adf56de17a6acede3a9851e51f91bc80aa1d2b07dea686e960b3d3a5"
+        }
+      ]
+    },
+    {
+      "id": "claim_7982b2584e93442a92b110f443d4db8f",
+      "statement": "Google Drive consent requests only the drive.file scope with PKCE and a state cookie bound to the signed-in session; the callback refuses a token whose granted scopes are not exactly drive.file (scope_mismatch), a token granted by a Google account other than the signed-in address (wrong_account), and an act-as session is refused with 403 on start and callback.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/google/drive/callback/route.ts",
+          "version": "repo-file-v1:sha256:93dcb7c129b531851bef35a0230a437a0ae784a5d6400aa8329c7a0c725cb602"
+        },
+        {
+          "resource": "repo://design-tool/app/api/google/drive/start/route.ts",
+          "version": "repo-file-v1:sha256:446a03898d59f7d72f5812a2ebdb0890f0b898c81160d2e6d481bcc5be1787bc"
+        },
+        {
+          "resource": "repo://design-tool/lib/googleDocs/driveAuth.ts",
+          "version": "repo-file-v1:sha256:88669ad0a7c15ab46a9fc3ce633c638ae8526dfc613d3d9a1332e8e3263727a2"
+        }
+      ]
+    },
+    {
+      "id": "claim_998c1513f2b94b7890d2e24f06b51f39",
+      "statement": "The Drive access token is kept only in an encrypted httpOnly cookie scoped to /api/assessments, capped at one hour, and is readable only when its subject matches the signed-in session; nothing about the token is stored in the database, and a missing or mismatched token makes the Google Docs send answer 401 drive_auth_needed.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/google-docs/route.ts",
+          "version": "repo-file-v1:sha256:6936a21a18a27e7fa64f5d30aa23eead9d9a35342dde2646e175298054717c0c"
+        },
+        {
+          "resource": "repo://design-tool/lib/googleDocs/driveAuth.ts",
+          "version": "repo-file-v1:sha256:88669ad0a7c15ab46a9fc3ce633c638ae8526dfc613d3d9a1332e8e3263727a2"
+        }
+      ]
+    },
+    {
+      "id": "claim_3a4c46a77fce4941b0494f38ebace9ca",
+      "statement": "Google Docs release decides every student's skip before any Drive call (not_handed_in, already_released, safeguarding_alert, no_email, no_essay, no_answers, drive_auth_expired), so a send where everyone is skipped creates no Drive folders.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/googleDocs/release.ts",
+          "version": "repo-file-v1:sha256:2cf23d16c34f8039292401c023a305128979f3f10e69dee612dd6fd7a7151056"
+        }
+      ]
+    },
+    {
+      "id": "claim_14345cca883e4f6ba1488fd8b1e8790f",
+      "statement": "A Drive authorization failure during a Google Docs send stops the send, marks the remaining students drive_auth_expired and reports drive_auth_needed, while a non-auth Drive error fails only that student and the send continues; a failed ownership transfer leaves the Doc shared as editor and never fails the send.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/googleDocs/drive.ts",
+          "version": "repo-file-v1:sha256:1be39e79fcfa6cbb1d25e58b3b00bcbd4f46ae53f398a6274f7e0dc795cd86de"
+        },
+        {
+          "resource": "repo://design-tool/lib/googleDocs/release.ts",
+          "version": "repo-file-v1:sha256:2cf23d16c34f8039292401c023a305128979f3f10e69dee612dd6fd7a7151056"
+        }
+      ]
+    },
+    {
+      "id": "claim_9f82d66452a3437fad8004dc5ac6f7c9",
+      "statement": "The Drive client retries 429, 5xx and rate-limit 403 responses up to three times with back-off, raises DriveAuthError on 401, and otherwise raises DriveError carrying a safe code.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/googleDocs/drive.ts",
+          "version": "repo-file-v1:sha256:1be39e79fcfa6cbb1d25e58b3b00bcbd4f46ae53f398a6274f7e0dc795cd86de"
+        }
+      ]
+    },
+    {
+      "id": "claim_e44583e0668e48eba6122c6b8d821a3d",
+      "statement": "A whole-test Google Doc carries no answer keys: DocAnswer has no key field and item configs are cut to their declared fields by keyFreeConfig before mapping, so correct answers, cell keys, blank keys and region keys never reach the document mapper.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/googleDocs/release.ts",
+          "version": "repo-file-v1:sha256:2cf23d16c34f8039292401c023a305128979f3f10e69dee612dd6fd7a7151056"
+        }
+      ]
+    },
+    {
+      "id": "claim_56b716874b1c4ef088bc6b0e239a23e2",
+      "statement": "Pictures embedded in a Google Doc are PNG, JPEG or GIF data URIs added in document order until the HTML would exceed a 4.5 MiB budget; later pictures are replaced by a too-large text placeholder.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/googleDocs/pictures.ts",
+          "version": "repo-file-v1:sha256:e70941320d98cb7fbecd63c0668c60694c123d984fb55c550c0efc5450ea2393"
+        }
+      ]
+    },
+    {
+      "id": "claim_6600ca2f50294177928710dba41e60b5",
+      "statement": "The class-insights evidence pack is the only input the model sees, and its pure builder excludes names, emails, student numbers, SSIDs and internal ids, and excludes answers on responses with an open safeguarding alert.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/insights/evidencePack.ts#L1-L25",
+          "version": "repo-lines-v1:sha256:f946149b7c02aa7378edf7a9cbcb7565400b77102c8e05710c481b1f3dfe8452:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwMGM5ZGE3NWE1ODA4MTU0NGNjOWMxZTc5YTBiNWUyN2E4ZjUwYmEwZDcyNzA5MDQ3Y2I0NjRjNzdjYTQ0NzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljOGRhM2RhNzMzY2IyZGMyYzcwZWZmZjQ5YzZmNTllY2YyYWZlMTM0NDEwOWM3YWY0MDc4YzliODU4MDk5YzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2NTdhZGNiODc0MDk1ZGM4MGJjOTAzMGEyYjc2MDI4MWQ0ZmU1MWE1ZDIyYTAwYjQ5MzliOTU2MjRjNTk5OTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d79645d23b594bc9a84c5da69034f739",
+      "statement": "fillReport drops any insights claim it cannot check (an unknown figure key, an unknown label or tag, a celebration without evidence, or text containing a digit outside allowed content numbers) and never repairs it.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/insights/report.ts#L1-L28",
+          "version": "repo-lines-v1:sha256:f59c4e86d76e31b1534542ca05ac63e7e9c6cd8283b7f9995439351e7b2a3d97:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZjg0YzlmZWFlYTJmY2Y0MmY1YTRjZWY0ZmVhZmRjZTgxZjM3ODIwNGJkYzJlNWY4MjY0NWFiYWQwYjFhNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwMTE3YzYyMzA3YTUzODZlM2JiZmI5ZTI2YTg3ZmQ1YmJjNzQ0Yzg1ZTAwZjBkMmUzODg4ZWFhZmM1YjdjYzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4f6f1b500cbb493892ab0f766db04048",
+      "statement": "Feedback submissions are published through the notify provider only when not quiet, and a publish failure is logged as feedback_publish_failed and swallowed so the feedback request still succeeds.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/feedback/route.ts",
+          "version": "repo-file-v1:sha256:911b9a6822b05eecd767f73008b858746b5601c4a895f798e3803d5ad6833a90"
+        },
+        {
+          "resource": "repo://design-tool/lib/notify/provider.ts",
+          "version": "repo-file-v1:sha256:a61e731b1dd2a6c6957ee6ce97e6cf166bac168e9dc71fb07aec244605c51aa9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c8bf783c42c649dfb6366d0c5fbc4bfe",
+      "statement": "Share notification emails are sent best effort through sendShareEmail, which logs share_email_failed and never throws, and safeguarding alert emails log safeguarding_email_failed on error instead of propagating it.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/email/provider.ts",
+          "version": "repo-file-v1:sha256:6f3a05e27ec823e9bf7384e81ad209f9b2422b130cb66832370080b46dab472d"
+        },
+        {
+          "resource": "repo://design-tool/lib/email/safeguardingNotifications.ts",
+          "version": "repo-file-v1:sha256:ad30fe3d48a77255094f6f00655c798e808c78a611bb3cf4fd05016919b86df8"
+        },
+        {
+          "resource": "repo://design-tool/lib/email/shareNotifications.ts",
+          "version": "repo-file-v1:sha256:d20103ea31bcb38409a5317c235eb1ef72da7bf39f4eff7f1ef488f3955c7b98"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

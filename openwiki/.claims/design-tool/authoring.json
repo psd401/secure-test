@@ -1,0 +1,338 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:e20d1220e462c51f3b44f992c746150776600dada4ba2453b9c18bf69f96c195",
+  "claims": [
+    {
+      "id": "claim_0bae82b2b98c42008c92dbcdb6aa3650",
+      "statement": "The item type set (ITEM_TYPES) has eleven types: multiple_choice_single, multiple_choice_multi, short_text, essay, match, order, hotspot, drawing_upload, table, fill_blank and graph.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/schema.ts#L220-L235",
+          "version": "repo-lines-v1:sha256:19f5769929d21c2bb0b96caf356f8d24fc23d9509dafeb16f1b76ec1e750a10c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZWM4YjgxN2Y5YTFkYmJjMjQwODgwODg5YTlkODk0MmQ2YTQ2YTMyYWFhMDY3MmNiMmEwYzRlNmEzNzExZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0MDMxMTQ4NTcyN2ZlMTI0ZTFjMzk0ZjVkZGI1MGViYTgzY2U3NjZmYzQwNjYxYmU2NjFhOTZhYjYzY2VkMGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJmZjQxYzMwMTAyZDUwY2RiNTcyYzc2ODZiMTIzYTkyYjAyYmMzYzc2ZGRiMzBmZDgzOTVmMGIyNGNmODYzNzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjYWY5MDcwMDcxNTZkYTQzNzBhNmViMjQyNGY2ZDZkMjQ3ZDVjNmU2NDljMTY0NDgyZmVhNDI4YWVlYjRhM2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e010aa1b724b47138d85f8cfe0663f71",
+      "statement": "The item list GET route returns the assessment's items ordered by position together with its item sets in a single response, so the editor loads both in one call.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/route.ts",
+          "version": "repo-file-v1:sha256:6a2a30b267d9b2eb46b9ee6ca5371c6854ec609b4acdbf227d8f73e2c7124d83"
+        }
+      ]
+    },
+    {
+      "id": "claim_fbb88f569bcb47aaa1b4cd2224b69936",
+      "statement": "Creating an item (POST /api/assessments/[id]/items) requires edit access and a draft, appends the new item at the next position after the current maximum inside a transaction, and refuses point weights on competency assessments both as a fast early read and again under the assessment row lock.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/route.ts",
+          "version": "repo-file-v1:sha256:6a2a30b267d9b2eb46b9ee6ca5371c6854ec609b4acdbf227d8f73e2c7124d83"
+        }
+      ]
+    },
+    {
+      "id": "claim_7dd57ddf31fe435dbfd0fb6547d4482c",
+      "statement": "An empty stem is accepted on item create and update only when the caller has the new-authoring flag on; otherwise a stem must contain at least one character.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/route.ts",
+          "version": "repo-file-v1:sha256:6a2a30b267d9b2eb46b9ee6ca5371c6854ec609b4acdbf227d8f73e2c7124d83"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/items.ts#L771-L790",
+          "version": "repo-lines-v1:sha256:7f78b7f94ea4273f7d82103a88100b2b8bb983a0eb43363fa301c73b3039ffee:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyNzA5ZTY1NzU3MzNmZjRmODFiZDMyMTI0YzgxYTE3NmU0NWUwYmFlZDQ3Y2Q3Yjk0ZDU3MzA0NWU5M2U4MjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4YjY4ZTQ5NmE2NjU4NzYzNGU4MjFlNzM4YTBiZmRhMTM5YjE5NGU4NjM1ZDljODk2OGM4NzU5YmFkYjgzMjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzMDM1MGM0NDBmZmYyNzFhOGFmZTY4Nzk0MzdmNzZlNWE0NzE4NTNmMjMwMDBjMWFhOWEyNjk0M2FjY2QyMTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjY2YzMmE5OWM0YzVlYWRkYWFjZDIzZDcwNjgyNzM0OTQxNmU5N2IzMTkwZWQ3NmEzNjZiYjgzMzhlODNmNmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a8e84cf6d89b422f868cd01ac0d12403",
+      "statement": "An essay rubric_id on item create or update must name a rubric the caller owns; otherwise the write is refused with rubric_not_found.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:5ea572d305e3617ea80a876dacbe4553b2d9cfed3cb05191c94d030e1992ab5e"
+        },
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/route.ts",
+          "version": "repo-file-v1:sha256:6a2a30b267d9b2eb46b9ee6ca5371c6854ec609b4acdbf227d8f73e2c7124d83"
+        }
+      ]
+    },
+    {
+      "id": "claim_e871f2baa3cd42caa6b29ed76402dc66",
+      "statement": "Item update (PATCH /api/assessments/[id]/items/[itemId]) applies the publish lock inline using isAnswerKeyOnlyPatch against the parent's status rather than through requireDraft; on a published assessment any non key-only change gets 409 assessment_published_editing_locked.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:5ea572d305e3617ea80a876dacbe4553b2d9cfed3cb05191c94d030e1992ab5e"
+        }
+      ]
+    },
+    {
+      "id": "claim_2dcbff404e64495c8094989a4ee1bf68",
+      "statement": "A type change on item update is refused with 400 type_change_not_supported when the new-authoring flag is off, and in a draft with 409 type_change_has_responses when students have answered the question.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:5ea572d305e3617ea80a876dacbe4553b2d9cfed3cb05191c94d030e1992ab5e"
+        }
+      ]
+    },
+    {
+      "id": "claim_d56ccb35317247ec85ed4e341c195fb9",
+      "statement": "Item update reads the replaced row under a row lock and saves its history snapshot in the same transaction; a PATCH with restore=1 forces that snapshot so a History restore can itself be undone, and a type change starts the config afresh while an omitted standards field keeps the stored tags.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:5ea572d305e3617ea80a876dacbe4553b2d9cfed3cb05191c94d030e1992ab5e"
+        }
+      ]
+    },
+    {
+      "id": "claim_8780f54f12114d59bdcf2a04abc3b327",
+      "statement": "Deleting an item is refused with 409 has_responses when any response exists for it, because cascading deletion would destroy students' responses and scores; when the last member of an item set is deleted, the set is deleted with it and the remaining positions are collapsed.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:5ea572d305e3617ea80a876dacbe4553b2d9cfed3cb05191c94d030e1992ab5e"
+        }
+      ]
+    },
+    {
+      "id": "claim_babee3f49f364589b45ffe4312b7ff02",
+      "statement": "The reorder route (POST /api/assessments/[id]/items/reorder) requires edit access and a draft, rejects an ordered_ids list whose length differs from the item count or that names an unknown item, and refuses with reorder_would_split_set any order that splits an item set.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/reorder/route.ts",
+          "version": "repo-file-v1:sha256:7f5afea7225f047eab816040e51ed77690e09de28ec7fab027a1edaa17c25499"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/itemSets.ts#L173-L186",
+          "version": "repo-lines-v1:sha256:0d152844fbe43027b88b24162fc6782227f3bce71db3fb6915b5b9d0e137c91f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlN2QzZmIxMDFiNWQ0ZmZjNWY5ODQ2ZWEzMDM0ZGZkMDNiNDJiYjQ0NTIzYzAwOTFjODY4OWZmYzgwMzAzNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmNWZiYTg1MTMxMzQ4ZWYxZWM5NWFmY2UyZDNmOWE3NmIwODdlNWE2YjAxNDJhNTk3Mzc4ZjRlM2NlODJkOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5ZjFiZmNiZGUyMzdhMTIxNDEyMDUyNDRhOWNhNDAzM2I4OGVkYzAwNTlmNmQ1YzAzM2U0MTcxMmRhYTEyMWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7850ac14baad415fa48257d1b5d2f220",
+      "statement": "The reorder route writes accepted orders in two passes, first moving the affected items out of the position range and then assigning final positions, to avoid violating the unique (assessment, position) constraint mid-shuffle.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/reorder/route.ts",
+          "version": "repo-file-v1:sha256:7f5afea7225f047eab816040e51ed77690e09de28ec7fab027a1edaa17c25499"
+        }
+      ]
+    },
+    {
+      "id": "claim_20c76a68a6644fd4acfdbbe57a5fb4ae",
+      "statement": "requireDraft returns 409 assessment_published_editing_locked for any mutation guarded by it when the assessment status is not draft; item creation and reordering use this guard.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/requireDraft.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:c19f953c2034725ecef37eca9367c3f5562bcdb7b7e09fe88330b185f72e80d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MzZhNTk0Nzk5MWMxYzc4OTI4MTQxMjZiMGNjNjBjMGNhN2ExYThiYjYwZTI1MmQ2NmNjNTcwYWY2OGEyMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3N2VmYzI5NDA4MTdkM2NkODcwN2UzMmMwYWMyYTFiNWU4YjMwZWJiZmE3OTJlYmU4MGI4MjRlZjUzOGIxZTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7cd9cb86b16e4d7e81b3185105cc2538",
+      "statement": "While an assessment is published, the assessment PATCH accepts only an unlock (status set to draft with every other field unchanged, compared by changed value so a full metadata save can unlock) or a change limited to student_feedback, answers_release and allow_highlighting with status still published.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts#L151-L180",
+          "version": "repo-lines-v1:sha256:f52d5a5e70147d83d9c7fef89d290ce3d38d5abea1ac8f16ac8f60e6fbe14e07:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDEzZGQ4ZDFjMDI1MjAzZWRjYjVlMDlkNzBjNjA5MTQ3YTQ4YzIzODViNzcwYWNhYWViMzgwYWE0MDJiNjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1YjBmN2MwZGU1ZTdhMTI2M2Y5ZTc1ZDZhZWRlZDUyZTc4MTgwMTg0YTMwY2Q5ODE5ZDE3ZThjODQ1ODMxMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyNzI0YzM2MjIzZTg5ZjI1Y2VjODM2NWVlOTlmMDI4ZWU3Y2Y5MzY5NzI3MTk4ZDdjM2FhM2Q0OGIzN2IxZWEifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/requireDraft.ts#L100-L179",
+          "version": "repo-lines-v1:sha256:67084c37c0365ca6e6ab4aa98eaef0aec6d273cdf3735fedcf65e4c68604e10a:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzMWU1MTZiZDBjM2M2ODU5MmE1MWE1ZWMzYTgwOWI4OTVmZjRkOGNhYzczZThhYmZlNDI4MzI1MjBhNGQyNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_654fd0aeebc344838d8bcde5e1bd5663",
+      "statement": "isAnswerKeyOnlyPatch admits an item PATCH on a published assessment only when the stem, choices and every other config field (including show_word_count, unscored and the scoring method) are unchanged, and only the answer-key fields (correct choice or answer, hotspot correct regions, table cell keys, graph key, fill-blank keys) or standards tags differ.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/requireDraft.ts#L30-L84",
+          "version": "repo-lines-v1:sha256:65c4f839e9917c74febcdf217e5cf9fbc797681859a8ad976a3da326a13ce8b5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2YWU4Y2MzOGY5NjlkMmM2ODcxMGVkZWQwYzA3NjFkM2YyYjU4NTUwZGRkNWY5Y2Y3OWNhNjYzNWMxNTY4YjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5ZTFkNzU0ZTcwMjU1OGM3NDc1ODQ1OWZiZDcyOTA4MGExNzg4NGFlMWY5NDE1NGU5NTFhMWFiMjlmMjNjNDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9fea5c87309d4beda410663d53ced433",
+      "statement": "When no scoring_method is set, effectiveScoringMethod defaults by type: a table or fill_blank is auto only once it has a key and otherwise human; a graph item is auto only with a graph_key and otherwise human; other types take their type default.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/items.ts#L377-L386",
+          "version": "repo-lines-v1:sha256:5b40aac4ddce138bd0137c947af9d529243a2c121c986cbf24a16296567b704c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExN2M4MWYxOTA1ZTA4ZjYzNGIzMTZlNGM0NzhlNmUyZGFjNTQwZDc5MmY4NGQ5ZjM3M2M0NWVkMTQ5Y2VkMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1YzQ5Yzk2OWUxOGY0ZTVjYWFiYzQ1YzBhZmZhNmRmOTg1YzdiMzdmYjRhNDY5ZjM5NTY0NmFmYmRmZWUwZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkYzUyN2FiZTk0ZGZlOWEwYTdkYjViN2EzZGUyODljNWI4MzBhMTJlMDZhNWZiNDM5ODBjMzE0ODUwNTQ5ODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyMzA1ZGQ3ZjdlNmJlYjMzMDk4NWM0NGMzMmQwYTEzN2M4NjlmNmM5NjhiNDFmZjc5MTA1YzUzZmJhOTMzOTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_96009fb8743742f1af4c998ae678617d",
+      "statement": "itemConfigForWrite keeps a short_text AI rubric only while the scoring method is ai or hybrid, and it drops the method when a write leaves an AI short answer without a rubric; essay show_word_count and rich_text are stored only when switched on.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/items.ts",
+          "version": "repo-file-v1:sha256:0a9e083c84e221c8b5c27c1bef5c529b40fae26af30a46a99eda315aca9ee7fd"
+        }
+      ]
+    },
+    {
+      "id": "claim_13b1ecc6c9dc4ce5ad0e4c46eed944e8",
+      "statement": "The new-authoring flag defaults to on for staff with no saved preference; a staff preference row set to false keeps the previous editor, and act-as sessions read the target teacher's preference.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/authoring/flag.ts",
+          "version": "repo-file-v1:sha256:9bec72a53f6c314d3a54fb51c321822051a9bcc60e538dee3fbbcd47f8302cb7"
+        }
+      ]
+    },
+    {
+      "id": "claim_68c5bce3b9a741c48622f870d6df19af",
+      "statement": "In the previous editor (flag off) each question card saves through an explicit Save question button that sends a PATCH of the item, and its Move up and Move down controls move a whole item-set block through the reorder route, restoring the old order if the server refuses.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L2225-L2240",
+          "version": "repo-lines-v1:sha256:2fcc39e1ef9aeb3b1e45136aeec2da309572dd3c0f19ddc3903677d4b3efd3df:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlYWI2NjJmYzE3NWZjYzg0MjFkODAzYzQwOTc5NWRiOTU5OTQwZjVlNWNlMzJlZmJmOWYyMTZiOGE5NDFlOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3Mjg3ZTZiN2ViNTVjZGI5NjZkNTJkYWVjNTdjODlmMDFkOTdhOGJjMjA4OTQ5NjFlZGUxOTMwNDZlNDVjNjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxNTdhOWY4YTU0MDM1Y2QxZjMyNDYzMDZmMDA2YjEwNGI5NTY2OGZkMmUyMTUzMTMyNWFlNTc2NTk1ZTQzNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1YTY2MjU5NmIxNTUwNWM0NTU4NmNjZmJjMTljNzRmODk4NTk3OGY5MzQ1ZGE0MzM0YWIwM2U5Yjg2MzMzYWIifQ"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L980-L1015",
+          "version": "repo-lines-v1:sha256:ee878a8b10b557ee9833f8c5688fc86adc115bf845ed6349efe8c674fce01446:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MWNlZjYxNzUyYWY1Mzk4Y2MzNGQ4YzZjODFhNzE2YWJjMzQ5NTNhOWYzZDM1ZmUzZjI2MmIyYzVmZDVhNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1Y2U3N2IyMTNhYzI1MzI4OTVlNzc1ODAzMTIxMzBhYjRiMTY4MzMzNzFjMWFkODdmMTM4ZGM5YTdjMDA5NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OGZlZTRiMjE4MjIyN2Y5Y2RlNmE2MjEyNzQyZDg1ZmIzOTMwNThjOWI3ODFjZjU5ZGJmYWM4MmY0YjIzNDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2f95df9fda344e7794d120d7d3e804a8",
+      "statement": "In the new editor each question card autosaves through the same persistItem PATCH, and an autosave is held while a fill-in blank has an unplaced marker or an AI short-answer key has an unfinished level that earns points.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L800-L845",
+          "version": "repo-lines-v1:sha256:b24bca2e9d80d62386f6f8096e95b85ab61035f3f57e003e07fb56bd8d2308fe:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZTNmMTVjMGFiMTkyN2RkYWFjMzEzNWYyZmY0ODJjZmY4NTg0MTA5ODg1NDViYjdjNDJkMmQ3YmY4ZTc0ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4MTliYzEzMjExOTUyNDhlMzhmNWM4YTliODYwMjRhMTk2YTExY2RkMjFjMDE2YmJlNzNiNTFjYThjNjkyZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5Y2VkZGY3ODc1YTMxMjU2OWQ0NWVhYzE1OTNjN2Y3YTdiMmZmNTc4N2FjYjYyMWY0YWYyMWIyYzJlZjAxNGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4YTJhMmJlMTNjYjM4NjE1ZDIxNzI1ZDM3YTgwN2MwNTNkNWM0NGY5YWRhYWYwYWY2NWY3NjJmZTBkOWQ2M2EifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d961e4e9cdfa41a0b655f1113c227488",
+      "statement": "The new editor's insert action POSTs an empty question at the end and then, when the insertion point is not the end, saves the full order through the reorder route to place it at the chosen slot.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L1027-L1050",
+          "version": "repo-lines-v1:sha256:87ddafa5b0ea361799eab89e10a50479fcbff3d8ae4dc923d8ec55fc15af2be7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxYjUxYTE2NDhjMzY0NzI3M2UzNzFkZGRiYzY2MDY0MTc0YzIxYzNhNDMzNThjYWEwNjI0NWY2MDc1NjliOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzZjAwNmI3M2Y5NTRhYTg2ZWQ2ZGUwYmVmY2RmNzQyNGQzZjJmMTgxZTk5NGQ3YWJkNDBjZmY0YWU5MjA2ZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5MDkzNThhZGY2NDI4NGIzMjhiMTY4NjI2ODNiODA0NTk4NmEzYTBiMmIyNGY0NmNhZDIwMTNiZDdkMjM0ZWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_282cac01c03d4d49a582663bd150143b",
+      "statement": "The editor warns before unload while any question or item set has changes that are not yet saved.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx",
+          "version": "repo-file-v1:sha256:59cadada077762d64ee4af892bef74af7c66456d0f551dce7d8ba76aa8dbe668"
+        }
+      ]
+    },
+    {
+      "id": "claim_f8bf036c53934bb39fbc050bfb6d73bb",
+      "statement": "In-place type change (changeItemType) keeps the stem, id, position, stimulus set, standards, calculator switch and stimulus graph, and lists before the change every field that would be lost, flagging keyLost when the answer key would be lost.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/authoring/typeChange.ts",
+          "version": "repo-file-v1:sha256:0697460ccb0f13243134b024d8c3bcbe8ed72b447751619c4d3b4319b8f7d12c"
+        }
+      ]
+    },
+    {
+      "id": "claim_5ea7e9f0994c49cbbd72c1b93f979931",
+      "statement": "Matching, table and fill-in-the-blank are never offered as in-place type-change targets, and an order target requires a multiple-choice question whose choices all have text.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/authoring/typeChange.ts",
+          "version": "repo-file-v1:sha256:0697460ccb0f13243134b024d8c3bcbe8ed72b447751619c4d3b4319b8f7d12c"
+        }
+      ]
+    },
+    {
+      "id": "claim_b5b6ebc70c4b4aa9a482a4bccd5249e2",
+      "statement": "New multiple-choice choices get an id from nextChoiceId, which the per-type editor calls when it adds a choice, so ids skip any already in use.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/ItemTypeFields.tsx#L690-L700",
+          "version": "repo-lines-v1:sha256:887fb00248057cb848331ab8f881aa717809d0c5c85465a48890845a6076629e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1YWQ4NWQ2YjFhMjQ4NzllMDY0ZTFhMzc1ZjhmZmE5YTk0YWNkNzE0NDhhMjZjM2NlODkyMjZiOGYzYzQ2NDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiYWNlYzNhZTI5ODEzNjVjYzgwM2ZiOTE5MWU1OTFiMWMyNTc4NTE4YmI0Nzg5MjJmMjU2ZjVhYjc2N2E4ZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4OTBiYjY3MWVkYWU2YmZiZjQwYTA2MzAxOWU0YmM5MTY5ZGRmYzVhNzI1MWE5NjlmYWYxZmQzZmNiYmQ0NDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjYTBkYzQ3YmYzYTY1YmYzZjJmZjAxMGQzMzk0NDE2ZDFjOTgzYzdkNjU1ZjY3M2I1OGJlY2Y4NDEyMjIyY2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_dfb4f4f0f9304505a56cf2c123b406cc",
+      "statement": "questionGaps returns teacher-facing gaps per question type, including missing key for choice and short-text questions, too few pairs, steps or choices, a hotspot without an image or correct region, a table without a column and row, a graph without a grid, and any text still equal to a seeded placeholder.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/readiness.ts#L100-L200",
+          "version": "repo-lines-v1:sha256:ec66b6f861d543f263faf5417412878bfa60b7a34841fde2e34ae368834523ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiZWFlNDU4YmM1NDQ1NGVlMzRiMWRlOTQwNGMwOGZmZTNhZGExZjEzZmQyMTU5ZGVlZjkwYTNiOWY1ODM3NjMxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0YmM0MTZiYWIyMzA0NGE3NDg1ZmYzMzI2NTk5NjMwYjliZjc2MmIzZjA5M2IwNWNkNDc2ZDBiYzIyOWJhYWViIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhMjM4ZjIzNjBmMzc5MDY5ZWM0OGI5N2FmMzg3NDlhYmM3YTc0NjNhNzNiNWU1ZmVkM2UxNTRhMTg1MzA1MjU5In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_00cb23ca51614bb9a869a47982089a3e",
+      "statement": "Keyless table cells and fill-in-the-blank blanks are not readiness gaps because they are hand-scored, while an AI-scored short answer is judged by its rubric rather than by a correct answer.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/readiness.ts#L60-L100",
+          "version": "repo-lines-v1:sha256:77b3f0443e6fa48d81775e8dfec4d191f3a77b025f30ab693cfbdd9554e3853e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1ODcxYTA4N2U1ZmM1ZmYzODA2ZjRhNGFjZjk1ZDRmMzg3MTljNzYzYzdlYWRlNDYzMWI5NTkwYWRjODE4ZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4ODJhMjY2MDBiYzJmYjkzNjgyNTQ0NDc2NDViMDZlZjNlYmI1YmJhOGY2NjAyODIwZDM0NWRmY2QwNjI2ZWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a874ad287e9249e7a4577e594ed49c08",
+      "statement": "stimulusGaps reports a stimulus set that is empty of text and sources, or whose source assessment is unpublished, but exempts a page group, which is a set of two or more questions with no stimulus text, sources or source link.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/readiness.ts#L225-L265",
+          "version": "repo-lines-v1:sha256:17ac622e7e873f440a291f45b70ef378ace51e1bb18fc6ba4bdbd514630884de:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNjU2ZTZhNGM2MWE0ZDcxMWZjZjU5YTVkOWU3ZDBjOGQzMzgyYzdjMTIzZDY5YjZiYzMyMzdiNDgxMGQ5YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmZmZhNDMxNmI0ZTZiOTkxYzliZTM5YWRlZmI5MjUzNzM4NzRkOGUzYzQ3ZGRlM2VmZGY1NmRhNjYxMTI5NzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkMWY4YjFjNmI0OTlhZWU3YjQxNmJmNmY2YjA3MjZhOTQ1ZTg4MWNiM2IzNzg0MmJkNmFmN2U2OTMyN2E5OTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ODUyNTQ1ZmUxN2Q2ODViMzBlMzQzNzQwNGExMDhhMTc3ZjYyNmY3NWZmNzJjZjFmNWRhNjZkZjc3Mzg3NTQifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/authoring/pageGroup.ts",
+          "version": "repo-file-v1:sha256:645c46bc956c87a53589f8d17f05bdcad65a02a2c0afac7c83a4bcd854b59c9f"
+        }
+      ]
+    },
+    {
+      "id": "claim_02a742f03ddb46048734eed60d25368f",
+      "statement": "The publish checklist is advisory: PublishDialog lists the readiness checks and still offers Publish, and the server accepts a publish with gaps.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/components/app/PublishDialog.tsx",
+          "version": "repo-file-v1:sha256:65cd04692e9b4037bbb2d76ec2e9a963ebaa31667bd95735e145432868bec99f"
+        }
+      ]
+    },
+    {
+      "id": "claim_59c2e0cb06d24d18a2331eea6d7dea55",
+      "statement": "The new editor's Before publishing list (beforePublishing) lists every gap without a cut-off, each linked to the question it concerns, and a stimulus gap links to the first question of its set.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/readiness.ts#L285-L305",
+          "version": "repo-lines-v1:sha256:c41c4796237a01ad6cab14d588ec12cb8d4862f6d6cbdc6c4e5d6971460a6c80:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmZjNmMzY0YzA2N2Y5Y2QxZmRiZjZlYjVkMTJkOWIzMGQ1NWZlM2VkOWFlY2QyNDA1OTkxODk3MjhjYjIwMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5ZWFjNjQzYjM4MWE2YjBlYmZlOWNkNjBjNjNmNjJkMDUyYzU4NTc4YTRmYTBhNzEzNTZiNWU3ZjNkYTMyYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxMmFmNTZmNDkyY2I2YWVjNzU0NzI4YjZjN2JhNWRjZjZmOWM2OTA0OTk5N2M1ZWI4NzA1YWZhYTc2YjgyNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlMTNmMmZiOTRlYjg2MGM2ZTk4YzI3Y2FjNDE1M2ZlMjVmOTdmZjE4YzY2YjM3NTE0YTJmMmI4MjNkNjRkODMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_31a7d517c0e5426a9c04303233b457c8",
+      "statement": "Reorder, item creation and item deletion each refuse changes on a published assessment, so a published test's question order and membership cannot change without unpublishing.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:5ea572d305e3617ea80a876dacbe4553b2d9cfed3cb05191c94d030e1992ab5e"
+        },
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/reorder/route.ts",
+          "version": "repo-file-v1:sha256:7f5afea7225f047eab816040e51ed77690e09de28ec7fab027a1edaa17c25499"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

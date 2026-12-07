@@ -32,7 +32,7 @@ openwiki:
     - cd client/SecureTestCore && swift test --filter BridgeChecksTests
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T08:04:01.699Z
+    at: 2026-12-07T08:03:27.802Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -76,6 +76,8 @@ sources:
     resource: repo://design-tool/test/roster-fixture-synthetic-ids.test.ts
   - id: openwiki-source-c3ab934fdc80f91abd7401a4
     resource: repo://design-tool/test/seed-essays.test.ts
+  - id: openwiki-source-7a71861be508786e70e1cc31
+    resource: repo://design-tool/test/setup/timeout.ts
   - id: openwiki-source-a9f86aba965687a811e9c2ec
     resource: repo://design-tool/test/start-screen.test.ts
   - id: openwiki-source-aee7cc73d58724fe0315d889
@@ -92,7 +94,7 @@ sources:
     resource: repo://packages/renderer/test/extract.test.ts
   - id: openwiki-source-99bf6c42b75559b17219342f
     resource: repo://packages/schema/package.json
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:04:01.699Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
 ---
 
 # Testing and validation
@@ -108,7 +110,7 @@ The monorepo has three test stacks: the design tool's `bun test` suites, which i
 | Renderer | `bun run build` and `bun test` | `packages/renderer/test/` (manifest, keys, verify, extract) | Nothing; the build stamps the manifest from `HEAD` |
 | macOS client | `swift test` | `client/SecureTestCore/Tests/SecureTestCoreTests/` | macOS toolchain; no Xcode UI or window server |
 
-The `bunfig.toml` root matters. Without it, `bun test` also discovers the CDK image-asset staging copies under `infra/cdk.out`, whose duplicated tests double-run and fail.
+The `bunfig.toml` root matters. Without it, `bun test` also discovers the CDK image-asset staging copies under `infra/cdk.out`, whose duplicated tests double-run and fail. The same file also preloads `test/setup/timeout.ts` before every test file, which raises the default per-test timeout to 15 seconds because DB-backed suites ran past Bun's 5-second default on CI.
 
 ## Design tool suites
 
@@ -116,7 +118,7 @@ The `bunfig.toml` root matters. Without it, `bun test` also discovers the CDK im
 - **`mock.module` is process-wide.** It replaces a module for the whole `bun test` run, so a partial mock must spread the real module, as `test/start-screen.test.ts` does with `...navigationMod`. A bare factory breaks the suites that run after it.
 - **Setup.** Create and migrate the test database once: `createdb secure_test_design_tool_test`, then run `bun run db:migrate` with `DATABASE_URL` pointing at it (see [data model](../design-tool/data-model.md)).
 - **Provider seams.** Provider modules are tested with staged fake clients (for example `bedrock-provider`, `anthropic-provider`, `s3-provider`, `storage-provider`), so no cloud call is made. See [AI and safeguarding](../design-tool/ai-and-safeguarding.md) and [integrations](../design-tool/integrations.md) for the factories under test.
-- **Access guards are structural.** `test/access-enforcement.test.ts` enumerates the route files under `app/api` and `app/preview` from disk and asserts what each one imports (the `authorize*` helpers in `lib/api/access.ts`) and what it must not contain (inline owner comparisons). A new route that skips the helpers fails the day it lands. `test/auth-role-enforcement.test.ts` makes the same check for the role gate. See [auth and access](../design-tool/auth-and-access.md).
+- **Access guards are structural.** `test/access-enforcement.test.ts` enumerates the route files under `app/api` and `app/preview` from disk, requires at least 60 routes, and classifies every teacher route. A route that addresses an owned row must import from `lib/api/access`, or go through a named shared loader (for example `loadResponseChain`), or appear in an exemption map with a stated reason. Student routes must gate through `requireStudentOrPractice`. The test also fails when a route mentions `owner_sub` outside a list-scope or insert allowlist, or builds its own 403 for a row it cannot reach. A new route that skips the helpers fails the day it lands. `test/auth-role-enforcement.test.ts` makes the same check for the role gate. See [auth and access](../design-tool/auth-and-access.md).
 - **UI tests** (`*.test.tsx`) render static markup and test pure copy functions. There is no DOM or testing-library harness, so clicks are checked by hand.
 - **Synthetic roster guard.** `test/roster-fixture-synthetic-ids.test.ts` fails when roster fixtures or `test/helpers/roster.ts` contain a 7- or 9-digit run that is not a repeated single digit, the shape of a real PowerSchool student number or SSID. Keep test data synthetic ([roster](../design-tool/accommodations-and-roster.md)).
 - **Time zone.** `test/time-zone.test.ts` pins `DISPLAY_TIME_ZONE` to `America/Los_Angeles` and asserts typed-in times as absolute instants, so it must pass under any `TZ`. Run it again with `TZ=Asia/Tokyo` after changing `lib/timeZone.ts`.

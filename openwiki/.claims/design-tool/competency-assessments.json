@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:c2ae47c10d274663fef2ca17b6de314f89fb4736b605037d7a7ac1efa6ee50fa",
+  "claims": [
+    {
+      "id": "claim_ad2be7e978654c7b9ef7880f91804061",
+      "statement": "A competency case is one competency_assignments row (one student, one option, one proctor). Its stored status holds only assigned, in_progress, released and withdrawn; handed_in and scored are derived at read time from the student's attempt and the final score on the option's final response, never stored.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/competency/assignments.ts",
+          "version": "repo-file-v1:sha256:d8a23314ba143d7516ed22b9f4962fb6a21fea413df0143b810b2262b7d8fafd"
+        },
+        {
+          "resource": "repo://design-tool/lib/competency/caseState.ts",
+          "version": "repo-file-v1:sha256:0cf90e62df7caef119e4d549405ba852ec131cf5299964eb41bd55c2cd212d9d"
+        }
+      ]
+    },
+    {
+      "id": "claim_0ca63032408240bcbe10e1fd1f057eb6",
+      "statement": "ASSIGNMENT_TRANSITIONS allows assigned to in_progress, released or withdrawn; in_progress to released or withdrawn; released to released (rescore re-release) or withdrawn; withdrawn is final, and a PATCH on a withdrawn case is refused with 409 assignment_withdrawn.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/competency/assignments/%5BassignmentId%5D/route.ts",
+          "version": "repo-file-v1:sha256:c6965ef38e0f2b43931385edadbeeadd4866b6fd86c5c2d9151b1c65a4ebfafb"
+        },
+        {
+          "resource": "repo://design-tool/lib/competency/assignments.ts",
+          "version": "repo-file-v1:sha256:d8a23314ba143d7516ed22b9f4962fb6a21fea413df0143b810b2262b7d8fafd"
+        }
+      ]
+    },
+    {
+      "id": "claim_d56e5e17b6d1404688df01f7f1a54c73",
+      "statement": "At most one non-withdrawn assignment exists per assessment and student, enforced by the partial unique index competency_assignments_live_unq on (assessment_id, student_ps_id) where status is not withdrawn.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/migrations/0072_competency_assignments.sql",
+          "version": "repo-file-v1:sha256:b509c51bcd5b4a23620ae0792038c1f6d7d5c4f4a738323ba09e17f2d96ebb70"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        }
+      ]
+    },
+    {
+      "id": "claim_d46b20f2456b4885b72293af7c636a4e",
+      "statement": "On a district assessment, delivery serves only the student's live assignment's option: with no live assignment the delivery route answers 404 not_found, and otherwise the bundle is built with onlyItemSetId so that only that option's item set and questions in no set are included.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
+          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
+        },
+        {
+          "resource": "repo://design-tool/lib/competency/assignments.ts",
+          "version": "repo-file-v1:sha256:d8a23314ba143d7516ed22b9f4962fb6a21fea413df0143b810b2262b7d8fafd"
+        }
+      ]
+    },
+    {
+      "id": "claim_5eda6a2b3e5443c68466f7412ea17071",
+      "statement": "The option restriction is enforced on delivery only: the answer write route does not consult the live competency assignment, so it does not by itself refuse an answer to an item of another option.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
+          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
+        },
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:b7b45dfd192d37a648b0ceb1fadf2d16bc8eb8edd3d80a9a02cd907787b7e1de"
+        }
+      ]
+    },
+    {
+      "id": "claim_f771b7cddbce4e9687ed3c314665d28b",
+      "statement": "Proctors have no level on an assessment: authorizeProctorAssessment admits a caller at run via the proctor path only when they proctor a student on that district assessment, and authorizeAssessment never returns that path, so results, the review queue and the editor stay closed to proctors.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/access.ts",
+          "version": "repo-file-v1:sha256:fb2d2bb1c86f1c70403d924d33422c151074d3d859043d8702a9ae573daf93cf"
+        }
+      ]
+    },
+    {
+      "id": "claim_e9be6291e72445c28e1b0018dd9fd6fb",
+      "statement": "Sitting creation for a proctor requires every listed student to be one of the proctor's own live assignments; a proctor's sitting with no student list, or with a section, is refused (students_not_taught) on a district assessment.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/test-sessions/route.ts",
+          "version": "repo-file-v1:sha256:02c4aae7c5f58258383b87a0276e02cec2661bb842394c366327c35954729e44"
+        },
+        {
+          "resource": "repo://design-tool/lib/competency/assignments.ts",
+          "version": "repo-file-v1:sha256:d8a23314ba143d7516ed22b9f4962fb6a21fea413df0143b810b2262b7d8fafd"
+        }
+      ]
+    },
+    {
+      "id": "claim_5719d4d0ca43477fa19457f1f076e337",
+      "statement": "The first join of a sitting by an assigned student moves the case from assigned to in_progress (markAssignmentStarted, only from assigned), called from the attempts route.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/route.ts",
+          "version": "repo-file-v1:sha256:548151b1ee6dfcc3dd9b816007d698dba6dc7d632166e64cdaf1aa379e9d2248"
+        },
+        {
+          "resource": "repo://design-tool/lib/competency/assignments.ts",
+          "version": "repo-file-v1:sha256:d8a23314ba143d7516ed22b9f4962fb6a21fea413df0143b810b2262b7d8fafd"
+        }
+      ]
+    },
+    {
+      "id": "claim_a960aa4807304e25aad4906454f8d626",
+      "statement": "deriveCompetencyResult yields pass only when every rubric criterion's picked points meet the minimum, needs_revision when any is below it, no_score when a No Score reason is stored, and null when a criterion has no pick or the score has no per-criterion picks; a null is never shown to the student as a result.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/competencyResult.ts",
+          "version": "repo-file-v1:sha256:32ff5ae62c047834d227e61ee274ad8b1ea8c89c959064d0e6a1d45aedf36de2"
+        }
+      ]
+    },
+    {
+      "id": "claim_2209e56043b84ed69f64e0be3cc5dfa3",
+      "statement": "The competency result is computed from the final score on the option's final response, the item with a rubric and the highest position in the set, and is never written to the scores table.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/competency/caseState.ts",
+          "version": "repo-file-v1:sha256:0cf90e62df7caef119e4d549405ba852ec131cf5299964eb41bd55c2cd212d9d"
+        }
+      ]
+    },
+    {
+      "id": "claim_2aa08003fa2e42b7808c17fdb49b153f",
+      "statement": "No Score is accepted only on a district assessment's rubric-scored response, with 0 points and no criterion picks, using one of five reasons; any other request carrying no_score_reason is refused with 400 no_score_not_allowed.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/reviewActions.ts",
+          "version": "repo-file-v1:sha256:4648494b90487220a2f472dd80ea6d90444144c6ff22286692f24ce2a7b6645f"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/competencyResult.ts",
+          "version": "repo-file-v1:sha256:32ff5ae62c047834d227e61ee274ad8b1ea8c89c959064d0e6a1d45aedf36de2"
+        }
+      ]
+    },
+    {
+      "id": "claim_9da8696153cb4e889653479fe12c172c",
+      "statement": "A score-level grant is refused unless it carries an ends_at in the future (ends_at_required), so scorer access is time-boxed by the server.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/grants.ts",
+          "version": "repo-file-v1:sha256:3a1710936327c592a0ebbdff8889da4e9d964c6b58fe0ffb16d9c46c910f0df8"
+        }
+      ]
+    },
+    {
+      "id": "claim_bbd61f315c034670bd1f05fce1c08f53",
+      "statement": "Release is Assessment staff's action: PATCH with action release is refused with 409 not_releasable unless the case reads as scored with a result; a successful release stores the result, released_at and released_by_email, and a counselor's release PATCH is answered 404.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/competency/assignments/%5BassignmentId%5D/route.ts",
+          "version": "repo-file-v1:sha256:c6965ef38e0f2b43931385edadbeeadd4866b6fd86c5c2d9151b1c65a4ebfafb"
+        }
+      ]
+    },
+    {
+      "id": "claim_68d706e21ca84df5bf3325ca651ea3ba",
+      "statement": "The Assessment staff hub at /dashboard/competency lists each district assessment the caller can work with active and ready-to-release counts and a Ready to release list of scored cases; the list excludes counselor-reached assessments, and a released case that was rescored is flagged as a re-release.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/competency/ReadyToRelease.tsx",
+          "version": "repo-file-v1:sha256:1105da84eb64debd0fab3dbb9dc88d3b4e89b2ec2e20878721d6f7d13dfc2a95"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/competency/page.tsx",
+          "version": "repo-file-v1:sha256:f6a569827f3d83c0bec2f7d38728c392a8ee38f2280512808878fd99e90a714d"
+        },
+        {
+          "resource": "repo://design-tool/lib/competency/hub.ts",
+          "version": "repo-file-v1:sha256:66404d808e21e6dfa0320119d4c5141d170672e31a293e54c083dca53c6e7098"
+        }
+      ]
+    },
+    {
+      "id": "claim_4cbc65c0d3a44a48beaeedd01f5971fc",
+      "statement": "Counselors are school-scoped grants read only by the competency code (schoolGrantSchools): at view they see released results and not responses, at run they may assign and change students of their school's roster; the general grant check does not open the school scope, so counselors reach no other assessment, sitting or attempt.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/competency/counselors.ts",
+          "version": "repo-file-v1:sha256:be7989818101cb5e4fef3ca0fc7cb417677ded5a9bd720c851b65770e23f38b5"
+        },
+        {
+          "resource": "repo://design-tool/lib/competency/schoolGrants.ts",
+          "version": "repo-file-v1:sha256:8ca55d618915862f856d26ce38b547ffc5e7f404ab04066af5dbf9dd1ec1f806"
+        }
+      ]
+    },
+    {
+      "id": "claim_02034a5491284b798dc4b6244574f879",
+      "statement": "A counselor's case list shows a result only for released cases and withholds the attempt id; counselor assignment and change are limited to students whose roster school is among the counselor's schools, and anyone else is refused as unknown_student or 404.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/competency/assignments/%5BassignmentId%5D/route.ts",
+          "version": "repo-file-v1:sha256:c6965ef38e0f2b43931385edadbeeadd4866b6fd86c5c2d9151b1c65a4ebfafb"
+        },
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/competency/assignments/route.ts",
+          "version": "repo-file-v1:sha256:5bb144b00fefc26dd36c167f286a7ad4311f48fbdbac055681abd41e52eac63e"
+        }
+      ]
+    },
+    {
+      "id": "claim_13904aebe7954caa89ed21443bcd13d4",
+      "statement": "A counselor's switch of option may reopen a handed-in or passed-back test only to start an option the student has not held or answered; otherwise it is refused with 409 option_already_answered, and only Assessment staff may pass back the same option.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/competency/assignments/%5BassignmentId%5D/route.ts",
+          "version": "repo-file-v1:sha256:c6965ef38e0f2b43931385edadbeeadd4866b6fd86c5c2d9151b1c65a4ebfafb"
+        }
+      ]
+    },
+    {
+      "id": "claim_3b4d8809f00b4d7fa416332d77afd3e9",
+      "statement": "Switch option is one transaction: it locks the district assessment, withdraws the current case, inserts a new assignment on another option of the same assessment, and passes a handed-in attempt back through passBackAttempt; a concurrent change returns 409 assignment_changed.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/competency/assignments/%5BassignmentId%5D/route.ts",
+          "version": "repo-file-v1:sha256:c6965ef38e0f2b43931385edadbeeadd4866b6fd86c5c2d9151b1c65a4ebfafb"
+        }
+      ]
+    },
+    {
+      "id": "claim_0df68e82c47c4b88a6c3ddb6462ede4d",
+      "statement": "revision_feedback is built only for a passed-back attempt whose option's newest superseded score is Needs Revision and that has no current final score, and is added to the delivery bundle only past the renderer floor MIN_RENDERER_VERSION_FOR_REVISION_FEEDBACK with a 2.0+ client, and only if it passes the bundle schema; no client is refused for lacking it.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
+          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
+        },
+        {
+          "resource": "repo://design-tool/lib/competency/revisionFeedback.ts",
+          "version": "repo-file-v1:sha256:70e074c7dc7bf0c14bcde844a41de869f8ad82e9ccbed1ea313040cc25a85c1d"
+        },
+        {
+          "resource": "repo://design-tool/lib/items/clientSupport.ts",
+          "version": "repo-file-v1:sha256:2333a39224060305882ffecba401be101b5eac35fe760e39cc1d0e2f06b1e1f3"
+        }
+      ]
+    },
+    {
+      "id": "claim_b7c05cf626814028b7450dec0d9b9d21",
+      "statement": "Turning an assessment into a competency one (PUT) is refused with 409 items_have_points while any question carries a point weight; turning it back (DELETE) is refused with 409 has_live_assignments while any case is not withdrawn; both checks run under the assessment row lock.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/competency/route.ts",
+          "version": "repo-file-v1:sha256:7c186d9723fb9eb604d5dd686d143368d00c2aaba1963354b6ef3ed5979b7497"
+        }
+      ]
+    },
+    {
+      "id": "claim_edddcdbcf69b4e8589ed9af8a20d8a7c",
+      "statement": "Deleting an assessment option that any case uses is refused with 409: option_assigned while a live case uses it, option_in_record when only withdrawn cases use it.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/item-sets/%5BsetId%5D/route.ts",
+          "version": "repo-file-v1:sha256:b30db09ffacacef3b74d8ecb28fdd139a0498b6477dbe87933a9362d7f1e8713"
+        }
+      ]
+    },
+    {
+      "id": "claim_e81a9cad31da470d9f9fc935c319d517",
+      "statement": "Competency case routes resolve access through authorizeCompetency: Assessment staff listed in COMPETENCY_ADMIN_EMAILS need edit-level access to a district assessment, while counselors need a live school run grant and reach only non-archived district assessments; any other caller gets the same 404.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/auth/admin.ts",
+          "version": "repo-file-v1:sha256:02671504cef2aa88ae7a39be246ecf8594ed1fc6c1055d8855a116d410e03bf7"
+        },
+        {
+          "resource": "repo://design-tool/lib/competency/assignments.ts",
+          "version": "repo-file-v1:sha256:d8a23314ba143d7516ed22b9f4962fb6a21fea413df0143b810b2262b7d8fafd"
+        }
+      ]
+    },
+    {
+      "id": "claim_1da52ea025f84bd09deb6794ed9eb087",
+      "statement": "Scorers' score grants are validated server-side and the scoring routes accept the score level via authorizeAttempt, so a scorer reaches the review queue and scoring actions but not items, settings or Release.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/accessLevels.ts",
+          "version": "repo-file-v1:sha256:b6453a7ba8f6e827d17ed867524843a3d2abcd5c08fd99038445a0af2742027c"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/reviewActions.ts",
+          "version": "repo-file-v1:sha256:4648494b90487220a2f472dd80ea6d90444144c6ff22286692f24ce2a7b6645f"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

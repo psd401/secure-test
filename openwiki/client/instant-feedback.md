@@ -30,6 +30,33 @@ openwiki:
   validation_commands:
     - "cd client/SecureTestCore && swift test --filter InstantFeedbackTests"
     - "cd design-tool && bun test test/instant-feedback-builder.test.ts test/instant-feedback-ui.test.tsx"
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:03:27.802Z
+sources:
+  - id: openwiki-source-88873ae0cbe00f92562f5ecc
+    resource: repo://client/SecureTest/AppDelegate.swift
+  - id: openwiki-source-c7316b98bce6a62cb555c9d3
+    resource: repo://client/SecureTest/AssessmentViewController.swift
+  - id: openwiki-source-2bdc75f3d25f8890b7714b6c
+    resource: repo://client/SecureTestCore/Sources/SecureTestCore/InstantFeedback.swift
+  - id: openwiki-source-dc726ee13b3d939562ce4719
+    resource: repo://client/SecureTestCore/Sources/SecureTestCore/InstantFeedbackPage.swift
+  - id: openwiki-source-5c836b7140363768f116b3ec
+    resource: repo://client/SecureTestCore/Tests/SecureTestCoreTests/BackToTestsTests.swift
+  - id: openwiki-source-9c83c09719f1b4d7d8bfa8ef
+    resource: repo://client/SecureTestCore/Tests/SecureTestCoreTests/InstantFeedbackTests.swift
+  - id: openwiki-source-dafdf44a72a793960a76e1ef
+    resource: repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts
+  - id: openwiki-source-f42ef9bfc462dcef32f31aa4
+    resource: repo://design-tool/lib/feedback/attemptFeedback.ts
+  - id: openwiki-source-6ef300aacd2b5b181e0d665b
+    resource: repo://design-tool/lib/feedback/buildFeedback.ts
+  - id: openwiki-source-9c258819bb55e0269c4e022a
+    resource: repo://design-tool/test/instant-feedback-api.test.ts
+  - id: openwiki-source-8db968805ab5ee2c1f90cb71
+    resource: repo://design-tool/test/instant-feedback-builder.test.ts
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
 ---
 
 # Instant feedback on the student client
@@ -65,7 +92,7 @@ sequenceDiagram
 
 Caption: the hand-in succeeds first; feedback is a courtesy that is shown only after `endLockdown`. In `AppDelegate`, `pendingFeedback` and `pendingHandedInPage` are held until `showPendingFeedback` sees the session inactive on the server attempt screen. A nil feedback object therefore leads to the handed-in page, not to the test page.
 
-On the server, the submit route calls `feedbackForAttempt` only when `pass_back_count` is 0, after auto-scoring has written its finals. A retry of a hand-in that already recorded `feedback_shown` rebuilds the same object without a second event. The rules are in [scoring and results](../design-tool/scoring-and-results.md).
+On the server, the submit route calls `feedbackForAttempt` only when `pass_back_count` is 0, after auto-scoring has written its finals. A retry of a hand-in that already recorded `feedback_shown` rebuilds feedback from what that event recorded (its level, and a key only if `answers_shown` was true), capped by the assessment's current settings, and writes no second event. A retry therefore never shows more than the first response did, and a lowered level still applies. The rules are in [scoring and results](../design-tool/scoring-and-results.md).
 
 ## Wire model: `InstantFeedback`
 
@@ -108,6 +135,6 @@ Accessibility rules, each pinned by a test:
 | Change when feedback is shown | `AppDelegate.swift` (`onHandedIn`, `showPendingFeedback`), `AssessmentViewController.swift` (`showFeedback`, `showHandedIn`) | `AssessmentLockdownTests` for session end; the app-target path has no focused unit test |
 | Change what the server returns | `lib/feedback/buildFeedback.ts`, `attemptFeedback.ts`, submit route | `instant-feedback-builder.test.ts`; `instant-feedback-api.test.ts` "submit — feedback by level" and "submit — the event, the retry, and the paths with no feedback" |
 
-Validation: run the Swift filter and the two TypeScript files above for ordinary changes. The API test needs the design-tool database (see [testing](../testing/testing-and-validation.md)). A change to a wire value crosses both sides, so run both suites, not only the one you edited.
+Validation: run the Swift filter and the builder and UI TypeScript tests above for ordinary changes. The API test (`instant-feedback-api.test.ts`) needs the design-tool test database (see [testing](../testing/testing-and-validation.md)) and must be run for any change to the submit route or the release route. A change to a wire value crosses both sides, so run both suites, not only the one you edited.
 
 Scope boundaries: this page does not cover the teacher's feedback settings UI (`lib/feedback/settingsUi.ts`) or the teacher-side release of answers, both of which are in [scoring and results](../design-tool/scoring-and-results.md). The student's general hand-in and session lifecycle is in [lockdown and security](lockdown-and-security.md).

@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:345a21764c8cd0b81f499092681604299f692b003fbf3f7880163fde61a383f8",
+  "claims": [
+    {
+      "id": "claim_edbd4e50be4d4f6cb305f765bf8994f2",
+      "statement": "The fill_blank write boundary caps a fill-in-the-blank item at 20 blanks, 12 options per dropdown blank, 10 accepted keys per typed blank, and 500 characters per option text or key; these caps live in the design-tool Zod shapes in lib/api/items.ts, while the wire-layer FillBlankItemSchema in packages/schema only bounds blanks by the shared MAX_ITEM_LIST.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/items.ts",
+          "version": "repo-file-v1:sha256:0a9e083c84e221c8b5c27c1bef5c529b40fae26af30a46a99eda315aca9ee7fd"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts",
+          "version": "repo-file-v1:sha256:d48f31be6e64fc8672a426500047e13eee355533858a91722ad5c0d5b9092b9d"
+        }
+      ]
+    },
+    {
+      "id": "claim_8b40fbf4f75b47fabc2ea406f6ee3000",
+      "statement": "validateFillBlank refuses a fill_blank item whose blank ids are not unique, whose stem has a [[id]] marker naming no blank, a marker repeated in the stem, or a blank with no marker in the stem, and refuses a dropdown with duplicate option ids or a correct_option_id that names no option.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/items.ts#L651-L715",
+          "version": "repo-lines-v1:sha256:c0e0a87829f740c030868af9d362fde1dac79183545001fda3f78f934fde5d49:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5MjI2ZjU5NmI2YjQ5ZjhiN2UzMDllZDZiY2NiZTYyN2UzZTIyYTcxY2JjMTI4MmZmMjBjYThlYTJhMGQ0ZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyMTI5YzI3MzUyYjQ5NTU0OGIwNzFhZTM0YWI5MDgxMTcyODczNDI4ZjZmODdmNTRiNTgwZTUxNTNjOWFhMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3M2IwZGJlMjE4Yzc4NWI4YWY4MDNhOGJlZDBlZWVmNTc3NmUxNTNkM2FjOTFlMzFiYzlhOTJmNTJlYTIxMDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8455ad2c9a58442d864a2f16f4b4ddd7",
+      "statement": "Marker reading is shared: FILL_BLANK_MARKER_RE, fillBlankMarkerIds and isKeyedBlank are defined in packages/schema and used by the write boundary, scoring, readiness and the teacher reading, so a blank counts as keyed (a dropdown with a correct_option_id, or a typed blank with at least one key) the same way everywhere.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/items.ts",
+          "version": "repo-file-v1:sha256:0a9e083c84e221c8b5c27c1bef5c529b40fae26af30a46a99eda315aca9ee7fd"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts",
+          "version": "repo-file-v1:sha256:d48f31be6e64fc8672a426500047e13eee355533858a91722ad5c0d5b9092b9d"
+        }
+      ]
+    },
+    {
+      "id": "claim_775b4a2671cb4e018f5f578cc207982a",
+      "statement": "effectiveScoringMethod returns a stored scoring_method when one is set; when unset, a fill_blank is auto only if at least one blank is keyed and human otherwise, so an unkeyed fill_blank is hand-scored by default.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/items.ts",
+          "version": "repo-file-v1:sha256:0a9e083c84e221c8b5c27c1bef5c529b40fae26af30a46a99eda315aca9ee7fd"
+        }
+      ]
+    },
+    {
+      "id": "claim_f589a824a06b47a9974bf4a3ebc8b9a0",
+      "statement": "fillBlankMaxPoints returns the number of blanks when the item's stored method is human, otherwise the number of keyed blanks, or the number of all blanks when no blank is keyed; naturalMaxPoints in lib/scoring/maxPoints.ts uses it for fill_blank so every score path shares one denominator.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts#L420-L445",
+          "version": "repo-lines-v1:sha256:4fe0bd19bac3f63bbf67952fa3b806940a5d9ce122d1aa7b80139dd6222c836b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNmJiZTk2YWNmYjgzYWVkMjJiMmE2YzRhYTUwOThkM2I3MTU5OTEwNDc0Nzg3NzU3NWExMDJkZDMwYjJlODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2ZDIyOTEzOGIyYzY2OTBkNzBmM2MxNTc0OGJkNGE4MDZkY2JlZjZjNWY4MWJiYTkzYWZmOTc4MDU5MjBjMWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhNDgwNzA1NjIwMmRmNjA5ZTBkMGRlMWJlODc5MWUyODhkMTNkNTRjNTE3ZDkwYzI3ZGI5MDVjZjAxY2YyN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkZWYzOTY0ZTQ2ZTJjNzg3OGVjMzU0MzNhY2RiNmEyMWY3MTQxMDJkNzg3YjM4MWJjNjI0NDc4NzZkNzM0MGQifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/maxPoints.ts",
+          "version": "repo-file-v1:sha256:90e62063f4fab88fd64ace4ccac5d17aee23bfb485d1451cce80232c510a5fe2"
+        }
+      ]
+    },
+    {
+      "id": "claim_e9e66b3ada1c4791913bd67856e52466",
+      "statement": "scoreResponse awards one point per keyed blank and returns max_points equal to the keyed count; unkeyed blanks are never counted, a blank the student left out scores zero, and an item with no keyed blank returns null (skipped, not zero).",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts",
+          "version": "repo-file-v1:sha256:00c5dcb77d2b1c129f616bfcdd791ca73add5de58bdb201bb9fc4fabb9117c5f"
+        }
+      ]
+    },
+    {
+      "id": "claim_b5b5422824004ae5aee18b17b43b053e",
+      "statement": "A dropdown blank is scored by option-id equality with its correct_option_id, and a typed blank earns its point when any of its keys matches the answer through shortTextMatches, with the blank's exact_form switching off numeric equivalence.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts",
+          "version": "repo-file-v1:sha256:00c5dcb77d2b1c129f616bfcdd791ca73add5de58bdb201bb9fc4fabb9117c5f"
+        }
+      ]
+    },
+    {
+      "id": "claim_6a8205489ead419394aa3f7036c29494",
+      "statement": "The delivery bundle for a fill_blank item carries each blank's id, kind and, for a dropdown, its options in teacher order; it is built field by field so correct_option_id, keys and exact_form never reach the student bundle.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/deliveryItem.ts",
+          "version": "repo-file-v1:sha256:6b67703a98c2485800b17148c2b24abd4241e855279b250e9bfc89873f0aa67d"
+        },
+        {
+          "resource": "repo://packages/schema/src/delivery.ts",
+          "version": "repo-file-v1:sha256:5d6bcc51d9a1af8b4e0bc023f1c30e171bc4880d29498d0542263effb6688d32"
+        }
+      ]
+    },
+    {
+      "id": "claim_dd71520e954e4445b3ab59b8ea32c0f5",
+      "statement": "A stored fill_blank answer is refused unless every answered blank id names one of the item's blanks and a non-empty dropdown answer names one of that blank's options; an empty string clears a dropdown pick.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/studentAttempt.ts",
+          "version": "repo-file-v1:sha256:81f2e2836cc8d8008aab7be73f7ce7b938ecc8a81bf6a6549ec4f64584055a5b"
+        }
+      ]
+    },
+    {
+      "id": "claim_aeb9e0c6d49840a8961078db5eb3f751",
+      "statement": "The client version gate sets fill_blank's minimum to 1.6.0 in MIN_CLIENT_VERSION_FOR_TYPE; requiredClientUpgrade returns the newest minimum among the bundle's item types and features that the client's version does not meet, and a missing or unreadable version counts as too old.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/items/clientSupport.ts",
+          "version": "repo-file-v1:sha256:2333a39224060305882ffecba401be101b5eac35fe760e39cc1d0e2f06b1e1f3"
+        },
+        {
+          "resource": "repo://design-tool/test/client-support.test.ts",
+          "version": "repo-file-v1:sha256:0af0540e449fe5973e9c5ecdae388b84b00ace0e5e68acb83dda42a50371baf0"
+        }
+      ]
+    },
+    {
+      "id": "claim_cf74b5728d134e36903425340acd571c",
+      "statement": "The delivery route refuses a bundle with a required client upgrade with HTTP 409, error client_update_required and the min_version, before the client begins a test, so no lockdown starts for a client that cannot render a fill_blank item.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
+          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
+        }
+      ]
+    },
+    {
+      "id": "claim_9381bedc439a418d9d1200fbb419892e",
+      "statement": "Publish-time readiness lists fill-blank gaps (no blank, orphan or repeated markers, a blank with no marker, dropdowns with fewer than two options, empty options) but treats a blank without a key as not a gap, since keyless blanks are hand-scored.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/readiness.ts",
+          "version": "repo-file-v1:sha256:49022828a0152803302186b5eaa62389e0528fc5bdd2e1cfc28c220301f1abd6"
+        }
+      ]
+    },
+    {
+      "id": "claim_b276adc59653477095962c68e574028e",
+      "statement": "After publish, a fill_blank item admits key-only edits: the publish lock compares blanks with correct_option_id and keys removed, while the blank ids, kinds, dropdown options and exact_form stay locked.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/requireDraft.ts",
+          "version": "repo-file-v1:sha256:488c86e15881241ea9a46160a2381bd7ecce8d3464f5cdab9962a37cd7115c5a"
+        }
+      ]
+    },
+    {
+      "id": "claim_e8b0eef220364ccbbef53fa28bb01bf2",
+      "statement": "The teacher reading fillBlankAnswer turns a stem and a response's answers into segments and per-blank verdicts, numbering blanks in stem order, showing a dropdown's option text rather than its id, and reusing the scorer's rule for each keyed blank's right/wrong verdict.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/items/fillBlankAnswer.ts",
+          "version": "repo-file-v1:sha256:7ff122d9c90b78af18c3c96f4d8fe4322bfd720d24e119714ce9ca07e7efd7e1"
+        }
+      ]
+    },
+    {
+      "id": "claim_12ef76c932e3435fbd402b01f017510c",
+      "statement": "The student page posts a fill_blank response as a map from blank id to answer, and marks the question answered only when every blank holds an answer; the page never judges an answer because the bundle carries no key.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L5031-L5100",
+          "version": "repo-lines-v1:sha256:31aa23b77a9b540c09d497ac7cbe57556ab5dd5a66fbac7f5aae495175f4d0c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlYmFmMTkzNjYwNjEwY2VmODc3YTYyZGNmODc2YTUwMzAwMDRjNTVlZmZiNjk0OGQ3YWUyZTU3NTgxNWRhZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3MmFlNDkxZjYwZGUxYmYyMDVlOTA5NDVkMjI1YWZlYjg4MmE3ZWU2OGYxYzI3NTQ4OTcxYzllZGFjMDQ0OWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1YWU5OWU1OWYyZGY5MmI0MzJiMjI1ZDBhMDRhZWYwMWQwZmJmODkwYjk3MDg2OTg1N2QwYThkODdiZWUwYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4NWEwNWIwYTJmNmM1YzU2ZDU1MjUzMGQ1MmE1OGM5ZjhhMDc5MDA1ZDVjMmU0MjA5MTdlOTc4NjI5NDBmMmYifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3533abe577069756ad0ade954d835c3b4721ff36d6481824e241af0220ac757b",
+  "claims": [
+    {
+      "id": "claim_8276e184144e4575b77b44be6733c250",
+      "statement": "Answer history applies only to text answers: the item types essay, short_text and table (HISTORY_ITEM_TYPES); other item types such as choice, match, order and hotspot have no history, and drawing uploads are not kept.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/answerHistory.ts",
+          "version": "repo-file-v1:sha256:1a067d94c48cd3f6046a09160f3aebe73d8803a4f30f7f44622dc481c3b64812"
+        }
+      ]
+    },
+    {
+      "id": "claim_e283bfd866574a90b21c4cee476774fc",
+      "statement": "captureReason decides what is kept before an answer is replaced: a blank old value is never kept; a withdrawal (next null) is always kept as withdrawn; an unchanged value is not kept; a new value under half the old length is kept as shrink regardless of time; otherwise a copy is kept as interval only when no copy exists or the newest copy was captured 60 seconds or more ago.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/answerHistory.ts",
+          "version": "repo-file-v1:sha256:1a067d94c48cd3f6046a09160f3aebe73d8803a4f30f7f44622dc481c3b64812"
+        },
+        {
+          "resource": "repo://design-tool/test/answer-history.test.ts",
+          "version": "repo-file-v1:sha256:cca96c970e5db93d7affde796908ae4857866cd6977f0235b7a7988b9bc6ccb7"
+        }
+      ]
+    },
+    {
+      "id": "claim_df6318cfaeb54d1dbeaff90da11decfd",
+      "statement": "Capture runs inside the student write transaction before the upsert (PUT) or delete (DELETE) and uses a nested transaction as a savepoint, so a failed history step rolls back only itself; the student's save still commits, and the failure is logged as answer_history_capture_failed at error level with only attempt id, item id and error code, not the message.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:b7b45dfd192d37a648b0ceb1fadf2d16bc8eb8edd3d80a9a02cd907787b7e1de"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/answerHistory.ts",
+          "version": "repo-file-v1:sha256:1a067d94c48cd3f6046a09160f3aebe73d8803a4f30f7f44622dc481c3b64812"
+        }
+      ]
+    },
+    {
+      "id": "claim_20becefd92434a95bbc1dedb8a0b9968",
+      "statement": "At most MAX_REVISIONS_PER_ANSWER (100) versions are kept per (attempt, item); after each insert the oldest revisions beyond that count are deleted in the same savepoint, a cap added against unbounded growth from withdrawn and shrink captures, which have no minute floor.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/answerHistory.ts",
+          "version": "repo-file-v1:sha256:1a067d94c48cd3f6046a09160f3aebe73d8803a4f30f7f44622dc481c3b64812"
+        },
+        {
+          "resource": "repo://design-tool/test/answer-history.test.ts",
+          "version": "repo-file-v1:sha256:cca96c970e5db93d7affde796908ae4857866cd6977f0235b7a7988b9bc6ccb7"
+        }
+      ]
+    },
+    {
+      "id": "claim_755ce4b7d06043698550aa96771f8c12",
+      "statement": "The per-student results page lists earlier versions of each text answer (grouped by item, newest saved first) only for viewers with edit level or above on the assessment, and shows Earlier versions (n) with each version's saved time, measure, reason note, text and Copy button.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/results/%5BattemptId%5D/page.tsx",
+          "version": "repo-file-v1:sha256:b7555a342e59f4565f57a53c590083947a9d82ebe9a23660004b819ecfac9ce6"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/answerHistory.ts",
+          "version": "repo-file-v1:sha256:1a067d94c48cd3f6046a09160f3aebe73d8803a4f30f7f44622dc481c3b64812"
+        },
+        {
+          "resource": "repo://design-tool/lib/reporting/answerHistoryView.ts",
+          "version": "repo-file-v1:sha256:04a1233d65b1d3ae6a46a0edd2b9dd9641180ff512b0d17a976176e4baea8ae9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e75d7a2ea06b4feeab79b008bbe76f7a",
+      "statement": "The restore route POST /api/response-revisions/[revisionId]/restore requires a staff session and a UUID (400 invalid_id), authorizes edit level on the revision's attempt with 404 refusals so the revision id reveals nothing, and refuses with 409 session_open while sittingIsOpen holds an in-progress attempt in an open sitting; submitted attempts and attempts without a sitting are not blocked.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/response-revisions/%5BrevisionId%5D/restore/route.ts",
+          "version": "repo-file-v1:sha256:03bf6c78cb173c06f8ff6b24db3dd453fe6d9c0ad0e0c1c41522bfc3762cd09a"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/staffAttempt.ts",
+          "version": "repo-file-v1:sha256:6e50afaac1786d8a6715e3ab1c22fcabed3eeba11be1dd3d5f321e589ff44a1d"
+        }
+      ]
+    },
+    {
+      "id": "claim_dfa14ae178b642efb5d9b827f392b978",
+      "statement": "restoreAnswerVersion runs one transaction that locks the current response row; returns unchanged when it already equals the revision; otherwise keeps the current non-blank value as a revision with reason restored, upserts the revision's value as the answer with updated_at moved forward (never backwards), and writes an answer_restored attempt event carrying the response, item, revision, saved time and superseded score ids.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/restoreAnswer.ts",
+          "version": "repo-file-v1:sha256:14665ec03f8f8acaa92679f5c8ebb0bd87ee683f7783e163a0b094db9a3c63fc"
+        },
+        {
+          "resource": "repo://design-tool/test/answer-restore-api.test.ts",
+          "version": "repo-file-v1:sha256:c82b9b8143c51019743cd7a48d3990e9330f1b8ece6a69c8122d32f9c66d889a"
+        }
+      ]
+    },
+    {
+      "id": "claim_c87e1bdcbda04120befcdc29c847a846",
+      "statement": "Restoring a version on a handed-in (submitted) attempt sets the answer's final and proposed scores to superseded, because they scored the replaced text; the restored answer is not automatically re-scored and is left for the teacher to score.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/restoreAnswer.ts",
+          "version": "repo-file-v1:sha256:14665ec03f8f8acaa92679f5c8ebb0bd87ee683f7783e163a0b094db9a3c63fc"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/changeScoreDialog.ts",
+          "version": "repo-file-v1:sha256:ea8101c81beaf56d09eff164af3dfdc127a31d185a84f6dafa6d7a26ec8a376d"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/supersededScores.ts",
+          "version": "repo-file-v1:sha256:3d24b9281fda17bebeefdad3888fc2ce9660f8136c8a9de5d5252c2458e52383"
+        }
+      ]
+    },
+    {
+      "id": "claim_9ad8a9b231144353b2c881727ced1159",
+      "statement": "sweepAnswerHistory deletes the revisions of attempts whose status is submitted and whose submitted_at is older than ANSWER_HISTORY_RETENTION_DAYS (30); it runs after the roster import in the roster-sync handler through a best-effort wrapper that logs answer_history_sweep or answer_history_sweep_failed and never fails the sync.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/retention/sweep.ts",
+          "version": "repo-file-v1:sha256:a801668abc99a04f217aaf44cef965596ab2c3406f6fe3946df274d11c3d9424"
+        },
+        {
+          "resource": "repo://design-tool/lib/roster/syncHandler.ts",
+          "version": "repo-file-v1:sha256:1c43d674a68edb900445a99de392d58d210ad274a0afd8806e24d4b012740dd0"
+        }
+      ]
+    },
+    {
+      "id": "claim_b182e4f11cb94551a5b57824a4e0ac96",
+      "statement": "Answer history survives while an attempt is in progress, including after a pass back, because a pass back clears submitted_at and sets the attempt back to in_progress; deleting an attempt removes its revisions through the foreign-key cascade on response_revisions.attempt_id.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/migrations/0058_answer_history.sql",
+          "version": "repo-file-v1:sha256:6627b2a2f47cbccf803bbc09ee284d99bd700de6bfe305edb664790c9af5b661"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/passBackAttempt.ts",
+          "version": "repo-file-v1:sha256:1ad58071d751f554bf32f831465b7fdf92faadd5d3ab6893478248358c2d7cf9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5c37cb9209dd4107811a032f617c7398",
+      "statement": "The response_revisions table, created by migration 0058, constrains reason to interval, shrink, withdrawn or restored; migration 0059 adds answer_restored to the attempt_events kind check.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/migrations/0058_answer_history.sql",
+          "version": "repo-file-v1:sha256:6627b2a2f47cbccf803bbc09ee284d99bd700de6bfe305edb664790c9af5b661"
+        },
+        {
+          "resource": "repo://design-tool/db/migrations/0059_answer_restored_event.sql",
+          "version": "repo-file-v1:sha256:6eda9b21a64c1cdc0f2434c86a1058e9cc2439c2665aeb7d0850f9ed1169a8a7"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e4d9358879844dcb1f4e66ecc406212",
+      "statement": "ItemHistoryDialog is the editor's history of an assessment question (served by GET /api/assessments/[id]/items/[itemId]/history and restored through the item PATCH), a separate feature from student answer history in response_revisions.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/history/route.ts",
+          "version": "repo-file-v1:sha256:ae022107ffd6c09486bb96588be9fa9cf17cbbca6a82df12bb54215952fe1fdf"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/ItemHistoryDialog.tsx",
+          "version": "repo-file-v1:sha256:c20a52a88d9e86af7b16a855807f780606cce2bb8b0b241eec57498ec77e8bcc"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

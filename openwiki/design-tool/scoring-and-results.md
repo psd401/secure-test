@@ -13,6 +13,11 @@ openwiki:
     - design-tool/lib/scoring/withheldFeedback.ts
     - design-tool/lib/scoring/results.ts
     - design-tool/lib/scoring/rescore.ts
+    - design-tool/lib/scoring/maxPoints.ts
+    - design-tool/lib/scoring/weight.ts
+    - design-tool/lib/api/reviewActions.ts
+    - design-tool/app/api/assessments/[id]/rescore/route.ts
+    - design-tool/app/api/assessments/[id]/review-queue/route.ts
     - design-tool/lib/api/changeScore.ts
     - design-tool/lib/api/passBackAttempt.ts
     - design-tool/lib/feedback/attemptFeedback.ts
@@ -43,6 +48,49 @@ openwiki:
     - Under Hybrid, an answer with any prompt-injection alert always gets a proposal, never a final.
   validation_commands:
     - cd design-tool && DATABASE_URL=postgres://$USER@localhost:5432/secure_test_design_tool_test bun test test/scoring-auto.test.ts
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:03:27.802Z
+sources:
+  - id: openwiki-source-70e4796b93bb9076233ae0c9
+    resource: repo://design-tool/app/api/assessments/%5Bid%5D/rescore/route.ts
+  - id: openwiki-source-64643926b4ca8ff43ed79702
+    resource: repo://design-tool/app/api/assessments/%5Bid%5D/review-queue/route.ts
+  - id: openwiki-source-3b70ab2513903317f08e0542
+    resource: repo://design-tool/app/api/attempts/%5BattemptId%5D/score-ai/route.ts
+  - id: openwiki-source-795cce5409b779f23cf1b8f9
+    resource: repo://design-tool/app/api/responses/%5BresponseId%5D/score/route.ts
+  - id: openwiki-source-12e728c7af810bf1a71373c1
+    resource: repo://design-tool/app/api/scores/%5BscoreId%5D/approve/route.ts
+  - id: openwiki-source-8287a2ce24d24ee72385d199
+    resource: repo://design-tool/db/migrations/0009_ambitious_famine.sql
+  - id: openwiki-source-8f31aca9dd6f315657e14763
+    resource: repo://design-tool/db/schema.ts
+  - id: openwiki-source-7edcc68d24e9d8f5814351c2
+    resource: repo://design-tool/lib/ai/essayScorer/scoreCore.ts
+  - id: openwiki-source-cd6e83ac17f506480f3df658
+    resource: repo://design-tool/lib/api/changeScore.ts
+  - id: openwiki-source-c3b2c2c1c20ed12eaa24fc2d
+    resource: repo://design-tool/lib/api/passBackAttempt.ts
+  - id: openwiki-source-782516b8b8c33335ad1107d7
+    resource: repo://design-tool/lib/api/reviewActions.ts
+  - id: openwiki-source-5f2e5029e5fadcba1aafcca6
+    resource: repo://design-tool/lib/scoring/aiScoreResponse.ts
+  - id: openwiki-source-8d9451ce8fde1239349f08ad
+    resource: repo://design-tool/lib/scoring/auto.ts
+  - id: openwiki-source-73baefd7ed3961a882e3db29
+    resource: repo://design-tool/lib/scoring/maxPoints.ts
+  - id: openwiki-source-b80b1cf397c9f6609517dde0
+    resource: repo://design-tool/lib/scoring/methodLabel.ts
+  - id: openwiki-source-a9957a63e82721f4d46d7d19
+    resource: repo://design-tool/lib/scoring/rescore.ts
+  - id: openwiki-source-fe14acc6491cfea7e156d698
+    resource: repo://design-tool/lib/scoring/results.ts
+  - id: openwiki-source-55a8cfe376f74aff68f48699
+    resource: repo://design-tool/lib/scoring/runAutoScoring.ts
+  - id: openwiki-source-fdd9707ced6213099ec56052
+    resource: repo://design-tool/lib/scoring/weight.ts
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
 ---
 
 # Scoring, results and score corrections
@@ -65,9 +113,10 @@ Scores live in the append-only `scores` table (see [data model](data-model.md#ta
 - Multi-select MC is exact-set, all or nothing.
 - Short text compares plain normalised text first (trim, collapse whitespace, case-fold). Only if that fails does it try, in order, numeric equivalence (`1/2` equals `0.5`, switched off per item by `exact_form`) and a formula fold (strips `$`, `\mathrm`, braces and subscripts so `H_2O` equals `H2O`, but `^` is kept because exponents change value). Each later step can only add matches. Students type these answers with the client's math keypad and formula preview, described in [math keypad](../client/math-keypad.md); the server never sees the keypad, only the typed text.
 - [Table items](table-items.md) score per keyed cell; fill-in-blank per keyed blank (`tableMaxPoints`, `fillBlankMaxPoints`; the blank rules are in [fill-in-the-blank items](fill-in-the-blank.md#scoring-and-reading)). Items with no key return `null`, which callers count as skipped, never as zero.
+- `match`, `order` and `hotspot` are all-or-nothing (1 point): a match needs every pair mapped to itself, an order needs the authored sequence exactly, and a hotspot needs the marked regions to equal the key. `table` and `fill_blank` score one point per keyed cell or blank, and `graph` scores per key shape through `graphPoints`. Each returns `null` (skipped) when it has no key.
 - `runAutoScoringPass` is idempotent: it skips responses that already have a `final`, and ignores `research` rows when deciding that.
 
-When the pass runs: in the same request as the student's own hand-in (`app/api/attempts/[attemptId]/submit/route.ts`) and on demand from the teacher score route. A scoring failure is logged and never fails the hand-in.
+When the pass runs: in the same request as the student's own hand-in (`app/api/attempts/[attemptId]/submit/route.ts`) and on demand from the teacher score route (`app/api/attempts/[attemptId]/score/route.ts`). A scoring failure is logged and never fails the hand-in.
 
 ## Score status lifecycle
 
@@ -85,7 +134,8 @@ Score statuses on a response row. `research` rows are written only by the scorin
 
 - The partial unique index `scores_one_final_per_response_unq` allows one `final` per response. Superseding frees the slot so the next hand-in (or the correction itself) can write a new final.
 - **Pass back** (`lib/api/passBackAttempt.ts`, design note `docs/pass-back-design.md`): one transaction flips a submitted attempt to `in_progress`, supersedes every `final`, and records a `passed_back` event. `proposed` rows are left alone. A timed assessment requires a new deadline, written to `deadline_override_at`.
-- **Rescore with current key** (`lib/scoring/rescore.ts`): `planRescore` is pure; `applyRescore` supersedes only `auto` finals whose answer now scores differently and inserts a new `auto` final with `rationale.changed_from`. Teacher-set scores are counted but never overwritten.
+- **Rescore with current key** (`lib/scoring/rescore.ts`, `POST /api/assessments/[id]/rescore`): `planRescore` is pure, and `loadRescorePlan` feeds it the handed-in, non-practice rows. `applyRescore` supersedes only `auto` finals whose answer now scores differently and inserts a new `auto` final with `rationale.changed_from`; an answer that had no final gets a first `auto` final with `rationale.rescored`. Each write is guarded on the old row still being the same `final` with method `auto`, so a score changed in the meantime is skipped, not overwritten. Teacher-set and AI finals that differ from the new key are counted as `kept` and left alone. The route's `dry_run` only counts, and a real run with nothing to change answers 409 `nothing_to_rescore`.
+- **Rescale** (B1 slice 3, same module): when an item's points changed, a non-`auto` final on it is not rescored. Its fraction is put on the new maximum (`applyWeight` in `lib/scoring/weight.ts`), keeping its method, scorer, reviewer and rationale and adding `rationale.rescaled_from`. It is written with the same flip-then-insert guard and counted as `rescaled`.
 - **Change score** (`lib/api/changeScore.ts`): supersedes a `final` with a new human final and writes a `score_changed` event.
 - **Earlier scores** (`lib/scoring/supersededScores.ts`, `listSupersededScores`): the only reader of `superseded` rows. It feeds the per-student "Earlier scores (before pass back)" section. Every row is labelled with a `cause`: `changed` when a later score on the same response names it in `rationale.changed_from.score_id`, otherwise `pass_back`. Every other surface (results, CSV, print, work packet, review queue, auto-scoring pass) reads only `final`, so superseded rows stay out of totals. Tests: `superseded-scores.test.ts`.
 - **Answer restore** (`restoreAnswerVersion` in `lib/api/restoreAnswer.ts`): a teacher with edit access makes an earlier saved text version current. A restore on a handed-in attempt supersedes that answer's scores, and the restored answer waits for a new score. The capture, guard and sweep rules are in [answer history](answer-history.md).
@@ -98,8 +148,8 @@ Human scoring is driven from a per-assessment queue rather than from each attemp
 
 - `GET /api/assessments/[id]/review-queue` (`view` access) lists responses on the assessment's **submitted, non-practice** attempts whose item's effective method is not `auto` and that have no `final` row. Auto items never appear (they were finalised at hand-in), and neither do practice hand-ins. Each entry is grouped by `proposed`: `null` means "needs a manual score", a non-null proposal means "AI suggestion awaiting approve or override". Stems reach the queue rendered, so teachers score a fraction, not KaTeX source. The response also returns `unreviewed` (the "Finalized by AI — not reviewed" list, see below), `sections`, and `ai_batch` (the count behind the queue's **Score all with AI (n)** control, edit access only; see [batch and per-essay AI scoring](#batch-and-per-essay-ai-scoring)). `?section=` filters the lists using `lib/scoring/sectionFilter.ts`. A short-answer card lists the levels that earn points, with their points and descriptors (`ShortAnswerCredit` in `ScoringQueue.tsx`, which renders nothing for other types), so the teacher can judge the proposal against the key. Each card also has a teacher comment box (`TeacherFeedbackBox`); what a student later reads from it, and from the AI's comments, is set by [feedback release](feedback-release.md).
 - **First AI proposal (R-4).** A needs-manual card for an `ai` or `hybrid` item with no proposal offers **Score with AI** (`ScoreWithAiRow` in `app/dashboard/[id]/scoring/ScoringQueue.tsx`), which posts to the same per-response `rescore-ai` route as **Re-run AI**. `offersAiScoring` decides it: a `human` item never offers one, and once a proposal exists the card shows Re-run AI instead.
-- **Manual score** (`app/api/responses/[responseId]/score`) and **change score** share `checkManualScore` in `lib/api/reviewActions.ts`. `max_points` must equal the item's own maximum (rubric max, table cells, fill-blank count, otherwise 1), so every student's totals stay comparable. When `criterion_scores` are sent they are validated against the scoring view, which expands single-point rubrics into the derived `.below/.meets/.exceeds` levels the queue offers.
-- **Approve** (`app/api/scores/[scoreId]/approve`) on a `proposed` AI row inserts a new `final` row copying the proposal's numbers and rationale. The method stays `ai` and the scorer stays the model id, while `reviewed_by_sub` records the approving teacher. The proposal row stays as audit trail. Approve on a `final` AI row with no reviewer marks that row reviewed in place (no new row, and a repeat press returns the row as it stands). Approve refuses a `research` row as `not_found`, any other non-proposal as `not_a_proposal`, and a response that already has a final as `409 final_exists`; the insert uses `onConflictDoNothing` to close the race with a concurrent score.
+- **Manual score** (`app/api/responses/[responseId]/score`) and **change score** share `checkManualScore` in `lib/api/reviewActions.ts`. `max_points` must equal the entry maximum `entryMaxPoints` (`lib/scoring/maxPoints.ts`): the rubric's maximum on a rubric item, otherwise the item's weighted maximum (its `points` weight when set, else the natural maximum such as keyed cells, keyed blanks, graph shapes or 1). A rubric total is stored on the item's weight by `scaleEntry`. An unscored (planning or notes) essay answers `409 item_unscored`, and a No Score reason is accepted only on a rubric item of a district assessment. This keeps every student's totals comparable. When `criterion_scores` are sent they are validated against the scoring view, which expands single-point rubrics into the derived `.below/.meets/.exceeds` levels the queue offers.
+- **Approve** (`app/api/scores/[scoreId]/approve`) on a `proposed` AI row inserts a new `final` row copying the proposal's numbers and rationale. The method stays `ai` and the scorer stays the model id, while `reviewed_by_sub` records the approving teacher. The proposal row stays as audit trail. Approve on a `final` AI row with no reviewer marks that row reviewed in place (no new row, and a repeat press returns the row as it stands). Approve refuses a `research` row as `not_found`, any other non-proposal as `not_a_proposal`, and a response that already has a final as `409 final_exists`; the insert uses `onConflictDoNothing` to close the race with a concurrent score. If the item's points changed after the proposal was made, the approval is written on the current maximum with the same share and `rationale.rescaled_from`, so an approved score is never on a stale scale.
 - Every action in this chain loads the response through `loadResponseChain`, which uses `authorizeAttempt(..., "edit")` and returns `404` for other teachers' rows, and `400 attempt_not_submitted` for unsubmitted attempts.
 
 Invariant: approval and manual scoring never edit a score's points or status. They only append a `final`, and let the partial unique index arbitrate races. The one in-place write is approving an unreviewed final AI score, which sets `reviewed_by_sub` only. An attempt enters the queue only once it is submitted, by student hand-in or teacher hand-in ([sittings and attempts](sittings-and-attempts.md)); `loadResponseChain` ignores `research` rows when it checks for an existing final, and approval never edits the proposal, so an override goes through the manual score or change score path instead. Test focus: `review-queue.test.ts` and `change-score.test.ts`.
@@ -190,7 +240,7 @@ When the guardrail's output check stops the AI's written feedback, the live path
 
 ## Results and reporting
 
-- `buildResults` (`lib/scoring/results.ts`) builds the teacher matrix of submitted, non-practice attempts by items. Only `final` scores count; unfinished cells report `proposed_pending`, `unscored` or `no_response`. `max` is an assessment-level constant (rubric max for rubric essays, keyed-cell count for tables, otherwise 1), and `percent` stays blank until every cell is scored. Students are resolved against the assessment owner, not the viewer: `assessmentOwner` (same file) reads the owner's sub and email from the assessment row, falling back to the newest sitting's `owner_email` for rows that predate migration 0038. A co-teacher's results therefore resolve students and section labels against the owner's roster. Other callers of the helper are `sectionEnrolment` (the section count), safeguarding alerts, the accommodations preview and the section-options route.
+- `buildResults` (`lib/scoring/results.ts`) builds the teacher matrix of submitted, non-practice attempts by items. Only `final` scores count; unfinished cells report `proposed_pending`, `unscored` or `no_response`. `max` is an assessment-level constant: the sum of `itemMaxPoints` over the items, so it follows each item's weight, and an unscored essay counts 0. `percent` stays blank until every cell is scored. An unscored question reports `no_points`, never holds `percent` back, and is never counted as pending. Students are resolved against the assessment owner, not the viewer: `assessmentOwner` (same file) reads the owner's sub and email from the assessment row, falling back to the newest sitting's `owner_email` for rows that predate migration 0038. A co-teacher's results therefore resolve students and section labels against the owner's roster. Other callers of the helper are `sectionEnrolment` (the section count), safeguarding alerts, the accommodations preview and the section-options route.
 - **Attempt 1** (U-25 slice 2, `lib/scoring/attemptOne.ts`): each results row carries `attempt_one`, the score before a pass back for another try, rebuilt from `attempt_events` and score history. A round that ended in a `teacher_hand_in` is an extension and never attempt 1; an answer with no score in the round makes it `not_fully_scored`. Results and the per-student page show Attempt 1 and Change (`attemptOneDisplay`); the CSV adds `attempt_1` and `change` only when a row has one. Tests: `attempt-one.test.ts`, `results-attempt-one.test.ts`.
 - Reporting views (matrix, per-student page, print report, and the printable work packet) render at `app/dashboard/[id]/results/*`; their pure logic lives in `lib/reporting/` and is described in [reporting views, printable work packets and run comparison](reporting-and-packets.md).
 - **Instant feedback** (`lib/feedback/buildFeedback.ts`, `attemptFeedback.ts`): settings `student_feedback` (`off | score | right_wrong | answers`) and `answers_release` (`at_hand_in | on_release`) on the assessment. The submit route builds feedback from the finals the same request just wrote, only for the student's own hand-in and never after a pass back, and records a `feedback_shown` event. Answer keys reach the student only at the `answers` level and after release (`app/api/assessments/[id]/release-answers`). The student's results and handed-in pages are described in [instant feedback on the client](../client/instant-feedback.md).
