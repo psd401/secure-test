@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:8e6f831a6d4f71b76b966520a0116e5bda66bd94804dd70b52d5126bfb8c9ade",
+  "claims": [
+    {
+      "id": "claim_3aa727fb0dca4de6b908c45c8f7062d5",
+      "statement": "The results print report at /dashboard/[id]/results/print requires a staff session and checks view access with pageAssessment; an unauthorized or missing assessment gets notFound(), and the page is force-dynamic so it is not cached.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/results/print/page.tsx",
+          "version": "repo-file-v1:sha256:c7a64c45984b3c76c176ff3452a8a425ac9c564e16625c128bd5a4e15bc3dcfb"
+        }
+      ]
+    },
+    {
+      "id": "claim_b07a0338c69e4d6cb3ac1623678ce42a",
+      "statement": "The results print report never prints a student's free-text response: it prints marks, totals, the integrity line and per-question analytics, and only the single-student view adds rubric feedback for essay items whose rubric opts in and whose score is final.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/results/print/page.tsx",
+          "version": "repo-file-v1:sha256:c7a64c45984b3c76c176ff3452a8a425ac9c564e16625c128bd5a4e15bc3dcfb"
+        },
+        {
+          "resource": "repo://design-tool/lib/reporting/printFeedback.ts",
+          "version": "repo-file-v1:sha256:447593b671e9a91bf82e8ee248923bd7ddced94e6c200be5bb6aa97571167a07"
+        }
+      ]
+    },
+    {
+      "id": "claim_93b3e4324bbb474e895520574ca69515",
+      "statement": "In the results print report, the ?section= filter matches the resolved section label exactly and ?attempt= narrows the report to one student with no summary page; the per-question analytics footer is assessment-wide and is not narrowed by the section filter.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/results/analyticsQuery.ts",
+          "version": "repo-file-v1:sha256:547112eaa6714f72f6eaa352e0ee624173bc174871ab10788769222aaf175725"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/results/print/page.tsx",
+          "version": "repo-file-v1:sha256:c7a64c45984b3c76c176ff3452a8a425ac9c564e16625c128bd5a4e15bc3dcfb"
+        }
+      ]
+    },
+    {
+      "id": "claim_2f22065b18574f39ab43da5e7011437d",
+      "statement": "Per-question analytics count only submitted, non-practice attempts and treat a proposed AI score as unscored: each response joins only its final score row, so a proposal never contributes to a mean or p-value.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/results/analyticsQuery.ts",
+          "version": "repo-file-v1:sha256:547112eaa6714f72f6eaa352e0ee624173bc174871ab10788769222aaf175725"
+        },
+        {
+          "resource": "repo://design-tool/lib/reporting/analytics.ts",
+          "version": "repo-file-v1:sha256:979a1a6946d3fb6517d8104a13dd57f45e2a8e9511ff7537ebdba6982c911a59"
+        }
+      ]
+    },
+    {
+      "id": "claim_756efbf22a6b4702b16565813bc08cf0",
+      "statement": "parsePacketQuery never throws: a repeated query value resolves to the last value, an unknown legacy scores value falls back to none, and malformed flags fall back to their defaults.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/reporting/workPacket.ts",
+          "version": "repo-file-v1:sha256:6c5544064d49bf92d0512f555c394676efde97117460ec8fad6395cb537989c6"
+        }
+      ]
+    },
+    {
+      "id": "claim_aee7141517dc48a090e598e6b0ab2bc2",
+      "statement": "The class work packet's score and feedback boxes are the teacher_score, ai_score, teacher_feedback, ai_feedback and rubric_table URL flags; the legacy scores= parameter is read only when none of those boxes appears in the URL.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/reporting/workPacket.ts",
+          "version": "repo-file-v1:sha256:6c5544064d49bf92d0512f555c394676efde97117460ec8fad6395cb537989c6"
+        }
+      ]
+    },
+    {
+      "id": "claim_2cabecb981114de283ec47ac7759d398",
+      "statement": "The student copy of the packet prints a score only from the final row, and only for the score box the teacher ticked: an AI score prints only while it stands as the final score, and an answer-key score prints once as \"Score\" under either box.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/reporting/feedbackRelease.ts",
+          "version": "repo-file-v1:sha256:10e03f6832e5643e19f2dcafa7a446ec9ae6ebccc499a0a871f95c92e3605edc"
+        },
+        {
+          "resource": "repo://design-tool/lib/reporting/workPacket.ts",
+          "version": "repo-file-v1:sha256:6c5544064d49bf92d0512f555c394676efde97117460ec8fad6395cb537989c6"
+        }
+      ]
+    },
+    {
+      "id": "claim_bdb431d029e146af957385a02503c1c2",
+      "statement": "In teacher copy (teacher_copy=1) the packet shows the latest AI row whatever its status, headed \"AI proposal\", \"AI score (not reviewed)\" or \"AI score (approved)\"; research and superseded rows never print in either copy.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/reporting/workPacket.ts",
+          "version": "repo-file-v1:sha256:6c5544064d49bf92d0512f555c394676efde97117460ec8fad6395cb537989c6"
+        },
+        {
+          "resource": "repo://design-tool/test/superseded-scores.test.ts",
+          "version": "repo-file-v1:sha256:3061b4910759e1023c446aa797783c9269d400dcd66115c46088e9297b60e89f"
+        }
+      ]
+    },
+    {
+      "id": "claim_579e80fce7bf4759bfd61659d232c60a",
+      "statement": "selectPacket decides what a packet prints: a chosen attempt not belonging to the assessment yields not_found, one chosen student yields a single run, several chosen students are grouped into per-section batch runs, and no section and no student yields the chooser.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/results/work/page.tsx",
+          "version": "repo-file-v1:sha256:e22a6d6898e6a4fde696b0bfd5c0701f958a93dc24369fa9e3373324e090eaa0"
+        },
+        {
+          "resource": "repo://design-tool/lib/reporting/workPacket.ts",
+          "version": "repo-file-v1:sha256:6c5544064d49bf92d0512f555c394676efde97117460ec8fad6395cb537989c6"
+        }
+      ]
+    },
+    {
+      "id": "claim_25323d5e3901480091ee3b34366493f6",
+      "statement": "A section run of the packet contains handed-in attempts only, adding in-progress attempts only when in_progress=1 is set, while a chosen student prints with whatever status they have.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/reporting/workPacket.ts",
+          "version": "repo-file-v1:sha256:6c5544064d49bf92d0512f555c394676efde97117460ec8fad6395cb537989c6"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e713207ad5b4d6c99968bb0833d8790",
+      "statement": "Anonymous packet labels are numbered per section over the handed-in attempt ids in sorted order (Student NN), with in-progress work labelled In progress n; the name-to-label mapping appears only on the teacher key page, which closes each section's run.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/results/work/page.tsx",
+          "version": "repo-file-v1:sha256:e22a6d6898e6a4fde696b0bfd5c0701f958a93dc24369fa9e3373324e090eaa0"
+        },
+        {
+          "resource": "repo://design-tool/lib/reporting/workPacket.ts",
+          "version": "repo-file-v1:sha256:6c5544064d49bf92d0512f555c394676efde97117460ec8fad6395cb537989c6"
+        }
+      ]
+    },
+    {
+      "id": "claim_050a548dd5c0452094007118571a469b",
+      "statement": "Packet ordering is by last name then first name for named packets and by attempt id for anonymous packets, so anonymous labels read in stack order.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/reporting/workPacket.ts",
+          "version": "repo-file-v1:sha256:6c5544064d49bf92d0512f555c394676efde97117460ec8fad6395cb537989c6"
+        }
+      ]
+    },
+    {
+      "id": "claim_3d1dde4cf7b84b80ad758fbc7601b411",
+      "statement": "The packet's check marks and expected-answer key print only when the teacher_score box is ticked, so a packet printed without the teacher's score does not reveal the key.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/results/work/page.tsx",
+          "version": "repo-file-v1:sha256:e22a6d6898e6a4fde696b0bfd5c0701f958a93dc24369fa9e3373324e090eaa0"
+        },
+        {
+          "resource": "repo://design-tool/lib/reporting/workPacket.ts",
+          "version": "repo-file-v1:sha256:6c5544064d49bf92d0512f555c394676efde97117460ec8fad6395cb537989c6"
+        }
+      ]
+    },
+    {
+      "id": "claim_3966e086f8324b90b57168e8a90c6ee7",
+      "statement": "The answers=0 option is ignored unless a score or feedback box is ticked, because a packet with neither would print question numbers and nothing else.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/reporting/workPacket.ts",
+          "version": "repo-file-v1:sha256:6c5544064d49bf92d0512f555c394676efde97117460ec8fad6395cb537989c6"
+        }
+      ]
+    },
+    {
+      "id": "claim_88ff7454221d403f971119613d31f971",
+      "statement": "The packet toolbar lists individual students only when the ticked sections contain at most PACKET_STUDENT_CHOICE_CAP (200) students; above that it asks the teacher to choose sections, because the toolbar is a plain GET form.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/results/work/page.tsx",
+          "version": "repo-file-v1:sha256:e22a6d6898e6a4fde696b0bfd5c0701f958a93dc24369fa9e3373324e090eaa0"
+        },
+        {
+          "resource": "repo://design-tool/lib/reporting/workPacket.ts",
+          "version": "repo-file-v1:sha256:6c5544064d49bf92d0512f555c394676efde97117460ec8fad6395cb537989c6"
+        }
+      ]
+    },
+    {
+      "id": "claim_a2665f2892d949679dca1dd8d64d555f",
+      "statement": "The results page's Print student work link keeps its section filter; the empty section value and the no-section value both lead to the chooser without a section parameter.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/reporting/workPacketLinks.ts",
+          "version": "repo-file-v1:sha256:1e3193506a154b6191235e0a1c379531d21b409d7ea45c5343f9ca76e42856d6"
+        },
+        {
+          "resource": "repo://design-tool/test/work-packet.test.ts",
+          "version": "repo-file-v1:sha256:32efd20e81ec4f3a80af1812c10f745fc8b63bd04634b6f25d1db4fd0fedf938"
+        }
+      ]
+    },
+    {
+      "id": "claim_9c6e7cca233f461c82e19004583dd774",
+      "statement": "The packet page's assessment check uses view access, so co-teachers and grant holders can print the class packet, and a caller without that access gets the same notFound as a missing assessment.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/results/work/page.tsx",
+          "version": "repo-file-v1:sha256:e22a6d6898e6a4fde696b0bfd5c0701f958a93dc24369fa9e3373324e090eaa0"
+        }
+      ]
+    },
+    {
+      "id": "claim_d4a5bcc2f63a462996eb7cedb1d390b6",
+      "statement": "compareRun is a pure, identifier-free function over research rows and their human finals: it reports exact agreement, scale-free point differences, per-criterion agreement, and the share of rows a hybrid auto-finalize threshold would have settled without a teacher; it never reads the database.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/reporting/runComparison.ts",
+          "version": "repo-file-v1:sha256:2ab19257e9e07cc542c4d331cede542a503d5831bee56df1591e7d7cb3ebea59"
+        },
+        {
+          "resource": "repo://design-tool/scripts/compare-runs.ts",
+          "version": "repo-file-v1:sha256:456a4863e23fd816e5a6e2929095e5a501699d85a1c195c976f6b13ba724786a"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

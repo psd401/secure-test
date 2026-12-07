@@ -1,7 +1,7 @@
 ---
 type: Operations Reference
-title: Deployment, infrastructure, observability and retention
-description: How the design tool is packaged (Docker standalone build and container entrypoint modes), deployed (CDK stack with Aurora, ECS Fargate, S3, roster-sync Lambda), observed (request ids, structured logs, error capture, health check, alarms, admission refusal logs and the read-only student lookup) and pruned (retention sweeps and in-app timers).
+title: Deployment and observability
+description: How the design tool image is built and started (container entrypoint, boot-time migrations, health check, CDK and Fargate summary), and how it records request ids, structured logs, server error records, client error reports and feedback, including the rate limits on each.
 tags: [deployment, aws, cdk, ecs, observability, retention]
 openwiki:
   roles: [operations, delivery]
@@ -51,7 +51,7 @@ openwiki:
     - cd design-tool && bun test test/docker-entrypoint.test.ts test/log.test.ts
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T08:04:01.699Z
+    at: 2026-12-07T08:03:27.802Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -73,6 +73,8 @@ sources:
     resource: repo://design-tool/app/dashboard/debug/throw/page.tsx
   - id: openwiki-source-de8215f4a2b78d5591ea02df
     resource: repo://design-tool/db/migrate.ts
+  - id: openwiki-source-8f31aca9dd6f315657e14763
+    resource: repo://design-tool/db/schema.ts
   - id: openwiki-source-95a0a89dab6ceba7795f3a0e
     resource: repo://design-tool/Dockerfile
   - id: openwiki-source-70761fe0dff7cea2a1f18b44
@@ -113,10 +115,10 @@ sources:
     resource: repo://design-tool/scripts/docker-entrypoint.mjs
   - id: openwiki-source-053d7fbcef26c636b2577c85
     resource: repo://design-tool/test/docker-entrypoint.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:04:01.699Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
 ---
 
-# Deployment, infrastructure, observability and retention
+# Deployment and observability
 
 Consult this page when changing how the design tool is built into an image, started in Fargate, migrated, monitored or pruned. The runtime pieces are small; most of the risk sits in three rules: what may reach logs, which paths bypass the web app, and which deploy-time settings decide whether production data is protected.
 
@@ -124,8 +126,7 @@ Consult this page when changing how the design tool is built into an image, star
 
 - Build from the **repository root** (`docker build -f design-tool/Dockerfile .`) because the bun workspace needs `packages/` in the build context. The builder stage uses `node:22.23.2-slim` with bun 1.3.6 copied in as the package manager and script runner; it runs `bun install --frozen-lockfile`, then `bun run build` for the design tool. The runner stage is plain `node:22.23.2-slim` that copies the Next standalone output.
 - The Dockerfile pins base versions deliberately rather than floating tags. `next build` runs without network access; fonts are vendored under `app/fonts/` (per the Dockerfile comments).
-- The runtime image has no bun, and the standalone trace does not carry drizzle or postgres as resolvable modules. Operator scripts are therefore bundled in the builder stage with `bun build --target=node --format=esm`. The bundled set is `db/migrate.mjs` plus `score-corpus`, `compare-runs`, `seed-essays`, `roster-health`, `ps-reach`, `student-lookup`, `payload-sizes` and `seed-staging`. Each bundled file is copied into `design-tool/scripts/` (or `design-tool/db/`) in the runner.
-- Caveat for builds from this checkout: the Dockerfile's `bun build` lines for `seed-essays`, `roster-health`, `ps-reach`, `student-lookup` and `seed-staging` name source files that are not present under `design-tool/scripts/` in this tree. Treat the image build as unverified until those sources are supplied; the entrypoint test (below) checks that every mode target has a matching build and copy line.
+- The runtime image has no bun, and the standalone trace does not carry drizzle or postgres as resolvable modules. Operator scripts are therefore bundled in the builder stage with `bun build --target=node --format=esm`. The bundled set includes `db/migrate.mjs`, which the entrypoint uses at boot, and a number of one-off operator scripts. Each bundled file is copied into the runner. The operator scripts are not described on this page; the entrypoint test (below) checks that every mode target has a matching build and copy line.
 - `ARG APP_COMMIT` is written to the `APP_COMMIT` environment variable. The CDK asset passes the checkout's HEAD as the build argument. The value is returned by `GET /api/health` and written into `feedback.app_commit`. It is empty when the image is built by hand without the argument.
 - The runner runs as the `node` user, exposes port 3000 and starts `node design-tool/scripts/docker-entrypoint.mjs`.
 
@@ -134,22 +135,10 @@ Consult this page when changing how the design tool is built into an image, star
 The entrypoint is the only process the image starts. It does three things in order.
 
 1. **Assembles `DATABASE_URL`.** A pre-set `DATABASE_URL` wins untouched (local docker runs). Otherwise it needs all of `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD`; a missing one exits 64. User and password are URI-encoded and the URL uses `sslmode=require`. ECS injects the `DB_*` values from the Aurora credentials secret through native secret injection, so no SDK call happens at boot.
-2. **Selects a mode.** With no argument it boots the web server. The first argument names one of the one-off modes below. Any other argument exits 64 with the list of modes, so a stray invocation cannot start a web server with no load balancer in front. Everything after the mode is passed to the bundled script as its own `process.argv.slice(2)`.
+2. **Selects a mode.** With no argument it boots the web server. The first argument must name one of the bundled one-off modes. Any other argument exits 64 with the list of modes, so a stray invocation cannot start a web server with no load balancer in front. Everything after the mode is passed to the bundled script as its own `process.argv.slice(2)`.
 3. **Migrates, then serves.** Only in the no-argument web mode, and unless `SKIP_MIGRATE_ON_START=1`, the entrypoint imports `db/migrate.mjs` before it imports `server.js`. If the migration throws, the process exits non-zero and never starts the server. The ECS service then fails the deploy and its circuit breaker rolls back, so the previous task keeps serving (see the Fargate notes below).
 
-| Mode argument | Bundled target | Purpose |
-|---|---|---|
-| `migrate` | `db/migrate.mjs` | Apply Drizzle migrations; see the advisory lock note below. |
-| `corpus` | `scripts/score-corpus.mjs` | Scoring corpus runs. |
-| `compare` | `scripts/compare-runs.mjs` | Compare two corpus runs. |
-| `seed-essays` | `scripts/seed-essays.mjs` | Seed named pilot essays; the students are named explicitly. |
-| `roster-health` | `scripts/roster-health.mjs` | Read-only roster health queries. |
-| `ps-reach` | `scripts/ps-reach.mjs` | Read-only gradebook reachability check. |
-| `student-lookup` | `scripts/student-lookup.mjs` | Read-only admission lookup; see [admission refusals](#admission-refusals-and-student-lookup). |
-| `payload-sizes` | `scripts/payload-sizes.mjs` | Read-only aggregate payload sizes. |
-| `seed-staging` | `scripts/seed-staging.mjs` | Staging only (the stack sets `SECURE_TEST_DEPLOYMENT=staging`). |
-
-Operators reach Aurora through these modes because the cluster security group admits only the app and importer security groups. A mode runs as a one-off ECS run-task on the service's own task definition, so it has the same network path and secrets as the web task.
+The `migrate` mode runs `db/migrate.mjs` to apply Drizzle migrations. The other modes are one-off operator tools; they are outside the scope of this page.
 
 `db/migrate.ts` takes a session-level Postgres advisory lock (`secure-test:migrate`) so concurrent boots serialise, and it prints the applied migration count against the journal length ([data model](../design-tool/data-model.md#migrations)).
 
@@ -181,7 +170,7 @@ Tests: `design-tool/test/docker-entrypoint.test.ts` runs the entrypoint with nod
 | `lib/roster-sync.ts` and `lambda/roster-sync.ts` | `RosterSync`: the roster extract bucket, the in-VPC importer Lambda, its error alarm and the producer policy. |
 | `lambda/deleteStoredUpload.ts` | Builds the stored-upload deleter that the practice sweep uses; it refuses keys outside `responses/`. |
 
-**Network and database (`design-tool-stack.ts`).** The VPC has two AZs and no NAT gateway: a public subnet tier for the app, and a `PRIVATE_ISOLATED` tier for the importer. An S3 gateway endpoint and a single-AZ Secrets Manager interface endpoint serve the isolated tier. The Aurora Postgres cluster is `publiclyAccessible` but only its security group admits traffic; the group has no CIDR ingress and admits only the importer's and the app service's security groups on 5432. Keeping the cluster public and relying on the security group is a recorded open item (SEC-02), not a design goal.
+**Network and database (`design-tool-stack.ts`).** The VPC has two AZs and no NAT gateway: a public subnet tier for the app, and a `PRIVATE_ISOLATED` tier for the importer. An S3 gateway endpoint and a single-AZ Secrets Manager interface endpoint serve the isolated tier. The Aurora Postgres cluster is `publiclyAccessible` but only its security group admits traffic; the group has no CIDR ingress and admits only the importer's and the app service's security groups on 5432.
 
 **Database sizing and protection.** Production runs Aurora Postgres 16.6 (the version the cluster was created on) with a minimum of 0.5 ACU and a maximum of 1 ACU. Staging uses 16.11 with a minimum of 0 ACU, so it can pause; the first request after a pause can fail while it wakes. Production has deletion protection, a `SNAPSHOT` removal policy and seven days of automated backups. Staging is `DESTROY` with one day of backups. The bin file refuses `cdk destroy` of production through termination protection.
 
@@ -228,11 +217,14 @@ Peek images are not on this path. They expire lazily from the peek routes after 
 
 ## Request ids, logs and error capture
 
-**Request ids (`proxy.ts`, `lib/observability/requestId.ts`).** The proxy matcher covers every request except Next's static output, favicon, icon and font assets. For each request it reuses an inbound `x-request-id` or `x-amzn-trace-id` if the value matches a bounded safe alphabet (1 to 128 characters of letters, digits and `=_.:-`), and otherwise mints a UUID. The id is set on the forwarded request and echoed as the `x-request-id` response header. Error screens show it as the "ref" a teacher hands to IT. Before any other work, the proxy answers WordPress and PHP scanner paths with an empty 404 that still carries the id, which keeps them out of the 5xx alarm ([auth and access](../design-tool/auth-and-access.md#guards)).
+<!-- openwiki: broken internal link [../design-tool/auth-and-access.md#guards] heading anchor "guards" does not exist in "../design-tool/auth-and-access.md". Fix the href or restore the target, then delete this comment. -->
+**Request ids (`proxy.ts`, `lib/observability/requestId.ts`).** The proxy matcher covers every page request except `/api/` paths, Next's static output, the image optimiser, favicon, icon and woff2 font assets. For each matched request it reuses an inbound `x-request-id` or `x-amzn-trace-id` if the value matches a bounded safe alphabet (1 to 128 characters of letters, digits and `=_.:-`), and otherwise mints a UUID. The id is set on the forwarded request and echoed as the `x-request-id` response header. Error screens show it as the "ref" a teacher hands to IT. Before any other work, the proxy answers WordPress and PHP scanner paths with an empty 404 that still carries the id, which keeps them out of the 5xx alarm ([auth and access](../design-tool/auth-and-access.md#guards)). A multipart POST that carries no `next-action` header and no server-action field is answered 400 before the renderer, because Next would otherwise throw on it.
+
+API routes do not pass through the proxy. They read an existing id with `requestIdOf`, which returns the inbound id only when it matches the safe alphabet (behind the ALB that is the trace id) and null otherwise, so a local API call may have no id at all.
 
 **Structured log (`lib/log.ts`).** `log.error`, `log.warn` and `log.info` write one JSON object per line to stdout. The `awslogs` driver ships these to CloudWatch, and metric filters match on `level`. The redaction contract is enforced by review, not by types: a line may carry opaque ids such as `sub`, attempt or item ids, route paths without query strings, methods, status codes, digests, counts, durations, and messages and stacks truncated to 2000 characters. It must never carry a request or response body, a query string, a header or cookie, a token, item text, a student answer, a name or an email. The roster importer logs counts and codes only.
 
-**Error capture (`instrumentation.ts`, `lib/observability/serverError.ts`).** Next's `onRequestError` hook calls `recordServerError` for any captured route, server-component or action error (Node runtime only). The recorder first checks whether the error is a client abort, meaning the browser closed the stream (matched by message, such as "destination stream closed early"). An abort writes a `request_aborted` warn line and no row, so quick navigation does not trip the 5xx alarm. Any other error writes one `request_error` error line and one `server_error_events` row, joined by `request_id`. Both carry the route without query, the method, status 500, the Next digest, the truncated message, a 16-character stack hash, the `sub` from the session cookie or bearer token, and the `actor_sub` when an admin is acting as a teacher. If the row write fails, the recorder logs `request_error_not_recorded` and resolves, so the error path itself never throws.
+**Error capture (`instrumentation.ts`, `lib/observability/serverError.ts`).** Next's `onRequestError` hook calls `recordServerError` for any captured route, server-component or action error (Node runtime only). The recorder first checks whether the error is a client abort, meaning the browser closed the stream (matched by message, such as "destination stream closed early"). An abort writes a `request_aborted` warn line and no row, so quick navigation does not trip the 5xx alarm. Any other error is subject to a process-local throttle (F29): per stack hash, or per message when there is no stack, at most five errors are recorded in each one-minute window, and at most 30 across all keys. A recorded error writes one `request_error` error line and one `server_error_events` row, joined by `request_id`. Both carry the route without query, the method, status 500, the Next digest, the truncated message, a 16-character stack hash, and the `sub` from the session cookie or bearer token. The log line also carries `actor_sub` when an admin is acting as a teacher; the row has no `actor_sub` column. Errors dropped by the throttle write no row and no `request_error` line; the first drop per key in a window logs a `request_error_throttled` warn line, and the next recorded error for that key carries `suppressed_before`. The recorder reads `x-request-id` or `x-amzn-trace-id` straight from the request headers without the safe-pattern check, so on an `/api` route the stored id is the raw inbound header value. If the row write fails, the recorder logs `request_error_not_recorded` and resolves, so the error path itself never throws.
 
 ```mermaid
 sequenceDiagram
@@ -248,7 +240,9 @@ sequenceDiagram
   H->>H: client abort?
   alt client abort
     H->>L: warn request_aborted
-  else other error
+  else over F29 throttle
+    H->>L: warn request_error_throttled (first drop per key)
+  else recorded error
     H->>L: error request_error (level error)
     H->>D: insert row by request_id
   end
@@ -259,14 +253,14 @@ sequenceDiagram
 
 **Health and probes.** `GET /api/health` has no auth, reads no session and touches no database, and returns `{ ok: true, commit }`. It exists so an Aurora wake-up cannot recycle the task. Staff can trigger a deliberate error to prove the capture path: `GET /api/debug/throw` and the page `/dashboard/debug/throw` both throw for a signed-in staff member only, and write nothing except the error record.
 
-**Client and teacher reports.** The student client reports errors outside an attempt to `POST /api/client-errors`, which writes `client_error_events` ([lockdown and security](../client/lockdown-and-security.md#telemetry-and-diagnostics)). Teacher feedback goes to `POST /api/feedback`. The row is the record; the SNS publish is only the notification, and a publish failure is logged as `feedback_publish_failed` without failing the request. A `quiet` flag stores the row without publishing ([teacher dashboard](../design-tool/teacher-dashboard.md#header-help-roadmap-and-feedback)).
+**Client and teacher reports.** The student client reports errors outside an attempt to `POST /api/client-errors`, which writes `client_error_events` ([lockdown and security](../client/lockdown-and-security.md#telemetry-and-diagnostics)). The route accepts at most 50 entries per request (more is a 413, so the client splits rather than discards), truncates each message to 2000 characters and drops a context object larger than 4 KB. It also caps each account at 1000 rows in a rolling hour: the count and the insert share a per-account advisory lock, and a batch over the cap gets a 429 with nothing written, so the client keeps the lines for the next sign-in. Each accepted batch logs one `client_errors_received` warn line with the `sub` and counts only. Teacher feedback goes to `POST /api/feedback`. The row is the record; the SNS publish is only the notification, and a publish failure is logged as `feedback_publish_failed` without failing the request. A `quiet` flag stores the row without publishing ([teacher dashboard](../design-tool/teacher-dashboard.md#header-help-roadmap-and-feedback)).
 
 ## Admission refusals and student lookup
 
 Two read-only paths answer "why can't this student get in?" without a name or a stored address reaching a log line or the output.
 
 - `logResolutionFailure` (`lib/api/resolutionLog.ts`) writes one `student_resolution_failed` line when a student's resolution fails in `GET /api/me/sittings`, `POST /api/test-sessions/redeem` or `POST /api/attempts`. Its fields are the route, the reason, the `sub`, `email_ref`, `email_domain` and the sitting id when there is one. `email_ref` is 16 hex characters of an HMAC-SHA256 over the normalised address, keyed by `DESIGN_TOOL_SESSION_SECRET` and versioned in its input. An operator can match a refusal to a lookup through that hash. `not_in_sitting` logs at info because a wrong or foreign code is routine; every other refusal logs at warn. The alarm matches level error only, so neither level pages.
-- `lookupStudent` (`lib/roster/lookup.ts`) runs the same admission rules as the join routes, reusing `isAdmittedToSitting` from `lib/api/resolveStudent.ts`, for an email or a student number. It returns a verdict (`ok`, `no_email`, `not_on_roster` or `identity_conflict`), the roster rows with only the address domain and whether it has student shape, the enrollments with a current flag computed from the app's date rules, the open unexpired sittings that admit the student or belong to one of the student's teachers (practice sittings are excluded), and the `email_ref` to match against logs. Operators reach it through the `student-lookup` mode of the container entrypoint. That script's source is not present in this checkout (see Packaging).
+- `lookupStudent` (`lib/roster/lookup.ts`) runs the same admission rules as the join routes, reusing `isAdmittedToSitting` from `lib/api/resolveStudent.ts`, for an email or a student number. It returns a verdict (`ok`, `no_email`, `not_on_roster` or `identity_conflict`), the roster rows with only the address domain and whether it has student shape, the enrollments with a current flag computed from the app's date rules, the open unexpired sittings that admit the student or belong to one of the student's teachers (practice sittings are excluded), and the `email_ref` to match against logs.
 
 The verdict is only as good as the shared rules, so a change to admission in [sittings and attempts](../design-tool/sittings-and-attempts.md#join-and-answer-flow) must also be checked against the lookup. Tests: `design-tool/test/resolution-log.test.ts` covers log levels and redaction; `design-tool/test/student-lookup.test.ts` covers verdicts against seeded roster rows and refuses to run unless `DATABASE_URL` names the test database.
 

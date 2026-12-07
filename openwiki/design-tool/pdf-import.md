@@ -20,6 +20,15 @@ openwiki:
     - design-tool/lib/docxImport/document.ts
     - design-tool/app/dashboard/[id]/PdfImportPanel.tsx
     - design-tool/app/dashboard/[id]/DocxSourcePane.tsx
+    - design-tool/app/dashboard/[id]/PdfSourcePane.tsx
+    - design-tool/lib/pdfImport/triage.ts
+    - design-tool/lib/pdfImport/regions.ts
+    - design-tool/lib/pdfImport/progress.ts
+    - design-tool/lib/pdfImport/provider.ts
+    - design-tool/lib/pdfImport/cardEdit.ts
+    - design-tool/app/dashboard/import/ImportPreviewFlow.tsx
+    - design-tool/lib/api/importPreview.ts
+    - design-tool/app/api/assessments/import/preview/route.ts
   symbols: [PDF_EXTRACT_SYSTEM_PROMPT, validatePdfCandidates, countNumberedItems, numberingReport, readSourceNumbers, readCandidateChanges, detectForms, formsReport, validateProposedSets, adjacencyFallback, flagShortenedSources, extractPdfText, looksScanned, extractPdfLayout, shrinkToFit, pageImagesWanted, renderPagesForModel, runGuarded, pdfExtractSampling, dropPrintCopies, readDocx, parseWordDocument, docxGroups, triageCandidate, acceptSkip, readyToAccept]
   test_paths:
     - design-tool/test/pdf-extract.test.ts
@@ -31,6 +40,8 @@ openwiki:
     - design-tool/test/docx-document.test.ts
     - design-tool/test/docx-import-route.test.ts
     - design-tool/test/bedrock-provider.test.ts
+    - design-tool/test/import-preview.test.ts
+    - design-tool/test/pdf-import-card-edit.test.ts
   invariants:
     - The import-pdf route writes nothing; every candidate, set and figure is a proposal that the teacher confirms and saves through the normal item routes.
     - Every candidate is validated through CreateItemBody; invalid candidates are returned with their index and errors, never as usable items.
@@ -40,6 +51,49 @@ openwiki:
     - The PDF and Word item import is not gated on assessment.allow_llm_authoring (decision recorded 2026-10-27).
   validation_commands:
     - cd design-tool && bun test test/pdf-extract.test.ts test/pdf-import-triage.test.ts test/docx-document.test.ts
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-07T08:03:27.802Z
+sources:
+  - id: openwiki-source-fa808c0c23394a9a82f486dd
+    resource: repo://design-tool/app/api/assessments/%5Bid%5D/items/import-pdf/route.ts
+  - id: openwiki-source-6696f12197fd2535bb995db4
+    resource: repo://design-tool/app/api/assessments/import/preview/route.ts
+  - id: openwiki-source-f595d12657147913a50a4506
+    resource: repo://design-tool/app/dashboard/%5Bid%5D/PdfImportPanel.tsx
+  - id: openwiki-source-46cd00cd6aae71facc5aa339
+    resource: repo://design-tool/app/dashboard/%5Bid%5D/PdfSourcePane.tsx
+  - id: openwiki-source-4780b490ddce7cfebc08cfc8
+    resource: repo://design-tool/app/dashboard/import/ImportPreviewFlow.tsx
+  - id: openwiki-source-8cbb6e66dc4ef694b77e14b3
+    resource: repo://design-tool/lib/ai/documentUpload.ts
+  - id: openwiki-source-5bae7a17e5d62d4344dbabab
+    resource: repo://design-tool/lib/api/importPreview.ts
+  - id: openwiki-source-ef546063ab3127ad2d028901
+    resource: repo://design-tool/lib/docxImport/readDocx.ts
+  - id: openwiki-source-4b6e71e6a66187ac4eeea6cb
+    resource: repo://design-tool/lib/pdfImport/bedrockProvider.ts
+  - id: openwiki-source-defaa93904f8fa5b153cfabe
+    resource: repo://design-tool/lib/pdfImport/cardEdit.ts
+  - id: openwiki-source-b4449ee1a7c906303ed5b7cf
+    resource: repo://design-tool/lib/pdfImport/extractCore.ts
+  - id: openwiki-source-d93d3b8d6187775a45ebdbcf
+    resource: repo://design-tool/lib/pdfImport/extractFigures.ts
+  - id: openwiki-source-a62c8f4e9592c4f73ae3cd54
+    resource: repo://design-tool/lib/pdfImport/extractText.ts
+  - id: openwiki-source-eb334fa467d545a198725708
+    resource: repo://design-tool/lib/pdfImport/progress.ts
+  - id: openwiki-source-8538dbb020509246719deea2
+    resource: repo://design-tool/lib/pdfImport/provider.ts
+  - id: openwiki-source-2bcce1edb87831fa14e6078b
+    resource: repo://design-tool/lib/pdfImport/regions.ts
+  - id: openwiki-source-c725e9435fb492066b0832a0
+    resource: repo://design-tool/lib/pdfImport/triage.ts
+  - id: openwiki-source-49788bc15fcef9597ad46533
+    resource: repo://design-tool/lib/safeguarding/guard.ts
+  - id: openwiki-source-7fb76b7072a30155e46b3745
+    resource: repo://design-tool/test/pdf-extract.test.ts
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
 ---
 
 # PDF import
@@ -68,11 +122,13 @@ flowchart TD
 
 The import route is a read-only analysis. Writes happen only when the panel posts accepted items and sets back to the item and item-set routes.
 
+The panel sends `Accept: application/x-ndjson` (`NDJSON_CONTENT_TYPE` in `lib/pdfImport/progress.ts`). The route then streams one line per import step (`read`, `figures`, `numbering`, `ai`, `safety`, `checks`) and ends with a `result` or `error` line carrying the same body the JSON form returns. Without that header the route answers with one JSON body, as before. Checks that run before the import starts (sign-in, multipart, file size, draft state) always answer as one JSON body.
+
 1. **Gate.** `requireStaff`, then `authorizeAssessment(..., "edit")` and `requireDraft`. The body must be multipart (`expected_multipart`), and the file is capped at 25 MiB. The route does not check `assessment.allow_llm_authoring`, unlike item generation. James decided this on 2026-10-27: item import converts the teacher's own document, and the per-assessment AI-authoring setting governs wholesale AI generation (ADR 0011). Cost and privacy are handled by the model choice and the guardrail, not by that setting. Word import follows the same decision.
 2. **Text layer or scan.** `extractPdfText` reads the text layer. `looksScanned` decides whether the document is a scan (the text is too thin for its page count, see `MIN_CHARS_PER_PAGE`). A scan over `MAX_OCR_PAGES` (30) or `MAX_OCR_BYTES` (10 MiB) is refused with 422 or 413.
 3. **Figures.** On the text path, `extractPdfLayout` returns the text with a `[FIGURE n]` marker where each raster or vector figure sits. A failure in the figure walk falls back to flat text and no figures; it does not fail the import.
 4. **Guardrail.** `runGuarded` with surface `pdf-import` and `inputMode: "record"`. The input check screens the extracted text before the model runs, but a hit is only stored as a `flag` and extraction continues. The output check screens every string the model proposed (`proposalScreenText`: stems, choices, pairs, blank options and keys, answers, table labels, stimuli and sources), and a block there returns 422 `blocked_by_guardrail` with a `hint` that the panel shows instead of the code. The scanned branch has no pre-model text, so only the output stage runs. The input check became record-only on 2026-10-25 because the guardrail's PROMPT_ATTACK filter refused ordinary test directions (for example "Answer all questions. Show your work."); the model therefore now reads text that tripped that filter, and the fence in [the prompt's contract](#the-prompts-contract) and the output screen are the controls on that trade-off (ledger entry for PR #108, `docs/ledger.md`). Flags from this route are not safeguarding alerts, which come only from the hand-in screener. See [AI and safeguarding](ai-and-safeguarding.md).
-5. **Model.** `getPdfExtractorProvider()` selects `mock` or `bedrock`. The Bedrock provider (`lib/pdfImport/bedrockProvider.ts`) defaults to the Sonnet 4.6 inference profile, overridable with `BEDROCK_PDF_EXTRACT_MODEL`, and runs at temperature 0. Claude 5-generation models take an effort level instead of a temperature (`pdfExtractSampling`, `low` by default, `BEDROCK_PDF_EXTRACT_EFFORT` overrides it). The import stays on Sonnet 4.6: a 2026-10-25 comparison found Sonnet 5.5 at low effort cheaper but returning unusable JSON on some calls and losing figure groups (ledger entry, PDF import slices 0–3). The provider sends the text, or the raw PDF as a document block for scans (ADR 0015). Output is capped at `PDF_EXTRACT_MAX_TOKENS`.
+5. **Model.** `getPdfExtractorProvider()` selects `mock` or `bedrock` from `PDF_EXTRACTOR_PROVIDER`; the default when it is unset is `mock`, and any other value throws. The Bedrock provider (`lib/pdfImport/bedrockProvider.ts`) defaults to the Sonnet 4.6 inference profile, overridable with `BEDROCK_PDF_EXTRACT_MODEL`, and runs at temperature 0. Claude 5-generation models take an effort level instead of a temperature (`pdfExtractSampling`, `low` by default, `BEDROCK_PDF_EXTRACT_EFFORT` overrides it). The import stays on Sonnet 4.6: a 2026-10-25 comparison found Sonnet 5.5 at low effort cheaper but returning unusable JSON on some calls and losing figure groups (ledger entry, PDF import slices 0–3). The provider sends the text, or the raw PDF as a document block for scans (ADR 0015). Output is capped at `PDF_EXTRACT_MAX_TOKENS`.
    - **Page images.** On the text path the route also sends each page as a PNG at about 1.15 megapixels (`renderPagesForModel`, `PAGE_IMAGE_PIXELS`), so the model sees which figure sits beside which question and which answer lines are already filled. Documents over `PAGE_IMAGE_MAX_PAGES` (20) or that will not render are sent as text alone. Images are on by default; `PDF_IMPORT_PAGE_IMAGES=0` turns them off (`pageImagesWanted`). Scans never get page images, because they already send the PDF.
 6. **Validation.** `validatePdfCandidates` runs each candidate through `CreateItemBody` after `normalizePdfCandidate`. It keeps at most `MAX_PDF_CANDIDATES` (100) and sets `truncated` when more came back. Rejected candidates are reported by index with their Zod messages.
 
@@ -105,9 +161,9 @@ Focused checks: `test/pdf-import-triage.test.ts` (pure triage, the pile rules, `
 These rules are deterministic and run after the model returns, so they do not depend on the prompt. They were added in the 2026-10-25 import-fixes slices and are pinned by `pdf-extract.test.ts` and `pdf-figures.test.ts`.
 
 - **A figure printed beside its question goes with that question.** `questionAfterFigure` in `lib/pdfImport/extractCore.ts` decides which question a figure belongs to, using its position on the page, rather than attaching it to the next question.
-- **Answer-key figures never reach students.** `keyFiguresFromText` marks a figure whose marker sits under a key cue such as "Responses vary." or "Sample answer:". The cue must be the whole line, so a student instruction that only contains the words is not a key. A flagged figure is `answer_key: true`, lies in no proposed set, and the panel labels it "Answer key drawing — not shown to students". The model is not asked to make this call, because one run of the model flagged a question's own figure.
+- **Answer-key figures never reach students.** `keyFiguresFromText` marks a figure whose marker sits under a key cue such as "Responses vary." or "Sample answer:". The cue must open its line and either end it or be followed by a colon, so a student instruction that only contains the words ("Explain. Answers may vary.") is not a key. A flagged figure is `answer_key: true`, lies in no proposed set, and the panel labels it "Answer key drawing — not shown to students". The model is not asked to make this call, because one run of the model flagged a question's own figure.
 - **Blank answer areas are not stimuli.** A ruled drawing whose cells are under half filled with text, such as an empty graph grid or a table to fill, is `answer_area: true` (`isBlankAnswerArea` in `extractFigures.ts`) and is never proposed as a stimulus. The panel labels it "Blank answer space — not shown to students".
-- **A drawing with exactly two prose lines inside is kept, flagged `text_inside`.** Its lines stay in the text the model reads, and the panel offers a way to add it as a figure.
+- **A vector drawing with two or more prose lines inside is kept, flagged `text_inside`.** Its lines stay in the text the model reads, and the panel offers a way to add it as a figure. Raster images are never flagged this way.
 - **A question printed twice is dropped.** `dropPrintCopies` removes a raw candidate that repeats an earlier one word for word (stem of at least 30 characters, same type and choices), so a sheet printed as two copies does not double its questions. The remaining proposed sets' `item_indexes` are remapped past the removed copies.
 
 ## The prompt's contract
@@ -147,7 +203,11 @@ A figure whose PNG passes `MAX_FIGURE_BYTES` (2 MiB) is first redrawn smaller by
 
 ## Errors
 
-A guardrail block on this route is 422 `blocked_by_guardrail` with `stage: "output"` (the input stage never blocks here). Typed extractor failures map to 422 with a teacher-facing hint: `pdf_extract_truncated` (split the PDF), `pdf_extract_refused` (the model declined the document; retrying will not change that, so import by CSV or by hand), and `pdf_extract_invalid_output` (try again, then split or use CSV). Any other provider failure is `pdf_extract_failed` (502). Each body includes a `detail` field for staff.
+A guardrail block on this route is 422 `blocked_by_guardrail` with `stage: "output"` (the input stage never blocks here). Typed extractor failures map to 422 with a teacher-facing hint: `pdf_extract_truncated` (split the PDF), `pdf_extract_refused` (the model declined the document; retrying will not change that, so import by CSV or by hand), and `pdf_extract_invalid_output` (try again, then split or use CSV). Any other provider failure is `pdf_extract_failed` (502). Each body includes a `detail` field for staff. Other refusals before or around the model call: `pdf_parse_failed` (400) when the bytes cannot be read as a PDF (this includes a `.docx` with the R-12 flag off), `pdf_too_many_pages` (422) and `pdf_too_large_for_ocr` (413) for oversize scans, `file_too_large` (413) above the 25 MiB PDF cap, and `text_too_large_or_empty` (400) when the request body fails `PdfExtractRequest`.
+
+## Import preview for JSON assessment files
+
+`app/dashboard/import/ImportPreviewFlow.tsx` is not part of PDF import. It previews a JSON assessment file (an `ItemBundle`) before the teacher creates the assessment from it. Choosing the file posts it to `POST /api/assessments/import/preview`, which is gated by the R-12 flag (other users get 404). The route calls `previewImportBundle` in `lib/api/importPreview.ts`, which computes the questions through the same `planImport` the import runs, plus counts, warnings and the student-view preview. It performs two reads and no inserts or storage writes. Create then posts the same file to the normal import route, so the preview and the import share one plan. The import page shows the preview only when the flag is on (`app/dashboard/import/page.tsx`).
 
 ## Change guidance
 

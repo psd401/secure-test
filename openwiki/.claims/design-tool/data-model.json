@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:09b133daf4d29820023a3d2dd0801728dafa269f3737f9b11b3714b62fcb4b3b",
+  "claims": [
+    {
+      "id": "claim_6f27609bcc2544cfb58d9f6fb690f124",
+      "statement": "The design tool defines its whole database schema in one Drizzle file, design-tool/db/schema.ts, and getDb() in db/client.ts caches a single postgres connection pool capped at 5 connections, built from DATABASE_URL.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/client.ts",
+          "version": "repo-file-v1:sha256:ee255834a17038700c9d05d80ebce84ae64c437118162b37a281665062959f14"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        }
+      ]
+    },
+    {
+      "id": "claim_4dca9236d07a4ce2ab85b1a969f7de13",
+      "statement": "The newest migration at this revision is 0079_assessment_instructions.sql, which adds assessments.instructions as a text column defaulting to an empty string and not null.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/migrations/0079_assessment_instructions.sql",
+          "version": "repo-file-v1:sha256:5c8a043ee65187aaa68505bd806acf3dfed78ccf8f1ff7c3611b4cc584f5e1d3"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        }
+      ]
+    },
+    {
+      "id": "claim_e1b3db85ee7c4d829d2e49462529c4be",
+      "statement": "Migration 0078 adds item_sets.answer_sources as a non-null jsonb list defaulting to empty; the schema declares it without a foreign key, so a deleted or retyped question is dropped when delivery bundles are built rather than cascaded.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/migrations/0078_item_set_answer_sources.sql",
+          "version": "repo-file-v1:sha256:e346d3210eaa6bc441e061bf0ebc08b98cba19cded3eec78c7e3c902c8c98a9e"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        }
+      ]
+    },
+    {
+      "id": "claim_d0466e16b38b49f49d9a3af8b81aaf23",
+      "statement": "access_grants.accepted_at (migration 0077, no backfill) separates pending from accepted grants: an accepted grant makes its holder a co-teacher, while a pending assessment grant opens the assessment at its level but leaves the holder out of co-teacher record views until accepted.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/migrations/0077_access_grant_accepted.sql",
+          "version": "repo-file-v1:sha256:93a57d49efc216b95fd640a08c94fb06a7e21c41cde80ccf8fd611cd4b7f7f1c"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        },
+        {
+          "resource": "repo://design-tool/lib/accommodations/coTeacherRecords.ts",
+          "version": "repo-file-v1:sha256:d76f1499308d4c405fe06ac494135abe05a036a8c1c0cbc52289e97d2ea6e7a4"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/grants.ts",
+          "version": "repo-file-v1:sha256:3a1710936327c592a0ebbdff8889da4e9d964c6b58fe0ffb16d9c46c910f0df8"
+        }
+      ]
+    },
+    {
+      "id": "claim_d770e54ea6574779b1ca70669dfc9acf",
+      "statement": "The working-time clock adds attempts.working_seconds, last_tick_at and extension_seconds and assessments.time_limit_mode (working or wall, default working); migration 0074 backfills working_seconds for existing timed attempts from their lockdown session events and clamps the time-limit fallback to the limit.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/migrations/0074_working_time_clock.sql",
+          "version": "repo-file-v1:sha256:4e018d4b3d3f935f77097d6e57684389c96d92be42a9a1c130b275c100b3f22a"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        }
+      ]
+    },
+    {
+      "id": "claim_03a48f710b63447fb6e495adb26266d3",
+      "statement": "Rejoin approval is stored on attempts through last_join_session_id, last_join_at (0076), rejoin_approved_until and rejoin_requested_at (0075), and the attempt_events kind CHECK was widened to accept rejoin_requested and rejoin_approved.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/migrations/0075_rejoin_approval.sql",
+          "version": "repo-file-v1:sha256:31759b51f6722df6d3c0feda9f48dfcb959e7c63fe3ec965cf7506634e1d5049"
+        },
+        {
+          "resource": "repo://design-tool/db/migrations/0076_rejoin_last_join_at.sql",
+          "version": "repo-file-v1:sha256:f47c93a1bd3a4169284841bbbba93d829e6c2d511f08a940e937a4b8155921b1"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        }
+      ]
+    },
+    {
+      "id": "claim_4f32e8c0fce64e37a81adc9b3fb71b85",
+      "statement": "items.points (migration 0073) is nullable and CHECKed so that when set it is greater than 0 and at most 100; NULL means the item's natural maximum.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/migrations/0073_item_points.sql",
+          "version": "repo-file-v1:sha256:68e750404bfcfa0b4f4da5de8871cdd604676d1e7991fd9a99f42dc450967bc5"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        }
+      ]
+    },
+    {
+      "id": "claim_8b9e9d85fb394b4580b5a5784ebf3ea7",
+      "statement": "competency_assignments holds at most one non-withdrawn row per (assessment, student) through a partial unique index, its student_ps_id is a real foreign key to roster_students, and its item_set_id has no ON DELETE action, so the item-set DELETE route refuses with 409 option_assigned or option_in_record before the delete can fail on the foreign key.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/item-sets/%5BsetId%5D/route.ts",
+          "version": "repo-file-v1:sha256:b30db09ffacacef3b74d8ecb28fdd139a0498b6477dbe87933a9362d7f1e8713"
+        },
+        {
+          "resource": "repo://design-tool/db/migrations/0072_competency_assignments.sql",
+          "version": "repo-file-v1:sha256:b509c51bcd5b4a23620ae0792038c1f6d7d5c4f4a738323ba09e17f2d96ebb70"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        }
+      ]
+    },
+    {
+      "id": "claim_3fb919f3faf845ea81fc3d4b14442d47",
+      "statement": "Scores are append-only: a score's points are never updated, a replacement flips the existing final row to superseded and inserts a new row, and a partial unique index allows at most one final score per response.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/changeScore.ts",
+          "version": "repo-file-v1:sha256:66a5c50c8cf7f8d7b9927b99a4474b31ef14b612fc21ffab18802bceb687d219"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/passBackAttempt.ts",
+          "version": "repo-file-v1:sha256:1ad58071d751f554bf32f831465b7fdf92faadd5d3ab6893478248358c2d7cf9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f219897341634aeca37b18bb0b6b76d2",
+      "statement": "A sitting's join code is unique only among open sittings (partial unique index on code where status is open), and a practice sitting is CHECKed so that it names exactly one practice_for_sub principal and no section or student list.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        }
+      ]
+    },
+    {
+      "id": "claim_9c794f4f7a9241949e479a09f212803a",
+      "statement": "Server-written attempt event kinds (STAFF_ONLY_ATTEMPT_EVENT_KINDS, including clock_gap, rejoin_requested and rejoin_approved) are excluded from the set a client may post, so a client cannot plant staff or server timeline records.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        }
+      ]
+    },
+    {
+      "id": "claim_45154e11b0be4f4e8116a6aa56cf43e1",
+      "statement": "Retention sweeps are split by table: sweepEventTables deletes server_error_events, client_error_events and guardrail_events older than 90 days, sweepAnswerHistory deletes response_revisions 30 days after hand-in, sweepPracticeSittings deletes finished practice attempts 7 days after close or expiry, and feedback and safeguarding_alerts are never swept.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        },
+        {
+          "resource": "repo://design-tool/lib/retention/sweep.ts",
+          "version": "repo-file-v1:sha256:a801668abc99a04f217aaf44cef965596ab2c3406f6fe3946df274d11c3d9424"
+        },
+        {
+          "resource": "repo://design-tool/test/retention-sweep.test.ts",
+          "version": "repo-file-v1:sha256:2832e2406f6fb2eda455e65cfdce85bdde1007cb068bf1b0665bd9236b0b3925"
+        }
+      ]
+    },
+    {
+      "id": "claim_a2207119f2854f22bb694bf9bcb888be",
+      "statement": "response_feedback and attempt_feedback each allow one row per response or attempt (unique index) with a CHECK that text is 1 to 4000 characters, so a teacher's comment is edited in place and survives score changes.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        }
+      ]
+    },
+    {
+      "id": "claim_9c0cf15f47be4baa8edbe87d65d0cec2",
+      "statement": "safeguarding_alerts are welfare records kept indefinitely; their references to responses, attempts, assessments and students are ON DELETE SET NULL, so deleting the underlying work does not delete the record of a concern.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        }
+      ]
+    },
+    {
+      "id": "claim_c2a8662e9df448fdb4af9750102ed2f2",
+      "statement": "Deleting an assessment cascades to its items, sittings, attempts, responses, scores and competency assignments, while deleting a sitting only nulls attempts.test_session_id so student work survives.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

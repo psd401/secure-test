@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:174996b33b6593ed4b0a69d1d9eceaf4df9ff74f2e78f6f2bc43861fc23779bb",
+  "claims": [
+    {
+      "id": "claim_b0f2bc3e02214fb78a8fbe86857c14bf",
+      "statement": "buildFeedbackRelease is the single pure content model for what a student receives: it takes the ticked boxes, each question's score rows, rubric, teacher comment and AI rows, and returns labelled blocks with no database, Drive or rendering dependency, so the Google Doc and the printed packet share one set of rules.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/googleDocs/content.ts",
+          "version": "repo-file-v1:sha256:297f479ce868d336fdeca10114dab3a6a83e859c010b0a879e1f855732764b62"
+        },
+        {
+          "resource": "repo://design-tool/lib/reporting/feedbackRelease.ts",
+          "version": "repo-file-v1:sha256:10e03f6832e5643e19f2dcafa7a446ec9ae6ebccc499a0a871f95c92e3605edc"
+        }
+      ]
+    },
+    {
+      "id": "claim_988a7c0dfc6a4dd099e7c6b22a60c8cc",
+      "statement": "A score prints only when its box is ticked: a final row by a teacher needs the teacher score box, a final row by the AI needs the AI score box, and an answer-key score prints as plain \"Score\" under either score box.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/reporting/feedbackRelease.ts#L124-L151",
+          "version": "repo-lines-v1:sha256:e3f767b7f4dd71fec722df6f2b0da4afebe38135637169d9e83e0ba0c277efb2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2N2UwMTEzZTc1ODNlNjg4NGY0ODZhMTgxNTZhYjUzYWM2OThjZGYzZTI3ZmM5OTIzOTNiZGRiMzQ0OGJmMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkMzU2Njg3MzE5ZDExYjM3OWE0ZDVkNWU0NDEyYzJjZDZjMWI0MmFjNjE1YWQ1ZGNkNmJmMjMwM2RkODlmNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3ZjgyZTIyN2ZmNDZkZWJhNzNkNDIwZGE3ZmQ4YmIwNWNlZjI4ZjM4YzQwNDY5OWUwZTBkNGVmMjc0ODc1NTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_51f9dc8264294525964aa0ad9bff19dd",
+      "statement": "An AI score prints only when the standing final row is the AI's; an overridden or changed AI proposal stays non-final and never prints, while its comments may still print as AI feedback.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/reporting/feedbackRelease.ts",
+          "version": "repo-file-v1:sha256:10e03f6832e5643e19f2dcafa7a446ec9ae6ebccc499a0a871f95c92e3605edc"
+        },
+        {
+          "resource": "repo://design-tool/test/feedback-release.test.ts",
+          "version": "repo-file-v1:sha256:4bbb5599afd4050d44db66330a0f0c77240ae4607fe92fc5924b52a283fbb698"
+        }
+      ]
+    },
+    {
+      "id": "claim_cfff9acf6d97436fb15285b255003b53",
+      "statement": "AI feedback is read from the latest non-research, non-superseded AI row that is not older than the answer's last edit (responses.updated_at), so it survives a teacher override and is dropped when a pass-back left a proposal about an earlier answer.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/reporting/feedbackRelease.ts#L183-L200",
+          "version": "repo-lines-v1:sha256:fc65268427b464e51baba4b7df75c7adcee6c1691799594ffc65d8454b984d66:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkNzVjMTliY2Y2ODg4MDdhMjM4NzIyMzc1NDRiYzgwMzk5YmZjMTRlMTRmZTc2NGVlMDc2ZTYzYmY5YjJiYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmYTE5MTVlYzM5NTNhNzdjZmU2YmI4MGIwZTg4ZGVlOTVkZWI2NTJkYzZiNmYyMzZiMTdiY2I0Mjg5MTI3MGMifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/feedback-release.test.ts",
+          "version": "repo-file-v1:sha256:4bbb5599afd4050d44db66330a0f0c77240ae4607fe92fc5924b52a283fbb698"
+        }
+      ]
+    },
+    {
+      "id": "claim_e8ab0b99756644b591fb4c97a93708e0",
+      "statement": "Teacher feedback is read only from response_feedback and attempt_feedback; a score-change reason stored in rationale.note is never printed in a release.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/googleDocs/release.ts#L323-L330",
+          "version": "repo-lines-v1:sha256:3b4b89ca3f0819f281b3bd203859fb59dbc06393e92dcb011ceef1764fa8802e:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWMwNTdmYmFkNTZlZmU3MGQ5ZWM1MGJlY2U4MmY0NWM3ZTc2YzgxNjQ3YWU4YjBhZjdhNzg2NjJiMTUzODk5MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzUzNjgyYmE3NTgyMDBhY2YyNTYxZTQxOWFiMDMwNTNkZmQ2Njc2MzAxZmEyMDdiOTUyNWY2MzdhNjljZWI5MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTdkOTMyOTIxMDNiZDY3OTdkMTAwOTliMTZlNDQ1MzlkNmRiZjczYzFjNTJiZmQ2NGRkZjBmMzQ0MDcxOGNkMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzZmNDQ1YzA2YWE0YjdkNTMxNDQwMGQyMWFiY2MzMzRlOGE1YTFlYTZkNTEzNzM5ZmZmZTBjODc1NzMxZDRmZCJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/reporting/feedbackRelease.ts",
+          "version": "repo-file-v1:sha256:10e03f6832e5643e19f2dcafa7a446ec9ae6ebccc499a0a871f95c92e3605edc"
+        },
+        {
+          "resource": "repo://design-tool/test/feedback-release.test.ts",
+          "version": "repo-file-v1:sha256:4bbb5599afd4050d44db66330a0f0c77240ae4607fe92fc5924b52a283fbb698"
+        }
+      ]
+    },
+    {
+      "id": "claim_72f4b89fa38d4170a1b571ca78ec0fad",
+      "statement": "A release by Google Doc or printed packet withholds AI comments on short answers, because their level descriptors are seeded from the correct answer; the AI score and level label still print under their own boxes.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/results/work/page.tsx",
+          "version": "repo-file-v1:sha256:e22a6d6898e6a4fde696b0bfd5c0701f958a93dc24369fa9e3373324e090eaa0"
+        },
+        {
+          "resource": "repo://design-tool/lib/googleDocs/release.ts#L332-L335",
+          "version": "repo-lines-v1:sha256:b7e43def0cf8690da12ac29b5be5e322f3452495b4252d856be47c808326b163:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTVmZDYzNTdmOGVlZTI0OGYzZjVkZGU3YThiZGNhZWVjNDBjZDQ3YmUxNzExNWQ3YmNlMDc0NGMzN2YwZGFkZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2I1ZjJmYTViYjg5ODg1MGQyYWU0NThjOTdkN2IzNTk5OWRiN2I4N2Q5OWUxZTA0ODE5ODI2ZmM3M2Y4NjFhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODRmZGNlMmNkNWY4Y2FhOGI4MDQwNWQ1Y2RlMGU3MDE4ODNkN2I0MjQxMDhjZmIyZTlmYjg1MjIzYTIwMmNlNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTM1YzM0Zjg0YmYyOWRiZThkNDlkMjQwOGNiYzgwNDUxYWVjMjUwNTY3ZDg1NTExMzcwZDQ4ZTA4YjNjMDgyMCJ9"
+        },
+        {
+          "resource": "repo://design-tool/test/feedback-release.test.ts",
+          "version": "repo-file-v1:sha256:4bbb5599afd4050d44db66330a0f0c77240ae4607fe92fc5924b52a283fbb698"
+        }
+      ]
+    },
+    {
+      "id": "claim_23711bd8719a4d30a84dea3d520b4a0c",
+      "statement": "The Doc dialog and the packet toolbar offer the same content boxes (teacher score, AI score, teacher feedback, AI feedback, rubric table, plus prompt and sources for the Doc), each independent, and at least one box must be ticked.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/googleDocs/sendDialog.ts",
+          "version": "repo-file-v1:sha256:8624db2498319d5e0718ab05d9b15c5beee720eb19fb73564471cdfce5ea1cd4"
+        }
+      ]
+    },
+    {
+      "id": "claim_76ab5317cc604060bb6ade9a9d6df2a6",
+      "statement": "Instant feedback is gated by the assessment's student_feedback level (off, score, right_wrong or answers) and, for keys, by answers_release and answers_released_at: a key is shown only at level answers when answers_release is at_hand_in or a release stamp exists.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/schema.ts#L120-L135",
+          "version": "repo-lines-v1:sha256:213ab4d51520feb348157e7826a1e7381398f548a52d54f63d923f961fccef8b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzYTcwZjBiN2NkNDVkYjlkYjAxNjg3YWNjOTc0NjkyMDI0MmM1MGY3ZDljZjRkYTQ0YWZlMTNhYWI5Mzk4YWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzNmNhMzIwMzA1MmFjOWM2ZjhjYTJiZDgxMzczNWY4NDQyYTAwMmMzMmM5ZjRmM2YxY2ZlN2Q3OWZmOWQ0NzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwM2EwZTJhMTBmNjBjZjFiN2I0MGEyZDRkODEyMTFhNzY4NDhlN2E0MWE5ZjIwNWExZjlkMTQ1YWU3ZWVkNzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiYzNiMGY1MjY1Njk0MjRkYmMyNDFkZGZlZDRhMDUwMzExNDFjNjhiZjYwODViM2U1NWQ4ZTEwYjZmYzQ5ZGIifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts",
+          "version": "repo-file-v1:sha256:667e5c494ce37fbb523b068f4fce63c233accc7b965548bad02ee5b5e9b8520f"
+        }
+      ]
+    },
+    {
+      "id": "claim_13e277190a3e4181bbd4838777346cc9",
+      "statement": "Instant feedback is built only in the submit route on the student's own first transition to submitted and only when pass_back_count is 0; teacher hand-ins, passed-back re-hand-ins and corrections-mode re-hand-ins never produce it.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts",
+          "version": "repo-file-v1:sha256:413097bbd3da0f702f2b291085124fef15cf3b8fbe833368da387b5ae280fc1a"
+        },
+        {
+          "resource": "repo://design-tool/test/instant-feedback-api.test.ts",
+          "version": "repo-file-v1:sha256:52f9adda9fee0f670d67fd77fd72051cd002cfff430f9e5cccfbb3c4f5048f07"
+        }
+      ]
+    },
+    {
+      "id": "claim_53ae193455814569b196c753521dce1f",
+      "statement": "Instant feedback is built after auto-scoring writes its finals and reads only final score rows, so a proposed AI score never counts; a failure while scoring or building feedback is logged and never fails the hand-in.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts",
+          "version": "repo-file-v1:sha256:413097bbd3da0f702f2b291085124fef15cf3b8fbe833368da387b5ae280fc1a"
+        },
+        {
+          "resource": "repo://design-tool/lib/feedback/attemptFeedback.ts",
+          "version": "repo-file-v1:sha256:6b3e8860ea48d632fa12a7cf01808172f743974556ea131606f1b53d4d49de2a"
+        }
+      ]
+    },
+    {
+      "id": "claim_b450e77478da4a468807d404488091e1",
+      "statement": "Each shown instant feedback writes exactly one server-only feedback_shown attempt event recording the level, earned points, max_auto and whether the answer key was shown; a retry of an already-submitted attempt rebuilds from that event and writes no second event.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/feedback/attemptFeedback.ts",
+          "version": "repo-file-v1:sha256:6b3e8860ea48d632fa12a7cf01808172f743974556ea131606f1b53d4d49de2a"
+        },
+        {
+          "resource": "repo://design-tool/test/instant-feedback-api.test.ts",
+          "version": "repo-file-v1:sha256:52f9adda9fee0f670d67fd77fd72051cd002cfff430f9e5cccfbb3c4f5048f07"
+        }
+      ]
+    },
+    {
+      "id": "claim_6f72514fecc449cf9c5e33c6600d936e",
+      "statement": "A retry of instant feedback never shows more than the first response recorded: its level is the lower of the recorded level and the live level, and a key returns only if the first response recorded it and the live settings still allow keys.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts",
+          "version": "repo-file-v1:sha256:667e5c494ce37fbb523b068f4fce63c233accc7b965548bad02ee5b5e9b8520f"
+        },
+        {
+          "resource": "repo://design-tool/test/instant-feedback-builder.test.ts",
+          "version": "repo-file-v1:sha256:ba81e82e5424fab81d7045c651c9a550ca42724e5699e6bd360f5582cc5034fd"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb2892f7673145bba7c838dd8b90d238",
+      "statement": "The release-answers route stamps answers_released_at once for an assessment at level answers, refuses other levels with 409 not_answers_level, and keeps the first stamp on repeat presses; earlier hand-ins are not revisited because retries are capped by their recorded snapshot.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/release-answers/route.ts",
+          "version": "repo-file-v1:sha256:eadd9948f59ec0bdfa408e8d0a5054597465ee8bb9288916344aca9489a1bd21"
+        },
+        {
+          "resource": "repo://design-tool/test/instant-feedback-api.test.ts",
+          "version": "repo-file-v1:sha256:52f9adda9fee0f670d67fd77fd72051cd002cfff430f9e5cccfbb3c4f5048f07"
+        }
+      ]
+    },
+    {
+      "id": "claim_1a65c2b3efee4f7eacdf11d6accdaa95",
+      "statement": "Feedback settings student_feedback and answers_release may be changed on a Published assessment through a settings-only PATCH, because they are not part of the delivery bundle a student is mid-way through.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/requireDraft.ts#L141-L165",
+          "version": "repo-lines-v1:sha256:1bbec7e9166a83b0a96aa1ae552d29e6323ab82c6622290415703503174f0fa9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkZDgyYjliNjZlZGNkMDQ0NDUxYzY5MDRhMjJlNDk0NGRkNDhjZWFjOGUxOGQ3MWZkZGQyZjFjMzlmMmM4MzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmMDkzZjY3MWEwOGQwYjg5MjMyNjQ0ZmE1MzhkYzE4MDU3OGEwMGNjOWNhZmUxMzA3ODNmY2Y3YjE4NzIxZjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxMTNjMTEyMTNjYWRiMjljNTg5ZTAxNmMxYWFmZmMyNjkwZmU3N2U1MjdhNzNhNmZlNmNjYThiNjVmYTdiZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0OGJjMjczYTQwNjY3NGM2NzBlNjQ1NTAwODRjMWQyMDhkYmEyMWU2NGEwMTBlNmIxMDI5M2UzOTA3MjUyMWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4b1d502aab5347969ead1fc18782b415",
+      "statement": "Instant feedback counts only auto-method items: an answered auto item with a final is correct, partial or incorrect; an auto item with a key but no response counts as 0; essays, drawings, keyless, human, AI and hybrid items are pending and show no points or key.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/feedback/attemptFeedback.ts",
+          "version": "repo-file-v1:sha256:6b3e8860ea48d632fa12a7cf01808172f743974556ea131606f1b53d4d49de2a"
+        },
+        {
+          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts",
+          "version": "repo-file-v1:sha256:667e5c494ce37fbb523b068f4fce63c233accc7b965548bad02ee5b5e9b8520f"
+        }
+      ]
+    },
+    {
+      "id": "claim_5fc4b25672124f97a91dc87ed27c4d8e",
+      "statement": "Teacher feedback comments are stored apart from scores, one row per answer or attempt, and each save or clear writes a feedback_edited event that names the scope and action but never the comment text.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/teacherFeedback/write.ts",
+          "version": "repo-file-v1:sha256:9ee6b6e48ffc833cb1f81fe314b66f12ef90e75dd605771b765d11531c7b6dd3"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:eaa2169dc206e7e5fb06b0dfc622a31162c6698a8600bbf91c79e4663e1e9329",
+  "claims": [
+    {
+      "id": "claim_048de67b503d445791fdd33d81184d4f",
+      "statement": "The new authoring editor is on by default: NEW_AUTHORING_DEFAULT is true, and isNewAuthoringEnabled returns that default when a staff member has no staff_preferences row, while a stored false row keeps the previous editor.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/authoring/flag.ts",
+          "version": "repo-file-v1:sha256:9bec72a53f6c314d3a54fb51c321822051a9bcc60e538dee3fbbcd47f8302cb7"
+        }
+      ]
+    },
+    {
+      "id": "claim_a072e31f1ac041838bdcd04bebd78017",
+      "statement": "setNewAuthoring refuses an act-as (impersonated) session, so a teacher's editor choice can be read under impersonation but not changed.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/authoring/flag.ts",
+          "version": "repo-file-v1:sha256:9bec72a53f6c314d3a54fb51c321822051a9bcc60e538dee3fbbcd47f8302cb7"
+        }
+      ]
+    },
+    {
+      "id": "claim_4ddf9185c346415abcb397315249ac81",
+      "statement": "The item PATCH route refuses a type change with 400 type_change_not_supported when the flag is off, and on a draft refuses it with 409 type_change_has_responses once any response exists for the item.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:5ea572d305e3617ea80a876dacbe4553b2d9cfed3cb05191c94d030e1992ab5e"
+        }
+      ]
+    },
+    {
+      "id": "claim_b6e87c712f8b4fd184d477c01370687a",
+      "statement": "The item PATCH route accepts an empty stem only when the request asks for one and the flag is on, and a type change starts the item's config afresh rather than carrying over the old type's stored config.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:5ea572d305e3617ea80a876dacbe4553b2d9cfed3cb05191c94d030e1992ab5e"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a53601b11bb4175ac50dfb5f57e60ec",
+      "statement": "Every item PATCH reads the replaced row under a row lock in the same transaction as the write and passes it to captureItemSnapshot, which writes a copy to item_snapshots only when the content changed and either no copy exists, the newest copy is at least two minutes old, or the PATCH is a restore; it keeps the newest 50 copies.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:5ea572d305e3617ea80a876dacbe4553b2d9cfed3cb05191c94d030e1992ab5e"
+        },
+        {
+          "resource": "repo://design-tool/lib/authoring/itemHistory.ts",
+          "version": "repo-file-v1:sha256:1174a904dbfd21b08a265b6df1cff9508607ce927c0e959cbcf2e19aba655da0"
+        }
+      ]
+    },
+    {
+      "id": "claim_d8c061244d4142fcace373a4dbf4a267",
+      "statement": "The new editor autosaves each question card about one second after its last edit through one debounce per card (createItemAutosaver layered on createAutosave), so typing in one card does not restart another card's timer.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx",
+          "version": "repo-file-v1:sha256:59cadada077762d64ee4af892bef74af7c66456d0f551dce7d8ba76aa8dbe668"
+        },
+        {
+          "resource": "repo://design-tool/lib/authoring/itemAutosave.ts",
+          "version": "repo-file-v1:sha256:9b3ff34afc916404f81b6d61fec81f3ba244dcd9cbb52bd87c9cc8623c82fa1a"
+        }
+      ]
+    },
+    {
+      "id": "claim_6539f50f59134e92a6818f5adb735d86",
+      "statement": "A card whose autosave failed is not retried for the same content: the autosaver remembers the fingerprint it scheduled, so only a further edit or an explicit retry sends it again, and an edit undone before the timer fires drops the pending save.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/authoring/itemAutosave.ts",
+          "version": "repo-file-v1:sha256:9b3ff34afc916404f81b6d61fec81f3ba244dcd9cbb52bd87c9cc8623c82fa1a"
+        }
+      ]
+    },
+    {
+      "id": "claim_19fe902d77d84d52ab8dfe72b0a4b1c9",
+      "statement": "hold(id) and release(id) keep a card out of autosave while a History restore or type change sends its own PATCH, so an ordinary autosave cannot race that write.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx",
+          "version": "repo-file-v1:sha256:59cadada077762d64ee4af892bef74af7c66456d0f551dce7d8ba76aa8dbe668"
+        },
+        {
+          "resource": "repo://design-tool/lib/authoring/itemAutosave.ts",
+          "version": "repo-file-v1:sha256:9b3ff34afc916404f81b6d61fec81f3ba244dcd9cbb52bd87c9cc8623c82fa1a"
+        }
+      ]
+    },
+    {
+      "id": "claim_4e67550306b642aa9d878e95bb834a2c",
+      "statement": "A card is dirty when its fingerprint differs from its persisted snapshot; fingerprint excludes position and item_set_id, and persistItem records the fingerprint of the content it sent, so edits made during the request keep the card dirty.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx",
+          "version": "repo-file-v1:sha256:59cadada077762d64ee4af892bef74af7c66456d0f551dce7d8ba76aa8dbe668"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/editorModel.ts",
+          "version": "repo-file-v1:sha256:6634e8f41b31ee0854375f779d2407454f7fadac5483bb5f7f85887e1ce61893"
+        }
+      ]
+    },
+    {
+      "id": "claim_50574b2a241a45baabee71ae679a4f12",
+      "statement": "While an assessment is published, the editor's autosave sends only answer-key-only edits (keyOnlyEdit), and the server enforces the same publish lock by refusing other item PATCHes with 409 unless the edit is answer-key-only.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:5ea572d305e3617ea80a876dacbe4553b2d9cfed3cb05191c94d030e1992ab5e"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx",
+          "version": "repo-file-v1:sha256:59cadada077762d64ee4af892bef74af7c66456d0f551dce7d8ba76aa8dbe668"
+        }
+      ]
+    },
+    {
+      "id": "claim_90c16681e75148f5abcdef63836802a6",
+      "statement": "itemPatchBody in editorModel.ts builds the item PATCH body shared by Save question, autosave, adding a question and History restore, so these write paths send the same body shape.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx",
+          "version": "repo-file-v1:sha256:59cadada077762d64ee4af892bef74af7c66456d0f551dce7d8ba76aa8dbe668"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/editorModel.ts",
+          "version": "repo-file-v1:sha256:6634e8f41b31ee0854375f779d2407454f7fadac5483bb5f7f85887e1ce61893"
+        }
+      ]
+    },
+    {
+      "id": "claim_2e68c3cfc469446c843991097fbad099",
+      "statement": "The editor holds a card's autosave while it waits on a deleted fill-in-the-blank marker or an empty AI credit level (waitReason), and autosaveSummary reports the indicator in precedence order: error, blocked, waiting, saving, then saved.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx",
+          "version": "repo-file-v1:sha256:59cadada077762d64ee4af892bef74af7c66456d0f551dce7d8ba76aa8dbe668"
+        },
+        {
+          "resource": "repo://design-tool/lib/authoring/itemAutosave.ts",
+          "version": "repo-file-v1:sha256:9b3ff34afc916404f81b6d61fec81f3ba244dcd9cbb52bd87c9cc8623c82fa1a"
+        }
+      ]
+    },
+    {
+      "id": "claim_e8f5c0c0d2624c5c9fc5f05f48c0b259",
+      "statement": "RichTextField keeps its latest onChange and blank options in refs maintained by useLatest, which updates the ref in a layout effect after commit rather than during render; AssessmentEditor instead assigns its persistItem and persisted refs during render.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx",
+          "version": "repo-file-v1:sha256:59cadada077762d64ee4af892bef74af7c66456d0f551dce7d8ba76aa8dbe668"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/RichTextField.tsx",
+          "version": "repo-file-v1:sha256:a0242bdb4b634d5c460766bffaa1be29f08e1dbdcd0b0e636982ffa223fa2391"
+        },
+        {
+          "resource": "repo://design-tool/lib/ui/useLatest.ts",
+          "version": "repo-file-v1:sha256:f9618bd2d9510e7b2de0d75992296faa53de1e6d132fc247bebb1db160d5232a"
+        }
+      ]
+    },
+    {
+      "id": "claim_7c0a1003005046519d20f4de37372e0c",
+      "statement": "The rich-text field stores the same markup string as before: markupToDoc parses it and checks that serializing reproduces it, and an item whose markup cannot round-trip (such as a blank marker inside math or alt text, or adjacent bold runs) opens read-only with Show source rather than being rewritten.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/RichTextField.tsx",
+          "version": "repo-file-v1:sha256:a0242bdb4b634d5c460766bffaa1be29f08e1dbdcd0b0e636982ffa223fa2391"
+        },
+        {
+          "resource": "repo://design-tool/lib/authoring/markupDoc.ts",
+          "version": "repo-file-v1:sha256:1c6b076d4f9d4d21b70e30dd01a54534535e10d14583989ea6298f6e6c65df56"
+        }
+      ]
+    },
+    {
+      "id": "claim_131c029d1187499c9a96151b1ec2ce03",
+      "statement": "The rich-text field applies to every item type when the new editor is on, because RICH_TEXT_TYPES lists all ITEM_TYPES and the editor uses the field only when newAuthoring is set.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        },
+        {
+          "resource": "repo://design-tool/lib/authoring/richTextTypes.ts",
+          "version": "repo-file-v1:sha256:d091cc2d56a69d3e7a21d3a676fca9391d2e42766f1909735287d82939588749"
+        }
+      ]
+    },
+    {
+      "id": "claim_c0bba577479144b3a23e26e9b18bbe2e",
+      "statement": "Pasted HTML is sanitized to text, bold, italic and line breaks; pictures are dropped and counted, and Google Docs' font-weight:normal wrapper is not treated as bold.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/authoring/pasteSanitize.ts",
+          "version": "repo-file-v1:sha256:3ce1ff0bf3ca8c6d4863d902ae93cc8fd7ff180d62d164ef7b6e564bb8eb8e41"
+        }
+      ]
+    },
+    {
+      "id": "claim_39de07147b40449bbe846d9b01ffe4ea",
+      "statement": "The editor's state is held in one client component: AssessmentEditor seeds the item list once from props and updates it directly on add, save, delete and restore, while shared view types and pure helpers live in editorModel.ts.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx",
+          "version": "repo-file-v1:sha256:59cadada077762d64ee4af892bef74af7c66456d0f551dce7d8ba76aa8dbe668"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/editorModel.ts",
+          "version": "repo-file-v1:sha256:6634e8f41b31ee0854375f779d2407454f7fadac5483bb5f7f85887e1ce61893"
+        }
+      ]
+    },
+    {
+      "id": "claim_5e040255ff04425d9cf59343fe2145aa",
+      "statement": "Restoring a history version is an ordinary item PATCH with restore=1, which always copies the version it replaces, so a restore can itself be undone.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx",
+          "version": "repo-file-v1:sha256:59cadada077762d64ee4af892bef74af7c66456d0f551dce7d8ba76aa8dbe668"
+        },
+        {
+          "resource": "repo://design-tool/lib/authoring/itemHistory.ts",
+          "version": "repo-file-v1:sha256:1174a904dbfd21b08a265b6df1cff9508607ce927c0e959cbcf2e19aba655da0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

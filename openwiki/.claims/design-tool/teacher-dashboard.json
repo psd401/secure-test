@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:117680170cc6acf2b4bc422fdea4073c86d5738f15d278dece59ad320c8fb263",
+  "claims": [
+    {
+      "id": "claim_8ff058c203b440e0bbc98a2dfdc05fec",
+      "statement": "The /dashboard/[id] assessment editor and the /dashboard/[id]/scoring page resolve the assessment at the edit level via authorizeAssessment, and return 404 to callers who cannot reach it, so a guessed id learns nothing.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/page.tsx#L1-L60",
+          "version": "repo-lines-v1:sha256:febb435dca193b3f2cc84117fe52cbbf40e368bff81206f344d14bd8ae1aae18:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlZDAzOWNiMWM0MzA0OTlkYzkyNDZiZTdhNDIyMWYwMDM4NTU4ODhjMjk5YzMzMTk2MmQ1MDAxMWNjZjczM2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzNjkwYzg2NDdhZjljNzdjMGRmN2E4NGEzY2NiMTlkM2QwYTQ5ODY3YzhkYjg5YjJhNTVmZjljNWFiMGJkZTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_432ee90095b64b5bbed55ab647acbdea",
+      "statement": "The /dashboard/[id] editor's tab set is fixed to questions, settings, accommodations, students and sessions, and an unknown ?tab value falls back to Questions.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/editorModel.ts#L36-L50",
+          "version": "repo-lines-v1:sha256:2830b12e4754aae88c006896ef8bcbbe5ca748d9ca9f1cb12032659cf232434d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0MTUzOTc3MjkwYWVmNWM1NzgyYWZkNmZiN2RmYmI5N2NkMGFiZDk5OWM2ZWNhN2JhYWZkNjI4ODQ0NzA5OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyM2I0ZWU3NjhiMzE3YmZmMWZjOWMyMGJjM2ZhNjFjY2QwYmFhYzFhMTM4NTM5Zjc0YWI1MDExNDVmNDVkNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliYzFkNTg5MzE3ZjhiZDM2OGJiMDAwZWMxZDI0NTdiMzgxYjZkZWM4MWMyYjg2ZTRiNWZmMWRjNWRkOGIxMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxNGUzOGM5ZmI3NWZmNmYzYTZhMDQ1OTZkMDY1YjNmMjEwZWYxMWQ1NDEwMjk3NmI2MGIxNzE1MWQzMGIzYjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1c0a582f2c52462693f6e90b969decf0",
+      "statement": "The /dashboard/[id] editor header shows an Assignments link only for district assessments when the viewer is on the Assessment-staff list (isCompetencyAdmin); it is a link, not an editor tab.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L1470-L1480",
+          "version": "repo-lines-v1:sha256:68b0ddbcb79e2f7b4e76d747823f7ee2331f29ed96b94a0b58b3923b7d762d4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0YzUxZmQyMzM0OWFmOTI2MzNlYjc0YTk5NjNkNTQ3OTk5MDAyMDZjNzAyZTdjODlkZTI1OThiNjJjMGFjZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ZWE4NzliZjYyNDI3OTk1MDVmZTc4ZTM5OWJiODg1OTA4ZmYyZmU1NzZkNWRjZWE1MTg3Yjg2YTNhZGE2ZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4MmVlNmZkMDY1MTBiMzk3YjMyZDZmY2JiNmQxYmYwNDNlNDYzYzkyYzY3OTY3MjdjYzVjMjZhZmZhZTcyZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyNjY3YTI0MjA3MTY1ZTcwYTkxZjc0N2I1NTFiODFjYWQzOGVhM2Y2MDJjZGEzYTRmMzUxNzZiYTE4N2QxZTkifQ"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/page.tsx",
+          "version": "repo-file-v1:sha256:1dc5337eb75264bb7ecf33433999d95a86c5d2f40aedd6bb9cc27bf08dbf20e0"
+        }
+      ]
+    },
+    {
+      "id": "claim_21832d6649b148cab72c378c2b75e26d",
+      "statement": "The live monitor polls the attendance endpoint every LIVE_INTERVAL_MS (5 seconds) only while the sitting is open or any attendance row is in_progress, skips ticks while the document is hidden, and refreshes once when the page becomes visible again.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/attendanceView.ts#L1-L10",
+          "version": "repo-lines-v1:sha256:56f92dca5f2a0d04236b7838cc685a93c2f332106d7544b6b25a683af22a10ef:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhOWIxMzI1ODE1M2YyNjRjNWQwZGI4NjMwZGRiNDE2OWFlYjkzYmU5ZTU2NjViMmQyNjY3ZDBjNmE2OTIwNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NDhjYjlkNDM1NjM3NTcwNDcwMzhhMWNiOWQ5NTdjMzI1YmU2MGRjZmFkNTEzNjg1OGYyZGYyZTA3Y2FiYTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhZTliYTg0MGFmYzYyMjE4NDI4YWFjNTljMmU4OTc2OWZhNDRmN2FkN2JhZmNmNDI0ZTRmMzYxNDhiNGM5MGEifQ"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/monitor/%5BsittingId%5D/MonitorView.tsx#L150-L230",
+          "version": "repo-lines-v1:sha256:e2094f2c8d9277e627b3380e469e7ebb2e1f87491e9713a18f15ab3daf24adc2:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwMWIzYTgxMzBkZmIyNGNiZjU0YmY2ZTg2ZjVlMmJiMzNjYWI3ZTI1NzM1NmFjZGFhZjJiNDM0NWY5ODVmNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyNTY5NTU4MzFjMThlMTZmZjU2Yzg3YTM1ODYwY2Y0Yjg0ODE1NWQ0NGY2MjBmYTBlMTEyOTJlYTczNDA5YjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwMzY1MDI2MDljODIxYjg2MjExMGUxMmU3YmM4YTMyOTk4MTAzNDE0OTM1NDJhMjgwZWM1MTllNjE1MjJhMjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6b2d16c9d7a84051946f3290855a43d0",
+      "statement": "The monitor page admits a caller through authorizeSitting at run level and returns 404 unless the sitting belongs to the assessment named in the URL; a competency proctor reaches the same view with the proctor flag, which points Back to /dashboard/proctoring and withholds Pass back and results links.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/monitor/%5BsittingId%5D/MonitorView.tsx",
+          "version": "repo-file-v1:sha256:eddff379e62a6b7865cfb68dc82956ba44e6373589468cfd4d688cfc78ddcedb"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/monitor/%5BsittingId%5D/page.tsx",
+          "version": "repo-file-v1:sha256:80596eba26e0687f9709dc005d2b979e67fc675136cc38d69caf350516ddf6a0"
+        }
+      ]
+    },
+    {
+      "id": "claim_19a9e56e5b9647d093056856ad6f7d39",
+      "statement": "The View screen control is enabled only while an attempt is in_progress; it posts a peek request, polls the peek image endpoint every 2.5 seconds for up to 40 seconds, and keeps the returned frame only in component state inside a dialog, so closing the dialog discards it.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/monitor/%5BsittingId%5D/MonitorView.tsx#L780-L900",
+          "version": "repo-lines-v1:sha256:1094abd0c8ae3d4277991278439b36b5cc783f5b0477de5b46cdc6e2b833beda:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNTkxNDRkNWJhNTgwYzY2ZmRiYTA0ODA2NDJhMTgwMzk0ZjE1ZWZhYTY1ZjRlMGQ2YTMxMGU0MzNmYjgxMTUyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkNjYwM2ZmMDRkOGRkMWM0MDAwZGE2ODk0MGU3NDMxYzk1MTA3YWQ1YmM2Y2IxOTU5NTg2NDM2YWU1OWViOTdlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxODJhOTJkNTZlOTk3ZTQyZTc3NTM0MDE5NjgzMzE4ZGI4MWQ0MjczYjNkZDE5MGI4MmQzYmMyOGZmNzYzZTBiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlOGNhZmExYjQzZTYxNzdmNDgyMjg2ZDMzZDhmMDZlMTE5NjM2ZDJlMmFhMjJhNzMyMzBlZjk1Nzg4MGMyYTBlIn0"
+        },
+        {
+          "resource": "repo://design-tool/components/app/ViewScreenDialog.tsx",
+          "version": "repo-file-v1:sha256:09698e4c36ffc6b05ea4b4c6c5008b41388c7b14a67a0a7bd672e8026106e0a0"
+        }
+      ]
+    },
+    {
+      "id": "claim_4d2b0ad0ea7d403389ce288241b4f214",
+      "statement": "The All-teachers view is admin-only: the dashboard derives the all-list mode only for admins, so a non-admin ?all=1 is ignored and the list stays scoped to the caller's own assessments.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/page.tsx#L80-L140",
+          "version": "repo-lines-v1:sha256:71cbe124454553891b80d1662393df19e825defd0aebb06c37f464ccb97f3250:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1ZjgyMTFmYWUxZGZiYjU4MGMwODFkYzY0NDJmZDA1ZjZlMDZhZTNmYTFmODMyZmMxZTA1MTRiYzgwYzkzNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3OGNiZDBkZGQwMGZkYjA1YjhmMGM2NGJlNDFjMGFkOTVmN2UwYzAyNzY4YTliOTM3YjI3NmM1OGYyNGQ2NTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmM2QyMzVkNjg4OWRjNGJlMGFiODUzM2ZkOThmMTVlZTI0NTZmMzg2MGI2MjU0YjEwZTA4NzNkOTViYTExN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhY2ZmZWQ2YzAxZWZiYzE0YTY1NDkzOGZjZDYwNWRkNjZiZTYzNmVjYWEzYWM5YjMyNDQ1NDMxMjYyYjc1OTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c0af5eb8d2ac4de08eccba4b6e71d560",
+      "statement": "The /admin, /admin/safeguarding and /admin/usage pages are gated to admins: signed-out visitors are sent to login and non-admins get 404; impersonated sessions are never treated as admin.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/admin/usage/page.tsx",
+          "version": "repo-file-v1:sha256:0786ce87f91ea18c47e82eaf4f217b719cc6bdeb8cb2076f12d945f9985cf8a3"
+        },
+        {
+          "resource": "repo://design-tool/lib/auth/admin.ts#L61-L85",
+          "version": "repo-lines-v1:sha256:d526b3036a331b942abe7433cd6a4c389e9002fb8ea11229ab439229e847b1a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyOGI1NDBjODM4ODAyNjZhM2RiYjI0Njg2ZmQ4MGQzNWMwMzhiZjQzMDgxNDAzNGVkMWU0MWZiNDQ1NTliYmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3ZjU3YzljZjZiYzgzNDU4YTA3NTc0ZWYzYmVhMzIxMTg1NjVlY2ExMWM3YTdkMjVjNjYzOThiMGFmYTc2ZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzYTUyNTI2NTQxNTQ1M2U2MGVhNDYwMDU5YWU0MTQ0ZmMxZGUzZDZjNDc0N2E1Yzk3N2YzNmZmZjlmZGYwYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyMWYxYzJlMzRlOWU4NzVhMThjMGQ0Yjk1MmYxYmQ0ZWEwOWFkZGI2N2RkNzJiMTFmZjE4ZWJiYmNkNDMxNjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8d80a17c9fe14638bbf1c9944eac28e5",
+      "statement": "The competency hub at /dashboard/competency returns 404 unless the caller is on the Assessment-staff list, and the counselors page applies the same gate.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/competency-counselors/page.tsx",
+          "version": "repo-file-v1:sha256:e9c96a3205144e0bcd3f128bf69295d33291b4ab0e123efcf4315c8657062aff"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/competency/page.tsx",
+          "version": "repo-file-v1:sha256:f6a569827f3d83c0bec2f7d38728c392a8ee38f2280512808878fd99e90a714d"
+        }
+      ]
+    },
+    {
+      "id": "claim_2a6bb6c9cc8645f380803313bfef1592",
+      "statement": "The /dashboard/[id]/assignments page admits a caller only through authorizeCompetency at read level: Assessment staff get every case on a district assessment they can edit, a counselor with a school grant at run gets only that school's students on a non-archived district assessment, and everyone else gets 404.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/assignments/page.tsx",
+          "version": "repo-file-v1:sha256:2bc23b7105ae722be78d20a1b63ffe453bd9a5031a497683ce52abe19e4c6d87"
+        },
+        {
+          "resource": "repo://design-tool/lib/competency/assignments.ts#L28-L80",
+          "version": "repo-lines-v1:sha256:279ff5e0228c46abf8b7776241750e442d67710821acfaf6c8a188185b4bbadc:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNmJmZDM3YjU5ZmJhYmE1YmUwOWUzOTNlZWJkYzY3N2RjYzE5M2Q1ZjdjNjEwMDZkMWUyODhiN2Y5NGFmYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmODhjMTQwNzE4ZTNlNjkzNTdmODI1MzA2YTIwNDExNWMwNzJhNDI3ZjU1YmU3NzkwMjQ0Yjg2OTFkZTQyOGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1NGNmMGNiMGU5YTM3ZTUxNGQ1NDc2OGJjNWI2ZWY0ZDZjZjJiNWYwZWM2YzVkZDg1ZGNhY2ZiZjczYTM5ZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwY2RkN2NhNjE1MWU1YWRkOWJlNWUxYmU1Mjc2YThkM2VkM2U1NjUyY2U0ZjY3NGRjOTEwZWNhMDg3NTM4MmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_20b6e4b2a04a4fac85cf9f982bd4baf8",
+      "statement": "Stored competency assignment status moves only along ASSIGNMENT_TRANSITIONS: assigned may go to in_progress, released or withdrawn; in_progress to released or withdrawn; released may be released again; withdrawn is final, and handed_in and scored are derived from the attempt and score rather than stored.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/competency/assignments.ts#L20-L40",
+          "version": "repo-lines-v1:sha256:c093cad2116444a2108f6937480f3bf4cdc6ac53ca3126cc4877c697223c9716:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MmU2OTViMTJkYTc3MjcyN2I3MzIzNzYxMDQwZTRlMzdmZTYyMzY1OWUyMDA0MDUwMGMwNDljZTk0MGQzMmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkNjUzMmVjZDI5YzE4ZDU5YTM0MDgwYjVmMzAzMDYxZmI2YWU2MzJkMmY4MTA1ZDczMDkzYWRiNzdmZjBmNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwMWIyNTY5MWFhNDUxZTNjYTg4YTg3MTUzMjdiNDU4OTE3NGJhMjVmMWExMmEyMjgzNWYyNmI2ZmI3ODhjYjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fac39cf8553043a398f381d20749aa8f",
+      "statement": "The Release action on the assignments panel is shown only for scored rows and only to Assessment staff, because counselors are rendered without an onRelease handler.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/assignments/AssignmentsPanel.tsx",
+          "version": "repo-file-v1:sha256:19aec16163ca2379ac136153cfa67c77de7a1f72132ead13a4f60abcc0639725"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb8de1f454c04c8fb6522ffb9991a20d",
+      "statement": "The proctor's Run sittings list (/dashboard/proctoring) is keyed on the caller's own email, groups live district assignments by assessment, leaves out withdrawn and archived assessments, and lists only the open class sittings that the caller started.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/proctoring/page.tsx",
+          "version": "repo-file-v1:sha256:664e06c1a94fe224386ccd96354035fd9447924ff538e738b8880adc03fe5646"
+        },
+        {
+          "resource": "repo://design-tool/lib/competency/proctoring.ts#L30-L100",
+          "version": "repo-lines-v1:sha256:6acdd4af7fd4dedd5efaaec637c4e0b011a4cd40fe2bb01877b0712d783fb1f6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyYTVjZWM3MGEzOTliM2U0ZDY1NGI1Y2NmYzZmOTQyNThlODZlOThlMjFlNWU2YTllMTE0NDY0OWRlM2UxNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YTY2MmM0MTBmNWFkYjM4NjdiZjg1YjdiM2FkMmUzNmMwZDY1OTcwYjEyNmQzNDk0OWE4M2VmNWVkMDhkNjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5MmY3NDgyYTlkNDZjNzEyYWRhNDJhNzA0N2NiN2FlYTczMTI1ZDgxNGYzOWM4YTBlZDFiZGNmYWI1ZWVhMTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNzYxODg2Y2NhMzI1MmY5YWEzMTg1MjhlODE3YTg2ODg3YTU0YzM2MWM1MTAzYjE5YWYwNWJiMTFhNDUyNWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c9a43354777a4243afb35831b8873994",
+      "statement": "Starting a session from Run sittings posts the selected student ids to POST /api/test-sessions and opens the sitting's monitor with ?code=1; a sitting_already_open response returns the existing sitting rather than an error.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/proctoring/ProctoringList.tsx",
+          "version": "repo-file-v1:sha256:4b26c22012f5c268ae7080245b8de6c437c8140f40ab95717c99c1d2b49c64ed"
+        }
+      ]
+    },
+    {
+      "id": "claim_3d9c93d957ec43e1980a6625110452e2",
+      "statement": "A competency proctor's access is a run-level grant for one student on a district assessment only: it reaches sitting creation, sittings the proctor started while they still proctor someone on them, and attempts of students they proctor, and it is never returned as an assessment-level access.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/access.ts#L161-L230",
+          "version": "repo-lines-v1:sha256:79690ff12cc343408e8a3cc9ec7f6ce1d443656175d5e58a42172d8b7a864ba1:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2OTM2ZmMwNGNmNTY2MThhY2Q5MTNjZjkzMjgyYzUyZGEyODhjZTkzYzM3ZWJhY2ZjZGU4NDRjNTIyNDdlZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkZDI3OGI4OTJmOGZmZmI0NmViYTQ5ZGMzNjQzMGU3MGJjOTBhZDczMzdhODIyMzFhYTE4MDM1YjYxNDRmOWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_788fa731bbd142ee945956a4fa2b0d45",
+      "statement": "The dashboard route guard redirects a visitor without a staff session to login, and the /dashboard/debug/throw page is a staff-only page that throws deliberately to exercise the error boundary rather than a teacher workflow.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/debug/throw/page.tsx",
+          "version": "repo-file-v1:sha256:57806856c5fe4a0ff7167a87d567be6ad1c3b81943f1a838be2a122dd0fa66d9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

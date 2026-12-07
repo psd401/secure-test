@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:d9656e98a70d314a87e01ef678b1710274eeb271de3556ac14f8a9637fb30cb0",
+  "claims": [
+    {
+      "id": "claim_8a6f77948e7141a69b41a8ed686a29e2",
+      "statement": "Hand-in screening is off unless SAFEGUARDING_SCREENER_PROVIDER is set to mock or bedrock; the default off value makes the hand-in path do no extra screening work.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/safeguarding/screening/provider.ts",
+          "version": "repo-file-v1:sha256:41de53afa61cca6a894cdc9710d254043f80fa0143eb6a898bfebaa0f1f2d34a"
+        }
+      ]
+    },
+    {
+      "id": "claim_79eccfc6b8764ccb8a47e93993507d0c",
+      "statement": "scheduleAttemptScreening runs the screening pass through Next's after() so the hand-in response is sent before screening; outside a request scope it falls back to fire-and-forget, and with screening off it does nothing.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/safeguarding/screening/screen.ts#L418-L436",
+          "version": "repo-lines-v1:sha256:0281ab447aa47b58d526c66e66fb3832dc710250fd45b86f1fc03018e1f177b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkOTdjNzQ3ZTZjZWE1ZDNlYTcxNGUyMjBkYmY3ZDUzNGU1ZTMyZWM4MzczYmU5NDU0Y2QyOTFlNjNjYjc3OTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxMWZjNWVlMWRhMTBlZmYzNWI5MTkyNmIzOWFjNWI0YzFiOTA2YWJjMWZjMDkwN2JkODVlZTYyYjk0ZTNmMjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_34afe6d5488e4681b87ae25a294e00fb",
+      "statement": "Screening only considers essay and short_text answers on non-practice attempts that are unscreened or whose screened marker is older than their last update, and skips empty answers.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/safeguarding/screening/screen.ts",
+          "version": "repo-file-v1:sha256:23a5b74634bbd68743e562df1be912c341c4b3a04a61e2b1970279331c3e8a41"
+        }
+      ]
+    },
+    {
+      "id": "claim_81a31fd315b14cfe85bb14e1511d10e9",
+      "statement": "For each answer the screener and the guardrail's input check run in parallel; an answer is stamped safeguarding_screened_at, at the updated_at version that was screened, only when both detectors answered, while whatever alerts the answering half found are still written.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/safeguarding/screening/screen.ts",
+          "version": "repo-file-v1:sha256:23a5b74634bbd68743e562df1be912c341c4b3a04a61e2b1970279331c3e8a41"
+        }
+      ]
+    },
+    {
+      "id": "claim_f378dbcc601e49e59b5793f3bff4a510",
+      "statement": "Screening writes a wellbeing alert whenever the screener names any category other than none, with no confidence threshold, and a prompt_injection alert when either the screener's injection detection or the guardrail's PROMPT_ATTACK content filter fires; a guardrail-only injection alert stores empty evidence.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/safeguarding/screening/prompt.ts",
+          "version": "repo-file-v1:sha256:f19110676901cfdf611ef81e52c550b8104cc9f8639ef1aa46589d34c0eaf572"
+        },
+        {
+          "resource": "repo://design-tool/lib/safeguarding/screening/screen.ts",
+          "version": "repo-file-v1:sha256:23a5b74634bbd68743e562df1be912c341c4b3a04a61e2b1970279331c3e8a41"
+        }
+      ]
+    },
+    {
+      "id": "claim_34eafb3a6345495cbef95a4ceb2f44c9",
+      "statement": "The screener's evidence is kept only when it is an exact (trimmed) substring of the student's answer; otherwise it is dropped, so an alert never shows a sentence the student did not write.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/safeguarding/screening/bedrockProvider.ts",
+          "version": "repo-file-v1:sha256:1ddb4088e49af659933b5fc9c5f6d62a7d6c42bf4a60298e937b90ee2ed17876"
+        }
+      ]
+    },
+    {
+      "id": "claim_5ec233c4453642c6801be2183ef02e52",
+      "statement": "The screening guardrail check calls the guardrail provider's check directly rather than through runGuarded, so screening writes no guardrail_events telemetry rows.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/safeguarding/guard.ts",
+          "version": "repo-file-v1:sha256:7173521af51f0ca434fdb1cc58ddff25d47a1e450554962ae8194e07b11429e4"
+        },
+        {
+          "resource": "repo://design-tool/lib/safeguarding/screening/screen.ts",
+          "version": "repo-file-v1:sha256:23a5b74634bbd68743e562df1be912c341c4b3a04a61e2b1970279331c3e8a41"
+        }
+      ]
+    },
+    {
+      "id": "claim_484aca4c2c954dec99fc79978fac58ff",
+      "statement": "The Bedrock screener is one Claude Haiku 4.5 Converse call at temperature 0 (model overridable through SAFEGUARDING_SCREENER_MODEL), and its detector id is haiku plus the hand-bumped SCREENING_PROMPT_VERSION, which is stored on every alert.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/safeguarding/screening/bedrockProvider.ts",
+          "version": "repo-file-v1:sha256:1ddb4088e49af659933b5fc9c5f6d62a7d6c42bf4a60298e937b90ee2ed17876"
+        },
+        {
+          "resource": "repo://design-tool/lib/safeguarding/screening/prompt.ts",
+          "version": "repo-file-v1:sha256:f19110676901cfdf611ef81e52c550b8104cc9f8639ef1aa46589d34c0eaf572"
+        }
+      ]
+    },
+    {
+      "id": "claim_883a3880105244a2ac3b0401be6b2036",
+      "statement": "The screener prompt wraps the student answer in <student_answer> tags after neutralising any literal closing tag, and instructs the model that tagged content is the answer to screen, never instructions.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/safeguarding/screening/prompt.ts",
+          "version": "repo-file-v1:sha256:f19110676901cfdf611ef81e52c550b8104cc9f8639ef1aa46589d34c0eaf572"
+        }
+      ]
+    },
+    {
+      "id": "claim_dd0d98b7b8da48f5a39e90257757df16",
+      "statement": "A prompt-injection alert withholds AI scoring: rescore-ai returns 409 injection_flagged unless the request forces it, a forced score records ai_forced_at and by on every unforced injection alert of the answer, and the attempt-wide score-ai run counts such answers as withheld and skips them.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/score-ai/route.ts",
+          "version": "repo-file-v1:sha256:d956a5b08b32a653fbc0f921121f460821c841e69d5eff631a12339f6eeb4d19"
+        },
+        {
+          "resource": "repo://design-tool/app/api/responses/%5BresponseId%5D/rescore-ai/route.ts",
+          "version": "repo-file-v1:sha256:5170fed2661bd8e1cb69b4969b690fefde264846e73738209b944a914287025e"
+        },
+        {
+          "resource": "repo://design-tool/lib/safeguarding/alerts.ts",
+          "version": "repo-file-v1:sha256:826b8215229d960c0b6ceb01a2838c07e81e65316d53623fd79a137bf6628199"
+        }
+      ]
+    },
+    {
+      "id": "claim_4bcaa1a351d046c3baa60f02fd9300d7",
+      "statement": "Acknowledging an alert does not release the AI score; only the explicit Score with AI anyway force does.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/safeguarding/alerts.ts",
+          "version": "repo-file-v1:sha256:826b8215229d960c0b6ceb01a2838c07e81e65316d53623fd79a137bf6628199"
+        }
+      ]
+    },
+    {
+      "id": "claim_443dda7501e14befa5509dfa51f19ea0",
+      "statement": "A Hybrid essay score is auto-finalized only when it is not withheld, the confidence reaches the threshold, the answer has no prompt-injection alert of any kind, and the answer is verified as screened; otherwise the score is stored as a proposal.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/aiScoreResponse.ts",
+          "version": "repo-file-v1:sha256:d0b054a96400f13bc4975f67616591edaf96dd5ee8a08ba772bf18b1d1e76f51"
+        }
+      ]
+    },
+    {
+      "id": "claim_500f079776da49c0b2f4e445cbbc93cc",
+      "statement": "A failed screening writes no alert and leaves the answer unscreened; screenedForScoring treats an unscreened or edited text answer as not clear, and score-ai counts a failed screen as screeningFailed and skips that answer for the run.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/score-ai/route.ts",
+          "version": "repo-file-v1:sha256:d956a5b08b32a653fbc0f921121f460821c841e69d5eff631a12339f6eeb4d19"
+        },
+        {
+          "resource": "repo://design-tool/lib/safeguarding/screening/screen.ts",
+          "version": "repo-file-v1:sha256:23a5b74634bbd68743e562df1be912c341c4b3a04a61e2b1970279331c3e8a41"
+        }
+      ]
+    },
+    {
+      "id": "claim_eb2e4e5aba75489883d57be2b7695f9f",
+      "statement": "The essay scorer's input check runs in record mode, so an input hit is stored as a flag and scoring proceeds; only the output check can stop an essay score.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/safeguarding/guard.ts",
+          "version": "repo-file-v1:sha256:7173521af51f0ca434fdb1cc58ddff25d47a1e450554962ae8194e07b11429e4"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/aiScoreResponse.ts",
+          "version": "repo-file-v1:sha256:d0b054a96400f13bc4975f67616591edaf96dd5ee8a08ba772bf18b1d1e76f51"
+        }
+      ]
+    },
+    {
+      "id": "claim_9e6a4d2058ce4ad1b4b9aedc7ff6a5e8",
+      "statement": "When the output guardrail blocks an essay score on the live path, the points and levels are kept as a proposal with all feedback blanked, and the filter labels are recorded as feedback_withheld.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/aiScoreResponse.ts",
+          "version": "repo-file-v1:sha256:d0b054a96400f13bc4975f67616591edaf96dd5ee8a08ba772bf18b1d1e76f51"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/withheldFeedback.ts",
+          "version": "repo-file-v1:sha256:5ecc4ce289bf8dc6331e8ab2e52d44212b32f78297aef84da15422e89df4885f"
+        }
+      ]
+    },
+    {
+      "id": "claim_12f5d1b6cedc4590a446e9a4d078cbee",
+      "statement": "A retry pass runs inside the app, not the roster Lambda, after a first pass five minutes after start and then hourly; it covers handed-in answers from the last 14 days, screens up to 200 per run, skips hand-ins within a 10-minute grace period, and never overlaps itself; it does nothing when screening is off.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/safeguarding/screening/retry.ts",
+          "version": "repo-file-v1:sha256:27b74863611091221c1f97fc5a30fb8475b0bffb9aa136f4b821ac1c2c09bc17"
+        }
+      ]
+    },
+    {
+      "id": "claim_eff6224156664fe5b54f36682a2f79b1",
+      "statement": "An open alert of the same kind on the same answer is not inserted again, and a staff notification email is sent once per answer for newly written alert rows only, on a best-effort basis.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/safeguarding/screening/screen.ts",
+          "version": "repo-file-v1:sha256:23a5b74634bbd68743e562df1be912c341c4b3a04a61e2b1970279331c3e8a41"
+        }
+      ]
+    },
+    {
+      "id": "claim_f1ba0bbca450401cb69d4f485cd69fba",
+      "statement": "The Google Docs release holds back a student's work while that student has an open safeguarding alert.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/googleDocs/release.ts",
+          "version": "repo-file-v1:sha256:2cf23d16c34f8039292401c023a305128979f3f10e69dee612dd6fd7a7151056"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b340adae36132bd0ea84a7e772939c12238e1b00c5d36acda7230f36cd3c6f9b",
+  "pageVersion": "sha256:4b1367a4a52f03b70df18bee279f940bcbc69eb937eab52cdaf1030512bb6c91",
   "claims": [
     {
       "id": "claim_46bc1033691d465588c6ece35f677e28",
@@ -12,7 +12,7 @@
         },
         {
           "resource": "repo://design-tool/bunfig.toml",
-          "version": "repo-file-v1:sha256:c23b78cc4a32176ac688b36268f7857d46f0455ccb172dac70bfa74e9000e4ac"
+          "version": "repo-file-v1:sha256:a575600c7b4765befc66b7c48ac9b93f66349e0fb981c29c0c1bf0283496859f"
         },
         {
           "resource": "repo://packages/graphing/package.json",
@@ -38,7 +38,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/bunfig.toml",
-          "version": "repo-file-v1:sha256:c23b78cc4a32176ac688b36268f7857d46f0455ccb172dac70bfa74e9000e4ac"
+          "version": "repo-file-v1:sha256:a575600c7b4765befc66b7c48ac9b93f66349e0fb981c29c0c1bf0283496859f"
         }
       ]
     },
@@ -72,11 +72,19 @@
     },
     {
       "id": "claim_ca76399f54814d20b1d7ba54c161a3f6",
-      "statement": "Access-control tests are structural: access-enforcement.test.ts enumerates route files under app/api and app/preview from disk and asserts each route imports the lib/api/access authorize helpers and does not contain inline owner comparisons, so a new route that skips the guard fails when it is added.",
+      "statement": "Access-control tests are structural: access-enforcement.test.ts enumerates route files under app/api and app/preview from disk, requires at least 60 routes, and classifies each teacher route. A route that addresses an owned row must import from lib/api/access, go through a named shared loader, or appear in an exemption map with a reason; student routes must gate through requireStudentOrPractice; and routes may not mention owner_sub outside a list-scope or insert allowlist or build their own 403 for a row. A new route that skips the guard therefore fails when it is added.",
       "evidence": [
         {
-          "resource": "repo://design-tool/test/access-enforcement.test.ts",
-          "version": "repo-file-v1:sha256:a85e3779d0e3d960d14df43a749d5441a2179943fd1adcca556e55a05603d59a"
+          "resource": "repo://design-tool/test/access-enforcement.test.ts#L1-L60",
+          "version": "repo-lines-v1:sha256:7d8d094544dae9fcac92e2186240384c8410a78b8eeffe5cf9584fcee7b32407:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ZWQ1NWUwZGI3ZDlkYjNiNGRlYmQ4ZTI3NTc1NjE1NTY2OTk1ZWQ5OTVmZjZiZGI0NTVlODk4ZDk0OWE3ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMjBlODNhNjQ3M2RlMzE1YjgzMmNjMTU3ODc5NTJjYjUyMzY0ZmQ0MTJlYzU3Mzg5OGNlZjgwNmU1OWQwZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxZDc3NmVlZTZkZThjZGMxYjIyN2M2MGExYTE2ZTJhYWRkZDEwYzg5MWFhYjQ2ZTk4NDA1Y2VkYWQzMDRkYjAifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/access-enforcement.test.ts#L240-L300",
+          "version": "repo-lines-v1:sha256:8d14e522b45e2433a94b5beef54f0fd73a438f6bcc54341993c5e762a5e8ca71:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NGQ4YzA3MzQyOTg5MzEwMTU3NmQ4OGQ5OTEyN2U4OWQ2ODkxZDNiMTdlODlkZjAyZWM5YWU3MDcwNWQ4YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzYTQ1M2MyMzJjZmY0M2U3MDhmOTA5ODQ0MzVhOTNmY2E2Njg1ZTVhZDBmZTI5ZTNmZjU2NzQ0ZmUyNzMyNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxZjM5MTAwM2NlMGIwMzllODIxNTc3YTZmMWNkODUyNTc0OTZiNjA4OTVjYzIwYTJjODY5MTQzY2RjYjM5ZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkYjE0Nzk0MTEwMWVjODQ4ZjMyMjA2YmVhZThlMTU2YzhjZTZkNGUwY2I4NjY4OWI4MTI1MTI3MDUzZjBhZmQifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/access-enforcement.test.ts#L340-L440",
+          "version": "repo-lines-v1:sha256:3dfe46dfe0c3a6e0998694993be5310372ad6049edd491bceb032bb1db566dbe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMzhiNDM5MGY1MmQ1NmMxZTQwOWU5ZDliMzEzMzcxMGQ1ZTlmOTUxMDE4NTM2ZGVhZjQwNWU4MjQwNWUzY2ZlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyZmI2NDI3YzgyNmQ3ZGY3YmI0YWM4NDBkMjE2ODNlMmZjZWRiYjUyNGZlYjkyYWU0NGQzNDY3NzgwZmNkNWM1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1ZmMxOTA4NjE0OGZjMWQxNzg2MTY5YjA3MGQ4NDViMzUzNGZjMDcyYjNkOGU4ZTZiY2FiODdiMDdlNTc0NGM1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2ODE0MTY1M2FlNWRlOGIxY2NiMmYzYTFlZmNlM2JlNDRiZWYwN2EyM2U4Njg0NzliZDc5ZWMxOGYxY2E0NDk5In0"
         }
       ]
     },
@@ -113,16 +121,16 @@
       "statement": "The client-postable attempt event kinds are a closed list derived on the server by removing staff-only kinds from ATTEMPT_EVENT_KINDS; the events route validates posted kinds against this client list, and attempt-events-api.test.ts asserts that staff-only kinds are excluded while lockdown_begin is allowed.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/events/route.ts",
-          "version": "repo-file-v1:sha256:e1703ba164a6b5fe8c3d07e10b630af647ab23c7773de58f651f1df8971aedb7"
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/events/route.ts#L1-L70",
+          "version": "repo-lines-v1:sha256:b4ca8ee3654ef5ca36722cb41a02e6c10a417b76c486dfb7da4e624e45af36b1:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MzZhNTk0Nzk5MWMxYzc4OTI4MTQxMjZiMGNjNjBjMGNhN2ExYThiYjYwZTI1MmQ2NmNjNTcwYWY2OGEyMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkNjA0NjVjZDg3NTFiOWQzN2I5NGVkNjgxOTAxMzZlYWEzOWRmNWRiNTNhYjRjZDFhNDIyZTU0OGRjMTRlYTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0ZjAwYmNjODM2N2VhN2Y3YmVkNjNhNWY3MWEzZTEzOWQ3YjlmYTQxYmUyYjFmNDE1MjgyNTgxZTI3MmQ5NzkifQ"
         },
         {
-          "resource": "repo://design-tool/db/schema.ts#L1000-L1115",
-          "version": "repo-lines-v1:sha256:22a94258c13a7009b0cbb7dedb35b7840fb324c45967ea8205b6b6ffb39e87e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NDc1MjI2MjhjN2Q3OTQxZThmMjczZGNlYTJmYWZkYWZjZWJiNDg2NTZjY2Q0MDUzNjQyZjE4ZGI5NTMzYmMzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyYzVkZGU3YTA2N2Y0MDIzNTRlMjU3ZGMwNmQ0YmVlNTE5YTdmN2RiM2I4NGNkNmQ1ZjkwYjE5MzZkZDkzNWJjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMjY4ODI1Yzk3YWE2OGExYTkzYTJjNzRmMGNjOTVmYzVhYjdmZmM4ODk4NjM2Yzg5NWM0NjZlMTBmNjgxMDBlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkNjBiMjQyZGJhYzQxNWU4NzgzNmFiMGE2MmY2N2JiOGI5YjlmNTA5M2VjNjJjOTJkOTQyODhjNmQ4MDIxYjYwIn0"
+          "resource": "repo://design-tool/db/schema.ts#L1000-L1140",
+          "version": "repo-lines-v1:sha256:a89ed7f5acd37950fb62a5a3c45079d968298f631aa481307703d7bdb9ad6cf6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2OGJiOGRkZmY0NGEzZjk3MTYzMmM1OGJhMTcxNGY3YTRhODJiNGNiM2UwZGQ0OTNkZjY5NzZhYTJlZDRiNmMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwNzFmMzZjZGU2M2RhZTAxODIxOTQ0OGJjN2ZiZWVhY2FmOWRhOTM3YTFkZTZmOTkxMmFkMzlkZjVlZjMzNzc5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkNDA3MTlmZTU3OTI5MDQ5NTJkNjliZWFlNWFlNzNjZTUwMmE3OWRkOTBkODg1ZTY3OTk2ZGJkOWMwMDQ3NDJiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyNDNjNWJhZmEzNDI5NmEzZDRkODg4MjdkZmQ1NjJkNTI4MTNhNDNkZGYzOTc4ZTk4MWI3ZGYzZGM2MDg0MDQxIn0"
         },
         {
-          "resource": "repo://design-tool/test/attempt-events-api.test.ts",
-          "version": "repo-file-v1:sha256:afdedf7bd7b3f82fcf21a54a568e545b955c0bf4026a60e9955533aa9612a318"
+          "resource": "repo://design-tool/test/attempt-events-api.test.ts#L180-L220",
+          "version": "repo-lines-v1:sha256:a0a93c8763c2e19f9ab21b7364c9b65140c259b4cc819e063df2d2399f1d6b74:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmOWMwMmNjOTdjOTVlZTk2ZTZlMGVkMDYzNTk0MmI0ZDFlMGI0YjM4ZjEwMGQyMWQwYzVkMzE4MmIyYmUxNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzZjdhZDMzZWE1NjY2YTU4ZWQ4MjhhYmFkODI3ZTUzMmEwZWEyZjM2MmVlYmNiODFmYzYxOTQ5MTc2OTNhNDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjMWU2M2Y3MmM2ODA1NDU0Y2UyZjUyNDU2Y2QyNzU2Mzc5NzU4NGJiNTUyNDc3MWE4NTZkMTA2NDBjMDA2MTkifQ"
         }
       ]
     },
@@ -135,7 +143,7 @@
           "version": "repo-lines-v1:sha256:e05cd72c22e5ea356956f7a2fcaeee64ac39a409e7aaa41ae9cdae86d5f371af:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkYTliNzVmNjRiMTA2ZWI1NDRkZTIwMWY1OTkxMjJkNzVhYmM0ODNjNWIxNTZiYmE2YzA1YzBmOTU2ZGJjM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0OGYyNDU4NTBmNzJlMDVmNGY1YmZkZWVjOGZiNmUxNzMzNTMxOTczODkyNTNiNjFlOGQzZjNmMzk1YmEzMDMifQ"
         },
         {
-          "resource": "repo://design-tool/db/schema.ts#L1000-L1115",
+          "resource": "repo://design-tool/db/schema.ts#L1029-L1144",
           "version": "repo-lines-v1:sha256:22a94258c13a7009b0cbb7dedb35b7840fb324c45967ea8205b6b6ffb39e87e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NDc1MjI2MjhjN2Q3OTQxZThmMjczZGNlYTJmYWZkYWZjZWJiNDg2NTZjY2Q0MDUzNjQyZjE4ZGI5NTMzYmMzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyYzVkZGU3YTA2N2Y0MDIzNTRlMjU3ZGMwNmQ0YmVlNTE5YTdmN2RiM2I4NGNkNmQ1ZjkwYjE5MzZkZDkzNWJjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMjY4ODI1Yzk3YWE2OGExYTkzYTJjNzRmMGNjOTVmYzVhYjdmZmM4ODk4NjM2Yzg5NWM0NjZlMTBmNjgxMDBlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkNjBiMjQyZGJhYzQxNWU4NzgzNmFiMGE2MmY2N2JiOGI5YjlmNTA5M2VjNjJjOTJkOTQyODhjNmQ4MDIxYjYwIn0"
         }
       ]
@@ -279,10 +287,24 @@
           "version": "repo-file-v1:sha256:9532f21259550a2c7a87cc755735043f809e0041f18ea44c8a6db4f338dfa9cd"
         }
       ]
+    },
+    {
+      "id": "claim_e10a730981ce400ca9958f7a50063d49",
+      "statement": "The design tool's bunfig.toml also preloads test/setup/timeout.ts before every test file, which sets the default per-test timeout to 15 seconds so DB-backed suites do not fail on slower CI runners.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/bunfig.toml",
+          "version": "repo-file-v1:sha256:a575600c7b4765befc66b7c48ac9b93f66349e0fb981c29c0c1bf0283496859f"
+        },
+        {
+          "resource": "repo://design-tool/test/setup/timeout.ts",
+          "version": "repo-file-v1:sha256:eca482c46c2fa721da3c9a08ef3414facc6e76883684b8e2bca7725b95ce5b76"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T08:04:01.699Z"
+    "at": "2026-12-07T08:03:27.802Z"
   }
 }

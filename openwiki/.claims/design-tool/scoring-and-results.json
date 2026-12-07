@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:dbc013752d98ad59734787f967ed95b2aee9381ebe9d4a4b5a5805f7ccaa5add",
+  "claims": [
+    {
+      "id": "claim_5632a612b1794f4ca7ace15837abe259",
+      "statement": "The shared auto-scoring pass only touches responses whose effective scoring method is auto, skips any response that already has a final score (ignoring research rows), and is idempotent, so re-running it never re-scores a finalised answer.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/runAutoScoring.ts#L1-L123",
+          "version": "repo-lines-v1:sha256:f6cec7063147ed127f3d48dcbde85d95a0c8debef262da31b051cc69f4a2438e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkNGY2MGVmY2I1NWJmMDdhNTlmZGY0YmY2OWIwY2FiODM0ZTkzY2NlZDhhZjUxOWU2OTNjZDZlMWI2YmJmZGQ2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_d382139f028048eba4a4315866a628f0",
+      "statement": "Auto-scoring rules are deterministic: multi-select MC is exact-set all-or-nothing; short text compares plain normalised text first, then numeric equivalence (unless exact_form), then a formula fold; match, order and hotspot are all-or-nothing; table and fill-blank award one point per keyed cell or blank; any item without a key returns null, which callers count as skipped rather than zero.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts#L1-L200",
+          "version": "repo-lines-v1:sha256:c07e14a63c99f88c1480a773d64da74077cc16c47ba48745e60328d26e297adf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwODZjOTkyMDM0NDVhNGYyNjYwMTM3OWE4OGM1YzNiOWVlNGFmZjg4NmY2NmVjNmU1Zjg5ZGFhNjcyZWM2MWM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjMWEyYmY3ZTc1Yzg0N2IzMDMxMmRkZmJhODI4ODQ3ZjgwM2M4YTNlZjgyZmI0M2JlMGE0M2EzNTA1OWFhNWM1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1ZmJkNDlkODAwMTUyOTI5NjBkN2JiODZlMzhkZTRkYWYwOTg5MTI3NmEzZGFkNDVhOThkZDY5NmE2YTkwNGM0In0"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts#L400-L598",
+          "version": "repo-lines-v1:sha256:5e6e8b330203ed15d56268123e6eb399a6229ce05024591f5c5478240d9ce8c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTk5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2MmM3N2RkYzM3MjRjNjlhYzU2YjcyZDI0OTYyMTM3N2NhMWZiMmVkNTk4MTlmOThkMTU3MDZlODgwOTU5MzVmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzOWFlMDZlN2FlYzFkNTFmOGZmZDcxNTZmMmE3YzA4OTQ0OTMwZmQyMGVlNDNlYzI3MmRkOWQ4M2IzZDg3MjBlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_87361898224d4fad9390d4a57a0dc55f",
+      "statement": "The database enforces at most one final score per response with a partial unique index on scores where status is final; score inserts use onConflictDoNothing so concurrent writers lose the race instead of erroring.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/migrations/0009_ambitious_famine.sql#L24-L24",
+          "version": "repo-lines-v1:sha256:c740610f44db40990cb71599f19ddc2edef1e0316d1bc7a9d9b79b63a7c84ffb:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzc0MDYxMGY0NGRiNDA5OTBjYjcxNTk5ZjE5ZGRjMmVkZWYxZTAzMTZkMWJjN2E5ZDliNzliNjNhN2M4NGZmYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzc0MDYxMGY0NGRiNDA5OTBjYjcxNTk5ZjE5ZGRjMmVkZWYxZTAzMTZkMWJjN2E5ZDliNzliNjNhN2M4NGZmYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjkyMmYwNzEyYzgzMGZjNzIzOWI1ZmU3ODEyZmE2YmY5OGQ3ZjFlMjk2MGNhNzcyODE5YzVkYzE0ZWZmOWExOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts#L1444-L1444",
+          "version": "repo-lines-v1:sha256:3b9d5f061d6bd1837f1f0294b6c360f27869424527a369d0d44d1067479e7249:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2I5ZDVmMDYxZDZiZDE4MzdmMWYwMjk0YjZjMzYwZjI3ODY5NDI0NTI3YTM2OWQwZDQ0ZDEwNjc0NzllNzI0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2I5ZDVmMDYxZDZiZDE4MzdmMWYwMjk0YjZjMzYwZjI3ODY5NDI0NTI3YTM2OWQwZDQ0ZDEwNjc0NzllNzI0OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGI4YjY1ZDRkZTU4ZTE5ODJjMTViMjE2NTlhMTQ1YTQ5YWZkOTkwMDIyNTBiZmMyODc3YmIyMzU0MmJhYWMyMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTE0Y2NiNGJhYjU0MTBiMDViODYxZDBkNWQ4N2RhOTA1YWI5ZTcxYTFiZjI2MWY3ZGQ1ODZmZDlhNWJlYmMxOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4d7d127ffeb04cb29c8c58dad786c319",
+      "statement": "AI scoring always writes a proposed row for method ai; for hybrid, the row is final only when confidence is at least HYBRID_AUTO_FINALIZE_CONFIDENCE (0.85), the answer has no prompt-injection alert, and the answer was actually screened; otherwise it stays proposed. A withheld-feedback result is always a proposal.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/essayScorer/scoreCore.ts#L10-L10",
+          "version": "repo-lines-v1:sha256:a828784f23669bdac665d312e6463ba62d40d29e812aa135aae0c218be853898:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyODc4NGYyMzY2OWJkYWM2NjVkMzEyZTY0NjNiYTYyZDQwZDI5ZTgxMmFhMTM1YWFlMGMyMThiZTg1Mzg5OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyODc4NGYyMzY2OWJkYWM2NjVkMzEyZTY0NjNiYTYyZDQwZDI5ZTgxMmFhMTM1YWFlMGMyMThiZTg1Mzg5OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDlhMzVjZDU5ZGNkY2I3ZDYwNTE1NDJiZDQzYmIyZTQ2NWYzMGE2MWY5NjJjNDNhNTY5NzE2NTQ0N2FhZjBmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTdhY2FkMjMwMjE2ZDRiYmY5YTFmMDhjNzEzZjc0YmIwOTRlM2UwM2FkMjM3YTc3N2VhMjE2N2Y1ZTQ3MTFmNyJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/aiScoreResponse.ts#L1-L359",
+          "version": "repo-lines-v1:sha256:d0b054a96400f13bc4975f67616591edaf96dd5ee8a08ba772bf18b1d1e76f51:eyJzZWxlY3RlZExpbmVDb3VudCI6MzU5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlODIwMDk2NGE5Nzg2MzU1MjJiMmFiMDkwYzY1MDY1ZDhlZjhlODVjNDczMGJiMmViMDQ2MGQzNGM2NzdkZGJiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkMTBiMzZhYTc0YTU5YmNmNGE4ODE4NTgzN2Y2NThhZmFmMzY0NmVmZjJiYjE2YzM5MjhkMGU5MzM1ZTk0NWQyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_742a2cd9bd9d49f98e35ffd75172878c",
+      "statement": "Approving a proposed AI score inserts a new final row that copies the proposal's numbers and rationale with the approving teacher as reviewer, keeps the proposal as audit trail, returns 409 final_exists when a final already exists, and refuses research rows as not_found; if the item's points changed since the proposal, the approval is rescaled to the current maximum and records rationale.rescaled_from.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/scores/%5BscoreId%5D/approve/route.ts#L1-L142",
+          "version": "repo-lines-v1:sha256:374d50d06b367a8ecb548c366c61295ebae04f8a5f54b314de2b32ba8528b387:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkODM2YTU5NDc5OTFjMWM3ODkyODE0MTI2YjBjYzYwYzBjYTdhMWE4YmI2MGUyNTJkNjZjYzU3MGFmNjhhMjM0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_57a83887a4954442a46c31a99ed579a7",
+      "statement": "Approving a final AI score that has no reviewer marks that row reviewed in place by setting reviewed_by_sub, without inserting a row or changing its points; a null reviewed_by_sub on an ai final is the signal that no teacher reviewed it.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/scores/%5BscoreId%5D/approve/route.ts#L40-L80",
+          "version": "repo-lines-v1:sha256:4d37eefdee546575d507dc2b0f46617308d3780b35f5499be97a847a293e833c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkMjExZWQ5ODdlMTI5NmY4NDY3Zjc5ZmE3N2JiMTZkOTdjZGQyNGQ4MDNlZTAyYWZhMDk3Mzc0NmE2ODEyNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5YTRmMGRkZDhjNzBmNjFjMGQ0MjAyYmVlZTU1ZDg5OTQxNzRmMjdkNzFjMTM0MDVhMjBlYTUwNTM0MTFiYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5OGNhNjMyZDZjYWU4MGEwZjY4YWU1Zjg5NDBlNmQyNjM5ZWVjNjM5OWE2Mzc0OWExOTJmYzlhMjE5MzZiNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmNGRiNzE3MWM5ZWM4N2E1YmZjOWQ4YzQ5NjVjNTBjNjIwZWYxZGU0MDZhNmM3ODMxNjcyOWU4NjY3NjRmNzUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/methodLabel.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:2bebe6c290b74a41ce45f2b4860875bff2bbe3c59bec4610e27f722662a19cde:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMjBiMjdjNWJlOGZmODI2ZGU2YmMwYzBkNzYzZDEyNDAyYTUxYjYwZDVjN2QxOTc2ZjQ2NjU1OWUxNjllN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2OTVhODIwNWIxN2NlMjk0NzI2YmJjNjYzNWQ4NzYzOWY3Mzg4ZmY1NmEzN2M3ZWIzYjRhZDNkOWFiNTIzOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3OWY5NWMzNGY4NjY4ZWE5MTBhNzYxZjM3NGQxZGZlMWYyZTdkNzc2ZjAzMTczNzkwZmFmMGY2NTJlOWJlOWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2a190f03257c49fcbf9714e2d07de2d1",
+      "statement": "Manual scores and change-score requests share checkManualScore: the submitted max_points must equal entryMaxPoints (the rubric max for rubric items, otherwise the weighted item maximum), unscored essays are refused with 409 item_unscored, and a manual score is refused with 409 final_exists when a final already exists.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/responses/%5BresponseId%5D/score/route.ts#L1-L99",
+          "version": "repo-lines-v1:sha256:8ae26e6acd60f90ff1f455f259265aff867575ceea284d879395852ccf6b28be:eyJzZWxlY3RlZExpbmVDb3VudCI6OTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MzZhNTk0Nzk5MWMxYzc4OTI4MTQxMjZiMGNjNjBjMGNhN2ExYThiYjYwZTI1MmQ2NmNjNTcwYWY2OGEyMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/reviewActions.ts#L1-L182",
+          "version": "repo-lines-v1:sha256:4648494b90487220a2f472dd80ea6d90444144c6ff22286692f24ce2a7b6645f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4MTQ1Mjg2NGIwZDk2ZWZlODY5MTZmZjc0NWEwZjc3YWM3MGIzMjY1ODVjMGVhZjVjMzRmOWU0YTRmNmZiZjYxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/maxPoints.ts#L1-L123",
+          "version": "repo-lines-v1:sha256:90e62063f4fab88fd64ace4ccac5d17aee23bfb485d1451cce80232c510a5fe2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYWYyMmNmMDczMjU5MmMyNDcxNDFjYmU2MWVmYTExMDEyNjEyZjVhMzEyMmI5YWY5YmJhZjUyZjU3MjRkMTk0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_35c145b3de7d4ad48554971fe2c555d0",
+      "statement": "Rescore with the current key only supersedes auto final scores whose answer now scores differently and writes replacements with rationale.changed_from; teacher-set and AI finals that differ from the key are counted as kept and never overwritten, and a dry run only counts changes.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/rescore/route.ts#L1-L91",
+          "version": "repo-lines-v1:sha256:3e5ca6b2f988bad6fd8828a920e86e12ecd2448edf345d7e0d3709f05107edb2:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MzZhNTk0Nzk5MWMxYzc4OTI4MTQxMjZiMGNjNjBjMGNhN2ExYThiYjYwZTI1MmQ2NmNjNTcwYWY2OGEyMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/rescore.ts#L1-L130",
+          "version": "repo-lines-v1:sha256:e8fb8899e82c0af6ef8d945d22f833c956cdf75b4507195d1f44f78cb22200af:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYWYyMmNmMDczMjU5MmMyNDcxNDFjYmU2MWVmYTExMDEyNjEyZjVhMzEyMmI5YWY5YmJhZjUyZjU3MjRkMTk0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhOWJiNjYzZDlkYjQwOTU4MWZmMDRjMzFjYWYwNGUyY2Y2NzBhZGZkMDU5ODlhZGNiMzExNWZiYWYzMjc1MmE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiNGQ4ODgwZmU0ZjYwMDIwNWVhN2EzZGEyNmNjNTIxNjYwMDg5NmFmYjkyNzRiMmExOWFjMjNmZGY4ODA5YjI0In0"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/rescore.ts#L400-L529",
+          "version": "repo-lines-v1:sha256:fcb8f17fecefe8f5c3e8e4f62924b973d314c4993079c775a988aaf2b672b756:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NjkyMDE5ZDgwZTAzMDY4ZWJhYjlkOTgyZWMxODZkMjM4NjJjZjZjMWUzMWVhNTZjYTNlMWRlYzc4MTkxMDZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxMTVjM2M0OWIxNmQ2MzUzOTYzMmFjMmRmMzAyMmNkYTYzOGVlMDcxNzgwMmU1Zjg3ZTg0NGE4YzQxNjY1ODg4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_ab2c5c13a0b743518de1d714a8945422",
+      "statement": "When an item's points weight changes, a non-auto final on that item is rescaled rather than rescored: its fraction is kept on the new maximum with the same method, scorer and reviewer, and the old row is superseded with rationale.rescaled_from recorded.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/rescore.ts#L1-L60",
+          "version": "repo-lines-v1:sha256:83de31e308af72b3f35c4c0d064a059cdd4a8c3825c089126a4fefd0b7a6e3a1:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkNjlmMDYwMjE2ZTVjOGE2OTcwYmFhOWIxNDQ5ODI3ZDkxYjNkZmZlOGYwY2FlNGI1N2QxZTMwZWEzN2E5MTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/rescore.ts#L400-L470",
+          "version": "repo-lines-v1:sha256:6cf599a0bd69280c95662727e31f89b5eca4f45ae95c53bb76ef3d96f92cf3bb:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2OTIwMTlkODBlMDMwNjhlYmFiOWQ5ODJlYzE4NmQyMzg2MmNmNmMxZTMxZWE1NmNhM2UxZGVjNzgxOTEwNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExNWMzYzQ5YjE2ZDYzNTM5NjMyYWMyZGYzMDIyY2RhNjM4ZWUwNzE3ODAyZTVmODdlODQ0YThjNDE2NjU4ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1ZThiNjYxMzI2ZTcwMzc0NGYwMjg5MTBkYTk3ZTFkZGNjODg4MDFkMmUxMGY5Njk5YTU5YzlmNTM4MmZkMmIifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/weight.ts#L1-L34",
+          "version": "repo-lines-v1:sha256:d187e7d211014c44efa607a0755639e2135724a1022806d5378ee6e0d6301f3e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3e875a43a28047e6a2d0f07021352bf7",
+      "statement": "Pass back runs in one transaction: it supersedes every final score on the attempt's responses, flips the attempt to in_progress, and records a passed_back event, leaving proposed and research rows untouched.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/passBackAttempt.ts#L1-L181",
+          "version": "repo-lines-v1:sha256:1ad58071d751f554bf32f831465b7fdf92faadd5d3ab6893478248358c2d7cf9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYWYyMmNmMDczMjU5MmMyNDcxNDFjYmU2MWVmYTExMDEyNjEyZjVhMzEyMmI5YWY5YmJhZjUyZjU3MjRkMTk0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_b59150692db540ca97ab72805b9bf62b",
+      "statement": "Change score supersedes the current final in the same transaction as it inserts a new human final that records the replaced score in rationale.changed_from, and the flip is the concurrency guard: a concurrent change finds no final and answers no_final.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/changeScore.ts#L1-L105",
+          "version": "repo-lines-v1:sha256:66a5c50c8cf7f8d7b9927b99a4474b31ef14b612fc21ffab18802bceb687d219:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYWYyMmNmMDczMjU5MmMyNDcxNDFjYmU2MWVmYTExMDEyNjEyZjVhMzEyMmI5YWY5YmJhZjUyZjU3MjRkMTk0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_109edee48dfc47b8884c9820ca726aae",
+      "statement": "The results matrix counts only final scores in totals; proposed AI rows show as proposed_pending, research rows are excluded, unscored questions report no_points, and percent is produced only when no cell is awaiting a score and the row maximum is positive. The assessment maximum is the sum of itemMaxPoints, so it follows item weights.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/results.ts#L1-L120",
+          "version": "repo-lines-v1:sha256:277b8efb2a85d56430afb4d031455bf73a4e086fde595cf00a98667bda93f1b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzY2I1ZDIwYzkyNzI0ZTU2ZGUyZTE5ZTUxZjdhM2RhMGVhMGM4OGM1YmQyZjIzNzFkNGUyZmIxMmRmZGJjMDBjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1N2FjZmUyY2Q0MjdiNGQ4OTQ2MTNiZmFkMTMxMmFlMTU5ODNmMDZmZjIwOTA0ZWE5YTk0YzE4NDUwZDA4ZGQ1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxNGZkZjA4YmZhYWFmZWIxMWM3ZjNmMTQwZDU5ZGRmMTY2MGY3ODEwZjhiNjJiYjFiMTg5NzhiYTA4ZGJmOTJmIn0"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/results.ts#L400-L560",
+          "version": "repo-lines-v1:sha256:4f185d9fde1d12cfd036b7d2d3bb1854c42fce7c6205276f64a2e02078b186d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiY2Q2Y2M2ZDE2MDk1OTdkZTM0OGZmMDIyY2YzMDhhY2UxOTM3NWU5N2ZiNDQ5NTBiZTFlNDBkOTVlZDVkOWU4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlMGQxNGJiODY5NGJlYTdlZWM5ZTgwNTZiZGU1NjMxZTAwMjdjOGIxMzc1NDY4YmNlOTM4MmE2NDdiZjFjZjYxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhM2UwOGU5YzdhMGVlYzQ4MjgxMWQxYmRkOTI0YTI5NGU0YjQ2ZTMxNjlmMWMzZDcxMTgxYmQ3ZWNjZDI5M2VhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2NDVjNGY3MzgyYjhjYTEzMmIxMmY3NzlhMmYzYjcxNmQyZjgwMDU4YTRhMWRjY2NiZGRlNmE3NzVhMzBhZDFiIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_e4f16f0c4f05440fb782792ff6b0cbf1",
+      "statement": "The teacher review queue lists submitted, non-practice responses whose effective method is not auto and that have no final score; a final AI score with no reviewer is returned separately as the unreviewed list.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/review-queue/route.ts#L1-L200",
+          "version": "repo-lines-v1:sha256:0ff001f86583b325abfa35bfe50ba28f57908cfd3daeb1dede79c3a8fb03c2bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkODM2YTU5NDc5OTFjMWM3ODkyODE0MTI2YjBjYzYwYzBjYTdhMWE4YmI2MGUyNTJkNjZjYzU3MGFmNjhhMjM0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1NjNiNzM3NmM3ZThiNjE4MjViOTU2OTJiNWVmODU3NjUzNTJhYzk3ZGQwYjQ1YThhYmE3YzgzZGE4NDVjODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5N2Q4NjMyZTU0ZTkyOThhYmI5NTg3MjdlMmQ1MTQwOGFiYWYxMzY2MDM1Mzc5MTAxNDBhYmY2NWIzMGFiNjEzIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_6d54d58bae1e4f698d7a291eac9ba173",
+      "statement": "The attempt-wide AI batch route skips essays that have an unforced prompt-injection alert (counted as withheld) and essays whose screening failed (counted as screening_failed) so an unscreened answer is never scored as if it were screened clean; per-essay rescore-ai does not apply this batch skip.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/score-ai/route.ts#L1-L188",
+          "version": "repo-lines-v1:sha256:d956a5b08b32a653fbc0f921121f460821c841e69d5eff631a12339f6eeb4d19:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkODM2YTU5NDc5OTFjMWM3ODkyODE0MTI2YjBjYzYwYzBjYTdhMWE4YmI2MGUyNTJkNjZjYzU3MGFmNjhhMjM0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_86def162d1b44de598a0ec7077ce1636",
+      "statement": "Each AI score row is labelled by how it came to count: an ai final with null reviewed_by_sub reads as AI, not reviewed and is counted in the results ai_not_reviewed column, while approved or teacher-set scores carry their reviewer.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/methodLabel.ts#L1-L66",
+          "version": "repo-lines-v1:sha256:3f641a26c66a32b6a7f6dc75f49d284ee21bc1138c487214055f34ba338693b5:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMjBiMjdjNWJlOGZmODI2ZGU2YmMwYzBkNzYzZDEyNDAyYTUxYjYwZDVjN2QxOTc2ZjQ2NjU1OWUxNjllN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/results.ts#L600-L640",
+          "version": "repo-lines-v1:sha256:72fd734ef326202d966c28d187a8921d0469ce3db5697fa67d19a5afd4e66929:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhZmMyYTg1YzY2OTQzNzVlOTI4NWQ1YTg4YjA1NTBhMzQ0NGVmNWM3N2FjMWQ1MjdhOTJkZDJmMGE2ZDVkNDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmZGRkMzkxYzBhZmNmZWQ2Y2Q1NWExZjI4ZDViYTZkNmU3ZGQ5NDM3OTBlYWE4YTJiZTJmMTJhMDQyYjYyZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjYmI2MGQ4ZmVlNWRkMmZhYTMzMThjZDRkZjEzODEwZWY2YjNlMjZjYzBjMDY5ODIxYjYyOTZiOTUxN2RiYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwOWQ3MjEwNGYyNjVjNDk5OWJjMmViNWY3ZjMzOWI0Y2QyNmNlN2MxZjUwOGJkMGMwNGFlNmMyNWIzMTMyMzYifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

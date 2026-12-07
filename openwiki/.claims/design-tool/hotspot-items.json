@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:2e0cfcaeee83de44501fb7639d87fb8f2526a294ff9e23defa3fe53de9d22d92",
+  "claims": [
+    {
+      "id": "claim_25d1440420be4828b326fb7f66a257ed",
+      "statement": "validateHotspot enforces write-time integrity for hotspot items on create and update: region ids must be unique, every region must satisfy x + w <= 1 and y + h <= 1, and every correct_region_ids entry must name an existing region.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/items.ts",
+          "version": "repo-file-v1:sha256:0a9e083c84e221c8b5c27c1bef5c529b40fae26af30a46a99eda315aca9ee7fd"
+        },
+        {
+          "resource": "repo://design-tool/test/items-api.test.ts",
+          "version": "repo-file-v1:sha256:4d62ba249077052aa45d2f2f53c862c3921dbc885a45e8fec8fa3b5dd253d8bf"
+        }
+      ]
+    },
+    {
+      "id": "claim_1bdd2857a86e4538aa65dcd4c77c1486",
+      "statement": "Hotspot region coordinates are normalized to 0 through 1 of the image with positive width and height, and a hotspot holds at most 50 regions, enforced by the Zod shapes HotspotRegionSchema and HotspotItem.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/items.ts",
+          "version": "repo-file-v1:sha256:0a9e083c84e221c8b5c27c1bef5c529b40fae26af30a46a99eda315aca9ee7fd"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts",
+          "version": "repo-file-v1:sha256:d48f31be6e64fc8672a426500047e13eee355533858a91722ad5c0d5b9092b9d"
+        }
+      ]
+    },
+    {
+      "id": "claim_9b9edb837157416cb29f0771c48b1f87",
+      "statement": "A hotspot may be saved as a draft with no image, no regions and no key; such an item is left alone by the bundle integrity check, reported as a readiness gap (needs an image, needs a correct region), and is unscorable rather than scored zero.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/readiness.ts",
+          "version": "repo-file-v1:sha256:49022828a0152803302186b5eaa62389e0528fc5bdd2e1cfc28c220301f1abd6"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/itemIntegrity.ts",
+          "version": "repo-file-v1:sha256:44fdf038a0b7d6b95421023dfe4e87b1c90014e22089c30286a5d42d7decfb52"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts",
+          "version": "repo-file-v1:sha256:00c5dcb77d2b1c129f616bfcdd791ca73add5de58bdb201bb9fc4fabb9117c5f"
+        },
+        {
+          "resource": "repo://design-tool/test/item-integrity.test.ts",
+          "version": "repo-file-v1:sha256:7bc68976f37106651dc97da1f55c6302872a45393d52bb6ef2f65ed9b1db2a37"
+        },
+        {
+          "resource": "repo://design-tool/test/item-readiness.test.ts",
+          "version": "repo-file-v1:sha256:0070e5b14e7faf99b8f374cf5f2114e528adf550ba83ef07f0ef3de9cfccab17"
+        }
+      ]
+    },
+    {
+      "id": "claim_c17a33aa906549f2b85ba357bbad3131",
+      "statement": "On a published assessment, isAnswerKeyOnlyPatch admits a hotspot PATCH only when the sole change is correct_region_ids, because that field is excluded from the config comparison; changes to image_asset_id, regions, stem or choices are refused with 409 by the item route.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:5ea572d305e3617ea80a876dacbe4553b2d9cfed3cb05191c94d030e1992ab5e"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/requireDraft.ts",
+          "version": "repo-file-v1:sha256:488c86e15881241ea9a46160a2381bd7ecce8d3464f5cdab9962a37cd7115c5a"
+        },
+        {
+          "resource": "repo://design-tool/test/answer-key-only-patch.test.ts",
+          "version": "repo-file-v1:sha256:ba6b477ab6350695dbded9311c592ecef21ec6c2757c9df8f9582bcbfd994471"
+        }
+      ]
+    },
+    {
+      "id": "claim_a431552954b44b669b0af01b810b982e",
+      "statement": "A hotspot PATCH replaces its regions and correct_region_ids from the request body as a whole, and omitting image_asset_id drops the stored image, because itemConfigForWrite writes the hotspot config from the body and stores the image only when it is non-null.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/items.ts",
+          "version": "repo-file-v1:sha256:0a9e083c84e221c8b5c27c1bef5c529b40fae26af30a46a99eda315aca9ee7fd"
+        }
+      ]
+    },
+    {
+      "id": "claim_271dea0fe6a44b05b3566f5bb39cf171",
+      "statement": "The delivery projection for a hotspot emits id, stem, image_asset_id (only when set) and regions, and never includes correct_region_ids; the student bundle and the interactive preview both build hotspot objects through the same deliveredItem projection, so the key is stripped in both.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/buildDeliveryBundle.ts",
+          "version": "repo-file-v1:sha256:b693b0b541bf2fd87e7da79ff831cd04c12ea5b6fb774a1bbae51f44a956ae61"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/deliveryItem.ts",
+          "version": "repo-file-v1:sha256:6b67703a98c2485800b17148c2b24abd4241e855279b250e9bfc89873f0aa67d"
+        },
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/bundle.ts",
+          "version": "repo-file-v1:sha256:4dcea80dfd9e9990a518592316cd954e9ecf6b36c99a3c52df5fbcbaffaade06"
+        },
+        {
+          "resource": "repo://design-tool/test/delivery-api.test.ts",
+          "version": "repo-file-v1:sha256:4bb22d0ffc20da082f3b7406aaeb7788b007511ad088f6498ea2b5e989d09ca1"
+        }
+      ]
+    },
+    {
+      "id": "claim_837dd857cad045889fbd5153df986b46",
+      "statement": "scoreResponse scores a hotspot all-or-nothing: it returns 1 point only when the marked region id set equals the correct_region_ids key set, independent of order, and 0 for any subset or extra region; a hotspot with no key returns null and is skipped by the scoring pass.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts",
+          "version": "repo-file-v1:sha256:00c5dcb77d2b1c129f616bfcdd791ca73add5de58bdb201bb9fc4fabb9117c5f"
+        },
+        {
+          "resource": "repo://design-tool/test/scoring-auto.test.ts",
+          "version": "repo-file-v1:sha256:4348ab73e3a494031fec7c001712978d3dfb613400926122bf2e0fadfe2523f1"
+        }
+      ]
+    },
+    {
+      "id": "claim_c0069a07d2d74368aa797be8a613033a",
+      "statement": "Hotspot auto-scoring runs once at hand-in or an explicit score request through runAutoScoringPass, not on each response write; a hotspot's effective scoring method is auto by default and a teacher may set it to human.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/handInAttempt.ts",
+          "version": "repo-file-v1:sha256:ae2e8e96286209ecef776dd406f3800aef04fb3be72c70a4d3b96a15a8a65a67"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/items.ts",
+          "version": "repo-file-v1:sha256:0a9e083c84e221c8b5c27c1bef5c529b40fae26af30a46a99eda315aca9ee7fd"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/runAutoScoring.ts",
+          "version": "repo-file-v1:sha256:f6cec7063147ed127f3d48dcbde85d95a0c8debef262da31b051cc69f4a2438e"
+        }
+      ]
+    },
+    {
+      "id": "claim_03a3fc1aaec3411b8377ad0101d9815c",
+      "statement": "The HotspotEditor draws regions by dragging on the image, stores them normalized to 0 through 1, offers no move or resize (a region is deleted and redrawn), ignores drags under 0.01 in width or height, and clearing the image also clears all regions and the key; the correct-region checkboxes are teacher-only and the key is never sent to the preview.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/HotspotEditor.tsx",
+          "version": "repo-file-v1:sha256:5cc3e0f0d4880ec890722370bae821dcfaa34be94f2511d256ba1f9e18ca67fa"
+        }
+      ]
+    },
+    {
+      "id": "claim_050eb1fd99ca4e4182adca4517674847",
+      "statement": "The student client draws the hotspot as one button per region labelled Region N with an aria-pressed state, posts {type: 'hotspot', region_ids} on each toggle, restores saved answers without posting and only for ids that still exist as regions, and shows an unavailable notice when the item has no image or no regions.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift",
+          "version": "repo-file-v1:sha256:4847806d43b5f4cabdb7c30b02c603f3810346a4ae53a0f941b01439f788690b"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/RendererHotspotTests.swift",
+          "version": "repo-file-v1:sha256:22ea39d6416b9db87a5fd378f3b32eda440a1ede95f21fb3899c15f10ea4a30a"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/RendererPrefillTests.swift",
+          "version": "repo-file-v1:sha256:2f8402e2c1c24dd7eb528d09d12b03ca10a2563b85419f7ba0a3e3ca84e92450"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d506f448c6f4360984e3ab7ac6ed53c",
+      "statement": "Deselecting the last region in the student's hotspot does not post and does not withdraw the stored answer, so the server keeps the previous non-empty response, although the DELETE withdraw route exists for clearing an answer and the multi-select and fill-in-the-blank fields use it.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift",
+          "version": "repo-file-v1:sha256:4847806d43b5f4cabdb7c30b02c603f3810346a4ae53a0f941b01439f788690b"
+        },
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:b7b45dfd192d37a648b0ceb1fadf2d16bc8eb8edd3d80a9a02cd907787b7e1de"
+        }
+      ]
+    },
+    {
+      "id": "claim_020327714e9f4c629ec415586abef340",
+      "statement": "Teacher reporting renders each marked hotspot region as a line labelled Region <id>, marked correct or incorrect when the item has a key and unmarked when it does not.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/reporting/answerView.ts",
+          "version": "repo-file-v1:sha256:f32969f53e9cef9f8d18d1b784e4713d32f5e030c3a2a99ed6dcf551b703c96f"
+        },
+        {
+          "resource": "repo://design-tool/test/reporting-views.test.tsx",
+          "version": "repo-file-v1:sha256:9817090f027029f6ab89fd0a8b07f8bb5c876bba5f9e92969fdce76dab8b1a6d"
+        }
+      ]
+    },
+    {
+      "id": "claim_fc429cd456044385beb3803e213dbbcc",
+      "statement": "Hotspot items cannot be created by CSV import, which refuses hotspot rows and directs the author to the editor; the PDF extraction prompt does not propose hotspot items.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/importItemsCsv.ts",
+          "version": "repo-file-v1:sha256:5094738815f099d5ba21289122f1e06af502c2ba5d55965f1ac5ad0840013c71"
+        },
+        {
+          "resource": "repo://design-tool/lib/pdfImport/extractCore.ts",
+          "version": "repo-file-v1:sha256:e028dfce973dd7c413a751f81f113ea8bfff1ec7ea13af7563b39981d957936c"
+        },
+        {
+          "resource": "repo://design-tool/test/import-items-csv.test.ts",
+          "version": "repo-file-v1:sha256:02dd78471b664fb0e1fcbda02c2232adb46ac46ccfdd029cf2b39392aee76e95"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

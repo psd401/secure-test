@@ -26,12 +26,13 @@ openwiki:
     - design-tool/lib/api/handInAttempt.ts
     - design-tool/lib/api/passBackAttempt.ts
     - design-tool/lib/api/sittingOver.ts
+    - design-tool/lib/api/workingClock.ts
     - design-tool/lib/api/studentAttempt.ts
     - design-tool/lib/feedback/attemptFeedback.ts
     - design-tool/lib/gradebook/mapping.ts
     - design-tool/lib/scoring/runAutoScoring.ts
     - packages/schema/src/delivery.ts
-  symbols: [ResponseSpool, APIClient, AssessmentViewController, AppDelegate, deadlineFor, refuseIfPastDeadline, refuseIfSittingOver, sittingIsOver, buildDeliveryBundle, DeliveryBundleSchema, handInAttempt, passBackAttempt, runAutoScoringPass, feedbackForAttempt, candidateScore, sendToPowerSchool]
+  symbols: [ResponseSpool, APIClient, AssessmentViewController, AppDelegate, deadlineFor, refuseIfPastDeadline, refuseIfSittingOver, sittingIsOver, tickForWrite, buildDeliveryBundle, DeliveryBundleSchema, handInAttempt, passBackAttempt, runAutoScoringPass, feedbackForAttempt, candidateScore, sendToPowerSchool]
   test_paths:
     - design-tool/test/test-sessions-api.test.ts
     - design-tool/test/delivery-api.test.ts
@@ -56,7 +57,7 @@ openwiki:
     - cd design-tool && DATABASE_URL=postgres://$USER@localhost:5432/secure_test_design_tool_test bun test test/sitting-closed.test.ts
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T08:04:01.699Z
+    at: 2026-12-07T08:03:27.802Z
 sources:
   - id: openwiki-source-88873ae0cbe00f92562f5ecc
     resource: repo://client/SecureTest/AppDelegate.swift
@@ -96,6 +97,8 @@ sources:
     resource: repo://design-tool/lib/api/passBackAttempt.ts
   - id: openwiki-source-e56e3e725d9de6124a7c42b1
     resource: repo://design-tool/lib/api/sittingOver.ts
+  - id: openwiki-source-600623a27a3dd152c264bc88
+    resource: repo://design-tool/lib/api/workingClock.ts
   - id: openwiki-source-f42ef9bfc462dcef32f31aa4
     resource: repo://design-tool/lib/feedback/attemptFeedback.ts
   - id: openwiki-source-c7506c4bc391f1b8e7db50d0
@@ -104,7 +107,7 @@ sources:
     resource: repo://design-tool/lib/scoring/runAutoScoring.ts
   - id: openwiki-source-2b7e0da1a6cf3001fe2535a2
     resource: repo://packages/schema/src/delivery.ts
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T08:04:01.699Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
 ---
 
 # End-to-end sitting lifecycle
@@ -153,6 +156,29 @@ sequenceDiagram
 
 Caption: one normal sitting from the teacher starting it to the gradebook push. The refusal branches are in the failure table below.
 
+### Guard order on student writes
+
+Every student-plane write (answer PUT, answer DELETE, drawing upload and the student's own submit) asks the same questions, in this order, before anything is stored. The answer routes are shown below; submit differs in the two noted places.
+
+```mermaid
+flowchart TD
+    A["Answer PUT or DELETE from the student"] --> B{"Caller owns the attempt"}
+    B -- no --> B1["404 not_found"]
+    B -- yes --> C{"Attempt is in progress"}
+    C -- no --> C1["409 attempt_submitted"]
+    C -- yes --> D{"Sitting open within 10 s grace"}
+    D -- no --> D1["409 sitting_closed"]
+    D -- yes --> E{"Rejoin waiting for teacher"}
+    E -- yes --> E1["409 rejoin_needs_approval"]
+    E -- no --> F{"Past deadline plus 30 s grace"}
+    F -- yes --> F1["409 time_expired"]
+    F -- no --> G{"Item locked by corrections"}
+    G -- yes --> G1["Refused by refuseIfLocked"]
+    G -- no --> H["Check item and type then store answer"]
+```
+
+Caption: the write guards in the order the answer routes apply them. The student's own submit has no 10 s grace on the sitting check and no lock check; it returns the already-submitted attempt, rather than an error, when the attempt is already `submitted`.
+
 ## Steps and owning pages
 
 | # | Step | What happens | Owning page |
@@ -179,7 +205,7 @@ The order is enforced by the server and the client together. Neither side relies
 - **Bundle before lockdown.** The client's bundle callback runs only after the bundle has decoded and the time and hand-in pre-checks have passed. Lockdown is begun from that callback, so no secure session starts for an attempt the server has already refused ([AssessmentViewController](../client/overview.md#the-page), [lockdown and security](../client/lockdown-and-security.md)).
 - **Answers spooled before they are sent.** The client writes each answer to its local SQLite spool first, and sends it from there. A row is removed only after the server accepts it, and only if it still holds the payload that was sent ([client durability](../client/overview.md#durability-the-spool)). Deferred rows from an earlier sitting are flushed before the next bundle is fetched, so the prefill does not overwrite a newer local answer with an older server copy.
 - **Bundle carries no answer keys.** The student bundle is parsed through `DeliveryBundleSchema`, which has no field able to hold an answer key, so the server refuses to emit one. The per-item mapping is in `buildDeliveryBundle` ([wire formats](../architecture/wire-formats.md), [sittings and attempts](../design-tool/sittings-and-attempts.md#join-and-answer-flow)).
-- **Deadlines and closure are enforced on the server.** The client's countdown is advisory. Every student write is checked against the attempt's own deadline and the sitting's state, with grace periods for the autosave already in flight ([clocks](../design-tool/sittings-and-attempts.md#clocks)).
+- **Deadlines and closure are enforced on the server.** The client's countdown is advisory. Every student write is checked against the attempt's own deadline and the sitting's state, with grace periods for the autosave already in flight ([clocks](../design-tool/sittings-and-attempts.md#clocks)). On a working-time test, each write first counts the time since the last tick, so a client that never polls still uses up its time (`tickForWrite`, `lib/api/workingClock.ts`).
 - **Submit flushes first and clears last.** The client waits for uploads, flushes the spool completely, and only then submits. It clears the local queue after the server confirms the hand-in, because until then the spool is the only durable copy of the student's work ([client hand-in](../client/overview.md#durability-the-spool)).
 - **Hand-in ends the session only after confirmation.** The secure session ends in response to the server's confirmed hand-in, not to the button press. Instant feedback is held until the session has ended.
 - **Post-hand-in work never fails the hand-in.** Auto scoring, safeguarding screening and instant feedback are all run after the state change, and their failures are logged, not returned ([sittings and attempts](../design-tool/sittings-and-attempts.md#join-and-answer-flow)).
@@ -194,7 +220,8 @@ Each branch names the server answer, what the client does, and what is left behi
 | Sitting closed before the bundle | Bundle route refuses with 409 `sitting_closed` before building anything | No secure session begins. The student is sent home. | Unchanged. |
 | Handed in before the bundle | Bundle route refuses with 409 `attempt_submitted` ([SEC-01](../design-tool/sittings-and-attempts.md#join-and-answer-flow)) | No secure session begins. The host sends the student home. | Already `submitted`. |
 | Handed in during the session | Write routes answer 409 `attempt_submitted` | The client marks the attempt handed in and stops sending writes, so these refusals are not reported as lost answers. | Already `submitted`. |
-| Time ran out before start | Bundle route refuses an in-progress attempt past its deadline and the grace when the client sends its version header. The client also checks the bundle's own deadline. | No secure session begins. The student is told the time for the test has run out. | Stays `in_progress` until a teacher hand-in. |
+| Time ran out before start | Bundle route refuses an in-progress attempt past its deadline and the 30 s grace, for every caller; the old exemption for clients without the version header is gone. The client also checks the bundle's own deadline. | No secure session begins. The student is told the time for the test has run out. | Stays `in_progress` until a teacher hand-in. |
+| Rejoin waiting for the teacher | While a rejoin request is pending, the join is refused by the rejoin approval check and every answer write is refused with 409 `rejoin_needs_approval` | No secure session begins. The client waits for "Let back in" and gives up with a notice if none comes. | Stays `in_progress`; the working-time clock does not count the wait. |
 | Time ran out during the session | Write routes refuse with 409 `time_expired` after the 30 s grace ([deadlines](../design-tool/sittings-and-attempts.md#clocks)) | The session ends with "Time is up." Refusals after that are logged, not reported as client errors. | Stays `in_progress`. The student's own submit is refused after the deadline; the teacher's hand-in stays open. |
 | Renderer refused | The bundle names a signed renderer only when delivery is on and the renderer verifies. The client refuses to start when the renderer cannot be fetched or verified, or when a Release bundle names none. | No lockdown begins. The student returns to the entry screen with an alert. | Unchanged. |
 | Network failure or timeout on an answer | The answer write has a 20 s timeout. The spool stops the flush at the first network, timeout, 408, 429 or 5xx failure. | The row stays queued and is retried on the next flush. | Unchanged on the server. |
@@ -204,7 +231,7 @@ Each branch names the server answer, what the client does, and what is left behi
 
 ## After hand-in
 
-- **Student hand-in.** The server sets the attempt to `submitted`, schedules safeguarding screening, runs auto scoring and, for a first hand-in only, builds instant feedback from the finals ([sittings and attempts](../design-tool/sittings-and-attempts.md#join-and-answer-flow), [scoring and results](../design-tool/scoring-and-results.md), [instant feedback, client](../client/instant-feedback.md)). A repeated submit returns the attempt as it stands, marked already submitted.
+- **Student hand-in.** The server sets the attempt to `submitted`, schedules safeguarding screening, runs auto scoring and, for a first hand-in only, builds instant feedback from the finals ([sittings and attempts](../design-tool/sittings-and-attempts.md#join-and-answer-flow), [scoring and results](../design-tool/scoring-and-results.md), [instant feedback, client](../client/instant-feedback.md)). A repeated submit returns the attempt as it stands, marked already submitted, and sends the first instant feedback again when that feedback was shown.
 - **Teacher hand-in.** The teacher's routes finish an attempt the student has left in progress. They refuse with `session_open` while the sitting is open and the attempt is still inside its deadline, so a half-written answer is not frozen. They write a `teacher_hand_in` event, schedule screening and run auto scoring. They never build instant feedback ([sittings and attempts](../design-tool/sittings-and-attempts.md#attempt-lifecycle)).
 - **Scoring.** Only finals count toward a score. The auto scoring pass is idempotent, and it skips any response that already has a final score ([scoring and results](../design-tool/scoring-and-results.md)).
 - **Pass back.** One transaction sets the attempt back to `in_progress`, clears its submitted fields, marks its final scores `superseded`, records a `passed_back` event, and applies any new deadline or extension. The next join then needs no rejoin approval ([sittings and attempts](../design-tool/sittings-and-attempts.md#attempt-lifecycle)). Pass back is the reason an attempt can go through the whole lifecycle more than once.

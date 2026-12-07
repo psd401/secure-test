@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:529c544aaf2d830255d2dce0009e4a4646b72b80971edc4c3ee86ddf640fdca9",
+  "claims": [
+    {
+      "id": "claim_b05865ac48ba4a35ba21c4754d8611a9",
+      "statement": "The @secure-test/markup package parses the stored authored-text markup string into a MarkupNode tree and serializes it back, with serialize(parse(s)) returning the input for every string in plain and blank mode; the stored format remains the markup string.",
+      "evidence": [
+        {
+          "resource": "repo://packages/markup/src/grammar.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:205be55a872a421e6180358fe3fcb232d80a2a105ebe14f91c3f3ebd31ba92f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3ZmI4YTg0ZjU4YjczMjc4Y2MzY2MwMTA4NjhkZjRmMDEwOTQ0Mzk1MTk1ZGIxMjg4NmVkN2ZlNDlmYjJlMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1N2Y2M2VmNTg0N2NiNTExOWQyZWFlYjQ1ZjExMTRmMmY5YmZmOWMyOTkwZTQ2OGY5NDc5ODZiYWY3MDUyMTkifQ"
+        },
+        {
+          "resource": "repo://packages/markup/test/markup.test.ts#L84-L107",
+          "version": "repo-lines-v1:sha256:c0e0bede6cc9a9eb94384083db51d786366324d40c6de3bb6a1de8242b07858e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxODc5ZTFmOTNjMWUxMjc4ZGFmYzhlM2VjYjA3NzJlYmExNDQ0NmQ0NTE3MDM5NWZmNGM2NTQxOWMyYWU5YzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjYzgzNmNhZDQ4ZTYxYTcyOWJjNTk4YjRlZjdmZDYyMDIzZjJhNDAxYWM3MWI0NjNlZGQwZDZjMmIxYzA3MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e770b5c1c1cd411eaf8e68b0d68200ff",
+      "statement": "The package's public surface exports parse, serialize, renderedForm, BLANK_MARKER_RE and the node types; parse accepts an options.blanks value that is either true or a list of blank ids, and empty or non-string input parses to an empty array.",
+      "evidence": [
+        {
+          "resource": "repo://packages/markup/src/grammar.ts#L70-L90",
+          "version": "repo-lines-v1:sha256:cd3789dc4d1bd1195d6338c591dbbc51eeed1e2b039c0e53c7a0e0957e3149a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyM2JkZDFhMDFjNTliM2E5OTE4YjVlYzRmYzc1M2JmMzc0Zjk1ZDRkNGUxZDM1YjkzOTEyZmIwZTVjMWFiZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2ZDJmNGU4Njc3YzE5OWJkMTBiZDhlZGE1MjMzOWQzZmU4NjcxMmYwNmNhYjIyMzQwYTRhMGRmMzI5ZTc4OWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4OTMzZDRlNmU4YzRlMzViN2U0ZTQ3YzNmODdiYmFiZWU3NDA2ODY1YTJmOGM2YjRmYmIxZmMzYmYwMWE5NjgifQ"
+        },
+        {
+          "resource": "repo://packages/markup/src/index.ts",
+          "version": "repo-file-v1:sha256:d34cf50705304b3a426081d1329773141c74908c5ab39df0f02d56e72baa7888"
+        },
+        {
+          "resource": "repo://packages/markup/test/markup.test.ts#L62-L66",
+          "version": "repo-lines-v1:sha256:26bb96721a8e4976ac1e8848bd2a07c08afb2608c1b0cf7764ef019e1f726aef:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzFkMTU2NDBhMTk5ZTUzNjgxNTFiNjQ3YTBjZDExYmVjYmY2NDMwNTBmNTIzZGNlYjMzNDY4OGQyNzdjMDJhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTkwOGJiN2RiNjcxYjZjZWVlYmMyMTQ3MmJkMjVkYjQxMmYxN2E0ZTY1MmMyOWQ5NjIyNmUxMTM5YWIwNDhmZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmFjNzM4MzI4NTQ0M2RlM2VmNjc4NzQyNTlhNWYyOTQ2ZjMyOTM2NTc3NzE1M2QxMGZiOGMzMjYzZGY2MWYxZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b9c6fe665c534c929175b54a56947964",
+      "statement": "Parsing applies the grammar in a fixed order: picture references ![alt](asset:uuid) are split out first, then $…$ and $$…$$ math is read with \\$ as a literal dollar, then **bold** is matched before _italic_, and the text is split into escape nodes; the grammar has no escape syntax for ** so a literal ** pair in prose becomes bold.",
+      "evidence": [
+        {
+          "resource": "repo://packages/markup/src/grammar.ts#L120-L160",
+          "version": "repo-lines-v1:sha256:c815e1f0cf9cbaaf7c85747ef093ea42e2e9c41ba259c380c7f8cb748a500cfb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMDUxNjQ2YTk1OTJmYmUzNjgyZWZjZDE3ZmYxZTUxN2ZiNzU4N2JkZTJkOGMwZDQ3ZmUzOWVlNzY2ZWQ5MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3YjhmNzk1YzEyNWQxNjdkZTE4ZTRmZTM5ZTAzMjI2MTMwN2Q4YjA2MjNlNzZiM2NlMmRhYWM2ZjE3NjdmZWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyNzliNjgwNTIwZWQ1MjZkY2M0YzhhYTM3MzUyNzU5MGUyODE5NWU0MGZiZTYxMDdlMWU1YjQ5NWE0NTc3MzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkY2VlZTM5ODg1ZTllNGM1MDkwNDQ4YzQ5NWNiMGJmYjFlM2ViMjZjZTZjMDYxMWZkYWExMWJkZDIzMjc0NjAifQ"
+        },
+        {
+          "resource": "repo://packages/markup/src/grammar.ts#L186-L236",
+          "version": "repo-lines-v1:sha256:5bec0d8da3b879b5683566cc1760adbb0399799c2597bb10b6d0848f39f0b445:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MDRiMjYwYmRlMWI1ZjRmMGRiYmViMTE1OGUzYzE1NzY1OGZjM2JmM2M0YWQ5OGFjYTU1ZjgxN2I5MWJhMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjNzc5NzU0MmQwM2YwN2UxYTE5ZjM0YzI0N2JmMTYwMDM5NjUyODcwNGE1MGFkYmUxZWQ3NGJhYWEyNDdhNWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1MDJiOTQwODQ0YzhkMWEyNDBhMDJkMzc3MTY3MDA1MGJkMTJjNDY1NjNmZmRkNDVkNDU2NDQ0OWYxN2EzMjQifQ"
+        },
+        {
+          "resource": "repo://packages/markup/test/fixtures/golden.json",
+          "version": "repo-file-v1:sha256:0521365e3c14a44e8ac920526c090568d654dda0350c03412bfe266063789026"
+        }
+      ]
+    },
+    {
+      "id": "claim_1207c8cdff51447ca854ab541baf413c",
+      "statement": "A single dollar sign followed by a digit opens math only when a closing dollar exists and the enclosed run contains a LaTeX command, a caret or an underscore (the money rule); otherwise the dollar is text, so prices such as $57,600 remain prose.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/items/renderItemContent.ts#L60-L70",
+          "version": "repo-lines-v1:sha256:674ce6d11b1b58c3e6abdc7e01e155e3469bb9ed63a497013ff003fcd4d574a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmODY5OWY1ZmFlMzc0NWUzNDliZTFlYjE4ZGY1YTQwZWFjZDc0NzczM2JjNjU5YjVhYTIwMjYwOGY1OTBiMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2MWQ4N2FiMjkyOGQxYTI4YmRmM2QwNTZjMTVkZjIxZTgzNjA4ZDZiYjgxYjVhN2Q3ZTFhYjY0YjczZWRiNDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4ODE4OGY1ZTIyNmFhY2I0NmEyOTcxMjU2M2YwZmE5YzE2ZjhhZDViMmU0MzY1YTFlYTcwZmQ1NDY5MmY4MjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjZjMyZjZmNTY5YWM0ZTUzNWJhYTU1OWZjMTczZTBmMDY3YjY5ODFiODAyZjI5ZGE4YTMxYWI4YjQ0OGEzODEifQ"
+        },
+        {
+          "resource": "repo://packages/markup/src/grammar.ts#L140-L160",
+          "version": "repo-lines-v1:sha256:7e26b88491c2c75bce7a85a0df9a93bceffe879f22949d1f8917a50aa7e20d3e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3YjhmNzk1YzEyNWQxNjdkZTE4ZTRmZTM5ZTAzMjI2MTMwN2Q4YjA2MjNlNzZiM2NlMmRhYWM2ZjE3NjdmZWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczM2NiMThmZTQyZDE3NjE0MDM3ZDEwNzJjYmI5MDVmZTRjNTg0NDY3OTJmMDkwNjNjNjA1ZWU3Zjg1YTIwNDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkY2VlZTM5ODg1ZTllNGM1MDkwNDQ4YzQ5NWNiMGJmYjFlM2ViMjZjZTZjMDYxMWZkYWExMWJkZDIzMjc0NjAifQ"
+        },
+        {
+          "resource": "repo://packages/markup/test/fixtures/golden.json",
+          "version": "repo-file-v1:sha256:0521365e3c14a44e8ac920526c090568d654dda0350c03412bfe266063789026"
+        }
+      ]
+    },
+    {
+      "id": "claim_0fc16b7da9e44a22967d13be8f1ed7ac",
+      "statement": "A [[id]] marker is a blank node only when parse is called with a blanks option; in plain mode it is literal text, and in blank mode a marker that names no listed blank or repeats an earlier marker stays literal text.",
+      "evidence": [
+        {
+          "resource": "repo://packages/markup/src/grammar.ts#L238-L262",
+          "version": "repo-lines-v1:sha256:61e53d15d57f70327b39969a8976bd5ec2115e7350dc469dc595b5a6250930c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiYmM4ZDkxY2VhYWNmZDI2YjQyNzljYmQxYmRkZTU0ZTM4OTg3YzdlNTdlZWU4YWQ1NTY5MGQ4NDhmYTc0MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiMWU1NWNiMmU5ZDFiZjMyNmYwOWZjNDViMTMwNzA0MjE2NjZlN2Q4ODE2NGE0MTA3ZWQzZjZlY2FlMzBlODkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyNzliNjgwNTIwZWQ1MjZkY2M0YzhhYTM3MzUyNzU5MGUyODE5NWU0MGZiZTYxMDdlMWU1YjQ5NWE0NTc3MzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4M2I3NDI2MTBjYzYwMTFjNTc5MmM5ZGRkMzRlODFlYzkwOGU3ZThiYTY4OGI2ZjdhMDM1YjFhOWM4ZTdmMzgifQ"
+        },
+        {
+          "resource": "repo://packages/markup/test/markup.test.ts#L68-L82",
+          "version": "repo-lines-v1:sha256:362f716ac868d1e7dcdc4eaf7d2c592001e465a38da09e8639283e4daa910334:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmMjdiMjBkNzA4MDZjZTdjMTI0YjUwNmY3NWEyMzAwM2ViOWVkNDM4NGE2OGFhNDhkYWI0Y2I4OTViYjEwZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyM2VhY2Y2NDA5ZDFkNGFiMzQ1M2Q1NDViMWI4YTgxYzM2ZWIwN2Q0OGQ1M2E1NTg5NGQxMzgyODBlMWEzNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwMjc3NTFlOWUwZWY4MTgwYTM3YmMwMTAzYTMxM2UxYWIyYmE2OGMzNGIzNjQxNjA5NTlhOGI0NDI2NmQ2ZmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_675277abc5ce4ba3b6db1c7f88c1d825",
+      "statement": "In blank mode the parser replaces blank markers with a private-use sentinel chosen so the stem does not contain it, parses the whole stem once and substitutes blank nodes for the sentinels; if a sentinel lands inside a formula or an image alt text, the stem is parsed segment by segment, which is the server's fallback behaviour.",
+      "evidence": [
+        {
+          "resource": "repo://packages/markup/src/grammar.ts#L264-L337",
+          "version": "repo-lines-v1:sha256:e9c8d809161bc9c656fe3b1cc2f0dcf9766b999f4d1f75c11a2e846e5dda04b7:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkMjMwNTBmM2FmZWIyZWYyNTJhMDU1YzY1YjdhMjA5MjdhZjA4ZDQ4ODhlMjU2ZTkyYzExMzIxOGVkZGZmZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2YTAyNTcwZDYyZDZlODJiMTZiYTJlM2Q5ZWE1ZDJhNDk4MWFhMDYzYTM1ODhjYjhlMzZhMzRiNGVkMjBjNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://packages/markup/test/markup.test.ts#L84-L92",
+          "version": "repo-lines-v1:sha256:9e9568f7f89f6e95690e3d1e4faf0128d500e589b01b6a145b23166d850ae5fd:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjE4NzllMWY5M2MxZTEyNzhkYWZjOGUzZWNiMDc3MmViYTE0NDQ2ZDQ1MTcwMzk1ZmY0YzY1NDE5YzJhZTljMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmRhYTk5YWVmNzY5MDMyYjYwYzEyYTc3NmM3MTI2ZmMyZWM1MDZlZTU1MDRlN2M5ZTdmNjBiMzJiYjBhYzRjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGNjODM2Y2FkNDhlNjFhNzI5YmM1OThiNGVmN2ZkNjIwMjNmMmE0MDFhYzcxYjQ2M2VkZDBkNmMyYjFjMDcwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmQzMmUxZWE2ZDUxYTk2NDlhYjRiNjg5NGY1NWQ0YzE1MDQ3YzY1YzFjYWU5ZWM4ZmZlOTQ3M2E1ZjNkNjcxMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_95e53b64d9054bc6b4087152e62e2024",
+      "statement": "The server renderer renderItemContent does not import @secure-test/markup; it applies the same math, bold and italic regular expressions and money rule in its own copy, which the grammar source and fixtures are meant to keep behaviourally identical.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/items/renderItemContent.ts#L1-L100",
+          "version": "repo-lines-v1:sha256:67c81c43b472c67f1195a60a2b9422fa5e020d9f8871a89b2d449c3e031435da:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYjA5NDQzMjFkYTM5ZWNkMDNjZmI1MDk2Mzc5YmZiYzkxNDhlNGQwYzNhODkwNjExOWI4OTYwOTZiOTA3MDNlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4MjViMDI5NjllZDI0N2MwMGUxYWRlNGIyYTk0YWUzOTcxOWE4MmQyYzM0Y2YyYjQxNDhlYmMwNTg3NTg3MTJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4MGEyZDk1MTVlMjA5NjlkNmM4YTc4M2VhYzRmNmY5NGJkZWVhOWE1YTMxYmIyOGFkNTcyNjg3MWM3YjA1ZDY0In0"
+        },
+        {
+          "resource": "repo://packages/markup/src/grammar.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:205be55a872a421e6180358fe3fcb232d80a2a105ebe14f91c3f3ebd31ba92f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3ZmI4YTg0ZjU4YjczMjc4Y2MzY2MwMTA4NjhkZjRmMDEwOTQ0Mzk1MTk1ZGIxMjg4NmVkN2ZlNDlmYjJlMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1N2Y2M2VmNTg0N2NiNTExOWQyZWFlYjQ1ZjExMTRmMmY5YmZmOWMyOTkwZTQ2OGY5NDc5ODZiYWY3MDUyMTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_22fa98eb6b3d489f8bf69cdb1cbca20b",
+      "statement": "renderAroundBlanks renders a fill-in-the-blank stem whole around a private-use sentinel so emphasis can span a blank, and falls back to rendering each text segment separately when the sentinel count changes or a sentinel sits inside an HTML tag; it removes the sentinel character from stem text first.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/items/renderAroundBlanks.ts",
+          "version": "repo-file-v1:sha256:1f1f730c5cb5948f7c7364d7b646178bfc655499bb51a8d85807986431f4cd90"
+        }
+      ]
+    },
+    {
+      "id": "claim_1975e52e7d6547e3a477def73a119ca4",
+      "statement": "The golden fixtures are checked against the parser, and the design tool's markup-golden test checks the same fixtures against the server renderer byte for byte and against the client renderer.js in a DOM shim, with a random differential pass over the parser.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/markup-golden.test.ts#L1-L60",
+          "version": "repo-lines-v1:sha256:7b0f6826200a3f54c579f52a40cb65fc3f07cc661ecaf22203f7a21348148f76:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1N2EzNmMwZTdlNjYzMWFjYzZmMjBiNDNhNWJhZDM4YjliMTAxMTlhYzI2OWVhMmE4NjVhZDBhZmJkN2U0ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViZjk5NzMzMmYzN2Q3ZGY1MDUzYzJmMTI5M2UyNjMwZTFmZDFiYTcwZDBkNzk1YzZhMjVmMDdhYWQ4MGJhNDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4OTJkYjFiYjcxMjEwNDY2YmQ3NzllYzA4ODFjYzAwNjI0NWVlNTJmNzUyY2U3YTVjZTcyYTJkYjFmM2JmZGEifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/markup-golden.test.ts#L60-L110",
+          "version": "repo-lines-v1:sha256:498c9fe7724ac8101f40e0cd63601e29c31df6db07c51c388d85e4bf51c62534:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViZjk5NzMzMmYzN2Q3ZGY1MDUzYzJmMTI5M2UyNjMwZTFmZDFiYTcwZDBkNzk1YzZhMjVmMDdhYWQ4MGJhNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1NjZkZTM1NzQzMDYwNmQ2Njk4NWZlNTBlY2M3MWY0ZDM1Y2U2NDMwOTMwOTBiZWM4NzYwYWNjZjcyNzc5MGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjZWRlNjNhNzI3YjRkMmU5YWMxZTcyN2JjNjc0N2NlN2EwMTQ4NzE2MjI5MTRjMTE5MzJkNmFkMzQ3MDQ0MDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljMjM4ODIzY2RmZTJhODAxNzFiNjFhZDkzNjVmZGYwZmE0NjQ4NDAyNmUwNmVhYWUwZTcxZTE4MjczZTczYjcifQ"
+        },
+        {
+          "resource": "repo://packages/markup/test/fixtures/golden.json",
+          "version": "repo-file-v1:sha256:0521365e3c14a44e8ac920526c090568d654dda0350c03412bfe266063789026"
+        }
+      ]
+    },
+    {
+      "id": "claim_137ed17b22c649d299268d24237323ce",
+      "statement": "The server and client renderers disagree only when a blank marker sits inside a formula or a picture's alt text; these disagreements (ER-F1 through ER-F3) are pinned as findings in the design-tool golden test rather than fixed, while the parser follows the server's segment-by-segment rule.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/markup-golden.test.ts#L110-L160",
+          "version": "repo-lines-v1:sha256:3c2d81f81b0c3ecfdfbaf8aaefcaa9a9f5e966b334c4ab8eeb5e51d9ab090f7f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1NjZkZTM1NzQzMDYwNmQ2Njk4NWZlNTBlY2M3MWY0ZDM1Y2U2NDMwOTMwOTBiZWM4NzYwYWNjZjcyNzc5MGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwODBhMmM5OTM2Yzc3YTMxZTBkOWFmZDM4ZjEzOWM2YTY3NzFmNjllNzY4ZDZhNjQ2ZDg3MDE4NzdmNjQ0NWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NzlkMTE4ZDZlM2NiZjQ1MDUzOTc0OGRlZTdhNDMwN2FjYmU2NDQ2Y2JhMjk3ZjI3NjBmYTVkMGJiYTFiYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5MGUxZjU3NzdjMzViOWUwNjVhMDFhZDEyOTE2MGY1YmU3YTZhNjAxNzg3NTMwNTM5YTU3M2E1MzM0ZjVjYTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fc2c03d7f11d4e20855024f5b9098739",
+      "statement": "The client's page renderer (renderer.js) is extracted byte for byte from the Swift AssessmentPage.rendererScript by packages/renderer and does not import @secure-test/markup, so the client copy of the grammar is kept in step only by the golden and differential tests.",
+      "evidence": [
+        {
+          "resource": "repo://packages/renderer/README.md",
+          "version": "repo-file-v1:sha256:a3541130c4629dd85dd064875c4e4567a8e9b46dce31f77b0e893cbfe54480f9"
+        },
+        {
+          "resource": "repo://packages/renderer/scripts/check-extraction.sh",
+          "version": "repo-file-v1:sha256:bfe638cbf3d0f95bad927702aa209a43d9ad64e3b22c7fa5638904bd7a394393"
+        }
+      ]
+    },
+    {
+      "id": "claim_526b63b742cd41c1b474cbaaeaaa28a4",
+      "statement": "The rich-text authoring field loads stored markup through markupToDoc and saves through docToMarkup; markupToDoc marks a load as unrepresentable when a blank sits inside math or alt text or when re-serializing would change the string, and the field then opens read-only with a source view instead of rewriting the item.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/RichTextField.tsx#L1-L60",
+          "version": "repo-lines-v1:sha256:d61dee5fc9bd354de36eaa6891dd342673caf439f9d81b8466e7308145636738:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZmYzZTg1ZDY3MTVhN2E5ZDBmNmMxYjMyZjMwY2Q4Y2IxNDRjYzc5YzhhYmFlOTUzZWExMzc4ODlmYWUyZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNTZjYWQ3NTdjZWI0NDZiYjU3YmY4OTQ4NmMxNTRhYTk2ZDA4NGU3OGUzN2IzNjllNzJjZmQwMWQ2MjE1ZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNWJmMDE2OGRmZGVjNWFjZmFkZjc2MDRkY2FmNTExOTk5NmRiZmM2NjViNTBjYjM2YjU5NTQwODgxMjkxN2QifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/authoring/markupDoc.ts#L1-L60",
+          "version": "repo-lines-v1:sha256:692b8f3230c015f7981e37cc86579fd89ff4bd95a8236a915ef7834cdeeaa293:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MGExZDdhZGE0ZTY0MTcyMzY1ZWUzOTQxYThlYzZhNDlkOTcwNzgwYmVmNWQ5Njc1ZGZmYjQyMWQ0ZGEwNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlYzA0ZDhiNWJiZDU3NjgxZTVkMWYwYzE3NmI1NDkwZjhmZWQxYTBkM2Q4NGU0YTE4NmI4MDI1MDNlYWZhMTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4ZjFjN2QzMGVhM2E1NTdkZDcwZjJiODdhZmQwNmFhZTQwNzA5YzliZGVjNDRiYzE3NjBhMGJmMWZlYTBhOTgifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/authoring/markupDoc.ts#L60-L110",
+          "version": "repo-lines-v1:sha256:59abf3db6504e444ff5ae703158a717f7ee96844bccd4b52ae5d69b870e25b6e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlYzA0ZDhiNWJiZDU3NjgxZTVkMWYwYzE3NmI1NDkwZjhmZWQxYTBkM2Q4NGU0YTE4NmI4MDI1MDNlYWZhMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjYzJlNjUwNzkwZGI3NTRkMWQ0MTdkODlhY2Y3Zjk2Y2FiZDNiMzY3ODYzYzM4MzdmZDI3ZDlkZTQwMTQwMDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlNmViNTQ0OTFmM2ZhYmZmNzU1Mzc2ZTZhNWNjYzgxYjFiM2IwYmU0YmYyMzU1NTU0N2U4MGVmY2M3OTNjMDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_98f74d68255341948464486cd39714f8",
+      "statement": "The design tool's rich-text field is the only runtime consumer of @secure-test/markup; it is rendered only when the R-12 new-authoring flag is on and the item type uses the rich-text field, so the server renderer, preview and client renderer continue to use their own copies of the rules.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/ItemTypeFields.tsx",
+          "version": "repo-file-v1:sha256:d17bf392c45607f947c77d8a1693bd8a6ecc89b1cf2f7fc1c373bc930f75f143"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/RichTextField.tsx#L1-L20",
+          "version": "repo-lines-v1:sha256:184167139a8f4e42671c229c60584c10e2823085ccd798e7cb728116ddc30b91:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZmYzZTg1ZDY3MTVhN2E5ZDBmNmMxYjMyZjMwY2Q4Y2IxNDRjYzc5YzhhYmFlOTUzZWExMzc4ODlmYWUyZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwYzk1ODE3NzU3NmFjZmM5NGQ4Mzc3MWQ4NGNjNTRmZDZjNjBkMTZmNzQ1YTZmZjAyZDJmMzM3MjE1YjIwMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzMjdlNjlkN2QyYjA3MDgyNzU0Y2MzMDQ1YTU1ZGQ5Nzg4Nzk4ZTYwNTMyMDRiMTUzYjI1MjIyNWRjOGNmNzAifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/authoring/flag.ts",
+          "version": "repo-file-v1:sha256:9bec72a53f6c314d3a54fb51c321822051a9bcc60e538dee3fbbcd47f8302cb7"
+        },
+        {
+          "resource": "repo://design-tool/lib/authoring/richTextTypes.ts",
+          "version": "repo-file-v1:sha256:d091cc2d56a69d3e7a21d3a676fca9391d2e42766f1909735287d82939588749"
+        }
+      ]
+    },
+    {
+      "id": "claim_0604be0cc131484eaa82f4bc586b682e",
+      "statement": "CI runs the markup package's typecheck and bun test in a dedicated step, so the parser's round-trip and golden tests gate changes to the package.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L66-L75",
+          "version": "repo-lines-v1:sha256:73327960cd8e263dca68a16ecc5a3d775823c0e80b87e5668db41b3c426c093d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhZDA1N2YyOTA0YjZjMzFkN2M2MmQxODdiM2ZjODg1NzllYTAwMjdlMDYxZDgxZjQwMWQ2NGI0YjdkNTQyNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjNGUwNDU1MDFmOWZmOWI4NTVkM2Q5ZmVhMGMzYmE0NDExNWY2OTExODU4ZDFmODc3MDc0YmI0ZTlhZTBmMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlMTExYTAxOGE2OGVjYjQ0MDc1MGQ5NWRhNzYxZDA2YjcwMzRmYTIzNzliZTdlMjk3YWQ0OWM4NjgwYmM0NDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkNjJiZTNkOGRkMjAxOTFhZGE2NWE1Y2M3NDI1ZWQyNThhMjAxZTk5MDVlOWIzOTk4MzM2NDkzYTk0YjU4NTcifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

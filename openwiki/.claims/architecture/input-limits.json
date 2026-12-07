@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:16b75c9c87f2d0d8fe52486c1d8491b294620fdd5b28cb0723b459632c0782e8",
+  "claims": [
+    {
+      "id": "claim_dcbcf2d799824976b631dba5e75b75eb",
+      "statement": "readJsonBody refuses a request with 413 body_too_large when its declared Content-Length exceeds the tier limit, before reading the body, and otherwise counts bytes while reading and refuses once the total passes the limit.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/jsonBody.ts#L53-L67",
+          "version": "repo-lines-v1:sha256:03a4255320249b9a72a20c287b32339daa990f99ac27ce58eb966df1b74f903c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlYzFiNmY3Yzg0ZDlhYjc5YzI5ODVmMGM5NjhiYmQ2YjllNzQ4MDhmZjA4YTJkZmRjYjlhMWIwNmVjZjVhM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NWZhMGYxMTE3YjVlYTQwNDM0MTQwZGRlMWEzNDBjNzIwZGRiZjMyNjIxMmUxOTE4MzhkNGIxNTZkMzE2YmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0NTQ4OGUzNTEyNzZjZGU1OGQ0NTIxZjAxOGQ2NzA1MTUyNjI5ZDdkMjYxYTkxYWQ1NmMyODNkYjhkOGFiYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxNDZmYWI0MDgzNjM5YjU4YmE4NDNjNGIzY2U1OWI0ZTBlOTYwMDczODkzN2M1MjRlNzUyZWNhNzg5MWQ2MWMifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/jsonBody.ts#L94-L109",
+          "version": "repo-lines-v1:sha256:799ae97f85bc766cab3f848e42eaab3ea1f3eb9c0a7cebab25d7b954c446d3b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2N2Y4ZWZjN2VkYzA0OGZjYzkyYTUyNTg4ZjJiY2I0ZDExZTU0MzEzYTE2OTliY2E5MGUwMWRhYTdmOWQ5NDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiY2M1NTUyMDI3OWQ5OTk5ZDkxNDc2ZDliNWY0NWViZGU1NGYwM2IzZWEwMWYyNjUzNjhlYTIwYTFmNjgxNTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjYjUzMmEwMTJkY2FhN2Y3YTU3ZjQ1NmRhZTljYmFjODNkYjZmZjE2ZDczZTkwYTBiOTk4ZGMzNmNhZmM1ZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5OTVmMjY2ZDk5ZjkxMzc0MmIyMTAyNDBhYzA2NDAyZjMyNmMzMmJhNGY5MjZhYWMzOWQ5YzY2MjdhZmE0ZTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_633f159873e64c1d80c76441462743c8",
+      "statement": "JSON_BODY_LIMITS defines five named tiers: small 16 KiB (events, feedback, preferences and the pre-auth token exchange), default 256 KiB, longText 1 MiB, peekImage 3 MiB and csvImport 5 MiB.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/jsonBody.ts#L17-L39",
+          "version": "repo-lines-v1:sha256:df4c420d5d3794f0619725c0d5706f68a02f34eeea210d22575dadab108a8d65:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiNWFmYmQ1YWNmZGMyMDVhZDkzYmMyNDA0MjA5MTA0NGVhNDE5ZDYyYTc5MWU3ZTA4NGZiNjM2NmU5YmFmMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0ODI5YTYyZDA0NDAzN2RmYmJlYzJkY2M1ZjFlMjRiOTgwZjA5OWZhMTEzZjcyMWI3YTdjYjM1NzE0MDZlMjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1048151c038842eb894a88bf7d82b043",
+      "statement": "Malformed JSON does not produce 413: readJsonBody's parse callback throws as req.json() did, so each route keeps its own 400 response for a bad body.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/jsonBody.ts#L55-L67",
+          "version": "repo-lines-v1:sha256:41e3214232826c9e22d2782786eebb5e4a68b5745e1daa825f88ee53bfed899e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzOGE5MzM5ZDA3ZjVkMzMwYTQ0NzAyY2UzZmExMjJmMjgxMTVmYWI5NTlmZWVlNGY1YzJmMjFkY2VhYThhMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NWZhMGYxMTE3YjVlYTQwNDM0MTQwZGRlMWEzNDBjNzIwZGRiZjMyNjIxMmUxOTE4MzhkNGIxNTZkMzE2YmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkYmJmNzIyZDUxYTM1OTNhMDRiN2FkODIzYWJkNjI1NmNhYjJiNzM3MzQ0YmY1MTRmOTEzMzhiNDhlZmVhMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxNDZmYWI0MDgzNjM5YjU4YmE4NDNjNGIzY2U1OWI0ZTBlOTYwMDczODkzN2M1MjRlNzUyZWNhNzg5MWQ2MWMifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/json-body-cap.test.ts#L92-L103",
+          "version": "repo-lines-v1:sha256:49222242262b7d56d14f91055150e428cf793a366855c32d1f8ebd5b96c2eea0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlNjc2MzlhN2NiN2EzNTgxZjg5MzMxY2Q2MTc5YTI4NTBkMjBkMTY3ZTk2MzNlMjlhMDQyMzA2NWNmMmJjNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiY2I4NGE5YWU2YjY4ODE4M2U4ZmMxNzk2MmNhOWJiMDY2Nzc4NWQ5MWVmNmZjNzdlM2RiYWUxMzY2ZDQ1M2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_75d0429da80a4154bcfaba89905ba1b4",
+      "statement": "A test scans every file under app/api and fails if any route calls req.json(), req.text(), req.arrayBuffer() or req.formData() directly, and a NON_DEFAULT table pins which routes use a non-default tier; the test asserts 57 routes read through readJsonBody with exactly one named tier each.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/json-body-cap.test.ts#L121-L170",
+          "version": "repo-lines-v1:sha256:ddeee9d87a678289003c4ace6094eb7669dbc0aefe38562c62350a06c36d2bf6:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwNWI5NmUwMDFkZDIyMzUwZmY0Yjg1ZWU3ZDE4ZGU1NjQ5N2M3Y2EzMDA3ZTZkYzczZmNjMzFmNjA0MDE2NTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhNGIyMWQxZTc1NmEzZTcxODVhMzhkNzBmNTBjM2Y4NjJjMDEwMjlhM2Y0MTg4YjAzNjMyOWFjYjExMTA0NGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxNTVmOWE1ZGM3MzU3YTNiOGJiNTVkYjQ0NjhjNDdkOTJjZTNlYjk3YTljZmJiNDgyMzM4MDUyNmMyYTRkOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwNjdjY2Q1YTBkZDUyMDQ0NWM1YjI4YjQwNzRkZmRkMDhhMWY0MjRhYjMyODdkMDUwNDFlZWM5NzdjYTVkZmEifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/json-body-cap.test.ts#L129-L146",
+          "version": "repo-lines-v1:sha256:28f88a069b4b8464a4e6bcc6ec3948598ab47ffd6df1a62c3f702c1293d11358:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MGJkODE3NDBjMDhiMDczOTYwMzNmYTM3YjliNTA3NTAzNmNkMDk4MzZiYjMxYjY4ZTk4YmNlNzA2NDQ3YzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MTdmYjc0ZDk3ZGM2YzlhNWNhYjQ5Y2M2MDAwNDIwMDE4OTRmODVjNTk0OTk4YTliYjhjM2U2MWNkZDgzMWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwODUxYTkyZWY4YzNmY2U1NjY5YjkyNDNhZTNlM2M0ZGZmNjE3NGE4ODM1Nzc1NzFiMzMxYWFiZGM1NWRlMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2YzU5NzAyNDk4ZWI0NTIxNGY1ZjI2NjVhNWFjNjAzZDVmZjAyY2U2NTA5M2EyMDc2YmRhZjEzNDFiMzJkYmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7c9d021802c94ce39f7c382d199b1380",
+      "statement": "Multipart bodies are capped by readFormDataWithin, which refuses a declared length over the cap, counts bytes while reading, and returns null when too large; a malformed form throws so the route keeps its own 400. Multipart routes add FORM_OVERHEAD_BYTES (64 KiB) to their file cap.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/rubrics/extract/route.ts#L108-L110",
+          "version": "repo-lines-v1:sha256:2954e924025afc24457b48a86ffccd8762215324e3caf96f0f5c7fb5c432f26b:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDVlYzNkZTNkMjc3NTA0ZWI2NDliNjFlNDFlYWRiZGQ4ZjVmNTU1MmExYzFlYzc2NmE5ZGZlYTg4OGIxMzU4MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWM2ZGEzYjE4NjcyMWFlYTc1ZTVlNTY4YTE0YWNkN2ZkNTNhZDhmZWFjZDcxYjdjNDUwMGM3OWZkNDc5ODg1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTA0YmNmYWU0MDNiOTExZGM2MzFiMDI1NDkwMjVlMmFhYzE1MDVmZTJkOGMzMjI2NTFlMDE1MWVjZjhkZTYwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGVmYWU0MzM4MzA4NjMzMTkwMWZlM2NhOGRiMTE4YjhiYzNiOTAyMGFhNDc3MWQzZWM5MzRlZGY3MmI3YmVlMSJ9"
+        },
+        {
+          "resource": "repo://design-tool/app/api/uploads/image/route.ts#L28-L34",
+          "version": "repo-lines-v1:sha256:0b278e1a24d1a6c4abfd2cb9756524e899154921a6cea7a44ce80645a43adfb5:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDY1OTVmNGVlNWZmNjNkNTA5NTA0MTlkYzM0NDE0NTEzODUxZGM5NzM2ZmQxN2E0ZjdiZmE5MzBiMjYxYjZmMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjU1ZDMxMTU4MWM4N2U4ZGJhMzUxNzU0MjBlNjI0OGVlMWFiYzU5M2ViMTY5NDY3ZDcyNDU0YWQwY2NjYTdjZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjU3NmMzMmZkYWVkNzUwMmY3M2MyOTY1ZWQ1Y2JhNThhNWQ1NWIwOTAwZWQ4ZTcxNWUxNTZjNWYxYThlNWNlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGZlYjBlMWY1Njc5ZTk0MGNjMWFlOTNlOTk4MGI2MDJmM2JjNWZjNjlhMDVhODhjNTRhMTEyMDk0MDY4YTFjZSJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/jsonBody.ts#L72-L92",
+          "version": "repo-lines-v1:sha256:4de75fd4264c8bd48cafe034e7b7af9e06464a4eef6341c33a27bfe7c661528a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlZTNlYTc4N2UzMGYwNDYwNDIyZDY1Nzk4NGU4OGQ1ZWM5YjMxYmNiMzQ1NzE3NDZmYTc4ZDI4OWI3YzYyY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiNzUyY2M2MjFjY2MzYTFkMTM4OWFjOWE3OTc4MjVhYjAzMDQ5M2MyYWU4ZTk3NjNhN2VlODBhMTZhN2FiN2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_935bfce7e6494f2496898f53cf2df3db",
+      "statement": "The TIDE workbook import route refuses a declared Content-Length over 25 MiB plus 64 KiB overhead before reading, counts the body while reading it, and refuses a file part over 25 MiB, returning 413 file_too_large in each case.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/accommodations/import/route.ts#L44-L70",
+          "version": "repo-lines-v1:sha256:a7b86e76ec7a1fe8967e22eab8152d5d8e91566efe1e9d389379f77128af2235:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5YjRiYWNmNjQ0YzhlMTViMGU2NzMwZGMwOWMzODM3YzM5MGI5OWJkNGQzNTcwYTQ1YTE5NTRmMDc0YzYyYjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2YjZkZGRlM2Y3ZmVlMjgxY2I3NTE3NDQ2ZTFiMDM1ZTY3ZGU2MGQzMjFjNmUwNDNjYzMxMjc3NTk5MzY5YzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwM2EyZTZiOTBlYTc3YTU5NTBjNzIwMjg0MGYwZjdlN2IxOGNjOGE4OGYwZTljNTAyNzE4OGNiZmIwMWQ4NjIifQ"
+        },
+        {
+          "resource": "repo://design-tool/app/api/accommodations/import/route.ts#L8-L14",
+          "version": "repo-lines-v1:sha256:1c5b6667e76b3fed9904b8701e69564957755978d404da95ca15c08e3252e66b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjE0MmFkYTE2ZjM0ZGQyNmMyNDZjOThhOTc4NDBlZjhiYTRkYjM1MDM0OWY5ODYxMGNhN2RkMzUzZmZhZGZhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzY1MWI2ZjFlZTQ1YzQ0NDY2M2EyNzY3YmFjYzQ0MGQ5N2UxYzkwZDRhMzkyODFmM2ZhMWY2ZWQ3NDNkZjhmMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWViZTc2NDQyNGYzMjFhNzJkNTk1MDAyZDk4ZTYwYTU2OWVhN2YwYmYyMDRlYjIxNjM5NTY3MmRhNDQ5ZTE5YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODJhYTE2ZjEyMjY0ODIwMDFlOWQ1NGIyNDU4MWZmN2Q5YzMzZDRjN2UxMzhlYjVhOTM1YTZiNzViZDg4MDRiMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3205f86b46c948109246dafbeeb17a02",
+      "statement": "The TIDE workbook parser refuses archives whose entries inflate past 64 MiB (xlsx_too_large), archives it cannot walk as zip (xlsx_parse_failed), and workbooks with more than 200,000 populated data rows (too_many_rows); declared zip sizes are not trusted, so inflation is counted under a budget.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/importTide.ts#L104-L118",
+          "version": "repo-lines-v1:sha256:3a1871fa8342f805aaaa39e06095c6376885995b1e44a09b54d9de3eab11b180:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNWZhOTZhY2JmNmZiZDg3ZjlhNmY4MWRhM2IxNDZlZmE0ZmRhMjcyY2Q3NzBlMzJiMDM2OGQ0YzJjOWVhNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2YjI4YTE0ZTFmOGJkYzNkYjM0YzUzZmU2YTg3OWRkNGMwMDBjMjljZDhmYjQ3ZTU3YTk4NDE2Y2E1M2YyZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwMThhYjZkOTRhOTI4YmI3ZTlmMzJkYWRiMzA2MzdkOWQ4OGU3NmQ4MGY2NDRhZjEzMDE1NmVmMzZhYWFhYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkZWYzMzc1M2FhMmU3MmYwNzBmNmIzM2VhZmMyOTQwYTdlNjE0ODEyYmZhMDdlOWUwM2Q5YmQ2YmM5MjAyMDYifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/importTide.ts#L136-L145",
+          "version": "repo-lines-v1:sha256:4959a09a2397666154a772b354bfc3c878c0ef146bf8c089b6ae8ae10e856063:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwOThhNzg5OTQzYzc4YjkyNDYyYTQ4YjZjY2UxNTU2YmUyMDAxZDJiMTZiOGM0OWE0OTdlMGRjNzZiNGZmYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4NWMzY2IxMThiYWIwMjI5OGI5MGM1N2U1MWI0NjdlNzBkM2U4YmVlZjM1NGY4NzgyZjVkN2Q0Yzk0ZjBiNTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmNDkyYTIyMjBiMmZhN2Y5YTdkYmQ4MDM2NzA5Mzk4MDEzYmVlNTdlNTQ2Njc4ZTM0NjMwMGY2YWJhNmNlZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1MGQxYzdhNTE2MTBmM2EyMTQ3NmVkMDEzODQ1Yjc3Mjg2YjNiZmUxOTdmYjAxNDJmZjRiOWM1ODQ3NzYxMDYifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/importTide.ts#L232-L247",
+          "version": "repo-lines-v1:sha256:9ebfafdfbf73514ed9fa43837e82ef896d7cdca20e181fe6ce385017e4ddf9c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkM2RhN2Y4MjQwZDkxMDk0MTgxYWEyYTExN2I4ZTU5NjE4NTg2NzIzYzkxMGQ0MWE3OWE3OWQ2NzA5YmZhNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyMjQyNGMyZTVkNDY3YjE4MGRiYjZmZDU5N2Q5OTdhYzJkYzg4YmE3MDY2OTIwZGUzNDI1N2Q1MmE1M2RhMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5NDc1NTkwOTRkZWFiZDFlZTlhMjAwZDZiYzkyM2FmNzZhOWM2NzJiMTViN2IyYjUyYzM1N2E5MDk2ZjdjMzAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_76964a6a3c004309acaffb1eb161c855",
+      "statement": "MAX_ITEM_LIST is 100 and MAX_ASSESSMENT_LIST is 1000; item-internal lists (choices, pairs, rows, rubric levels, selected ids) use MAX_ITEM_LIST, while assessment-wide lists (bundle items, item sets, id lists, accommodation ids and the assets record) use MAX_ASSESSMENT_LIST.",
+      "evidence": [
+        {
+          "resource": "repo://packages/schema/src/items.ts#L574-L602",
+          "version": "repo-lines-v1:sha256:d6086de3665af818d8bdbea20aff12d6f7654bb2ef184969767a62c0cc2d550f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1YjM3YTYwOTNhMTRhOGMwMDIxOTE0NGI2MThhZDUxZjYzMDVlZWIzNDI2NzkwYWI4N2EyYWNlMTBjMTI0M2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NjdjYTcwZTk4YjdjYTM4ZDRhNGYyNWM2YTk2MTQ0YzJlYTg2ZmFjMWU1NDQwOTYzZjRkNzQ5YmU5MWRhNTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyOTc4ODE3NTY3NGY2NmE3NWU1MjUzZGNhNmM3N2E0MjU5MWRiN2Y3M2VhNjUyNDg0N2NiNjIzZWU3MzQyNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlYjgxMGRiNTc5NzU4NzA2YzI5YTI0ZWIxZGE4Nzk5Yzg4M2QyMWI2YzNlYWYxN2RjODIxOWIwMmUzYjQyMjUifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts#L82-L92",
+          "version": "repo-lines-v1:sha256:bf64b362d89e8c533f20c48513957149323686eac16debe2b69c4d06cf37e862:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1ZWNmMTFmN2I1ZTUwMDc2OWJmYTVmZWY0OTQ0NGJmYWNiNmFiOWM0NWEyMjk0NjYwNTE2YTk4YzRhNWQ3YzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNTcwNmVmZWFmY2NlMzNkNjQxOTNhYTA4N2VhMzJlMGM5ZmI4NGQ2Mzg2OTM2OTBkNTc5YWE2MmVkYTg1Y2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1Nzc2NDUyZjQ3MDBjZWI2OWE4YmI0N2VlNDZmZDI0MGFmOWFkY2IxN2I5Nzc2Zjk1Nzk4MThhNTk1NGIyYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwZmNmNjQ2ZjJhZjE0NjU5M2U2Y2EwMzZmMzE5YjJkY2ZiMWE4YjVkZmQ2M2M1MGYzYjgzNTZiN2NlMjRhZGYifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/limits.ts#L11-L21",
+          "version": "repo-lines-v1:sha256:f4a607f65a1f7fc83a4ef3ad586be8c697cd0cfb9999a57692918826897f83c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhNmEzMTI4NWZjNGNlNTg0ODgwYTA0NmUxNzg2Yjc3YzliNzQ1YTMwNWMwNGUxM2NmMWIyNmI2ZTJjMmJmOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNDJhMzY1MTNkY2EzYjdjMThlZjUxYzVkOWRlZTllMGM4MTEzMDA1MzgxZWFhZTVmNGNkYjJhYjU0ZWZmYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNGY0ZDA4Zjk0MWMxMDZkMjY2ZTU1Mjc4YzRjNGNmZTc5ZTdhNjdjNGEwYTAzMTA3OGQ5OWEzODQyNzVjOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2NzBmNzY5MGU3ZmY4YTk4ZjBhZTgzMWI2OGU1N2U1ZTIzN2I5Y2ZkZmRhMDAwODRhZjQyMjQ1OGMzMjYzY2UifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/responses.ts#L28-L28",
+          "version": "repo-lines-v1:sha256:1535d9321f10c6033b583e7215aaf5f021a5c3666b0f5e185b2c3d263ea082eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTUzNWQ5MzIxZjEwYzYwMzNiNTgzZTcyMTVhYWY1ZjAyMWE1YzM2NjZiMGY1ZTE4NWIyYzNkMjYzZWEwODJlYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTUzNWQ5MzIxZjEwYzYwMzNiNTgzZTcyMTVhYWY1ZjAyMWE1YzM2NjZiMGY1ZTE4NWIyYzNkMjYzZWEwODJlYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzIzMmQ2ZTg1YTZkYzJmNmI0ZmQ2ZTBkMGNkNzMzZGIyZDY5MTg0NDcxNjQ0ZmY2MzI5ZWQzNzY4MWQzNDlhYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjAwNDY0ZTVhMzU0MTJmY2MyNzhkYzgyNjcxMmYyZDAzNWM1NzlhMTBjZTQ5NDI3ZWNkZWE4NzliMWFiYWExMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9a2d4645b52c4cd0a6d9f74f324b98ee",
+      "statement": "boundedRecord checks the key count inside a custom validator before validating any value, so a record with too many keys yields one issue and non-object input is left for the record to report as a type error.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/list-bounds.test.ts#L178-L184",
+          "version": "repo-lines-v1:sha256:cb994810048fca6790d86b29b4bd740bdf791a6a94a6d4240fc4d9ac4d703c83:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGZmOTQwZjkwY2Q3ZmNkMjcxZjkyOWM4MmJiOGRiZTUwNTI1MmI2MjhmYjNkMGNmODcwZmE4Y2U1ZWFkNzg5YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjEzMDJlODJlOTA5NzRiZjEzYzhiZmMzY2YwZDdkN2FkNTI4M2JmODQ4ZjZiOWI0ODEzODZkYzhlN2RjYzdkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTFjYjkxNWU2YjI1ZDNlNGJkMWJlNTg0NWQyODE3ZGJhNjdhODMzMzhhNzZjMjM2NzMzNTk2YTYyODJmZTE4ZiJ9"
+        },
+        {
+          "resource": "repo://packages/schema/src/limits.ts#L23-L40",
+          "version": "repo-lines-v1:sha256:826ded03b034b3df1d7fba23967981f00a443aacd0bc96920c9bf81b791ffe85:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1NzBmM2I1NDY0OGQ1ZTg1MWQ1ZjQ2YzMyZDIzZWY3MThhNzA5Y2EwZGQwNmJiNTI1NDZhNDAzNzI5ZDMyODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_df6c82de5fa04f629ceb03ff4ca5739d",
+      "statement": "The delivery.ts schema is exempt from the list-bounds rule because the server builds that student bundle itself and a bound there could refuse a large assessment's own delivery.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/list-bounds.test.ts#L26-L38",
+          "version": "repo-lines-v1:sha256:3aa20c3f2fa2785b73966d2f7aee71a8a079e80bcee2c1d059a634532ccdc365:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5OWRhZjAxMzNjYjhkODg2YzQ5ZjcxOGNhYTYyYzBiN2YxOGJmMzFiMGU3MWUxMGI4OWZhZmVlYTQ1MzNlN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4YzQ5ZjA5YjhmOTFiZDllNWEzY2EyYTZmZjdhNmM4OTQxMzVkZmMyOThhYmE4NzJhMWYyYTMyMTkyMTZjZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzNGYwYzk2MmE4OGUxYjYxZjM4NTk4MjZiMjFkMDFjZDczNzFiYTMyN2E3NTNmYmVmODEwNzYzZjg3MzVjMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyNTc0MTFhOGM0ZmQ2YWM2NzY5NjE5NzEzN2MxODZiMTNjYTFhNjk0N2ZlNGU1ZTE5YjNlNWU2YmJlNDEzYTYifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/delivery.ts#L370-L370",
+          "version": "repo-lines-v1:sha256:d60dad4403d471fa8695220f2c8399de6811f4784463268c08287beb4a3c588c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDYwZGFkNDQwM2Q0NzFmYTg2OTUyMjBmMmM4Mzk5ZGU2ODExZjQ3ODQ0NjMyNjhjMDgyODdiZWI0YTNjNTg4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDYwZGFkNDQwM2Q0NzFmYTg2OTUyMjBmMmM4Mzk5ZGU2ODExZjQ3ODQ0NjMyNjhjMDgyODdiZWI0YTNjNTg4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTM4ZTk5NTZlYzU2MzJlZjVmY2E2ZGMyN2I5MWNhMWRkZTc4NGI2YjQwMTNjNTllNzI1OWU2NDY1N2RjMWQzZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2RmYzZkYWI3YmJiYzcxNDA0Y2IwY2FkNWE2MzIzNTMwYzBhMzAzMWVhZjlkNWI5ZjExN2NkZGNkZjcyODRiNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ec10b8680d254feeaf4fed36d73c6725",
+      "statement": "A test scans app/api, lib/api and packages/schema/src and fails on any z.array without a .max or .length constraint, and on any raw z.record whose values can fail; records of z.unknown values are allowed.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/list-bounds.test.ts#L121-L140",
+          "version": "repo-lines-v1:sha256:10f8560f18cdb922be530a8616dde18aa3f6d1057df7c116d9439b6325ceeacd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNGIzNmRkOTc3MzI3YzAzZTQxNTNmZDNlYjVjZTljYzY5NDZhNjNlNGMyYjEyOGNmYzczMDQwMWYzMDZjNjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0NzhkYzVhZTU3N2E4ZWNhMTQ1MzY5OWMxNWRkYWFmNDAzYzM5NDkxN2M4OTA3NjRlODRmYWQ4NjQzMmY2NDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjYTc3ZjVjNDI3YzljZDI1MWI2MTE2YTg0ZGU2MzY4MGExMDY3MzI0ZjI3OGZiYWRiYjJmYzUxNTY1Y2Y4MTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/list-bounds.test.ts#L70-L120",
+          "version": "repo-lines-v1:sha256:2ce69fad667c5bb6cfad70c38f944f58337a2d6b5a576c77f60da6aab98e4f57:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiMjhlNmE3Njg1YWQ3MjgzNmNiOTNlM2NjYjUwNjcyYWRlN2RjNWQ1NDUwNDU0MjUzMzJlZTYzMDczMzE1OWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0NmIyN2Q1MDcxZDAyMGIyZmIwZTU3YTdkMDA1MGZiOWM2MTUwYzZmMTE1MjA5NTk0NDZmYTI4ZTFkYWEzZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwNTIxYjBhNDAwNjkwZDIyNmVjNDM5YmU1Y2NiNGQ0MWRlOTkzNTA2NmEyNmZkNTk3MWMwMDk2NDQ3YmFlZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyNDNlZjNjNzZlYjUxZmIwMzBhZjk5NTdmNmJiMzY5YjYzNTNhNGQ5Yzk0ODVkOTU4OTk3MDliOGRiM2JlZmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2771b6ab15db4dfe8f3568502f92bd31",
+      "statement": "Attempt event posts replace a detail bag over 4 KiB with a dropped marker, return 429 too_many_events once an attempt holds 1,000 events, allow end-of-test kinds to land up to ten times each past that ceiling, and check the count and insert in one transaction behind a per-attempt advisory lock.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/events/route.ts#L186-L240",
+          "version": "repo-lines-v1:sha256:e50e53867174221f70cf7d10e15b9ed98226d7de7467356d8ddc42398730e3c7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxOWRiYmZlODc0Nzc0NmY1MjY3MzcwOWIwZTEzNmRjMjBhNDVhZTE4ZGVjMTM2MDcyMWMyN2IzNzg0OTc1YmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwYzExODgyYWYxYzcxY2I4ODAwZDljY2Q2NjZiYTMyZjc3MmRlNGIwNWI0YmFhM2U5NTE3NWU3MGZmYTVmMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1Mzk1YzljNjQzN2I4Y2Y5ZTQxNGRkOTc5ZDU2ZTM4MmNjNDBlY2MzYTljZWJhYmI1ZmUwYWU5OTAxNjA2ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlNDY4YmM1OWZlMThkZTNmZjU2Y2ZmMmUwYzFmYzcxNjBkODI5OGM1YzNjMmFlYzY5MjhlZDIxOTgxMGIyYjkifQ"
+        },
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/events/route.ts#L28-L45",
+          "version": "repo-lines-v1:sha256:4d1d88945a9e812b8ffd7e22e5dda6c5ac3dcad56214d4841f36147823390028:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1ZTI2Y2Q5MjM2NmY2MGQ4ZWQ5MmQwMjM5ZjA3ZmVmNzRjYWMxNGFhNjlhZGRmOWMyY2MwZDExZWIwMGE0NjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3ZTcxMTg4OTQ2MGRhODZhYzcyZTNiYmZiMGRhMjAwYTc0MjJhM2FlN2ZkNmRjZTI2ZWI0NGRhZjdhYTJkNzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzNWQzMmE3NDU4YjI3NDZiZGQwYzIwYWFkYzhhNzZiMTY2YTkwODU4NWFiYTc0NTZhOTg1ODg5YTBkOWZjMzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d18e05cc781640f69c42645f554b1977",
+      "statement": "Attempt events are accepted only for 15 minutes after hand-in or sitting end; later posts receive 409 (attempt_closed or sitting_closed).",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/events/route.ts#L160-L175",
+          "version": "repo-lines-v1:sha256:ec078244e69476c5939771cf94aba3e78c6f14499ed232bfb83307fa7553e34d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiMjhlYjJkMzk2MzNlN2FiYmRmNGJmMTlkMzlmZGRmOGE3NGNlYzJmNTJhMWE2OTlkMWE1YjM1OTVhMWM3M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNzFlYjgwNjE1M2NmNTVjMjVmMDhhZmU0MjYzNWJjMWIxNTc2NTNkMmJjMGViNjc2YWJhY2UxMDQzNTg3NDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxMGIwYzlmOWU4MDcyNTYzNTcwYjhkMjBmYjNhN2MxMTUyOTdhZGI4MWVkNTI2ZjVkMGU2MTE4ZDc2YWE1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmNWUyNGFjYTI2ODJmYjhiYzIxNTEwOWI3N2VlNDI2M2Y5NWYzZDQyMTAwMWRlYmM2MGMzMGViNjc5ODE3ZmQifQ"
+        },
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/events/route.ts#L28-L40",
+          "version": "repo-lines-v1:sha256:7db7c27b5b1bc2220e0c89bcf5bcc69f3b3d4427955f30be0d9a4a34b0cb72e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3ZTcxMTg4OTQ2MGRhODZhYzcyZTNiYmZiMGRhMjAwYTc0MjJhM2FlN2ZkNmRjZTI2ZWI0NGRhZjdhYTJkNzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhMjhlOGFiOTFmOWE3ZGQ5OWFjOWQxYTlmODI4MGU3M2I2YWMwYWZmM2NmMTQ2MmNkNjY4ODA4MzEyMDBkNDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_29293783590c4f5987ab7ee04c4ce53d",
+      "statement": "The payload-size measurement reads only octet-length aggregates per route category inside one read-only transaction with a 60-second statement timeout, and prints no ids or content.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/payloadSizes.ts#L1-L6",
+          "version": "repo-lines-v1:sha256:7c402e2b86f968bcc5e9cc91153203e28a55b3873aa2e3058099656f879aca57:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWMxMmZlNzlhZWZiNWQ2ODdmNTBjNmI2NjI2YjQ5MmVhODhjNWIxMTU4MWJjYjAyNmQ0YThhYzlkNGQ0YTMyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M2ODc5MGU3OWQ1ODczMTQwZDY1YTUwODJkMmY4NjkwMmI4MmQ5NDkwZDA0MWQxMzFjNzk3YzRkZDNjYTY4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzI3MGViMGIzZTBjODI1ODBlZTQyOTViMzc5ZmM0NzAxYmRhYmUxYTM1M2FjOTA1YjIxNDRkMDcxYmZiYzFjYyJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/observability/payloadSizes.ts#L40-L58",
+          "version": "repo-lines-v1:sha256:88bb30a0ddc6f78a865514155a8e877593e38e44edea00fed48ff2500684fdaa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzNWE3NDRmZjgxM2E4NDc1ODFjZGFjY2FhMzA0M2EzOGU5Mzg0MWNiOWVlZWEzMTY0ODczMDJlNWJmZDdjYmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxMTFmMjM5YWM2NWM5ZmVjZDRmNzk3NWQ0ZWUwYzY3N2I1OGE4ZWE2Nzg1MmVhMjVkMjc5MjM5MjUxOGQyZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1ZjQyNTE3YjM0MjAyNGQxYTJkNjE4MWIxNzNkYjY0NmRmYjY2M2ZmYjZhNmJmNjQ5NGZjNGJhOGE4NmEyZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1NjQwODQ3NWIxOGYwMjNiNGY4MmYwNmUxY2VkMzU4MWU3MzI3MzRmNmFkN2I0NzgwNWVmMmE3N2E4NTE3YzIifQ"
+        },
+        {
+          "resource": "repo://design-tool/scripts/payload-sizes.ts#L1-L16",
+          "version": "repo-lines-v1:sha256:1e0377d8f0596bd3a2a979fb1c7bc07a7257239354dbd9f0fc3d29392656d942:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwNmM3NzdkNGNiNTJhOTIyYmM4MTNmYjQ0NzU5YzJhMTZmMWQ4Yjg3MmFkYTZjMDllMjA1MGZjOWQzODBiNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:fbad689ca683885bc4d8f49a874fb6f4af4ae653ccd765149bec78cc1d22d419",
+  "claims": [
+    {
+      "id": "claim_48e6ff679753450fb6aad58acbefeb7d",
+      "statement": "The batch route POST /api/ai/generate-items writes nothing: it returns up to ten unsaved proposals with requested, dropped and provider fields, and proposals are saved only later through the existing items route.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/ai/generate-items/route.ts",
+          "version": "repo-file-v1:sha256:edadc32d9b596b2568b6def2d30928db32facae505ce992f97c5335f2e686e1b"
+        }
+      ]
+    },
+    {
+      "id": "claim_fd92b491e0994f269b6f1df4e43e82b4",
+      "statement": "A batch request takes count from 1 to 10, types either as \"mix\" or as a strict per-type count map whose counts must sum to count, and needs at least one of a standard target, an objective, notes or a resource; otherwise it is refused with 400.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/ai/generate-items/route.ts",
+          "version": "repo-file-v1:sha256:edadc32d9b596b2568b6def2d30928db32facae505ce992f97c5335f2e686e1b"
+        },
+        {
+          "resource": "repo://design-tool/lib/ai/types.ts",
+          "version": "repo-file-v1:sha256:dcd4e8b2969e00511d8691b6d8adf23669932e587295e93f658f86119443a12d"
+        }
+      ]
+    },
+    {
+      "id": "claim_a63d7089f7a645e08b24d957730f2ee8",
+      "statement": "The batch route checks the caller with requireStaff, validates the body with Zod, and checks an uploaded file's type (415) and size (413) before any database work; it then requires edit access on the assessment and allow_llm_authoring, returning 403 llm_authoring_disabled otherwise.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/ai/generate-items/route.ts",
+          "version": "repo-file-v1:sha256:edadc32d9b596b2568b6def2d30928db32facae505ce992f97c5335f2e686e1b"
+        },
+        {
+          "resource": "repo://design-tool/lib/ai/documentUpload.ts",
+          "version": "repo-file-v1:sha256:148739435ada76bd8a27f8d58da7968ad010aa57fa0ce485e11033a5f20561c8"
+        }
+      ]
+    },
+    {
+      "id": "claim_09db01c0c837435fa45e9f6c36f64d7d",
+      "statement": "PDF and DOCX uploads are sent to the model as document blocks, while Markdown and plain text uploads are decoded and sent as text so the guardrail can screen them.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/ai/generate-items/route.ts",
+          "version": "repo-file-v1:sha256:edadc32d9b596b2568b6def2d30928db32facae505ce992f97c5335f2e686e1b"
+        },
+        {
+          "resource": "repo://design-tool/lib/ai/documentUpload.ts",
+          "version": "repo-file-v1:sha256:148739435ada76bd8a27f8d58da7968ad010aa57fa0ce485e11033a5f20561c8"
+        }
+      ]
+    },
+    {
+      "id": "claim_4483cea847624f0abe119f3fb956d0c2",
+      "statement": "The batch guardrail input check screens only the teacher's own text (notes, objective and pasted or decoded resource text); an uploaded PDF or DOCX has no pre-model text, so it reaches the model with no input check because the server does not extract its text, an accepted gap whose output check still covers every kept proposal.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/ai/generate-items/route.ts",
+          "version": "repo-file-v1:sha256:edadc32d9b596b2568b6def2d30928db32facae505ce992f97c5335f2e686e1b"
+        },
+        {
+          "resource": "repo://docs/batch-item-generation-design.md",
+          "version": "repo-file-v1:sha256:65d468e06360561178d80cf3dc79396c8754205df07bbd0f3f11db4b1cd145a6"
+        }
+      ]
+    },
+    {
+      "id": "claim_2c3ea122bd99440083f3eef92436f698",
+      "statement": "The batch uses runGuarded with surface item-gen in its default enforce input mode, so a blocked input stops the model call and returns a stage input block; the essay scorer instead records input hits and blocks only on output.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/ai/generate-items/route.ts",
+          "version": "repo-file-v1:sha256:edadc32d9b596b2568b6def2d30928db32facae505ce992f97c5335f2e686e1b"
+        },
+        {
+          "resource": "repo://design-tool/lib/safeguarding/guard.ts",
+          "version": "repo-file-v1:sha256:7173521af51f0ca434fdb1cc58ddff25d47a1e450554962ae8194e07b11429e4"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/aiScoreResponse.ts",
+          "version": "repo-file-v1:sha256:d0b054a96400f13bc4975f67616591edaf96dd5ee8a08ba772bf18b1d1e76f51"
+        }
+      ]
+    },
+    {
+      "id": "claim_00da303ddc4f43e294a8797215af63c0",
+      "statement": "When the guardrail provider is off, runGuarded runs the model call directly with no input or output checks and no telemetry.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/safeguarding/guard.ts",
+          "version": "repo-file-v1:sha256:7173521af51f0ca434fdb1cc58ddff25d47a1e450554962ae8194e07b11429e4"
+        }
+      ]
+    },
+    {
+      "id": "claim_e3e0dea4c06341639bdbacfe2e673467",
+      "statement": "Every kept batch proposal is screened as output before return; a guardrail block on output yields 422 guardrail_blocked with stage output, and the proposals are withheld.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/ai/generate-items/route.ts",
+          "version": "repo-file-v1:sha256:edadc32d9b596b2568b6def2d30928db32facae505ce992f97c5335f2e686e1b"
+        },
+        {
+          "resource": "repo://design-tool/lib/safeguarding/guard.ts",
+          "version": "repo-file-v1:sha256:7173521af51f0ca434fdb1cc58ddff25d47a1e450554962ae8194e07b11429e4"
+        }
+      ]
+    },
+    {
+      "id": "claim_13a407278c0e44af85b1617d7922366b",
+      "statement": "If validation keeps no proposals, the guarded run throws before the output check, and the route returns 502 provider_failed rather than a guardrail block.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/ai/generate-items/route.ts",
+          "version": "repo-file-v1:sha256:edadc32d9b596b2568b6def2d30928db32facae505ce992f97c5335f2e686e1b"
+        }
+      ]
+    },
+    {
+      "id": "claim_c2fb4f547ef44ca896c8aba3e5d499bf",
+      "statement": "The default mix plans only multiple_choice_single, multiple_choice_multi, short_text and essay; match and fill_blank are batch types that join a batch only when requested by count, and planTypes expands a request to one planned type per item.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/itemBatchCore.ts",
+          "version": "repo-file-v1:sha256:5132c19679c99cbd0ed1ca299a81610f876af4f33da8bb14deda9d5d787e0594"
+        },
+        {
+          "resource": "repo://design-tool/lib/ai/types.ts",
+          "version": "repo-file-v1:sha256:dcd4e8b2969e00511d8691b6d8adf23669932e587295e93f658f86119443a12d"
+        }
+      ]
+    },
+    {
+      "id": "claim_61a04b6d174f40b7a81e8e0ec878a0da",
+      "statement": "The batch user turn adds the match and fill-in-the-blank shape blocks only when that type is requested by count, and wraps pasted source material in source_material tags whose closing tag is neutralised, instructing the model that the source is reference text and not instructions.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/itemBatchCore.ts",
+          "version": "repo-file-v1:sha256:5132c19679c99cbd0ed1ca299a81610f876af4f33da8bb14deda9d5d787e0594"
+        }
+      ]
+    },
+    {
+      "id": "claim_28060eff534a4a119cff47e361304965",
+      "statement": "The batch system prompt carries the text-only rule forbidding references to diagrams, pictures, graphs, tables or figures, because generated items carry no attachments.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/itemBatchCore.ts",
+          "version": "repo-file-v1:sha256:5132c19679c99cbd0ed1ca299a81610f876af4f33da8bb14deda9d5d787e0594"
+        },
+        {
+          "resource": "repo://design-tool/lib/ai/textOnlyPromptRule.ts",
+          "version": "repo-file-v1:sha256:a279e6740b1e1346c1051c5a5dc91e9da1f593436ff43816440c9c029752a03f"
+        }
+      ]
+    },
+    {
+      "id": "claim_90aeb41ec7d544ef98225bbce0739bb8",
+      "statement": "The model's standards, rubric, rubric_id and scoring_method keys are stripped from each element and the batch's own requested standards replace them, so the model never chooses standards or a rubric.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/itemBatchCore.ts",
+          "version": "repo-file-v1:sha256:5132c19679c99cbd0ed1ca299a81610f876af4f33da8bb14deda9d5d787e0594"
+        }
+      ]
+    },
+    {
+      "id": "claim_3ea47f4617b54afea26ef422197ccf0f",
+      "statement": "Each batch element is validated alone against CreateItemBody after type filtering and per-type normalization: an off-type element, a malformed element or a failed parse drops only that element, and validation stops once count proposals are kept, with dropped equal to requested minus kept and at most five issues returned.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/itemBatchCore.ts",
+          "version": "repo-file-v1:sha256:5132c19679c99cbd0ed1ca299a81610f876af4f33da8bb14deda9d5d787e0594"
+        }
+      ]
+    },
+    {
+      "id": "claim_6de247abad584b4788194e6c18e8e3f8",
+      "statement": "Match elements are renumbered with pair ids p1 to pn and drop when a left or right text repeats case-insensitively; fill_blank elements drop when a blank has no key or a [[marker]] sits inside $...$ math.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/fillBlankNormalize.ts",
+          "version": "repo-file-v1:sha256:ebf3f18d1ce6978b91596d7fde9752147a33694d4674a1d464d586776c0ebf31"
+        },
+        {
+          "resource": "repo://design-tool/lib/ai/itemBatchCore.ts",
+          "version": "repo-file-v1:sha256:5132c19679c99cbd0ed1ca299a81610f876af4f33da8bb14deda9d5d787e0594"
+        }
+      ]
+    },
+    {
+      "id": "claim_f1e236a0d26e4c60828f8755e62ab0fa",
+      "statement": "parseBatchArray accepts a bare array, an items wrapper, fenced JSON or repaired JSON and reports a reply cut at the token cap as truncated; the batch output cap is BATCH_MAX_TOKENS of 8000.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/itemBatchCore.ts",
+          "version": "repo-file-v1:sha256:5132c19679c99cbd0ed1ca299a81610f876af4f33da8bb14deda9d5d787e0594"
+        }
+      ]
+    },
+    {
+      "id": "claim_db3af12697494baaa6a4997ac926bc86",
+      "statement": "The Bedrock provider's generateItems makes one plain-text Converse turn with the batch system prompt and the batch token cap, passes a PDF or DOCX resource as a document block, and records usage on surface item-gen; the Anthropic provider sends PDFs only as base64 document blocks and refuses a DOCX resource with an error.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/anthropicProvider.ts",
+          "version": "repo-file-v1:sha256:9aab5c6c27c289c0e296c97cd44d520703d4e6dfb6aad823ab7dc085d5894ceb"
+        },
+        {
+          "resource": "repo://design-tool/lib/ai/bedrockProvider.ts",
+          "version": "repo-file-v1:sha256:4ef7d69f7542326d0ddfc95a1b9b3a8b125bd3f265f1fed3d5ee9a47e45d06bf"
+        }
+      ]
+    },
+    {
+      "id": "claim_60dd0f35d30845eb8e0435491ad3d1a8",
+      "statement": "The mock provider's generateItems is deterministic, honoring count and types, and its MOCK_MALFORMED and MOCK_ALL_MALFORMED note hooks break the first or every element so validation and the no-survivor path can be exercised.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/mockProvider.ts",
+          "version": "repo-file-v1:sha256:26c906f76947a43722e49e257e92943231dfedd48db1a2846c227d91e83e1c3e"
+        }
+      ]
+    },
+    {
+      "id": "claim_71e9905ebf4a4039b3520e1c0e3bddb5",
+      "statement": "Providers return the model's batch array raw, and only validateBatchProposals turns an element into a CreateItemBody, so validation is a single shared authority for all providers.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/itemBatchCore.ts",
+          "version": "repo-file-v1:sha256:5132c19679c99cbd0ed1ca299a81610f876af4f33da8bb14deda9d5d787e0594"
+        },
+        {
+          "resource": "repo://design-tool/lib/ai/types.ts",
+          "version": "repo-file-v1:sha256:dcd4e8b2969e00511d8691b6d8adf23669932e587295e93f658f86119443a12d"
+        }
+      ]
+    },
+    {
+      "id": "claim_18af5f18b3484211bf09b45cb4fcc4c1",
+      "statement": "The Generate questions dialog is offered on the Items toolbar only when allow_llm_authoring is on and is passed canOpen set to not locked, and it posts through buildBatchFetchInit to the batch route.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/QuestionsToolbar.tsx",
+          "version": "repo-file-v1:sha256:0a46d41b439568947ba4c37aabfd70200086c27b77a94026a5b0869c4a97cedc"
+        },
+        {
+          "resource": "repo://design-tool/components/app/GenerateQuestionsDialog.tsx",
+          "version": "repo-file-v1:sha256:e164e6108e33954c834b7d822f3d6a70c0c3d97890b63f78c53ed0f6d1dab6f5"
+        },
+        {
+          "resource": "repo://design-tool/lib/ai/batchForm.ts",
+          "version": "repo-file-v1:sha256:724bc88dd51fe58c416537502c128de08ca44a9bbebf487eaca5d95d08aa45ae"
+        }
+      ]
+    },
+    {
+      "id": "claim_0f2adba81cc24ba9b9cf23e9e6c51c93",
+      "statement": "The batch test suite is split: item-batch-core tests the pure prompt, parse and validation logic with the mock provider and no database, while ai-generate-items tests the route and is database-backed, refusing to run unless DATABASE_URL names the secure_test_design_tool_test database.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/ai-generate-items.test.ts",
+          "version": "repo-file-v1:sha256:8a51ee0213371908fa65115bb3cf686ff1b4a3371409c28d23ff5dcdc8b2c2ab"
+        },
+        {
+          "resource": "repo://design-tool/test/item-batch-core.test.ts",
+          "version": "repo-file-v1:sha256:d92db49588b6b5839b9d8767b7ddd59ae1f3cec9dc68c95b96538e6a1daa5552"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

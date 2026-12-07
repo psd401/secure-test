@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:9b7e5c034ded1a213fdf4ab213016e7de5f98d7024fae9fe1f1e224dd5fb39a1",
+  "claims": [
+    {
+      "id": "claim_271c6fa5887e4d03bc96ce3e4a6b5b3d",
+      "statement": "GET /preview/shell serves one fixed frame document for every assessment that contains no item content and no answer key; it requires a staff session (unauthenticated requests get the requireStaff response, 401) and answers 404 to staff whose R-12 flag is off.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/preview/shell/route.ts#L1-L63",
+          "version": "repo-lines-v1:sha256:1345c10134dad2643a6e8c064fa4a9f2c0652ac7d81314bed8612b31605f9f8f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MzZhNTk0Nzk5MWMxYzc4OTI4MTQxMjZiMGNjNjBjMGNhN2ExYThiYjYwZTI1MmQ2NmNjNTcwYWY2OGEyMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/authoring/flag.ts",
+          "version": "repo-file-v1:sha256:9bec72a53f6c314d3a54fb51c321822051a9bcc60e538dee3fbbcd47f8302cb7"
+        },
+        {
+          "resource": "repo://design-tool/test/preview-shell.test.ts#L417-L471",
+          "version": "repo-lines-v1:sha256:f1183be377c86b6dbe9e459501b92e7ff1fc60e0d9a625c40ce1722be9b31bb3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4NmUxODg2MzcwMDYzNzY4NjZhMzdlZTZjZWE1ODIyMTc0N2U4YjJlNGRhYjdhZDNhMzc0N2M5MTkyYWE4NzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1NzhjOGZmMzM0YTA5MDNlZDI0ZTljYmE2NjI2ZmVjYTI3NmFiODE4OTUyMThjM2QyNzcyMDA2YWZkNzAyZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_54d86bdaec9e46799607ef9887be1430",
+      "statement": "The R-12 flag defaults to on for staff with no preference row (NEW_AUTHORING_DEFAULT = true), so the interactive preview is available to staff unless they explicitly chose the previous editor.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/authoring/flag.ts",
+          "version": "repo-file-v1:sha256:9bec72a53f6c314d3a54fb51c321822051a9bcc60e538dee3fbbcd47f8302cb7"
+        }
+      ]
+    },
+    {
+      "id": "claim_9476fb12cc0e4a668f2fadeddaaa97b6",
+      "statement": "The renderer bytes served in the frame come from the current signed renderer named by the delivery bundle when one exists (read from storage, cached by manifest hash), and otherwise from the local packages/renderer/dist build; when neither exists the shell route answers 503 with a script-free page.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/preview/shell/route.ts#L24-L63",
+          "version": "repo-lines-v1:sha256:88efda92ef6efa10b2b7b384f0370bef67fcc6d8989344979aa9c9d296ae80bf:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1MmZkYjRkNjAxOThmZDY2YzU1MjU1MDBhN2QyMWZiYTFjYTZkNTg3Mzg0MWUyMTI5N2JlNGYzNDE2MTYxN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiNTViOGJiOTVkYTMyZjU5N2VkYTUxZGU1OWRlZGNkZTJiZTQzMzcyYmViMDg2ZjM3MGZkYWYzMmRmM2QwM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/shellParts.ts#L1-L83",
+          "version": "repo-lines-v1:sha256:eb8422d307ee024e7b474214a24a87a915ab251fc3a7364c7e54220583e75634:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZjllNzNmOTI5MTA0MmE0MjZhOWE4MWM4Yjk1ODEwM2M2NDdlY2UzNzkwYzM2YzRjNTc3NmIxNDMxZDhlZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9427b240231e44b183bab9aded40740d",
+      "statement": "The frame's Content-Security-Policy allows only three inline scripts (bootstrap, KaTeX, renderer) by SHA-256 hash computed from the exact text the response inlines, blocks network connections and forms, permits only data: images and fonts, and in the response header adds frame-ancestors 'self' and sandbox allow-scripts; a renderer change cannot leave a stale pin because hashes are computed at build time of each response.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/shell.ts#L1-L137",
+          "version": "repo-lines-v1:sha256:3a2be90fb5a12073fd84a0aa3050dccd85f23b1eab9b135e7502296d350e9412:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5Y2I4ODBlYWQzNTU1ODRlNGZjZWRmNzY3MDc0NGQwNGVmYTM3OGM0ZmE2NzAwMGUxOGYwOTY4YTQ3ZmU2YWMzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://design-tool/test/preview-shell.test.ts#L61-L145",
+          "version": "repo-lines-v1:sha256:cbddef6815cb00e36f002d9e36512e4b7c72acb4f7dabc85100ca52a48a44c63:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwZTVjYWU1YmQ0YjJiNjEyZjdiYmIyMWQ0MGZjMWMzNGFiYTdiNWY0ODNmMGNlODRhMDFjOWJhMGQ0NTRmNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1NmFhZDQ0N2QyNDE5YjQ2NDAxMjMxNjJhZTllZTM3YzAzYTdlYTJiMDU0MGVlYzhhNDk1YzcxMWVkZjgyNWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBiMGFkNDhjN2Q5YWYyYWI2YThjOTQ2ZWU4ODQ2NWQ0MTIxNDY0ZTMxMzdkYWMwZDVhNDlmMTM2NTYzOTM5OTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczYTk5ODVmNmMyNTE4YmU2NTFmZDBkOGNiMmE3ZTZmNjI0YTI0NjFhNGRhYzNkMWZjNDlhNjIxNGYxZGY4YjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b9fd21baafc546c19a1a3482721427e1",
+      "statement": "The editor embeds the frame as an iframe with sandbox=\"allow-scripts\" and allow=\"\" (no allow-same-origin), so the frame has an opaque origin with no cookies, storage or access to the design tool's API.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/InteractivePreview.tsx#L300-L340",
+          "version": "repo-lines-v1:sha256:74a1411397ab78829d2aa9c94c7e9a7743662f3b4f3b73b89b1d8599abc195d9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyYjQwNWJhMWE0ZGQyMmNiZDc3OTBjMDczNzJlNDI3YThhMzk0OTJiZmU3NDIyMGQ4MWFiYTIxOWQ3MTZmNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViYTYzNjQyMzdmZGE2ZDNlNzk2MmE5YjU4MzdjNDljMWIyOGNhNWZkM2I5Y2U4MTNkOTZmNjQyNDAzYWRhMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyMWM2ZTEwMWFkZDdiOGE1YTQyNTZlNTcyYWIzOWRjNGFkY2Q3ODQ1NmQyZjc1NDdiMzIyMjhkNzY3YTkyYzAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c26956aaf10d429ca35bafce9dafdb31",
+      "statement": "The editor accepts the frame's ready message only when event.source is the iframe's own contentWindow, the message has the expected protocol type and version, and exactly one MessagePort is transferred; the origin is not checked because opaque-origin frames report \"null\".",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/protocol.ts#L1-L60",
+          "version": "repo-lines-v1:sha256:8696005a36cca5edd72221fa01ba5712f20c9a1c3227a4c6033a3a773df4674c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyMDY5NjhmYmIwN2QxYTc0YTNhYzdkNWI3NTg1MDdjNTljOTU0ZTc0ZDhiOTdlNzliMTY1MWU0M2VhOGY2MGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhOTI3ZGI5MjU3ZTUyOTQ2NDE2NmNmMTEyN2Y5MmE0YjIxOTNlZjE1ZmI1NTU4NTc4YTg3MzcxYjM1Y2IzZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyNTRhNTliMzUzMmFhOTRkYTkzODgzYTZmOTRlOGE1MDYzMDFhZTAxMzE5MTQ0YzIxOTNjZDU4YmU2NjIxY2MifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/preview-interactive.test.ts#L330-L345",
+          "version": "repo-lines-v1:sha256:145d17b771e519e60d246d6a44a8953e1c3e6198a4d91ccda8412812ac5a7b0d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjN2YzMjU3ZGY5MmUzMmY5Njg2ZTdjNTNhYzIwOGUyYWJmZjc0ZjczNDgwMjllMTBlNzIxMjg1ZTY3ODRhYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NzlkMTE4ZDZlM2NiZjQ1MDUzOTc0OGRlZTdhNDMwN2FjYmU2NDQ2Y2JhMjk3ZjI3NjBmYTVkMGJiYTFiYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkZDUyYzhhY2VmNDdjNTViYzIxYzg4MzU2NWFjZmVjOTc5Y2U5NTY4NGFkZjJlMzMxZTNiZjdjZDY2MDcwMjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_41f6c13e7f984d1c813be807f8f23f6b",
+      "statement": "Every message the editor receives from the frame is untrusted: parseFrameMessage validates each kind and handler shape with zod schemas, drops unknown kinds and handlers and non-object payloads, and the editor never renders frame content as HTML.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/protocol.ts#L60-L140",
+          "version": "repo-lines-v1:sha256:808dccefd0d901a9104a055dbe5552875ef01a0109b67ad6fcf042c0854c9d44:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhOTI3ZGI5MjU3ZTUyOTQ2NDE2NmNmMTEyN2Y5MmE0YjIxOTNlZjE1ZmI1NTU4NTc4YTg3MzcxYjM1Y2IzZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmZjEwNjc0ZjMxZWUwOGM1YjA4OWQ0MWYxOGJhMTBiZGFkYjY0ZGY2ZTU1Y2MyNjQ5NGRhMzM2ZDlkM2IyZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhMmY0ZDlkN2RmOWY3ZjUzZmUxNzA0YWI2ODZjNmQyOTM4ZjYxMTBmODI3MTQ4MGM1ZjBiMjUyZGEyOTE4ZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3YjFiNmMzNGQ5YjI1OGM4MjQ5M2FmYTcyMTZhMTJiOGNlNTBhN2U3MzM3OGEzZTRmYmQ3ZjcyMzU0Nzg4NjMifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/preview-interactive.test.ts#L330-L405",
+          "version": "repo-lines-v1:sha256:342e73146091139f54fa38c23ad9a9987c79f76fffe09bde998f54cee8cdb678:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjN2YzMjU3ZGY5MmUzMmY5Njg2ZTdjNTNhYzIwOGUyYWJmZjc0ZjczNDgwMjllMTBlNzIxMjg1ZTY3ODRhYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiNDMyMDY2NmY1YjdhMWVhYTljY2RkYzM0NTU5YzAxZGExZmIyZmU4YzM0NTYyMzM0MjFkZDY1NWM1MWM5MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NzlkMTE4ZDZlM2NiZjQ1MDUzOTc0OGRlZTdhNDMwN2FjYmU2NDQ2Y2JhMjk3ZjI3NjBmYTVkMGJiYTFiYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1MjFlYWRmZWMwYTI5ZTAzNWE0OTJkMThiNGJlY2E1NTUwMTNiNTIxZjgzOWNlNzIzY2YyNDE3Y2U0NDk4ZWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_dffa76e5dfd14e22ad1cd6cd48d960a1",
+      "statement": "Page data (the bundle and renderer globals) reaches the frame only after the editor accepts ready, as a load message delivered over the MessagePort; the bootstrap assigns it as data and never evaluates it.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/bootstrap.ts#L1-L60",
+          "version": "repo-lines-v1:sha256:b19cad8c5cba79de9081683d5eceafe4726ecf7413eb9ccb42797c05b30debfd:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmOTQ0ZjVkMTE5ODBkMzdmMTc0ZTNkM2RkN2QwYzY3NjQ0ZjBlMTQ5ZjYyYzY4OTFmODExODlhMjA5Yzc2NzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViNjI5ZDdhYjg2ZWE5YjQ5ZjA1ZTJkMjJiMDdjZWY1NDQwN2IyMzA5YWI4YTc3ZGM2ZDczNWU5NzFjN2ZjODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1NzVlZWZmNzc4YWRlZmM4ZGI2NTZjMjE2NWNkYjE0NTlkYWYxMjc5ZmViOTFjMDM2ODYzYTNkMDk5YWFlNTQifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/bootstrap.ts#L60-L110",
+          "version": "repo-lines-v1:sha256:45baf269e38f78087e069fb978508801832c8d115597c105e349466fef3ff349:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViNjI5ZDdhYjg2ZWE5YjQ5ZjA1ZTJkMjJiMDdjZWY1NDQwN2IyMzA5YWI4YTc3ZGM2ZDczNWU5NzFjN2ZjODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhYmU0ZmJkNjA3YzA2NWYyZmNlODU0NGMyYmJkOWNjOWQxNzc4YjBmNmIwNjRmNDQyODA0ZTU4MDMxM2FlOTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExNDU3YTc4YzRiMDY3N2QwMmNmYTIwNTNkY2VlNDAxMzBhYzY5ZDY5ZDg3ZDk0MjkyNDI4ZjVkODZhZGY2OTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4NmY1YTJkNGQ3ODFkMzA0MmYzNWI1NDg2YmNjMWY5OGIyMzY1OWQ1YTNlYzllYzIwODRlZjhjYTU4NmI2MzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4b24ebcac5544b41bff6ee2e6d531d42",
+      "statement": "The bootstrap stubs window.webkit.messageHandlers for the renderer's handlers (response, withdraw, upload, submit, timer, home, tts, stt), forwards each call as a size-capped plain-JSON bridge message, and drops drawing bytes for upload; the editor handles response, withdraw, submit and tts, and ignores upload, timer, home and stt.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/InteractivePreview.tsx#L300-L340",
+          "version": "repo-lines-v1:sha256:74a1411397ab78829d2aa9c94c7e9a7743662f3b4f3b73b89b1d8599abc195d9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyYjQwNWJhMWE0ZGQyMmNiZDc3OTBjMDczNzJlNDI3YThhMzk0OTJiZmU3NDIyMGQ4MWFiYTIxOWQ3MTZmNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViYTYzNjQyMzdmZGE2ZDNlNzk2MmE5YjU4MzdjNDljMWIyOGNhNWZkM2I5Y2U4MTNkOTZmNjQyNDAzYWRhMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyMWM2ZTEwMWFkZDdiOGE1YTQyNTZlNTcyYWIzOWRjNGFkY2Q3ODQ1NmQyZjc1NDdiMzIyMjhkNzY3YTkyYzAifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/bootstrap.ts#L40-L70",
+          "version": "repo-lines-v1:sha256:04bd5c314a3993cf7dd9120f6d98674b36c96801122760b84d80948175f65b10:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1NzA5ZWNiODA0MDliODE1YjFhMGE0ZTg3YjJmYjc3M2FkZTllNGQ2ZDA4ZGUxN2Q3Yzc5ZGQ0ZGJlMzY2ZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1ODhiYzk4YjkwODlmYjdlYjczOWZjYjFiZmUyY2Y1ZTRiMzgzYTBmODQxOWJmMDAzOWFlYmZkMzJiYmI2MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyZWQ2ZWEzMTRjNWY2MmE3OTVmYWU0NTYxYzE4YmZlNWZiYTE2YjA2Zjk3OTkzODZmM2JkMGEyNGY1ZjljZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxNjg2NGIwZDRiYzE2NDgzNmM0ZWM5MjYwNDU5NTAzMzYyOGYxNGI1YzhmNjI1ZjJlMDBlMGNmZjgxODI1MjEifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/protocol.ts#L110-L140",
+          "version": "repo-lines-v1:sha256:ffc3302ba25e6eee7bd8233792e8902a0e173e51ea4371e86e8b9a7532f49680:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlODE0MjIyYWQ5MmE3YTA0OTU0ODJhMWNiMjdhOTBlNmZhODExMjljNWNhNmZjZTEyOWQyNmJlY2RhODM1YWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmZjEwNjc0ZjMxZWUwOGM1YjA4OWQ0MWYxOGJhMTBiZGFkYjY0ZGY2ZTU1Y2MyNjQ5NGRhMzM2ZDlkM2IyZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4NWUxYzAxNDlmNmY0ZTY2YjQxMGUzNmZmMWI5Mjg4Mjk2MjBlMDZiM2VkZDhmYzRmYzY0MGNhZjJhZTA5MmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3YjFiNmMzNGQ5YjI1OGM4MjQ5M2FmYTcyMTZhMTJiOGNlNTBhN2U3MzM3OGEzZTRmYmQ3ZjcyMzU0Nzg4NjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f20aba38a9034adeb150456863e3bf65",
+      "statement": "Live refresh is debounced 600 ms after the last edit and builds a standby frame that stays hidden until it reports rendered, then replaces the shown frame; a frame that has not rendered within 20 seconds is reported as failed, and a frame that loads a second time is dropped and rebuilt.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/InteractivePreview.tsx#L100-L200",
+          "version": "repo-lines-v1:sha256:c3a06b33e5f0bab08c364d03225a3acc8d4ac94a2fdbb3cc0ec2760175c1c02f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjYWVjNDVjYWQ5MGRkZDg2YzZjMWU4ODRkOGUwYmM3NDNjZTk0OTI2OTYwNjYwZDkxNTI0OWU4NzI5MzdkN2Y0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5OGRhOGQyM2I2NmMzYTYxODUzNzFhMzYxOWVjMDUzYjRiMWE2MjdmZWU5NzhmZjNkNDYwOTdlN2U1ZGI0YWNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmZTUwZTdjMWMxMTJlZmE5Y2RiZjU5ZThiOTc4NjdiMDU4MmIzYTFkNDNiMmIzYzc2YTA4MTliZjRmZmQ0NDM3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxYTAxNWMxZDFmZTE4ZGQzMGM2NjUwM2JjZTNmOGRhMWMxZWIzZjMzN2Q2YjI4MDY3ZWRmZTZkNzI3N2M2NzdhIn0"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/InteractivePreview.tsx#L340-L380",
+          "version": "repo-lines-v1:sha256:5b246ad8790d33c36b86c8626302d1adea2ef35d3b847155d8bd407435b45e2f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ODFkNjJhNjQ0MmE2Njc0YzAxMTk0NjczZjRhZTIyZjRlMDlkMzUxMjkzZjliNGZlYWY0ZGUxMmIzZjMyMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0ZjY4Mjk5N2RmY2Q4MmY4ZTJkMDgzZDg4MjNkYTI2Zjg0MjY1YjE2YjVhNDM0NTNkN2E3MjE1NjRmZjAxMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5YmY1N2IwNTNkY2IzNDVlNDk3ZTNhYzE5NmQyNDBjMWQ4YWE3Y2UzZGE1YmY4N2ZmMTk4NjIyNzFjYmJhYWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c92a857b9ef94b90a2bf4e0accb697a3",
+      "statement": "Answers given earlier in the editor session are carried into the next frame as saved_responses and answered_item_ids, but only for questions that still exist with the same item type.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/bundle.ts#L180-L273",
+          "version": "repo-lines-v1:sha256:ad5d2cd0f2bfad7de56d5678dec8d95238f369459b717805f368ba2ae008cabf:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlMTM1ZDY1YzU1NjU3MzYyM2ZmNDUyNTM4Mzg1M2MzNTRkNmVmZjk3NjExM2E4NDAyMzMxZWE4YjQ4YWZjODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5Mzg4ZDVhMDUzODVjYzc5ODA3MTE4ZjQ4ZDg5ZjAxZWMzZTdiZjZjZGRkY2QxNGVjNGM2NzBhZjJhZGVkMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/preview-interactive.test.ts#L240-L300",
+          "version": "repo-lines-v1:sha256:4ffcd36499740bc78212a82640b448040dd04eb666b0517dbd26d232348fc19b:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiZjliYWU3ZGZhYjc0MzUwM2Q2OWZkZmJiOTIxZDQ5MmY2NjMxNDU4YTc3ZGE3Mzg4MmU1Nzc1ZjZkNmU0ZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NDA0NzI5ZDcyNDc2ODdjMWU4ZmI1YWU5OGFlZWQ3NzMzNDFlYWUzMGRjMTIxOGM2Y2Y2MDJjMDFlMTg0ZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjNGJjNGE5YzI5MDgzNzU2YzE5YjM2NWU2MzgwMjdjOTUwZTQ5YjlmZDI3MWEzOTFmOTgzMjA5ZjlmM2NkOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiZjM3N2QwMGQ4YTE2ZjQ4YjEwOWE4YjNhN2NiZTAyOTlhYWY1NzhlNjk1MWUwZGU1NzFhY2ViZGYxZTA3NjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_94a8ac00725446599e49a02163085d72",
+      "statement": "buildPreviewBundle builds each item through deliveredItem, the same per-item projection used by buildDeliveryBundle for the student's delivery, and parses the whole bundle with DeliveryBundleSchema, which has no field able to hold an answer key.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/buildDeliveryBundle.ts",
+          "version": "repo-file-v1:sha256:b693b0b541bf2fd87e7da79ff831cd04c12ea5b6fb774a1bbae51f44a956ae61"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/deliveryItem.ts",
+          "version": "repo-file-v1:sha256:6b67703a98c2485800b17148c2b24abd4241e855279b250e9bfc89873f0aa67d"
+        },
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/bundle.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:38f975b5bc8c259631172504f6ce25bb6f2b88dd79aafaaaea82c534cc3da2a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkOTE3ZGNmYmE2MjNjZmI4OWViZTVkYjMxZTUzOTJkMmZhNTc5NzI2ODM3OGU3MTU3NzU3YmI1MmE3NTNjOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkODEwMzM3NmMwMGM1NTM0ZGQ1MmRhZWE3YTA5NGE2NzU2MmM4OTY4N2RhMmZjYjc1NTU5MzIxZWU5NTg2MzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3ZTI5OTBmYjUxODljYjEyN2RjZmFmOWQ2NzBiZmJhYzUwODEwNGZjOTEyNGU2ZTg3NDZjNGU2ZjA5NGJjMzMifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/bundle.ts#L180-L273",
+          "version": "repo-lines-v1:sha256:ad5d2cd0f2bfad7de56d5678dec8d95238f369459b717805f368ba2ae008cabf:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlMTM1ZDY1YzU1NjU3MzYyM2ZmNDUyNTM4Mzg1M2MzNTRkNmVmZjk3NjExM2E4NDAyMzMxZWE4YjQ4YWZjODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5Mzg4ZDVhMDUzODVjYzc5ODA3MTE4ZjQ4ZDg5ZjAxZWMzZTdiZjZjZGRkY2QxNGVjNGM2NzBhZjJhZGVkMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e1723433ce844949bfeb64143d2836f9",
+      "statement": "Draft items or sets too incomplete for the delivery schema are left out of the preview and listed as skipped instead of failing the whole preview; only a bundle the schema refuses even without stimuli is treated as a failure.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/bundle.ts#L200-L273",
+          "version": "repo-lines-v1:sha256:dde15298caac5de04a8476c5ef9c3c4d2494697e067af71381ca91c75f03686f:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViM2RiOWY1ZGQ4OTgyMjJhMjE2NTNlYjE0ZmY0N2QzYmRhNWZlZTQ2ZDI5Y2M5YTcxODdjMGMzNzNlN2M1MjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0N2E1YmU1NjBlYzQ0ZWVkMmRlNGJjODJjYmE4YzNhMTBmNjJjMTJlYWQwMTNiOTNlMmViNGViZGE4OTkwMGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/preview-interactive.test.ts#L200-L240",
+          "version": "repo-lines-v1:sha256:0f72f4ee96a5fc901e6c68714474df17b1b8d326da545de2e160bfbf73f091d6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3NTVjZWYzM2JkZTMwMTkxZGFlZTNiMjI1NDBiNmE2OTFkZWE2YWY1NWNlYzBiOTRhMjc3NzhmMzhkNzY0ODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiZjliYWU3ZGZhYjc0MzUwM2Q2OWZkZmJiOTIxZDQ5MmY2NjMxNDU4YTc3ZGE3Mzg4MmU1Nzc1ZjZkNmU0ZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlODc0NDg2YjRmMzlkNThkN2ZmYWVlMmEzNWIyM2IxMzA4MjczMTYwOGMxNTdkMTY1MjlhYzQyMDlmNzg5YzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5MDVlZDI2MTA1ZDZkOWFkODI0YzUwNTdkMTY3Y2ZlMTVmMThlYTQwNzg1OTZiZTIyNTM3OGIwNDg3NWFiOTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b900fd3ee9254b2a84dd3931e484ba2d",
+      "statement": "Match and order options are posted to the frame as sealed random ids minted per editor session and stable across rebuilds in that session; the map back to real ids stays in the editor page, and unknown sealed ids are treated as unanswered.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/bundle.ts#L36-L80",
+          "version": "repo-lines-v1:sha256:a6389ddefabf8c890946f5aecff48326be2d7152f8332294f9ac52e2c6715c40:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YTBjNTE2Y2Q1YjFkYmExZmFjNjEzOTIyZmRlNWRkZDljYmM4YWZkMzA4ZWY5YmIyNzQ3MTU1MjBlNjJiMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlYWMzZWE5MTk0NzZhZTlmODE0ZmQwYmJkMzU5Yjc4MDQyZjVjMzk4NjBjZGE0YzM5MGM3OTA3ZmViZjAzZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzNjMyYzI3OTMwYzIyNmRhZDMzMjQyZjcxOWYzYTFiMTQzYjAyYTc3NDcxMTdhN2M5Y2U5ZTMyYmVmNzAyMTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/score.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:e787642cbdbc6d20688606bd15dc095947875be18c513b3f30cadbb5de7392d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2ZGVjODQ4ZjNlZGRiYmVmOWQzMTU0NWU4ZWY5OTdlNGMxNTdiODQzOTRjMzkzZGVjZmRhMGI3ODA1ZTZlN2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzYzFhOWJmNmZlM2Q1NTdiM2Y5M2I2YTZmOTMyMmVmNGE3ODk0ZjYxNzQwYmE0ZGMyYzYyMjUyYzM1YWYwM2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMDBlNWIwYmE0MjViYzYyOTljN2ZiZDJkMWJlNzU0ODcwMTJiZWE0NjNlOGJkNWU3MWRmMmUxYTE3YzcxMGMifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/preview-interactive.test.ts#L310-L330",
+          "version": "repo-lines-v1:sha256:ff010a2ce26362c46ecb1f367a93a432953f4380f5f57644adc5378c3cb453f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3N2ViZjZhMzY2MjU4MmI1NjliYTlhNTM1YTE1YWZhNmExNGI1NmY0MzQwZGU5ZTlmNDFmNDg5MGNiMWU0MDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjN2YzMjU3ZGY5MmUzMmY5Njg2ZTdjNTNhYzIwOGUyYWJmZjc0ZjczNDgwMjllMTBlNzIxMjg1ZTY3ODRhYWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NzlkMTE4ZDZlM2NiZjQ1MDUzOTc0OGRlZTdhNDMwN2FjYmU2NDQ2Y2JhMjk3ZjI3NjBmYTVkMGJiYTFiYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3MDQyYTE2ZDM4NWJmZWZiNjdjMmNjZWRlZjU0ZmQ4ODI5Yzc3YmU0ZTA0Y2U3ZjlmMTBmM2JiNmNiMzExYTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0375923cd3a04f25ada1ce1e69c4171b",
+      "statement": "The key-boundary test holds a keyed fixture of every item type and asserts that the posted bundle contains no key field names or key sentinel values, and that it parses as a student delivery bundle.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/preview-interactive.test.ts#L147-L210",
+          "version": "repo-lines-v1:sha256:fcdd8c43c2e4d351f747530cf7c856abe59139247c8adaae3d75e44005747eed:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwMzczOTFkYzI4YmFiMDJjMWJmN2FjYzhmMThhMDNmMTNiZTY5MGY3OTczMTY2NzFmODdmNDFhNTdlZjY3OTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ZDZiM2I4MWEyNDY3ZTQzOTRmZDFjY2JkNjdkYzUwZTljMTIxMDAxY2EzYTVkZTU2NDA1MjYyOWJmOTc5ZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiZGYyODYzYTMyMDBiMDFiZjI1MWI5MTNiYjc3Y2NiODIxMGVhNzBmZTk2MWE0OWEyNzNlMWJjYzhkODViMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjMzc5ZDE1MWNlZjdiMmUzOTJlZGM1OTE0NTI2NTc1YTkwNzM5NTAzOGY3YzljMDY1OTAxZGJmODA2YWEzNDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8c6c8cc51e764f5bbd08bb93bca1fe81",
+      "statement": "\"Finish and hand in\" is scored entirely in the editor page by scorePreview, which uses the same scoreResponse as the server, scores only auto-method items (others read by_hand, auto items without a key read no_key), applies item weights, and writes nothing to the database.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/InteractivePreview.tsx#L340-L360",
+          "version": "repo-lines-v1:sha256:60eddab48d74a619ffb8e77570c3a07df4756d2d8deb3945c056f6d355f994b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkNWNiMGVhYzcwNzAxMTE5MjVlM2FhYThiMWFhZGE0OWVmYWY0NDBkNjVlZGE3OTI1NWY4NzUzYmRlNzIyYzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0ZjY4Mjk5N2RmY2Q4MmY4ZTJkMDgzZDg4MjNkYTI2Zjg0MjY1YjE2YjVhNDM0NTNkN2E3MjE1NjRmZjAxMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4NWM3ZDZiNWZiZjg2NzNkZGFjNWJiMGYzMGFiMTc3ZGE2ZmMxYTA2NjA1ZTdjNTlmZGNiNzQwZWM3N2NhM2QifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/score.ts#L40-L125",
+          "version": "repo-lines-v1:sha256:e44b0201b59cf1b404764a67bdc794b6d203d41d07bdcc6b7fc7b5da32e1c10f:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyNGU5MzY3MTQ0NGZjZDgxOGE0OTQ4OGVjYzhmN2VkZDZlY2Y1ZjBhMjdkMWEzNmJhYWJjNTcxYjYzMGZhNjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/preview-interactive.test.ts#L405-L490",
+          "version": "repo-lines-v1:sha256:0579c0c12dfc21bd70f2a40feab133da9a4e9d60ff63e79a7978e801f95239d3:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiNDMyMDY2NmY1YjdhMWVhYTljY2RkYzM0NTU5YzAxZGExZmIyZmU4YzM0NTYyMzM0MjFkZDY1NWM1MWM5MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkN2FhOTgwYzJmZmYyMGUzZjkxNmMzOWRlODBkNDEzOWQzYjQ0MDkwMjc2YzIyZTExYmM2OGRmMWI4OWU2ZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NzlkMTE4ZDZlM2NiZjQ1MDUzOTc0OGRlZTdhNDMwN2FjYmU2NDQ2Y2JhMjk3ZjI3NjBmYTVkMGJiYTFiYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwM2VmNzdiOGM1ZDY2OGU1YWNmNjFmZTMyY2RkNTIzMGJiNDk4ZmZlYjA4MDUwMmIxNWUyMWIzMmFkZWM4OWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7cebdeda0e79419d88d9b1ce57acc3af",
+      "statement": "Read-aloud in the preview speaks only through on-device English voices (localService); without one the editor shows a note and speaks nothing.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/InteractivePreview.tsx#L200-L260",
+          "version": "repo-lines-v1:sha256:eb591101b34202d0aadf4abb6439b6c482523cb0fce28c63250236084c6f3494:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4ZGE4ZDIzYjY2YzNhNjE4NTM3MWEzNjE5ZWMwNTNiNGIxYTYyN2ZlZTk3OGZmM2Q0NjA5N2U3ZTVkYjRhY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzOTAyMmViOGFjOTkyYzM5YmZmZjMxOWExNWUwY2FiM2U2MjI5NTYwYzg5YTljNTdhYmYwYWIxYWU1M2Y3MWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxN2YzZGEzYzFkZDJhMDViNTFmZWJmNzJlYjZhYTI4OWM1MjQ0ZDQ4YzJjYThmNWViYTI4MmM3OGUyNDhhZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiNzcwYTcwOThkMGQ4MWY3YjUzNDY5Y2JjZDJhMjZkZDNmZDE1NjBkMzJmYWFmMDMzYmQ5Y2Y1ODU5ODFkNjkifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/speech.ts",
+          "version": "repo-file-v1:sha256:bc07a0c342a5c98be9904676acd0ce7ad08da3de2ae041814914daffc081eda8"
+        }
+      ]
+    },
+    {
+      "id": "claim_8e2e5a1b96704c1993fdc189ef19c118",
+      "statement": "A click on a question's text in the frame sends a jump for that item, while clicks on controls or during a text selection send nothing; the editor then scrolls to the matching question and suppresses follow-back for 1.5 seconds, and scroll linking is disabled when rendered blocks do not match the bundle's items one-to-one.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/InteractivePreview.tsx#L280-L300",
+          "version": "repo-lines-v1:sha256:09a705dbf439da24e3ce3f4dc27856b78ea4f2240e2c3710f305f0184057355a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1OTg3ZWMzODFiOWQ0ZjhhYjE4OGE1YWQ3NGE0ODAyOTcxMjViYTc0OTVmOWI3YmEyZjhiYTdhYTdkZDVjOTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyYjQwNWJhMWE0ZGQyMmNiZDc3OTBjMDczNzJlNDI3YThhMzk0OTJiZmU3NDIyMGQ4MWFiYTIxOWQ3MTZmNGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3NDFhNjMxNWVhZDBhMzE0ZGJlMzhhZDIzNzlkMzJiMTMzM2FjYmRkYWU1ZDk0ZDk4NmY5NWNlMDgxZjcwYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkOWUwYTcyMWY3YmU4MTc1MTE4ZTZhYzc4ZjM4ODJmODQ0YzZmZjMxNmQ0MTQ3YjA1NWFiZWI4ZTczYmMzMGEifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/bootstrap.ts#L140-L195",
+          "version": "repo-lines-v1:sha256:fec0d03fde1013686eb773a6364711aaa137fb4a5b9046dfa6b6482627c58f60:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5MGZkZjBjNGQyOThjNzg4YTE3OTEyMTc4ODhmYmJlNzhhNjQ3Zjk2NTllMjc4NTgyNTE2NDRmNjZmMzA3NWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhMmIyY2Q1ODdiMDNiM2E4NjRhZWIwY2NhNWJmNWMzNzBhZTc3NDA3M2YxMGUxZWRhZjE0NzNhM2RhZmY2YTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_42379e229bdd4c8e9164f24b832d12c3",
+      "statement": "The static preview at /preview/[id] is a separate server-rendered, script-free HTML renderer used when the R-12 flag is off; it is not interactive and does not share the frame or bundle pipeline.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/preview/%5Bid%5D/route.ts#L1-L149",
+          "version": "repo-lines-v1:sha256:10e622e752967d811d61c0110334efbe051ea8d258f5f017a8b833774152d87e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkODM2YTU5NDc5OTFjMWM3ODkyODE0MTI2YjBjYzYwYzBjYTdhMWE4YmI2MGUyNTJkNjZjYzU3MGFmNjhhMjM0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://design-tool/lib/preview/renderHtml.ts#L1-L60",
+          "version": "repo-lines-v1:sha256:311b3c611c322fad90f52691b46258790fd752d0ef9a0838ad9ae2a41b24b52c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NDE3YzgyZTk0YWYxOWZjNGZmZmNlYzc0NjUxNTFlNGMxZDFmNzRlMTI5M2Q0YWUzMmMyNGE2YjMyMjQxYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4NjMxZjc2MmIxYTVlZjZjOGRhZjgwNDA5OWRjOTAxZTE2NzIyMjFhZDY4MTgxZGIxYzUzNzljZGNmMThlNDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4YWYwMGY4OTZjNGM5ZTQyYzQ1ZjlhMjdlZTlmYzIzNWNjZjBhZjI5NGU5MzJjZTcyZGQwZmVmYjllYTJmNWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2a0ef6b5843e4ba790a50bfe882a7da3",
+      "statement": "Browser-enforced behaviour (sandbox, hash-pinned inline scripts, the event.source check, read-aloud voices and layout) is not covered by any Bun test in the repository; the tests cover the bundle, protocol, scoring, CSP text and route gating only.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/preview-interactive.test.ts#L1-L10",
+          "version": "repo-lines-v1:sha256:32e17d0a35244ae1560dbf0b683166b349735b2fbde7bb9ac0807bb5e5fc246c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxY2RhZTMwNjcxYTc5N2UxMGU4NGJjMzQyOWQyNTYxZjAwYjAyOTc0N2U4NDhlMTVjYjdiMmM1YjM3YmMyMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MjAwOTY0YTk3ODYzNTUyMmIyYWIwOTBjNjUwNjVkOGVmOGU4NWM0NzMwYmIyZWIwNDYwZDM0YzY3N2RkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlMGVlYjM4ODkxN2Q1NzA4NTI0YzI4ZDQyODY3ZTJhMzNjZmNlYmI0ZDU4ZTg1ZGFiN2NiOTc2ZTI2Y2U2MTEifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/preview-shell.test.ts#L1-L15",
+          "version": "repo-lines-v1:sha256:1f4689eb06f3fd9a569ae3ef9a21989862d78fb43ee4326a70abab1e2392d803:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxYWZjYzQ2MDA5ZTZiZWNkNTMzYzE5YzJhZjM5YWEwMzk0NWQ2MmRkMzhjOGI3YWE2NTFmNWYyZGZlOTEzZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4NjFkYjM4ZTcxYzZhNjM5MmY0ZWZlYjhiOGUzMjY3ZTdmZTI0ZWE2ZjlkNTY5ZDgyYjNhZmIyMDMwZDBiM2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmYzAyZmVkNTk5YWZkZTA0ZGYxZDMxZDE1ZWU1NDA5YWJlMzRhM2RhYTVmYWM5OWRlMTExYTJlY2M4OGI2ZGIifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

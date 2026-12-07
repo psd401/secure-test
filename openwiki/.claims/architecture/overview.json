@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:233bc56054b7e0910b49836b16d4368f0fdc68464758c3cb3fd904a534fe61dc",
+  "claims": [
+    {
+      "id": "claim_daca2e3c10c6474c8b3a69d42cb15402",
+      "statement": "The repository is a bun workspace whose members are packages/* and design-tool, while the macOS student client is a separate Swift package (client/SecureTestCore) outside the JavaScript workspace.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Package.swift",
+          "version": "repo-file-v1:sha256:95ef91252f763a60fae133d45f54255a0174cd53dab46da72aa6b2dcd144f646"
+        },
+        {
+          "resource": "repo://package.json",
+          "version": "repo-file-v1:sha256:3e45b61d610bb1a1ea0078dd89a9efb230d264f44f3da6899e7232470ee4a80b"
+        }
+      ]
+    },
+    {
+      "id": "claim_ed728478522242d5b31d645ced808c5b",
+      "statement": "The student delivery schema (DeliveryBundleSchema) is a distinct type from the teacher export schema (ItemBundleSchema): none of the student item variants has a field that can hold an answer key, and match and order items are split so their correct associations are not shipped.",
+      "evidence": [
+        {
+          "resource": "repo://packages/schema/src/delivery.ts",
+          "version": "repo-file-v1:sha256:5d6bcc51d9a1af8b4e0bc023f1c30e171bc4880d29498d0542263effb6688d32"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts",
+          "version": "repo-file-v1:sha256:d48f31be6e64fc8672a426500047e13eee355533858a91722ad5c0d5b9092b9d"
+        }
+      ]
+    },
+    {
+      "id": "claim_84898c18ab4a418ca6bbf00180d95de2",
+      "statement": "Both the authoring ItemSchema and the student DeliveryItemSchema are discriminated unions over eleven item types (single and multi select, short text, essay, match, order, hotspot, drawing upload, table, fill blank and graph).",
+      "evidence": [
+        {
+          "resource": "repo://packages/schema/src/delivery.ts",
+          "version": "repo-file-v1:sha256:5d6bcc51d9a1af8b4e0bc023f1c30e171bc4880d29498d0542263effb6688d32"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts",
+          "version": "repo-file-v1:sha256:d48f31be6e64fc8672a426500047e13eee355533858a91722ad5c0d5b9092b9d"
+        }
+      ]
+    },
+    {
+      "id": "claim_86576002ed774ca9a645600b36bc9f8f",
+      "statement": "A login's role is derived from the verified email domain of the Google identity: an unverified address, or a domain on neither allowlist, is denied, and later requests read the role from the session JWT with an exact match only.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/auth/roles.ts",
+          "version": "repo-file-v1:sha256:3ffe9a8b682045ff2345c149a3a82c1e865b231497e3ff8bbf1aa183a11117a0"
+        }
+      ]
+    },
+    {
+      "id": "claim_fae5e2bf9b0e456aa75763bb681b094b",
+      "statement": "Route role checks answer 401 when no valid session credential is present and 403 when the principal has the wrong role; requireStudentOrPractice admits staff principals only for practice sittings and also refuses student-plane requests whose X-SecureTest-Version header is below 2.0.0 with 409 client_update_required.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/requireSession.ts",
+          "version": "repo-file-v1:sha256:a9fd8857ccde54a5d8ee539b0110dc811a816a4bbab54842168c2450b384cef2"
+        }
+      ]
+    },
+    {
+      "id": "claim_892e3386a83d476a9445d78330246672",
+      "statement": "The edge proxy requires a session for /dashboard and /admin, redirects a signed-in non-staff session to the login page with an error, and its matcher excludes /api/ routes, which therefore authenticate themselves.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/proxy.ts",
+          "version": "repo-file-v1:sha256:eeefb31c39dbe7af6c078502075bd5c876cc8abccd42d4ec4eee591b6fb24f51"
+        }
+      ]
+    },
+    {
+      "id": "claim_3ed8f795bee243c8afe53d8d7bf537ca",
+      "statement": "Teacher-facing routes resolve access through authorizeAssessment, authorizeSitting and authorizeAttempt in lib/api/access.ts; a row the caller cannot reach returns 404 the same as a missing row, a malformed id returns 400, and an admin's implicit ownership never satisfies a write.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/access.ts",
+          "version": "repo-file-v1:sha256:fb2d2bb1c86f1c70403d924d33422c151074d3d859043d8702a9ae573daf93cf"
+        }
+      ]
+    },
+    {
+      "id": "claim_b0a4050898c04643ab6c7e925297b5b5",
+      "statement": "Student-facing attempt routes resolve the attempt through loadOwnAttempt, which returns 404 unless the attempt belongs to the caller's own student overlay, and a staff principal may only act on practice attempts.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:b7b45dfd192d37a648b0ceb1fadf2d16bc8eb8edd3d80a9a02cd907787b7e1de"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/studentAttempt.ts",
+          "version": "repo-file-v1:sha256:81f2e2836cc8d8008aab7be73f7ce7b938ecc8a81bf6a6549ec4f64584055a5b"
+        }
+      ]
+    },
+    {
+      "id": "claim_a610717763a448a79c72e6b534c8240f",
+      "statement": "The student delivery route serves the bundle only to a caller with an existing attempt on the assessment; it answers 409 attempt_submitted once the attempt is no longer in progress and 409 sitting_closed when its sitting is over, and it names a signed renderer only when RENDERER_DELIVERY is exactly the value on.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
+          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
+        }
+      ]
+    },
+    {
+      "id": "claim_12c65f3f13e44e9fbc05db584cb35f2e",
+      "statement": "Answer-taking is spooled locally before upload: the client writes each answer to an on-device SQLite spool first, and the response PUT route accepts only a payload that parses as ItemResponseSchema and matches the answered item's type.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/ResponseSpool.swift",
+          "version": "repo-file-v1:sha256:34ccfead0bf980d2c9bafa664d6fc966309a21fd8b2bc4d006b1730fd013d62c"
+        },
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:b7b45dfd192d37a648b0ceb1fadf2d16bc8eb8edd3d80a9a02cd907787b7e1de"
+        }
+      ]
+    },
+    {
+      "id": "claim_d91b397027054e3481c32907f33da263",
+      "statement": "Submitting or teacher-handing-in an attempt sets it to submitted, runs the auto-scoring pass and schedules safeguarding screening after the write; the teacher hand-in and the student submit share this write path.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts",
+          "version": "repo-file-v1:sha256:413097bbd3da0f702f2b291085124fef15cf3b8fbe833368da387b5ae280fc1a"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/handInAttempt.ts",
+          "version": "repo-file-v1:sha256:ae2e8e96286209ecef776dd406f3800aef04fb3be72c70a4d3b96a15a8a65a67"
+        }
+      ]
+    },
+    {
+      "id": "claim_5c4e8f80a39844ca81e6e39eaebfab4b",
+      "statement": "The macOS client's page is loaded as a no-origin document with a Content-Security-Policy whose default-src is none and which omits connect-src, so page script cannot make network requests; results leave only through named WKScriptMessage handlers.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift",
+          "version": "repo-file-v1:sha256:ab55b4872d3035636fe2a2b0310774f0b88e5e9bb91495b49a9c8b6c08c9164e"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/PageShell.swift",
+          "version": "repo-file-v1:sha256:3b602bc614687650b974ec28232c4b99643bc69fadd20db4ac87134333b6c6b1"
+        }
+      ]
+    },
+    {
+      "id": "claim_cff3e8e592834534b1f9ef6b9177a8ee",
+      "statement": "The client fetches and verifies the served renderer after the bundle arrives and after the deadline check, before speech preflight and before the locked session begins; a Release build refuses a bundle that names no renderer, and only a Debug build falls back to the bundled page.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift#L396-L440",
+          "version": "repo-lines-v1:sha256:5a2ff0d647c0f30cc06ec82c4ca929f5dd90f2517e3e1091fddb9ecf5ca82637:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwM2M2MjAyMjcwZTY4NzQ1NzUwYjIwMGI3OWViZGUzOTBjNzI2MzAxYzc3ZDE3ZjNhMTU1YWQxZjJjOWNiYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2Y2JiNzc4OTM3YWU1OWJlZDIzM2YxMzFjNTdmOTVlMjc2MjVkNWI0YTk4YWVkZDM0OTZmOGU5MGE5NWVlMjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0ZWQxMmE1YWU1NGZhZjllOWQ4MGViNmQxN2M1YWViZTg3Njc4NWIyMjg3NTRjZjNmZDAwYTM4ZGIxZjFlNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhNWM1ZGFjYTQ1YjRiNTk1OWYzYzQyYWFhMGZiNGFjYzU0ZjVkNjEzY2YzZjQwYjdjZjk5NzRkZmUxYTQyM2EifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/RendererStart.swift",
+          "version": "repo-file-v1:sha256:404c92468609758110d8ef257cf04a291d26a00dc931ff7e786cc39e29c72d43"
+        }
+      ]
+    },
+    {
+      "id": "claim_1fc2f72824be4cc3911d45526079cd57",
+      "statement": "The design tool names a signed renderer in the delivery bundle, and resolves it through the current-renderer resolver that re-verifies the manifest signature, only when RENDERER_DELIVERY equals on.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
+          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
+        },
+        {
+          "resource": "repo://design-tool/lib/renderer/current.ts",
+          "version": "repo-file-v1:sha256:61d98715214edb1f657cb8fd4b2eecdcffddb386327b2dfc90ad5370c5917022"
+        },
+        {
+          "resource": "repo://packages/renderer/src/manifest.ts",
+          "version": "repo-file-v1:sha256:73105e49e8e2c371a5ce4327cdd350277a32d6db2ec81dfd4845198c1cc3ac7c"
+        }
+      ]
+    },
+    {
+      "id": "claim_2c6097abedc3491cb753d63d186bd3f0",
+      "statement": "Lockdown logic lives in the SecureTestCore Swift package behind a Session protocol, with the real AEAssessmentSession adapted in the app target, so the state machine can be tested without a provisioned Mac.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/RealLockdownSession.swift",
+          "version": "repo-file-v1:sha256:2a47e22ed1eccf8e67c9aeee10e4da4be1234ce8cf0bea6db03feffa71af92b4"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentLockdown.swift",
+          "version": "repo-file-v1:sha256:320781753cb4a9f277d63177b9119b322b38bc6f87132a6173f2ecbcf44a7875"
+        }
+      ]
+    },
+    {
+      "id": "claim_c2fa5664f1e44a99a35b06859fd04be9",
+      "statement": "API route handlers do not read request bodies directly; they go through size-bounded helpers such as readJsonBody, each with a named per-route byte ceiling.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/jsonBody.ts",
+          "version": "repo-file-v1:sha256:569be1bed489557628d6690ac3cfae373f6753549ea5d3a80e97ed6472888d36"
+        }
+      ]
+    },
+    {
+      "id": "claim_5d7358d8cd9446d08848c01b62a72760",
+      "statement": "The @secure-test/markup package is used by the design tool's rich-text editor to read and write stored markup, while the runtime renderers are verified against its golden fixtures rather than built on it.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/authoring/markupDoc.ts",
+          "version": "repo-file-v1:sha256:1c6b076d4f9d4d21b70e30dd01a54534535e10d14583989ea6298f6e6c65df56"
+        },
+        {
+          "resource": "repo://design-tool/test/markup-golden.test.ts",
+          "version": "repo-file-v1:sha256:0075fafe653f419f072fa4f7287a9b726d4ce32e96acafd1da220474b6f84a30"
+        },
+        {
+          "resource": "repo://packages/markup/README.md",
+          "version": "repo-file-v1:sha256:33a575fbe45b614ba309f378ac2fbb3e9d074e0d45c2ec9f99c12fc497bf6b13"
+        }
+      ]
+    },
+    {
+      "id": "claim_3c8a7577eed54976bd06abbf062cac9a",
+      "statement": "Graph items, stimulus graphs and the graphing calculator are gated to client version 2.0.0: an older client is refused the bundle rather than given a test without the feature.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/items/clientSupport.ts",
+          "version": "repo-file-v1:sha256:2333a39224060305882ffecba401be101b5eac35fe760e39cc1d0e2f06b1e1f3"
+        }
+      ]
+    },
+    {
+      "id": "claim_94606427dc4a489291716f18259a8949",
+      "statement": "The design-tool README describes a seven-table, slice-34 state, and the packages/schema README describes a single-select-only schema; the current schema defines about 45 tables and eleven item types, so those READMEs are historical.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/README.md",
+          "version": "repo-file-v1:sha256:ba41d81405455873722fd7d83ea7195accf9aef65bbab72271e32340cfa7e70c"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts",
+          "version": "repo-file-v1:sha256:6af06285d1f92d4441f8115f4ec67ca5f25120816ef99e8b7e682255cf0e0c8f"
+        },
+        {
+          "resource": "repo://packages/schema/README.md",
+          "version": "repo-file-v1:sha256:17b04baa31a64042e86ee41870673a7ac934bc15ec83c2e079fd2282bcbb9aba"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

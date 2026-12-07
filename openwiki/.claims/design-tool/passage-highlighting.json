@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:c14ee9485479883c56aeb56dae3acee6c22d070b273aa1fd668dda04d7bd4d00",
+  "claims": [
+    {
+      "id": "claim_76691f3d52eb46fd8aeed6f96be4cc3b",
+      "statement": "assessments.allow_highlighting is a boolean column that defaults to false (migration 0060), accepted optionally by the assessment create and PATCH bodies; the Settings checkbox in AssessmentEditor saves it through its own PATCH.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L518-L518",
+          "version": "repo-lines-v1:sha256:0b8bb5654e0ae018d69e29c6b01ee50cef93888b91d722972941c35881643d6c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGI4YmI1NjU0ZTBhZTAxOGQ2OWUyOWM2YjAxZWU1MGNlZjkzODg4YjkxZDcyMjk3Mjk0MWMzNTg4MTY0M2Q2YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGI4YmI1NjU0ZTBhZTAxOGQ2OWUyOWM2YjAxZWU1MGNlZjkzODg4YjkxZDcyMjk3Mjk0MWMzNTg4MTY0M2Q2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTczNTU1Mjk5ZjI2ZmU1MDE0OTE5OGZlOGQ4YzE4YjA1NmQ0MTg0NmI4ODY2NGRhYjFiZTNkNmZlYWU2NWNiYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTQ2NTgzMTExMGI1MWE2ODA2ZGNjY2NkMzg0YWY5ZTY4Y2QzNzFkMjI3MTRkOTJhMTg0N2Q5MmIxYzM3ZTAyNCJ9"
+        },
+        {
+          "resource": "repo://design-tool/db/migrations/0060_allow_highlighting.sql",
+          "version": "repo-file-v1:sha256:071220ec2b561c37e1d91ae0a64df7b7797b46fccfc33abe000293be978b6d06"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts#L142-L142",
+          "version": "repo-lines-v1:sha256:10c97e1c4f336d829f80e2d4165fe5f822f424b1add28b0bdf47fa8752e4f1ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTBjOTdlMWM0ZjMzNmQ4MjlmODBlMmQ0MTY1ZmU1ZjgyMmY0MjRiMWFkZDI4YjBiZGY0N2ZhODc1MmU0ZjFmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTBjOTdlMWM0ZjMzNmQ4MjlmODBlMmQ0MTY1ZmU1ZjgyMmY0MjRiMWFkZDI4YjBiZGY0N2ZhODc1MmU0ZjFmZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTA4ZjE5YzQyZTM5NDg2YTdjYzBkOGM5MzIzZDllMjY0MzYxN2RkY2M5ZGUwZjY4MGQ1NWIzNWViNmYyNGY1OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTA1ZDI2NzFhZGNiY2QxY2YyMzJjMmJjMTQ5NjEwOTA2NDkzYmRjYmM2MDhmM2I1NzM2NzY4NjYyMmJmMjAyYSJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/assessments.ts#L43-L43",
+          "version": "repo-lines-v1:sha256:91e983388be0f87db288f65883472a78b70ee580a03bd4448b3d23f0b2fe6e66:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFlOTgzMzg4YmUwZjg3ZGIyODhmNjU4ODM0NzJhNzhiNzBlZTU4MGEwM2JkNDQ0OGIzZDIzZjBiMmZlNmU2NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFlOTgzMzg4YmUwZjg3ZGIyODhmNjU4ODM0NzJhNzhiNzBlZTU4MGEwM2JkNDQ0OGIzZDIzZjBiMmZlNmU2NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2Y3ZGQ1MTkxMzU5NTc4Mjc3ZjQ0YjRhZmE1ZTczMmRjNjU0ZjU5NTZkMmRkNjJiZTY4N2Y2YTI3YzUyYTFlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDhkYTA4YTQ5MjE4ZTk4OTk2YWIyYTZhYTE1ZGY3MTFiZjc3NTFkZjZiYzk4ODRhZWE0NzdlMTExMTczM2EwZiJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/assessments.ts#L85-L85",
+          "version": "repo-lines-v1:sha256:5fa6f842c33e54be33ce8066eb00157a1116d3d1f675d0bbd0d29a16ff749a38:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWZhNmY4NDJjMzNlNTRiZTMzY2U4MDY2ZWIwMDE1N2ExMTE2ZDNkMWY2NzVkMGJiZDBkMjlhMTZmZjc0OWEzOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWZhNmY4NDJjMzNlNTRiZTMzY2U4MDY2ZWIwMDE1N2ExMTE2ZDNkMWY2NzVkMGJiZDBkMjlhMTZmZjc0OWEzOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGEzOGFhZmU1ZWIzMGJhMGI2MWRiNmY3MGVhZjJkNWJiNDdmMTM5Yjc4YTE1NzQwMDdiNzg3MWE0ZGIzOTY5NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTRjNDRhNzAxNGQ2MzEwM2UxMGViZmZhOGU2MjZmOGMyZDU2ZTc2YjNmNzI2YmVkZTliYjQ1ODQwYjg2OWRlNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4549a707378c40248d6dcf684ccecf04",
+      "statement": "On a published assessment, allow_highlighting shares the feedback door of the publish lock: a PATCH is accepted only if the changed keys are feedback keys (student_feedback, answers_release, allow_highlighting) and at least one of them actually changes; a no-op or any other change is refused with 409 assessment_published_editing_locked.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
+          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/requireDraft.ts",
+          "version": "repo-file-v1:sha256:488c86e15881241ea9a46160a2381bd7ecce8d3464f5cdab9962a37cd7115c5a"
+        }
+      ]
+    },
+    {
+      "id": "claim_11f3acf656694fefa63a0bfa41a37ccf",
+      "statement": "buildDeliveryBundle adds allow_highlighting: true to the student delivery bundle only when the assessment flag is on and clientSupportsHighlighting(X-SecureTest-Version) is true; otherwise the key is absent rather than false.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
+          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/buildDeliveryBundle.ts",
+          "version": "repo-file-v1:sha256:b693b0b541bf2fd87e7da79ff831cd04c12ea5b6fb774a1bbae51f44a956ae61"
+        }
+      ]
+    },
+    {
+      "id": "claim_41e36bc6fd024ff6b96e406eebcceba3",
+      "statement": "MIN_CLIENT_VERSION_FOR_HIGHLIGHTING is 2.0.0; clientSupportsHighlighting returns true only when the version header parses and is at least 2.0.0, so a missing or unreadable version is treated as too old.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/items/clientSupport.ts",
+          "version": "repo-file-v1:sha256:2333a39224060305882ffecba401be101b5eac35fe760e39cc1d0e2f06b1e1f3"
+        }
+      ]
+    },
+    {
+      "id": "claim_900169b1790d4ce08e7d2b544693467c",
+      "statement": "requiredClientUpgrade, which the delivery route uses for its 409 client_update_required check, reads only MIN_CLIENT_VERSION_FOR_TYPE and MIN_CLIENT_VERSION_FOR_FEATURE (calculator, graph stimulus), never the highlighting floor, so the highlighting field itself never causes a refusal.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
+          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
+        },
+        {
+          "resource": "repo://design-tool/lib/items/clientSupport.ts",
+          "version": "repo-file-v1:sha256:2333a39224060305882ffecba401be101b5eac35fe760e39cc1d0e2f06b1e1f3"
+        }
+      ]
+    },
+    {
+      "id": "claim_4422de7249404200bf5b0aa1137232a0",
+      "statement": "Before the delivery route builds any bundle, requireStudentOrPractice refuses every student-plane request whose X-SecureTest-Version header is missing, unreadable or below MIN_STUDENT_PLANE_CLIENT_VERSION (2.0.0) with 409 client_update_required and min_version 2.0.0; so a client below 2.0.0 receives no delivery bundle and never sees the highlighting tool.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
+          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/requireSession.ts",
+          "version": "repo-file-v1:sha256:a9fd8857ccde54a5d8ee539b0110dc811a816a4bbab54842168c2450b384cef2"
+        },
+        {
+          "resource": "repo://design-tool/test/working-time-lockdown.test.ts",
+          "version": "repo-file-v1:sha256:8e9cdfc68843b9519ce4e3a27eb65e709ce5eeb8a19efde77628d62fb090f565"
+        }
+      ]
+    },
+    {
+      "id": "claim_c5269e0860e34ad397f2356e2b02d21c",
+      "statement": "Export writes allow_highlighting: true only when the flag is on, import reads an absent field as off, and Duplicate keeps the flag because it copies through the same export and import path, while its follow-up settings update does not list allow_highlighting.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/duplicateAssessment.ts",
+          "version": "repo-file-v1:sha256:d8d24434d4e8d041ebd621edad737933a6b2d3afc29444ad3785b23dbd81ed0e"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/exportBundle.ts",
+          "version": "repo-file-v1:sha256:93439b050f4d128868d66884b707c87814228d3ba99b92fdddb993388078cce9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/importBundle.ts",
+          "version": "repo-file-v1:sha256:80032a80cc16dbb0ed279b5407817c4148a2ee8dd43bf5fd5df5f9422cf1bd51"
+        }
+      ]
+    },
+    {
+      "id": "claim_7f92655cc9584ed6bc07d310c7a73001",
+      "statement": "The macOS client page gates highlighting only on the bundle field: ALLOW_HIGHLIGHTING is BUNDLE.allow_highlighting === true, and when it is not true no st-highlightable class, listener or Highlight button is added; the client has no version check of its own.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L6060-L6060",
+          "version": "repo-lines-v1:sha256:0d81053e9b84d366649f96e9970623974eac3655b7bcfc02270f0dcaf3e4ded9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ4MTA1M2U5Yjg0ZDM2NjY0OWY5NmU5OTcwNjIzOTc0ZWFjMzY1NWI3YmNmYzAyMjcwZjBkY2FmM2U0ZGVkOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ4MTA1M2U5Yjg0ZDM2NjY0OWY5NmU5OTcwNjIzOTc0ZWFjMzY1NWI3YmNmYzAyMjcwZjBkY2FmM2U0ZGVkOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjhlZTE2OTQ4OTgwNThmM2M1MWRmNWM2ZGU3M2UyZGVhNDUxMGUyODg4ZjRmYmEyODNkM2UwZTBlMzEyODZlOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTQ1ZDRkNmYwNjRlMjBjYjA0MGEwYjE4ZTgzYTg2MDhhNTQ1MmE0MTg4MGIxMThlNTAxYWE4NzlkMjRiYzAzNyJ9"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L876-L884",
+          "version": "repo-lines-v1:sha256:8a9cda0e939161fcd1d500e7520c34356c4a0e9119c497862c5642de379bb54f:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWUwNzJjNDk1NjY4MDJiYWUzMWEwODQ4YjI4NWM4OWNjMDE0NDM1OTc2ZjRjOTczM2Q2ZjE3NzhhMzA0OGY5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODkzMjUxZDc3YWRlZTE0MDk3YmU2N2I5ODBiOTc4ODk0NDMzZGU2OTk0ZTY3MzY3MjdiNzZkNDcyZTIyNjc4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMThhMmE5MTNmODZiZWQwNjE2NGJlMjdjMmFiOWE2NjgyYzYzMTdiMjlhNDg3NjM5NTAwMDNlNzFiYjhmNDUyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDk4Yjg1YmE5M2EyM2IxMGM0ZGUzMmU3MTFkNGI4NTBkMTQwOTUxMDNiM2FiNjMzZTEyNDA5MTdkNjMxNzBjMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c10afb9e1eff40d6acd0bb81574eba35",
+      "statement": "Client-side highlighting keeps all marks in page memory: mouse selections are wrapped in mark.st-mark elements (hlWrap, with marks split at blank lines and rendered math wrapped whole), and a keyboard sentence cursor (hlEnterMode, hlSplitSentences, hlModeKey) marks sentences; no bridge message or server storage carries the marks.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L5716-L6449",
+          "version": "repo-lines-v1:sha256:3b636a18964cfe5cab7e120fc18667df43700079772a95e503b2a4ba266bddcb:eyJzZWxlY3RlZExpbmVDb3VudCI6NzM0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYTg1ZDRlN2I5NzM0ZTNmYzJmYzE4YzI2NDVhM2YwMjljNjRlNjcyODMyYTkzMmQ0NjY5ODg0ZDZjMjIyNGU3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlMGNkYzc3MmMyZDc4YTcwMjA2NWFlZDU1NzY1YjAzODIxNzY4NjgzNGU3NGE2NTVkNTljNDUyNzM4MDM0NzU2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNzQxMmMwMDkzNzE1MjM3OTFjMDA0OTcyYWZiNjQwNDU5MTA5NDRmMjcxNjgxMzhmZTY2NWY0ZDMyMTBmMDE0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4YTI0MjJjZWFiM2I2M2ZiZjJjZmU2YjlhYTE5ZDc2MGVjNGE4N2FhMjJlYWFiMDRlYjA0MTg0MDBlY2RmOTY4In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_9efc5731527f4582a6d136f6271ff020",
+      "statement": "The SecureTest project's MARKETING_VERSION is 2.0.4, so builds of this tree meet the 2.0.0 highlighting and student-plane floors.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest.xcodeproj/project.pbxproj#L323-L323",
+          "version": "repo-lines-v1:sha256:18085428e79b245cf9cb965aa04fc0a5f80d22af39e945acda674e4b9b8501fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgwODU0MjhlNzliMjQ1Y2Y5Y2I5NjVhYTA0ZmMwYTVmODBkMjJhZjM5ZTk0NWFjZGE2NzRlNGI5Yjg1MDFmZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgwODU0MjhlNzliMjQ1Y2Y5Y2I5NjVhYTA0ZmMwYTVmODBkMjJhZjM5ZTk0NWFjZGE2NzRlNGI5Yjg1MDFmZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTM5MWRhNWY4YzY4ZDYwZjE4YmZhZGY0ZDA5NWM2ZTJlMjE3NGRiOGRlZDExOGI5MGI1NDExZTQyMTZlNzE1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzAzYzBlZGE4MjA4NjdhZDE4NzJiOTUwMmE3NDg2MGRlOTcyN2NhZTg5MTJlYjU2OGI1OWE0NDgxNTgxMmFkOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_07be7b25f2e7423d8fd9d736ddd97e03",
+      "statement": "The client highlighting behaviours are pinned by RendererHighlightTests, which cover the flag gate, mark wrapping across blank lines and formulas, removal and clear, page-turn persistence, the sentence cursor, no posting of marks, and AA contrast for every mark pair.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/RendererHighlightTests.swift",
+          "version": "repo-file-v1:sha256:963fe8a6a264a1428dfdc45810e774ef5ebef893d1bfa2b45635306f8e421216"
+        }
+      ]
+    },
+    {
+      "id": "claim_aab3d9fad634499797111f3bef2eb0f0",
+      "statement": "The teacher interactive preview bundle emits allow_highlighting: true whenever the assessment flag is on, with no client-version check, because it is a teacher-side preview rather than a student delivery.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/preview/interactive/bundle.ts",
+          "version": "repo-file-v1:sha256:4dcea80dfd9e9990a518592316cd954e9ecf6b36c99a3c52df5fbcbaffaade06"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:c8c3355071b160535b5a9dfd4a00af0f4d0392f724267b761642a93284383507",
+  "claims": [
+    {
+      "id": "claim_a5e0fb1ffc434ceebdbf7000cec44c4c",
+      "statement": "The StorageProvider contract persists a stable id per row and requires put, get and delete by storage key; presignPut and head are optional, and a provider without presignPut makes the upload-URL route return an app-routed upload target with direct set to false.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/responseUploads.ts#L97-L131",
+          "version": "repo-lines-v1:sha256:d4bbc68aa34003c1732ce274e0995a4774e661a8085f87bff1650213d13381e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4Y2E4MzNlOGRiMmQ1MTZlYWZhODY5Y2M5ODg4MDQxNmI5OTNhMGExZWJhZTQwN2M2NjAyNGY4M2NkNzc3MWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZjRjYmQ1M2MzNzgyMGM0OTcxNGYzZWQ0Y2NhNGRjY2FhMzkzMDhlZTFiMmY0OTM3ZTYxN2U0OTkxZDJiZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5YWRlNzM0OWIwNGVlYjY0MDU4MWMyYmM2YWJjOTJmNzQwMmNlYTM4ZGY5OWI3MWQ2YzZjYWZiZGIyOWY4MTcifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/storage/types.ts",
+          "version": "repo-file-v1:sha256:d4e402e91a6efc7d8f95d7eb4ea988e45ea784f9ce7bf05580f9e4fe51d27bcf"
+        }
+      ]
+    },
+    {
+      "id": "claim_46a4d493a30546cb8058b778f936fc98",
+      "statement": "getStorageProvider selects the provider for new writes from STORAGE_PROVIDER (defaulting to local-fs), while getStorageProviderById resolves existing rows from their persisted storage_provider id and throws for an unknown id, so reads and deletes keep working after the active provider changes.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/storage/provider.ts",
+          "version": "repo-file-v1:sha256:53dbab013cc996daf869251013cef960c1de710e3ad93ec8572bc9d38d178544"
+        }
+      ]
+    },
+    {
+      "id": "claim_d59652f0d3974596b4f1c689ee7c55b8",
+      "statement": "The S3 presigned PUT binds Content-Type and Content-Length into the signature and sets IfNoneMatch to \"*\" with a matching if-none-match header, so S3 refuses a second write to the same key and a replayed URL cannot replace a drawing after hand-in.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/storage/s3Provider.ts#L58-L100",
+          "version": "repo-lines-v1:sha256:7a8074a2b213a44a382197c21b67608bf5d3a1eb4a1cd44197b59af54a6a8794:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiMzFhZDBjMGExZTA5NTU2NjdjMDljNTk5MDk0MDJmZTExNmU5MWY3ZjUwYjY3MWZiYjBkZjQ0MjFkNDI4NDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5N2E3NWQxYjUyMzBhNDQ0MzE5NTQxYzM5ZDMwYjEzMmEwMDlhYjc1YzEwOGRhYzE0OTYzMThmM2ZhZDVjMTIifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/s3-presign-create-only.test.ts",
+          "version": "repo-file-v1:sha256:0a359d28b05b3fcb71933ef81684169483242a4de9b3893d88d029c0d3cc3059"
+        }
+      ]
+    },
+    {
+      "id": "claim_4d452471fc4f463fb2335e046b214f16",
+      "statement": "The declared upload size is an exact value signed into the presigned URL rather than a ceiling, and the size cap is applied before a URL is issued: the upload-url route rejects a declared size that is not a positive integer or exceeds UPLOAD_MAX_BYTES with a 400 before any slot row is written.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/upload-url/route.ts#L17-L31",
+          "version": "repo-lines-v1:sha256:3cda74947da69f612db21fc896cbf2bc72d854e605187d6b056bb233a69fdb8a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwNjEzY2ZjMDgwOGY2MjBlZDI3YzY0MWYxOWU4NDI0ODUzNGIzMzRkNzhhNzNiY2M0YzQxMDkyM2RiM2RhMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2OTdlZmIwYzY1MDhlZmIyYmQyMzlkZDBkYTg3MDRlMWQ5MzU0OWY1YmMzNmY1OTFkMWFmN2IyZWZiOWZmYjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiZDZkNDU0OTZhMDNkODdhZTkzNGZjNDMyZWU2MjZiZjU2ODBjZDZiMmUwNjU4Zjc0ZDkzOWUwNDYzM2YxMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3YWY5NmM0YjM5OWIxMTU2Nzg1ZjY2NGMwOGJhMGNkNjM1MTI4N2JhYjM1ZTZmMTlmYmMyNmIyNTgwNGU1ZDgifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/storage/types.ts#L27-L43",
+          "version": "repo-lines-v1:sha256:f7713e9d2f080bf5296879cba1927a10f0ad81719afc76f2c73eb47de716212a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5YjA2ZThhMDc0Mzc4OTI4NDQzN2M4OGJmNTFjZTJiY2MxMWEwZTYwNDVkNDE0Yjg0YTUzMjhiYzJkZGEyYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MmZmMDFmZTM5YmE1YzZkMDg2MGNhODE2Y2Q0MGNlZTRjMmMzYzVlMjc3OTlmYmFlYTRhOGIwNmExOWQxODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3ZTYxOTExNmEwZDhiZTNmY2Y5OWVlZTliYWIzZTZlODM3M2IwMWNmZTk5Njk0NGY3OTVlMTY1OTA5NjEyY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3OTM3MjBhYmQ2MTA4Y2NkYmY0YTUwMWQ0YWVhNTQ3ZWE0MGNjODA4ZjE2MGIwZDEzMDgzNjFmMGM0MmJkM2YifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/response-uploads-api.test.ts",
+          "version": "repo-file-v1:sha256:1b1a95e59e20f3826ae592bcb3593167c645af0185565fd5ba033035faddb590"
+        }
+      ]
+    },
+    {
+      "id": "claim_ed63da2e89f74ac593b679cb6c04003b",
+      "statement": "Drawing upload slots are minted only by registerUpload, which writes the object key under responses/<attemptId>/<itemId>/<uuid> on the server, records the same attempt and item in the response_uploads row, and gives each URL a 15-minute lifetime.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/responseUploads.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:b146836d4fd7515c595bcd26a8f0d28ac0e7f82e45d5f8e70fe73f28109b8357:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NWM0YTBhYTc3ODRlYzMyZDdjN2RjN2Y5YTFkNTQ0NDgzZDU0MGNjOTQ2MzViZGYwODNlMGJkZDc3Njk2MDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViNmVlYjkzZTA4ZjczY2FlMTljMWE2OTI1NTNhMzMxYjcxZTJkYTI1MmMzM2Q3MTYxMWRiNjg3NjNkZDMxN2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwOGFlMWUxZDNmNDUzNmY5MjQ4YjZhN2YzYzU1ZWFmOTEwNzEyMGM5ZjkxZmQxN2VlOTZkOTllMmI0ODgxNDgifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/responseUploads.ts#L65-L120",
+          "version": "repo-lines-v1:sha256:134c9a43a161b2cfcaea74ff7bccbba076802d303ee4f8503e5ae5654efb3456:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyYWQwNjQ2ZTE2MGQ4YTQ4YWI4YTFiZWRmY2Q0YTRhMzI3YmYyZjMzYzFjYWQ1MjdiMWNjYWYxOWMyYTMzMDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjZjRiOTBmNGQxNjIxYzMxNjQxODAyN2YxZDYxMDk1YmYxOTNmZjAzOGUwZjlmM2ZhYWUzNTJhODhlOWRmOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2NDVjMDNiY2IxMjBiZjFiMWFlZGFkYzQ1MGRhYTUwMWEzODQ5Yjc5MzZhYTA0N2Q0YTliZWZmNGY5YTg3NDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fe3fecfdb5f644788afa87d6dbdbaf14",
+      "statement": "An answer may hold at most MAX_OPEN_UPLOAD_SLOTS (10) upload slots counting pending and complete rows together; the count and insert run under a per-answer advisory lock, and the route returns 429 too_many_uploads past the cap.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/upload-url/route.ts#L101-L122",
+          "version": "repo-lines-v1:sha256:976a11b0c627839cab2f308a70709314cac9010d5b2ce0a0b369d65bbd478990:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3ZjY1ZjkxNjlkZDhlZDA5NGI0OTk3YTk5OGQ5YjRjMDk0NGM1MmVjYzQ4ZjI5YWY2MWQ0N2Q3ZGIxOWRlMjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5MWZmODBlNDUyMWI5NTFkYjcwOGNkZmU3NzBjY2ZiZTFiYjEyNmY3ZDU4NTc2M2FjNDE0MmFmMGEwMGM3YTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0MDRjYjViMDkxNzVlY2I0MGJjZjI0NDg1NmQzZmEwNzk3ODNiYzcwY2RiMDAwZDdhMGQzMjE5MDA2NWY4MDcifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/responseUploads.ts#L24-L52",
+          "version": "repo-lines-v1:sha256:162d7878a44772cee1cbadb7dac011812660874cd8ba5c207963d6f7f2307195:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYTkwNzVhYmE4ZWJhYWY5ZDMxODQwOGUzMjhiNDllOTAyNmQzM2ZkYTkzOGYzYTA5MjIzYTM2N2Q5YTI4NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MzI0NzYwNzQzNjZhMmE1ZTNkZWYzZTk2NDI5MDc4Zjg0YjAxYWE4Y2Y5MWVkOTcwMzRjYzEzNDcwZWY0ZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2NjNjZDc2NTkzMjJhYzJiOTU5M2RkZWNmNjJlMjdkOTgyYjQzODYzNDBhNDcyZWVmNTU1MzUyZDlmZGViMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5NzE2MDdiNTVkNjZhOWM1M2YxZTUzMDFiNjhmMTBiNjk0YWNjNzJiYzEzYWZkYzgxN2MwNWM0ZGE5ZTc0NGEifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/responseUploads.ts#L82-L100",
+          "version": "repo-lines-v1:sha256:66594f52077ee382579391370c6fb7fd18f677bf657cf6a52c8e8cba05f6bf68:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyZGNlMDRlZDdhODdhMzE5MzljYjZmODg0NDljMjk0ZjcwMzAwMGM1OWQ4Y2JjYTdmY2U1Y2UwOTdjMzE5ZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlODQwMDIzZjhkOTJjNGMwOGQ0NjY5MGQzOGFmOGZjMTk2YWFjZmIwZTViNDAwZGY5NjE3YmNmNjNlZTgzNjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhMjY5ZmE1Y2I5MzU3MWExOWM0NWYzYzdjYjMxYzQyNjIwNjQxOWRhNTQzOWVkMzFiOWIyY2M1OWJiMzk1YjIifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/response-uploads-api.test.ts",
+          "version": "repo-file-v1:sha256:1b1a95e59e20f3826ae592bcb3593167c645af0185565fd5ba033035faddb590"
+        }
+      ]
+    },
+    {
+      "id": "claim_99891f53d0ab4c09b9e871dceef201eb",
+      "statement": "Before a new slot is minted, reclaimExpiredSlots deletes this answer's slots whose URL has expired (bytes first, best-effort), except the slot the saved response names, so abandoned slots cannot permanently block the slot cap.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/responseUploads.ts#L196-L240",
+          "version": "repo-lines-v1:sha256:85eb480264955c8b951ae8df083d1868595321fdfcb0508c684660fbf05206e3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiODUzNmEyYjIwNjQyNWQ3MmU4YmY5M2VlODFiMjc1ZTEyMDkzNzM1YTA3Njk4ZjAzNjM1Mjk2YjQ2ZGZkNzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZjFlZTNiZDNjOGRhZTNhM2U4NzljMGQyZTc1ZjY3Mzg5NzBhMDcxYTZmZjFiMzc1YzVmMDM2NjU5NTQ1YmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2NWQ4YzI5Mjk0N2NmODIzZDNlMzI4ZWQyMTJmMTA1MDkxODQyYzQ5NTBmMTM4ZTY3MGQwODdmYzc5MTRhZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmNzM4YzAxYjFhMTE1ZDNjZGRmMTQ1YjI2YjMzNTU4NmQzMDYyMzM5OWNiODJkMTZhOTJlZTQ3YTYxMzY2NTcifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/response-uploads-api.test.ts",
+          "version": "repo-file-v1:sha256:1b1a95e59e20f3826ae592bcb3593167c645af0185565fd5ba033035faddb590"
+        }
+      ]
+    },
+    {
+      "id": "claim_46aaa422b879441092dca4ef0479bcad",
+      "statement": "The upload-url route checks the caller is the student, that the content type is in the drawing allowlist (png, jpeg, heic, pdf), that the attempt accepts writes, that the sitting is open, the deadline and correction locks allow it, and that the item is a drawing_upload, before minting a slot.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/upload-url/route.ts#L38-L99",
+          "version": "repo-lines-v1:sha256:f0359ffe057791c58b14e51d8bcdb11c3d1fd83ea3f25d3ad04c8489d318f0d0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZjdiZTViMzI1NmM5MGU0MjU4OWI3MWMzYmI3ODkyMjY1YWI2Y2MyYTIxYTM5MzZhNTA2YTJkMmM0MTc4MzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwMWU1MGIwNDRiZjJkY2VkMzc3N2Y3ZGFjNzk1M2ZlN2RmNTAyNjg2Y2RkZDU3YjkxZmNlMTY1YzFhMDc5MDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/responseUploads.ts#L44-L56",
+          "version": "repo-lines-v1:sha256:a06cab98d5a5d07a34d67fc3f4b19138e7e89ee44e198e0c56b046d47473d1e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NjVlYmIzM2VmMGVjOWY2NTZkYjI3N2YyNTQwMTc3YjA2ZDMyMWVjYWVjZjU3YjAxNTE1OGFjYjhmYTlkYmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlOWZkMTViNDNlMTA5NjE4N2FhZDY0N2VlM2U3ZGUyNjEyZmUzNDA5NjVhMzliNDc4MGYwMzRiZDBiZjYzYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkNTViZGUwYzQxZmY4M2NiMDFhNTVhMDE2NjM4NWZlYWM5YzMyODU4NmUxZTcyY2IyMDJhNmZlOGZlYmIyNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzOTBiNzc5ZTczNjEwZDJmYzFiNGRkMTFjMjM3NzZhZDlkNjE2ZDQzZTliZjVjY2E4OTYzNWJjMzYzMWEzMWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_630d94de559643d08a2bba782adbcfaf",
+      "statement": "On the app-routed upload path, PUT .../upload checks that the slot belongs to the same attempt and item, refuses an already complete slot with 409 upload_already_complete, reads the body under a hard UPLOAD_MAX_BYTES cap while it arrives (413 otherwise), refuses an empty body, and marks the slot complete after writing through the slot's provider.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/upload/route.ts#L24-L107",
+          "version": "repo-lines-v1:sha256:96bdb9fdd1a3b513c0d69947d0052c10b1de9b3f83424fc7032cddd133e3b6d0:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmZDA5M2RlNzU4OWY1OTIzYTU4Y2U0MWZiYWVmMGQ5M2UzMjA1OGZkODJmNTE2YzU0N2ZiY2UzYjUzNDFjZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkNmIyMDYxYjAwNGQ4OGQ1NmIyZGU0NWJiOGEzMTkyOTg3Mzk5N2E0OWU2Mzk5NWRlODVjZDQ1N2U0ZTZkNDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/response-uploads-api.test.ts",
+          "version": "repo-file-v1:sha256:1b1a95e59e20f3826ae592bcb3593167c645af0185565fd5ba033035faddb590"
+        }
+      ]
+    },
+    {
+      "id": "claim_ea259a562d5947588ac19481ff924836",
+      "statement": "A drawing response is accepted only when its upload slot is scoped to the same attempt and item and is complete; an unknown or other-student slot returns 404, and a slot without bytes returns 409 upload_incomplete.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/route.ts#L120-L160",
+          "version": "repo-lines-v1:sha256:31b8bf0692c274aa35469a08501d7ce3a61d3c9e38247ac28d9ddb442f067ab8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5ODZkZDgxMGFiZjBkMjY5NDIxMTQxN2MxZjMwM2U5ODliYTM5NzU1YThiODAxODczZGIzZmJlMzM4N2UxMjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ODViNTY5YTUwZmJiYzk0NDY3ZmE1ZDk0MDMyZTNkODUwYjkwYTdkMGU1YTY4NTFlNTU1MDEzNjVlNDJhZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2ODVjNWRjZWM0YWI5OGNkYzM3ZTk3ODdmN2VkYzIyMDgzNjVlNjQxNjY2YTliODgxZmJjN2MzZThmMGYzYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0OGQwMWFjZDdiOTExOWRjMDczMDUyMWJmMTA5MWQ1OTJkZDNhMmM1ZTRjNjg0ZGRiNjhkMGE0ZjljOTQ0YzAifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/responseUploads.ts#L122-L150",
+          "version": "repo-lines-v1:sha256:2358cf62f8d10c07875c708485be04571547cd052228903e2492d4c149c893f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmYjE4MzRiYWZhNzlhMTYyYzI1MzY5MjgxZTJlMWI2NTdkZTE0ZDc2N2RmNWJmOTQ2MThmYzkzZmVhOGUzZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyYjM3NzI5NjlkZTU3NjhmN2NmMDNjMzM3ZDUyODdkNDBhYjBlZDI2MjJiMzUwMzA3ZmQ4YmNjZmI2ZTRmMjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxZmU2NWM4M2JlOWNjZmQ2ZjAzYTYzYzI5NTVkMmJhYWE4NmNkNDU0NjhjZmEzYmM0NGExMzExZTExODg2OTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4NjkwNzRhYmMzNTRmMmVjY2M2MDUwMWY2ODcyOTY1ZTRjNDRhMDlmYzg5NTZiNDBkZTNjNjE5ZWY2YzMxMTEifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/response-uploads-api.test.ts",
+          "version": "repo-file-v1:sha256:1b1a95e59e20f3826ae592bcb3593167c645af0185565fd5ba033035faddb590"
+        }
+      ]
+    },
+    {
+      "id": "claim_405d827589f8457bb2a522c42d72452a",
+      "statement": "settlePendingUpload marks a pending slot complete by asking the provider's head whether the object exists with a positive size, so a direct S3 upload the app never saw is accepted; a provider without head leaves the slot pending.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/responseUploads.ts#L258-L285",
+          "version": "repo-lines-v1:sha256:3a9cfb58df3fc8c7656fb00e856bf784c62686f2b497920946677bf851de6880:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MzA3MGQwODk2NWJiZjE2YWQwMDA3NDE1YWVkZDZiNzY5ZjI2Y2ZjOWEwNDU2OTZiOTljNTNiMDU2ZDM2MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzMTYzZDU4MTY5YTE1NDIyZTYxZTk4NzlkODFhN2QxMjkxMzIyYWViMzJkNzFjMmMxYTYxNzI2YmM2NGNhYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2MTY2YjA4NjljMjA0NjA2NWE2MDZjNjI1NTJjOTQxYzdiNzE4YWQ1ODg4MjczMTFhMDk5Mjg0ZjkzZDMzNDcifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/storage/s3Provider.ts#L168-L185",
+          "version": "repo-lines-v1:sha256:7e2874d8082a64bf361049adfd90eceb6d96dd845ee7af01c01fda6029f15af3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzOTFhOGQzNjcwMmY0MTQwNzM4MTBiNzQ5ODQ1N2JhNzYwOGViN2EwYmMyYzkwMGIwNTEwNDI1ZTFiMjdiNzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkYmVmMTg0NTRjMThjZDc1YWU5NDFlNWMwYjM2ZDkyNDEyZjcxYzZlNDE3NWFhODQ2ODYwZjEyOTUwYzgxMzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5ZTc3ODdlYTlhYmE1NDA1YmVjMWIwYmY0MTAwNzVhODJhMGMyOWY4ZmMzYWE1MzQ1NGQ4MzhlNjkxNTRhZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjZmMzODE3YzM1Y2Q4NjYxZTAxYjhlMjM3MjY2MzRlOGYxYzE3N2UxNTRkMWI3NjU5MjMzOGZkMTNmYzM5MDQifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/response-uploads-api.test.ts",
+          "version": "repo-file-v1:sha256:1b1a95e59e20f3826ae592bcb3593167c645af0185565fd5ba033035faddb590"
+        }
+      ]
+    },
+    {
+      "id": "claim_ff3e759e68ed4636a1b844c1219bcdcd",
+      "statement": "Saving a drawing response prunes the other slots for that attempt and item and their bytes, and withdrawing a drawing deletes its slots and bytes; storage delete errors are logged and the slot row is still removed.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/route.ts#L256-L275",
+          "version": "repo-lines-v1:sha256:9a8cb43b3f3f4b35b67afed1be3daaf442315e8864f2b04f3a0ff14cc4efa8a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0MThiYTdlODRkZjA3ZGIzMmViNDA1YjdkMTk1NDI5ODY0OWNmMGYzZGY2YWViZjY0YmVkNmZiZGFlMmZjMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjMDE3YjUzNzFjMGFiNmRjMDJjNjliMzZlY2U0NjMwZjZhMGJlY2JjZjU4NTQyNThiOGU1MTE2M2M4YTAyOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/responseUploads.ts#L150-L190",
+          "version": "repo-lines-v1:sha256:71d78f68fc68fb32a2e91333e1c4b27a9d8211a7bdeb663ac196d28a762bfe26:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyYjM3NzI5NjlkZTU3NjhmN2NmMDNjMzM3ZDUyODdkNDBhYjBlZDI2MjJiMzUwMzA3ZmQ4YmNjZmI2ZTRmMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2YjE1ZWRhNGQyZDg1ZDVmNDIzYjQ0ZDkzZDI4MmMyMzFjZDE0Zjc0OWM0ZTYzYWY0Y2M2NjRhYzJhNDNlM2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2YTQ4YjBjMTBmNTVhMDdiZmM5MDUyZjAzMjQyYzU3YjBkYzU3ZmQ2ZTgzOTM5Y2Y3ZTg4NDdkYmQ2MzM4YTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkOThmYTcxNzVhNWQyNGM0NGU5MGJkMjM2ZDg5ZWY4MmEyZDVkNzc4ZTI5OTYyY2Y4ZTdjYTkwNTY5MjdmOTAifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/response-uploads-api.test.ts",
+          "version": "repo-file-v1:sha256:1b1a95e59e20f3826ae592bcb3593167c645af0185565fd5ba033035faddb590"
+        }
+      ]
+    },
+    {
+      "id": "claim_45fc11a2f79b4b218c5b6e0c1b2ff442",
+      "statement": "Image asset uploads accept only png, jpeg, gif and webp (SVG is excluded because inline serving on the app origin would be a stored-XSS vector), cap the file at 5 MB while reading, and deduplicate per owner by sha256, returning the existing row without a new write.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/uploads/image/route.ts#L17-L77",
+          "version": "repo-lines-v1:sha256:d3ca633191037dce318dda2204e78f082a21bd1f7643f89693da1d71b56e4e2a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwODkwMTkyNDVjNGNlNjVlMTczZmE2YzMxODFiNWM3ZjM1MjAyNTk2M2EwNzgwMDdjMjFkM2U2ZDVhMWNkNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlOTVkMzNkNDhlOTA3NTJmOGVhMDFkNDRmN2Y4YjUxYTFkNTVkOTY3ZWMxYTg1MDg5YWMxNjYwNTE3NjhhMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4ODc2YWFiY2Q1YTVkZTIwYzEyODg0OWMzNjcyZDYwNTRhMWE0YTNmY2NiYjNjM2JiZTNjN2M2M2Q0NjZhZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliZDNjNzZlNmQ3ZGU5MmJjODFmY2IzYjMzYmViMmQwMzE5Nzk2MmQ0Nzk2MTU2YTkzMTgzNzBmMGY5ZjkyYzkifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/uploads.ts",
+          "version": "repo-file-v1:sha256:7f925a782c87803bc285069cd6e8f873f341b7f131fb08997dfed02399387408"
+        }
+      ]
+    },
+    {
+      "id": "claim_0c85aa3e539543eaac7411d4a44b6b34",
+      "statement": "The asset library enforces uniqueness of (owner_sub, sha256) in the database, and a failed row insert after a storage write triggers a best-effort delete of the new object so no object is leaked.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/uploads/image/route.ts#L104-L137",
+          "version": "repo-lines-v1:sha256:3358467c55578bd847b95e663dd72ddb8bdd62e11d7e59e6f1d8b702798afff2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhNTZlODAxNTNhZGM2OWZkMzUxODFlM2I4Y2NmZDM0YjNjZTdiNDhhOWRjZjllMzVhMDAxZmI3NjM3NDA3YjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts#L455-L470",
+          "version": "repo-lines-v1:sha256:013d54b2db7d86fd2806aabbe71c459b113d645aae09e4b37a52d537ae5b76f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiMDc4MzBjN2M0MjliNGQ5NDA0M2E3Nzk1OTM3NjQ4ZmQzNDNlMDQ0MmU2NGVkMjYwMjk1ZjljMjQzZWM4Y2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhNGNjNmFkZTkxOWRlMzE3ODI4Nzc5YjI2Yzc2MTU2YzY1NzQ4Zjc5OTM2OThmOGJlYjc3OWM3NjliMDM4ZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyMWQ2MDc3ZDQ4YzBkZTAwNmY0ZjNhZGMwNWQ5ZTBkMzc2YTg4MjVkMDYxMGVmYWM1NTZkODI5OTFhNTk1YjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_93812c74c6e0430aa659b5ee6b263fac",
+      "statement": "Asset bytes are served through assetResponse with private caching, X-Content-Type-Options nosniff and Referrer-Policy no-referrer; the owner route requires staff and own-level access, and the assessment-scoped route admits a view-level grant holder only for assets the assessment references, resolved under the owner.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assets/%5Bid%5D/route.ts#L1-L56",
+          "version": "repo-lines-v1:sha256:aa7420705c7fc14b9425c8b87ab2cad6c63871fa1966473ed03dead6d6a8dfbb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MzZhNTk0Nzk5MWMxYzc4OTI4MTQxMjZiMGNjNjBjMGNhN2ExYThiYjYwZTI1MmQ2NmNjNTcwYWY2OGEyMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/access.ts#L406-L430",
+          "version": "repo-lines-v1:sha256:0d0cd75df51de2997932b5d47680848995d6064fc5f5fb9b94ffed804153eae3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1MzIzMTU4NjcwYjE0YWI4OGNhZTlmYTIxYzE4ZmQ1MWNmNjRhZDk0MTE0M2M5M2Y2ZTZmNGMwODI2YmM3N2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxMTgzM2M2NzAzMGEyYjRhYTRjMTBjZjkzYjVkMTMyYTUxMTZkMzNlMzRkYWVlNzgwNmJkZTkzYjc1MDkxYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2MDhlNjk4NzcwZGQ5NTViMzJhNDhlZmIwZjQxMDFiMDJjNTIyMGFjY2RlMTI3NmUyYzFkM2EzYWU1NTBlMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1ZDM3NDQ4NTExOWFkMWVhMjA4NWFjODk0MGVkOGQwZmZmY2ZhYWI0NWFhMDA4ZmFjOGY3MmEwMGU0ODhkYzAifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/assets/assessmentAssets.ts#L80-L104",
+          "version": "repo-lines-v1:sha256:674348cc6d0b53b795fe2d172e7b34dda1aaeaaf2c3e8b874727a319651d00cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjZjA4ZDI2ZDNiY2ZjNTBhNjY3NmZmM2QwNTNhNGE5OTcxMThkMThjZjM0NWFkODgxYmRkMDI5YTRlOTFlZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/assets/assetResponse.ts",
+          "version": "repo-file-v1:sha256:67346a4a1aa79de54b337ea9d13c5bfad9dba6beb701087a74c2ab34e1c12ff0"
+        }
+      ]
+    },
+    {
+      "id": "claim_6446b9a4c6314815a8fde922914e8d3e",
+      "statement": "Deleting an asset removes its database row first and then deletes the stored bytes best-effort, so an orphaned object is tolerated while the row remains the access authority.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assets/%5Bid%5D/route.ts#L38-L56",
+          "version": "repo-lines-v1:sha256:f90278c11aabce58a0587f56f8bed52408bfdaf07c6d53e6a392140897b7b13e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyYzdkODBlMjQ0YmE2ZGNiOTBhMDFkM2JiNTVhN2M5OGFiN2VlODQwNTA2YjExZGQ2OTcwYzdlYmQ0NDJjYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2YmExY2RiNTg2NWU0N2FhMGM1ZmYzZTVhYjcyODQwYmM0NzkzMWZiNWU4Mzc5ODBlNmRmMzZiNTUzMjk2YzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bf6dc2ea195c42e7972502c5917aac93",
+      "statement": "Image references are recognised only in the markdown form ![alt](asset:<uuid>), with lower-cased strict UUIDs; assetIdsFromItemConfig drops non-UUID image ids so they never reach a uuid column comparison.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/items/extractAssetRefs.ts",
+          "version": "repo-file-v1:sha256:8d0b453b9590aa79662210d89916b4b12df8bdacd09607171e8edbe0a8a46c7a"
+        }
+      ]
+    },
+    {
+      "id": "claim_d04e3d179b96409f851e9b63d3ced6d0",
+      "statement": "Attempt deletion removes the attempt's rows in one transaction with an audit row and returns the stored upload provider and key references, which the caller deletes best-effort after commit because bytes do not cascade with rows.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/deleteAttempt.ts",
+          "version": "repo-file-v1:sha256:58efbc431abccd0d2fa3a3bfe2ff8f18b72d7b8a0f45eb3cd5264a18eebae31a"
+        }
+      ]
+    },
+    {
+      "id": "claim_9b09d4d7fb99400e971ca0621c039687",
+      "statement": "The practice-sweep storage deleter refuses any stored upload whose provider is not s3 or whose key is outside the responses/ prefix, rejecting without calling S3 so the sweep does not count such a ref as deleted.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/infra/lambda/deleteStoredUpload.ts",
+          "version": "repo-file-v1:sha256:3f9e4b1be8af7608695a7d401cdba0c1f8bce106f98280087a53aa8fbd98c716"
+        }
+      ]
+    },
+    {
+      "id": "claim_e83b4a318f3741b792ef769b30398117",
+      "statement": "The S3 provider requires S3_BUCKET (throws when unset), takes its region from S3_REGION or AWS_REGION with a default, optionally writes with SSE-KMS when S3_KMS_KEY_ID is set, and production pins STORAGE_PROVIDER to s3 in the ECS service definition.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/infra/lib/app-service.ts#L236-L245",
+          "version": "repo-lines-v1:sha256:189419f4e50663361820102ef46339fb54706896ba5a8c5f50858ee4950f84e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0YmE3ZGRlZjM4MGU0NjZlMTBmNmVkNmYyN2E0YjI2ZDk3YzlkZTczYTIwYjM2M2RkMzkyYmYxYzdkNzExYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3NmIxNDE1MjM2YTQ1MjljNzA1NmE2ZDY0MDhjMDNmNTM2YzEwY2VlYzNhYzM1NGQyN2UwNjZjNTcwZDMwZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlYzIzNGQwZTY3MjVjOTBhNmJjOGY2ZTE3MWVhNDJkYTVlNGJjNTBiOWJiZTVlOWNjNzdhMTVlZDJkYTBjZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1YmU0Yzg4MzQwNDVkOTFlNjMzOTI5MGE2MzcyYzc2MjNiNzQwOTU4MzQxZGJlYjRjMTk3YmM3NzIyMmQ4ZGIifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/storage/s3Provider.ts#L1-L50",
+          "version": "repo-lines-v1:sha256:d8fbe1f6464dc1a95a9a2f805266e84e779b0f3949274d3987a3f680f200e48b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MjAwOTY0YTk3ODYzNTUyMmIyYWIwOTBjNjUwNjVkOGVmOGU4NWM0NzMwYmIyZWIwNDYwZDM0YzY3N2RkYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4NTU4NDZlYjJkOGViYzZiNTc3NDBiNGE4NzgzODlmNzI1ZmJiNmVhOGFmZjk3MDE0NmM4YzQ3NDhjZjc5YWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0YWI3NmFjOWU2OWIzZmZiYTk1ZGFiNDhiY2MzZGZiZGEzMTg3NWI3ZjM0NGE4NTRkZWY2ODI1MTI1NTg2ZGQifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

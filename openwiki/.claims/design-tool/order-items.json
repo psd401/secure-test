@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:081b74442ae17020e89c31da07bc3ddbab9bd4e56a40bedda63958ea8fa2fc17",
+  "claims": [
+    {
+      "id": "claim_1ea6b93679834ca4844b78808d89014f",
+      "statement": "An order item's authored sequence is stored as items.config.sequence in correct order, and it must have at least two entries: the items write schema enforces min(2) on every write, and assertItemsAreBundleable throws IncompleteItemError at bundle time for a stored order row with fewer than two entries.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/itemIntegrity.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:c1f6337537ce802611fce17e2238dcc983c88e9430d1cbab15d68fa9719853c5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjZDc0NTNkMjlkMWM0ODdkZjE2OGUwOTQ3MWYzYzBiZWZjNWE1YTQ0NWY1MTFlNTdlZDBmNjRhOTRkNDRiYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkMDQyMzZiMWFkNTNiMWE3MWU1OTdmOWQ1OWZkZDQ2OWJlNDRhNTNmOTllYmIwOGNkZmZkNmNiNWUwNTViMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0ZjczYWNhZWI3ZTYwZmQ1NGNhYzA3ZmRmZjg2OTk0MjllNDhlOGU3MTdjMTBmNTdkOTU2OGNjZTJkM2U1MzkifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/items.ts#L181-L195",
+          "version": "repo-lines-v1:sha256:578e18510f8f1825b3c54564e82e6b51c2050c8802bf5ada7af1fdd851b6c3d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhYmRhZWY0MjAzNzY4MzgyMzc0NWFkNzcxZTYwMGQyZjY4NjA0MzJiNzBiNWM0ODBiODIxZDU5ODI1ZmJkYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzM2VmYjE0ZTljYTE5YTQ1ZGI4MzA4NjA0Mzc3MWY1YWMzNTA0MTI4M2E0OTU0ZDBmZTdiNjdkZDI2YWVhNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2Mzc2YjZjYzE3YWZiMWE4OTZkYTA3YjM2MTBlNTI0ODk0Zjg0MGNkZjExNDJmMzczMWRiMzRiNTg5MDExYjkifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/items-api.test.ts#L866-L874",
+          "version": "repo-lines-v1:sha256:814755563b68de4def17e8805993f3e3cfd0e9e28fdd17c96c6f8cfcd588b3c1:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTQzNDlkNDhkNDUwMzczY2EwZmU5ZTZkMmRiMWNkMjAwZDNhN2Q0NGNkNWVmZmZmNGRiNGNkMGU0M2I2ZGI3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTI5NGVhY2I3NGU3M2JjOTQxYWM3YjI0NzI5MTI1ZjEwZDc0YTNhMmUwYmY4MzhjOTBlNTdmNDQ3YTE1OGZlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTY5MjM0MDlmYjAyYTFkNjg5N2YwOWQwYzQ4OTFiMTAyMGU4ZWEzMjgxYjgyZmE2Y2NkZDU0NTA0ZDc0MjFmNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ec2d455dcff048078c0bb63fb828e5af",
+      "statement": "The student delivery bundle for an order item carries only shuffled {id,label} entries with per-attempt sealed ids and never carries the authored sequence or its order; the bundle schema has no field that could hold the key.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/buildDeliveryBundle.ts#L96-L110",
+          "version": "repo-lines-v1:sha256:70b91b93b700eaf4d7eb41f8541270a88b2d2dab4253869d86243c55975a0ef9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0NThkYWNmN2ZkOTQxMGZmYzY3YzNlMDhkYWQ4ZTBmM2I1NmIzOGUxZWZhYzljZWY0Y2NkZmNlNGNkZWNmYmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4M2RiODExNmM3Y2Y4MzMwYjg4MzBkMzczZmMzYzc5MGY3MDU1MjdlOGEzNzc2N2ZiNjg2NmYzNWZmNzkwYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2YTdkMDg1YmZiMTM3MzZiMjExNTk3NzNhZjIzNmE1ZmQyMDNkZmFkMWI3ZmRjMTFhNmRhZmRjMTU0NWQwNTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwNzIwYzdkMmNjMWIzNTU0NWIwN2E5NjM4ZjU5OTdmMDI5OWIxOWVkMGZkYzVkNzRiZjNkMjY1MzBiZDFmMTgifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/deliveryItem.ts#L118-L134",
+          "version": "repo-lines-v1:sha256:53d25ea27fd0eafa9fd460961c496661d84975509f4d1da3122b226532c18642:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMzNkYzczMWU3ZDA3YjFmMGMwNWNmZWJkN2UxOTIyMDIzZTYwNzdiYzBhZTdiYTMwMTQ4ZjUwODMzYTI1YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMzNkYzczMWU3ZDA3YjFmMGMwNWNmZWJkN2UxOTIyMDIzZTYwNzdiYzBhZTdiYTMwMTQ4ZjUwODMzYTI1YTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5YTQwNjg1YWZjYTU0NDA2ZmFiMTlkZTQyYzA3NzUxYmEwMWM0YjI5MTIzMjZhZDU0YmNmMGE3OGQ4YjQ1MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwMTBhMzhiNjhiYjQ5NzVlY2I5NTg2MGIxNGM1MzU2Mzc3MWNjYjg1N2FmNmY5MjNkMzlkOGFhNzY3MzUyMGYifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/delivery-api.test.ts#L589-L608",
+          "version": "repo-lines-v1:sha256:015bca7bb0c3d4590c3724a4fa27f2a39070dba8c29d9d530fdd9dac0ef299c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyMzgwNjUwMmE3NDgzOTc3MDFjMDUxZGM5NjE1MjQwYjkyYzUyYzBiMGIxYjdmOTlmYTk5NzM4N2JjZmM2YzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjMjgwNzVlZWExZDdhZTEzN2MwMDliYzBhYzgyNTE3Njc5OTM4MTRiN2Y0NzVkMTQyZmY1ZmU5ZGMxYzEzMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjYTBlMjg4OGVmY2IyMWYyNDJhNmRkZjg1MzkzZDY3ODNmNjg1MGEzZTM3MTkyMzdhMDc0MDJmZDZiM2EzNmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3299f3423a0c468a869577c81600fa09",
+      "statement": "Order entry ids are sealed by deriving them as a truncated HMAC-SHA256 over attemptId, itemId, an empty scope and the authoring id; they are not stored, so a re-fetched bundle yields the same ids for the same attempt and different attempts get different ids for the same entry.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/buildDeliveryBundle.ts#L96-L110",
+          "version": "repo-lines-v1:sha256:70b91b93b700eaf4d7eb41f8541270a88b2d2dab4253869d86243c55975a0ef9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0NThkYWNmN2ZkOTQxMGZmYzY3YzNlMDhkYWQ4ZTBmM2I1NmIzOGUxZWZhYzljZWY0Y2NkZmNlNGNkZWNmYmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4M2RiODExNmM3Y2Y4MzMwYjg4MzBkMzczZmMzYzc5MGY3MDU1MjdlOGEzNzc2N2ZiNjg2NmYzNWZmNzkwYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2YTdkMDg1YmZiMTM3MzZiMjExNTk3NzNhZjIzNmE1ZmQyMDNkZmFkMWI3ZmRjMTFhNmRhZmRjMTU0NWQwNTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwNzIwYzdkMmNjMWIzNTU0NWIwN2E5NjM4ZjU5OTdmMDI5OWIxOWVkMGZkYzVkNzRiZjNkMjY1MzBiZDFmMTgifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/opaqueIds.ts",
+          "version": "repo-file-v1:sha256:4e0449be013d07c6b8e8ef6905442b874d8e689f581f48fcdd51880ac9ce0d2f"
+        }
+      ]
+    },
+    {
+      "id": "claim_528a46deae6f48b4a76bbfe6e9fb6ede",
+      "statement": "Sealing requires DESIGN_TOOL_DELIVERY_SECRET or, failing that, DESIGN_TOOL_SESSION_SECRET; if neither is set sealing throws, and rotating the shared fallback secret silently renames the options of every in-progress match or order attempt.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/opaqueIds.ts",
+          "version": "repo-file-v1:sha256:4e0449be013d07c6b8e8ef6905442b874d8e689f581f48fcdd51880ac9ce0d2f"
+        }
+      ]
+    },
+    {
+      "id": "claim_25b1aff81a22495a851095becb766b87",
+      "statement": "On response write, unsealResponseIds maps each sealed order id back to its authoring id, and if any submitted id does not resolve the response is refused with 400 unknown_option_id and nothing is stored, so a partially translated answer cannot be scored.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/route.ts#L134-L146",
+          "version": "repo-lines-v1:sha256:d56f2dbe81611634cdf2260298454f2aaed473083eff080487ae3386fbb645d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiOGJlZDYzZWEzM2FiMjA1OTlkOGZmZWE5YmQwNzAyNDczZDBkMjQzZjdmZDFmYWRiZDg1YzIxNDc4OGNlYmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmMGNmZGJjZWYyNjkyNzgyN2RiNWJkZjg1Y2MwNDNmMDUwOTgxYmMwNWZlZDZlNjVkZGMxM2IyNDA1OTEwMjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0OGM0ZjNkYzQ5Yzg4YTc1NmQ4NzYyMDQ0NDYzMTVlM2YwNDdkNDBkYTY4ZjE4YTBmNjgyMWMzNzQwOTdiMmIifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/studentAttempt.ts#L165-L206",
+          "version": "repo-lines-v1:sha256:5544bde33927ea2587ce8694b917567996e07ec9629a004805000facc0888890:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4ZGNiZTllM2QzOGFmNDMyODBmMTk3NDliMDc4MTE1M2Q3NzM2Y2UyN2I1NzJmMDczNmY1ZDAxYzE5YTJjYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1MGRiNTExZDU2YWYyYTNkMzYyM2I0OTY2YjUwOGE1MWU1MTI2MzVhZWY3ZmZmYTY2ZTU2MGQwMGY2MjlkYTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1YjVmYmUzZWM3MGI0YjJhMjYzODU3ZWY2OTBiZWU0YzQ3MTBkZTE2OTE2MjMwZWE1ODVkZTFhN2Q3OGY2ZDkifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/attempt-ingest-api.test.ts#L856-L873",
+          "version": "repo-lines-v1:sha256:ba61f401ee6eae7ed69c7dbd6056ec5af6c91a35b8708a261da6a9f55e4c189d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzY2Y5NDlkMDY1YjJlNmE0NmFhNWZmN2UzMmMxMjUwOTgwNDc3MmQ2YmQ5Zjc2MmFhODBiMTZjMjRhZmRkNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxMzUyYmNmZDg2MTAyZTA1ZTljYTcwMzIxNDY0OGMwZWQ3NjViMzE3ODcwYTQ0YmU1MTRiNDJjMTFjYjk0MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyMjZjZTc3NmJhNDE0NzU4MDQzNzA0MTI4MjUzMmI5ODg5OGIzMmY0ZWMxY2UyMDM5NWE4YWRkNGRhMjI4MDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e74e7fe848404de9ae65691438f84423",
+      "statement": "The server stores an order answer with authoring ids, so the column never holds sealed ids; ids issued for one attempt do not resolve in another attempt.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/attempt-ingest-api.test.ts#L790-L808",
+          "version": "repo-lines-v1:sha256:d194cb745341a52fb01023b049e187edffea225aac40e826768b39228af4f566:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxNTYyNGJiZGYxZGE1NjU5ODVjOTBjNTMzZWZhYmU5NjY2ZDhjMmU0YzRiYjY4MmM3ZTBjN2MyYzg4NzZlMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3NTYyZTkyMTUxODE4NTA0MGM5M2UxNjdmM2Q5ZmQ3ODAxNzhlNmVhMWIxYjA0Y2I0YjJlOWJmZWY3MGMwMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlYzExZTUwMTE2YzBmYmZlNDJmNjlkZjMyYjFkM2EwNzA2ZjI2MGQ4OGQzZTdkNmVhYjgyYjMyMDdmZWE3ZGMifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/attempt-ingest-api.test.ts#L874-L910",
+          "version": "repo-lines-v1:sha256:c12f7ea9f55580ef5db09fa8501b2c9d1d6171961d966e13cb75f45e5351c2e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlODhjYjdjNmE2NWVhZGI0MDg1ODI1ODFkMWI0Nzk0NzNiYzlkNDlmOTNkNDgxNjcyNGI2MWE2MWM3YTkxMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlM2EyMmRmMDJhNmRmMjI2NWE3MmFlNWI5MzJlMmVkZGUwNGQ4ZmM2NWE5MDFlNWE1ZTEyY2RiMWJjODkxOTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwZTQ0OTkwMTM2OTA1MTc4NjM3YWJkNWY3ODBmNTBmYTM5NWIyZmUzYmI3NjViMTU2Yzc2NTk2YzgwOWRlNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3NzlkMTE4ZDZlM2NiZjQ1MDUzOTc0OGRlZTdhNDMwN2FjYmU2NDQ2Y2JhMjk3ZjI3NjBmYTVkMGJiYTFiYzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7c53844decbd4f53af903dea8a02201f",
+      "statement": "On resume, sealResponseIds re-seals a saved order answer for the client and drops stored ids that no longer name a sequence entry instead of refusing; the answer is omitted only when no entry survives.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/savedResponses.ts#L40-L60",
+          "version": "repo-lines-v1:sha256:9d088f9b97f71479963e44c89d061c4e1be68d1277f0683b3c24507b62ac58af:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjYTVkNDcwNzdlYWMyMThkMTAzYjIwNjYxMTYzOWYwYjUzNDJhNWQ5MmNhMzUwNTJkYzQ3MWNjOTcyNTllMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZmU3YjgxYmQyNmMxYWUzYjUyMDlkZWM0MTYwYzkxODUyYzQxNTViZWVjMzdhOTNiMTdlMjE4NGQyZWNkZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiY2VhMDQyMGJiNWNjOGM1ZDk4ZjVmMDJlZTFjZWI5NjkzYzE3ZGNmNjRkODU2ZTI1NmY4YjJlMGQ5MTUzMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmNzllNGEwNzA5MjNmZjBhMWRhNWU4YWZhMGU5ZmNlYmI0MmIxNGU4MTFmZDhhMDJlOWZhM2YzOGIzYzVjYjIifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/studentAttempt.ts#L262-L290",
+          "version": "repo-lines-v1:sha256:da2b27a69066bf0371543dd5d05c59baa180829802ea8199fd37312e53911d84:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwNTUwZjU4MjM4ZjY1ZTFiYzBiNTExYTRhNzQ1MTNkY2Y2MzM4OWVjMmRlNGFmYWE5Y2Q0ZmFiMmQ1MDFjOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkM2IzYjZjMzNhNzkxOTczYzhkZDJmYjg3MjFiZjMyZjExZDgzNTY0NDkzMmE2YTgzODg3MWFjZjYwZmU4NTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_27133b609cdf4e4b89a084965827fe20",
+      "statement": "Order scoring is exact and all-or-nothing: the response scores 1 only if its ordered_ids list has the same length as the authored sequence and names each authored id at the same position; any missing, extra, duplicated or misplaced id scores 0, and there is no partial credit.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts",
+          "version": "repo-file-v1:sha256:00c5dcb77d2b1c129f616bfcdd791ca73add5de58bdb201bb9fc4fabb9117c5f"
+        },
+        {
+          "resource": "repo://design-tool/test/scoring-auto.test.ts#L276-L340",
+          "version": "repo-lines-v1:sha256:d264edf391d4a555b2f8445c4394a4c0fe0390eb94ccb64ac1518f00950fdc71:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlM2Q3MmQ1M2NmNDIzNmRmNjczZTZhMmMwZDEzZmFmMjU4YzYzOWExNjNmNzQ5OTdlZWU5NTMwN2Q4M2EyOTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2M2Q1MzVjZTM4MDYzZDZiNGM1MWQ4YzM4NmE3ZjliM2U1ODBhMTRhMTBjMDdiMTk4ZGZhZjE5YzkzYTNiZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0ODQ3YTI0OThlZThjNTNlYzBhODRiYWJkOTk4NzEzMTEwMjQ5MzkwNTg0ZDlkY2IxNWJiYTA2ZGYxNTJlMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0YWJiNjc4ZjA1MWEwYzEyY2MyMzBlYWU5NWMwNGY4N2JmZmUzZjEwOTNlNzFhNTllZmI4OWYyYWFhMGVhMWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_aab9ce93a4e74f79bd415987e520f8b8",
+      "statement": "An order item with no authored sequence, or a response whose type differs from the item's type, is not auto-scored: scoring returns null, which callers count as skipped rather than as zero.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts",
+          "version": "repo-file-v1:sha256:00c5dcb77d2b1c129f616bfcdd791ca73add5de58bdb201bb9fc4fabb9117c5f"
+        },
+        {
+          "resource": "repo://design-tool/test/scoring-auto.test.ts#L336-L340",
+          "version": "repo-lines-v1:sha256:4747d3f319c5e7fceb5c4cda823b122fd2028e240c4795e2219c31afa3c45f7c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2MzYmQ1ZTc1NDcxOTU4MjljZmRiNjYwNTIyZTk4NTI4Y2MwNmVlY2ZlZGIyNGUxMzYzYzFhNGRkNTM5ZGJhYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzYzZDUzNWNlMzgwNjNkNmI0YzUxZDhjMzg2YTdmOWIzZTU4MGExNGExMGMwN2IxOThkZmFmMTljOTNhM2JmZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjU1MTkxYjAzMTg5NDA1M2ZmZGQ3NDZkYTA1NTQ2ZmI2OWY3YTM5MWRiNWUxNWZkNTgyMjdkMmQ2NDhhNTZkYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTRhYmI2NzhmMDUxYTBjMTJjYzIzMGVhZTk1YzA0Zjg3YmZmZTNmMTA5M2U3MWE1OWVmYjg5ZjJhYWEwZWExZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f96f170204c140ffa2d4d49b6318008c",
+      "statement": "The natural order score of 1 or 0 is passed through the item's points weight by scoreResponse, so a weighted order item earns its full weight on a correct arrangement and 0 otherwise.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts",
+          "version": "repo-file-v1:sha256:00c5dcb77d2b1c129f616bfcdd791ca73add5de58bdb201bb9fc4fabb9117c5f"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/weight.ts",
+          "version": "repo-file-v1:sha256:d187e7d211014c44efa607a0755639e2135724a1022806d5378ee6e0d6301f3e"
+        }
+      ]
+    },
+    {
+      "id": "claim_be04f173dff94f42a09fc2a25e4cf0bc",
+      "statement": "Order items have no client-version floor: MIN_CLIENT_VERSION_FOR_TYPE has no order entry, so older clients receive order items without a refusal.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/items/clientSupport.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:a38a35c7d1fdccea21ea9d340f4b563b9561e91da53e35bc6d84e31c6db81be3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjYmE3NDkyOTVlYjUyMWY4OTg1ZDcyOWRjYjBkZDFiMTQ1NTE5MmEzNjNjOTM1YzBmNWMxNGM2MTAwZmMwMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkZTFhODVlOTQ5NGM5NjhmZTIzNzRlMDMyODY2ZTJiM2NhMmFiZDhlNDE0MDFkN2E5MWQ3MDRhNDNmYzk1YjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fae57590b414481f8adecbc50d50e649",
+      "statement": "Order items cannot be generated by AI: the generate-item route refuses item_type order with a 400 invalid_body response.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/ai-generate.test.ts#L173-L186",
+          "version": "repo-lines-v1:sha256:f8093971b69e26716610884fe49ca936123c551511735a9c00c253cd46aa5287:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwNWFhNWUzODdhMTcyZjI3M2I0YjJiZDhlMDcxNjM4YTk0MDI4MGVjODg0OWY1YjdiNzMyMzY5MzVjZTNmMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5MDc5NjdjMGQ5NDVkMDI2YWI3ZDE0MWU3NjVlYzE5MWZmYzI5ZDEzYWU3YTVkYzdiOTM2OWFiYzM5YjAwOTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyODc4N2RkYjkxOTEwODBlOTNiMWRkZTY3YWRlYjk4NzAzYmRjMTFkZjY0ZTViMDg1MTQ1NjgyNmFhNWI4ZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzZWVjMjllZjA2MjQ2OTYyNDYyOTZjMzQ2ZjA2NzI0YWJjZmY1MjNmNmEwODZjMmZmY2I5M2Y1MGI3OGQxMDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a990b11d9c914e9d8c0baac3b714354d",
+      "statement": "The teacher's sequence editor removes entries only while more than two remain, and the publish readiness check reports order items that have fewer than two steps, an empty step, or a placeholder step.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/SequenceEditor.tsx",
+          "version": "repo-file-v1:sha256:8c3fab5cdaef696fcadc446c5358105272e65e810857e5e5dea872c106452b7f"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/readiness.ts#L157-L163",
+          "version": "repo-lines-v1:sha256:b90dbe1788b443519debb30d4f628785b8a4bda32637ff5b8ab3daa2ac06331b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDgyNzhlNzlhOTcwZDhlZDA2NGNkYzEyOGIxZWM0MDgxNjcxODkwMmQ3MWFlN2E1NGJkNTc2ZTk1ZWNiOGViNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVkZWFlMDJmYzIxNTgxOTI1NDJjYWNlMTFiYzY0Zjc4ZWU5Mzk0Nzg5NWViYTVkN2ZkMjBjYWQxYmY5MjhkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGYyYzljNDU4NjgwOWJhZGY4NDRjMjVmMDViYzZkMmIxNmEzYjZiYmI4MzM3OTFmNmMzZjQ1ZTA4ODU2MDYwNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjFjZTBhYjRhY2M0ZDE4YTUwMWMxMzIzNTdkNWY0OWIxYjJlMTg3ZjMxZWE1ZWM4YmJkMzE1YjUyNzgyNjVlNSJ9"
+        },
+        {
+          "resource": "repo://design-tool/test/item-readiness.test.ts",
+          "version": "repo-file-v1:sha256:0070e5b14e7faf99b8f374cf5f2114e528adf550ba83ef07f0ef3de9cfccab17"
+        }
+      ]
+    },
+    {
+      "id": "claim_7eef41b7b3cf4ad18f363896b493318c",
+      "statement": "The teacher export writes the sequence in correct order, so an exported bundle contains the answer key by design; the export is a teacher-side file and is not delivered to students.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/exportBundle.ts#L179-L186",
+          "version": "repo-lines-v1:sha256:d0f87ad6fd7a8e0519275dcecb598a4398c2aa3db26b272903d916fd9963559f:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU1ODA2YTBhYmZiYjg4NmZhYTNjZWY5MWE2YWE1MDgzZjg4N2YxZTMyZjlhMWQ4ZjM0MmIxYTQ0NmVmZGZlOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTFjZjQ2MTY0YmQ2N2JlOTQ1MGNiYjZiNTgzZWQ4MjUxZGVlNDIxZTk1MzIwNTU0MjliZTI4MjY5NDUyZDBmOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDY0NzQ2NDZlOWE5MGFlYjY3ZWY2MWUwZWMxMDA3ZjE2ZmUzYzk2MmMwMzMxMDg4ZjIxYThjMzhjNGRjODczYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmRiZWVlMThlYjFhNzkwNzE2OGJiNTcyOWUxMDExYThiN2RmYTI1OTllNjY0NGMyMTQ1MjllNmM1OGY0ZTkwZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8eb5e5fa66e749839a8050f82b1b9416",
+      "statement": "The macOS client order page offers labelled Move up and Move down buttons whose disabled state marks the first and last rows, and a pointer drag that posts once on pointer-up; the pointer path uses pointer events instead of HTML5 drag and drop and there is no second drag path.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L3756-L4060",
+          "version": "repo-lines-v1:sha256:4267bfb94823aeba2ca880d671927f903d028085ed25fa27f037907ac11bc479:eyJzZWxlY3RlZExpbmVDb3VudCI6MzA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxMTI0M2IxNDE5N2U1MWVhMTIxMzg1ZjM5NmExNDRiZjhjM2E2Zjk0ZTk4YWE2NDYzZmM5N2NiNmU3YWZhYzA1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwNWI4NjNiNTZlYWQ0OTc5YzYwMWIzM2Y2YWU0ZThmYzZmMTYxYjE5ZGI1NGY3OTczZWE1ZWFmMTc2ZjFlZDFiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1N2E4M2RiNzVhMzBhZjlmNzMxNzZmNjhlZGQ2ODI0MTE3ZWFiNmE4YzA0MDVjMzQzNjcyMTllMDE1NDQ5NGU3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5ZGMwMWQ5OTA3YmJjODJhYzgzMDdlOWViMGM3NWE3YjlhZWRiYzAyN2Y2NGQ0MjVjMjNkYWYwY2M3NjMwYzU1In0"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/RendererOrderDragTests.swift",
+          "version": "repo-file-v1:sha256:eb71e4b05583381916424ace4aa6b1891822c9b483d2793d0bbc13aedfda7bbb"
+        }
+      ]
+    },
+    {
+      "id": "claim_8a25a6211755477ebcf088b7bf385c18",
+      "statement": "On a resumed attempt the client restores the saved ordered_ids before building the order rows, places entries the saved list does not name after the named ones, and posts nothing during restore.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L3756-L3785",
+          "version": "repo-lines-v1:sha256:b6e889404b00a7e4dfc595409ed92d6ed4c8be5591275ac48ae826b869471e0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExMjQzYjE0MTk3ZTUxZWExMjEzODVmMzk2YTE0NGJmOGMzYTZmOTRlOThhYTY0NjNmYzk3Y2I2ZTdhZmFjMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3YTgzZGI3NWEzMGFmOWY3MzE3NmY2OGVkZDY4MjQxMTdlYWI2YThjMDQwNWMzNDM2NzIxOWUwMTU0NDk0ZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiNTYwODcwODRkODJjNzhjZGU2OTljMDBlYTIzNDhmODQ1MjgzYzlhZTI1Yzk4ODQzNDQwYjc1ZWM1Mzc0M2YifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/RendererPrefillTests.swift#L167-L180",
+          "version": "repo-lines-v1:sha256:845afc91fcc0e8787a7c235ffad961bee9a07ac1de15014f52f8a887d2c86ddc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZTg1Mjg4Y2UxZjZkMzIwNjQ4MjRiYjQ5YzJhYzY1OGU2ODZmYmYyOWFlOGM0YzQ0ZGJhZGE4NDFhZmVmZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3NWVhMTA1Mjg2MDhlZmJmZjA3ZWUxZjA3ZGYzMTY4MWFjMmZjNjJmOGE5MzQzZjk5OTc1YWNhMGRhZTJmMzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljMWI4NTIwNmRjMTBmYjA4NjJiNGQ1YTRiNWFmNTZjOTFlMWRhOThjZTRiY2Q0NmJjMzkwMmE1MGQ1MWMyNGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_db8f1ac38cb34d37ac0a0992356d3869",
+      "statement": "Text-to-speech reads an order item in its current on-screen order, so the spoken sequence follows the arrangement the student made.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/RendererTextToSpeechTests.swift#L380-L395",
+          "version": "repo-lines-v1:sha256:e71b8bb54f8c13f7c1099afaf5e3d8e2e7b41046f8c758cf08f138d2a2b43a94:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiODgwNDBjOTAyMTg0OTUwMDNkODc2MTVmMmZjYzA4ODNjMmIwMzQ2NjM3YWMyMTUwNzE5M2NmOTNkZjVjMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkM2IwMmFiYTkyYjk0Mzk1OGM2MTExMzhiYTU0MTI5NWM5MTVkODYwOWI3ZjhmZjdmM2MxZTdjY2FkNjk2MjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwNmZhNDc5MmQzYWI1ODAzMTdmM2U2ZDAzMzA5NmE4ZGVjZDI2YjI4MmEwN2FjZDhkODRlZDBjNmQ1ZTIwMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5NTNiMTJjMmQ1ZDI2YTg0MWQxNWJhYTEwNzY5ZjU0NWI1NzhhYmM3NGE4OTY5OWFkZGM2MTJlMTM1ZWVmMmYifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}

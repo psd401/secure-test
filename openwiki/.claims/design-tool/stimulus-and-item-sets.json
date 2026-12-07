@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3a1fac18e7d1e9083f059fd246733bf64e33bb6a9400ffb3969785a5af0e3356",
+  "claims": [
+    {
+      "id": "claim_f0b7b20d5a014997a046c2ca0827ecb8",
+      "statement": "An item set is stored as an item_sets row holding stimulus_text, sources, answer_sources, layout and an optional E12 source_item_id; membership lives on items.item_set_id, which is set to null when the set is deleted so its questions survive, and a set has no position of its own but sorts where its first item sits.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/item-sets/%5BsetId%5D/route.ts#L93-L125",
+          "version": "repo-lines-v1:sha256:893bc3b588f732cc9e36c42eb8282e620541f8c6d84ef70f269dc65016acc51d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkMTdiMzcyNDkyMjg5ZTJkZjVjMTBiNzRkYTcyMWY2MmJmZDY0Zjg5YmFhZjJiZjIyZWE1MDY5Njk3NWUyZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyMDMzNjI3YjU5OTgwMzdjMTY3M2QzOWZjMzhlZTcwMGRiMDc5NGQyNmM3MTYwMzUxYjlhOTY0NjBkOTI1MmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts#L341-L410",
+          "version": "repo-lines-v1:sha256:4f65c1cb6bd486ec81155cc4992544332823bed48fc5e24df44c7fb1a922ed16:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0OTMwNjNiMDMxMWE0ODMxZmIxY2U3YmYwNWNhYzI4NDMxYzEzMzhhZmU5NmM5ZDFmMTM5NjM4MGE2NmEyMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0NTMyYzgxMDcxYmQwYzY0ZmYzMGNlMzYzYjk0MjcyZjFjZDQ4MjhiM2JiYjc5YjA3Y2Y1NjVhNjI3YjY2MWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2MzNlYzEyOTlmNWFjZjU2YTVhMTBmOWVjOTY2NzljM2IzMjY0ZDRhYmUyZGNmYjc5NzYyYjc1NDQ1YjBjNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmZDJkNGIxNmJhYWRiMzk3NzU1NWY3ZWIzMWExYzg2Njk4MDlhNTkzM2I4NzA5MWFkNzNmYmNjOGVkOTE2OTMifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/itemSetsBundle.ts#L20-L40",
+          "version": "repo-lines-v1:sha256:a45df16d0805bd3866d42e1e63852eb0001b2e91bc055370f5ae92773a3c2f1a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwOGYyNjZiNDI0ODQ0NWJhMGFjOWVlMDE4MDBlNDA5MGFkYjRkODA5MmMwYjQzNjZhMmQ1M2UxNzhjNmRkODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjMzUwNTQ5ODkwZTUyYjZkNDYyNjIyOGFiZjNmMmIwYzAxMTIyZWMyNDZkZGRlMjgwNjlmZjIzMTkxNGIzZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MjgzOWY0OTE2OWNkNzkzMzZiYjQwMWQzZGY3YzYxMjAwNjVmMWY5NWJjZDZjZTk0NTE3ZTk3ZDIyMzU5YzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5M2YxZjNkNTdlYjMzODY2N2I3MjBlZjY2MmZiZWU5ZTI1N2NjOWFjNGE4Mjc0NjhiYzY2NmYyMGUyNWUwYzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_839d71a520dd4f28b5c6b37f48a9592f",
+      "statement": "Creating a set refuses item lists that are unknown to the assessment (unknown_item_id), already in another set (item_already_in_set, 409) or not one contiguous run in position order (items_not_contiguous, 400); set writes, including create, are refused with 409 once the assessment is published.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/item-sets/route.ts#L40-L80",
+          "version": "repo-lines-v1:sha256:684f39874c0e60cb6e060965abef8c88522544991a1e3c7495f18955b9ce63bd:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4OTdiMzQzMjk1MjhkYzExNDVlZGY4MDNkMWE0N2QyODJiNWYyY2VkMDNiMmQ0Njc1MTViNzRjYzMxOWI5ZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNzc5NzAwMTZkYmQ5OWU1ZTRjNmUwYTRiNGU0NGY1NjkxYjM4NzNjZjhkZTgwN2U4OWVlOTRhMTFjZWRiMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5MDM2NmU0OTAyM2IzNjNjNGYyMTBlYzc0MWQwODRhY2IzZmEyMjA4ZTMxZDdiM2E2ZjUyMjliYjA3MzMxMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiNTY5OWUwMThiMjBjNTVkNmMzM2RjODM4MDA1N2NhZGVhNWYyNjBiYWJjZGU3N2E3N2RmODc1OGRiN2M3ZmQifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/requireDraft.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:c19f953c2034725ecef37eca9367c3f5562bcdb7b7e09fe88330b185f72e80d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MzZhNTk0Nzk5MWMxYzc4OTI4MTQxMjZiMGNjNjBjMGNhN2ExYThiYjYwZTI1MmQ2NmNjNTcwYWY2OGEyMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3N2VmYzI5NDA4MTdkM2NkODcwN2UzMmMwYWMyYTFiNWU4YjMwZWJiZmE3OTJlYmU4MGI4MjRlZjUzOGIxZTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_32430324e7e447dd8775d89a86c60d6e",
+      "statement": "Editing a set's stimulus, sources, answer sources, layout or source link requires at least one field, runs the draft lock, and replaces the sources and answer_sources lists whole rather than addressing individual entries.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/item-sets/%5BsetId%5D/route.ts#L1-L80",
+          "version": "repo-lines-v1:sha256:96ec6defe376965e1be849e5af1a9ecbebadf064c96438f700285e47faae29aa:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MzZhNTk0Nzk5MWMxYzc4OTI4MTQxMjZiMGNjNjBjMGNhN2ExYThiYjYwZTI1MmQ2NmNjNTcwYWY2OGEyMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZjhlMTVkN2RjODA5ZmMyMzZkZjA2MGU4YTAzZjI5NzIxYmEyNTM4M2IwNGEyZTAxZDgwNzJmOGYyMDE2OGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4ZTEyY2QzYTc4MjhhZmQyZDNkYWZiNDNlNTc4M2VlOGViMDQyMWQwYTA0Yzk3ZjZkMjQxY2Y0OTc1N2NkZjkifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/itemSets.ts#L24-L76",
+          "version": "repo-lines-v1:sha256:88dd4d7607c4ea78681d3808ffde8d04b42a3382bd093b6ad3d341eb3a3d25e8:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0M2QyYTNiMjc4ZTNhNWJiZTI2OTY1ODg1MTlmMWU2OGYxZjQxMDUyODAxNzQ1MzBkNzNlODRmNWFkNTU2MDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhZmJmOTQ3OTU1YWY0OWE0YzdiZmUxNWI1YzBmYjNiMmYyYjg3N2Y3ZmU3NThmMWM4OTU0ZGY3Y2E5MTM4ZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2MGI5Y2Q3MjU3OGYxNjA3ZmU5OTYwNWVjZGIxZjhhMzc5YmJlNjk5OGE4YzQ5ZjY2NDY3YzUzMmRmZTg5ZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmZmFiNzhhMzExMDFiN2M4NDE1NmVlNWNlMGQ3Y2FmODMzNmY5NmRlZDEyNWM4ZTNmOWRjNDllNjA3YmVkMjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_08ad11f157044bbd99e761709b0b1e47",
+      "statement": "Attaching a question to a set is allowed only for the question directly before or after the set's block (item_not_adjacent, 409), and detaching is allowed only from either end of the block (would_split_set, 409); detaching the last member deletes the set.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/item-sets/%5BsetId%5D/items/%5BitemId%5D/route.ts#L1-L62",
+          "version": "repo-lines-v1:sha256:f29036547915575511568e576431c5a20453dfe579ea8f75cdd1fdea33704275:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MzZhNTk0Nzk5MWMxYzc4OTI4MTQxMjZiMGNjNjBjMGNhN2ExYThiYjYwZTI1MmQ2NmNjNTcwYWY2OGEyMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/item-sets/%5BsetId%5D/items/route.ts#L1-L81",
+          "version": "repo-lines-v1:sha256:20dc05b2da8209b92ee7f044a57b51b73d7dd53804b9a028a55a02d8449ee387:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MzZhNTk0Nzk5MWMxYzc4OTI4MTQxMjZiMGNjNjBjMGNhN2ExYThiYjYwZTI1MmQ2NmNjNTcwYWY2OGEyMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a92062cba3f44bba99b50954d9345c4a",
+      "statement": "Deleting a set is refused with 409 when competency assignments reference it: option_assigned while any assignment is live, option_in_record when only withdrawn assignments remain.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/item-sets/%5BsetId%5D/route.ts#L88-L125",
+          "version": "repo-lines-v1:sha256:65c1a7a4a3b4ea015248a960d7c0ead351b024e021410a3c300cba601f77a087:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzYzY3ZDIzNmU0Yjk3MjdmZDMyZmEwYzc0YWQyOTU2MmY4Y2I3OGZhNTE3MmExMmFmYjYwMzM0ZmNlMmY2ZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlMzY4YTJlY2I4YjVmYjY5YTM4MDhjZmU5NjJjMTcwNWE5ZjMyY2YwMWJiYzc1MTAzNDIwMDUyNGIwNDYyM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4c5dacff61644f28b944cc5e2abf238a",
+      "statement": "The reorder route refuses any ordering that would split a set into non-adjacent parts (reorder_would_split_set, 400), using splitSetInOrder over the current set membership.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/reorder/route.ts#L56-L80",
+          "version": "repo-lines-v1:sha256:86673868c19ac783a1fa5f648bac69de5e0a4f3c51143799b31c89521b21729f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NzhlMjUwM2I4Y2YzN2EwNmY3ZDZmMGEzYTZiNmZlMzU2OTFmYmNhYjUwYjg3NzVjYWI2ZmFiYzcxYzU5MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlODEwMTNmYTJmZTQzNmYwNDIwY2JmNDlkMDk5NmE4MTVkMGJlZGUyNmU3NWY0NzBhZmI0ZDY5ODRhZTMyY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmMDIwNDYzMThlZTkwNDZiMmU4YWQ2MjQzMzVmZGI3MGIyYjMzMzdkM2YyZGEyZWEyNjUwMTY3MjMwMWM3OTcifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/itemSets.ts",
+          "version": "repo-file-v1:sha256:20fabbf5d0cabaa88d335ffc375274fd9eaf458c5602908932d06f22819bf285"
+        }
+      ]
+    },
+    {
+      "id": "claim_96d84bf09edb4535bd3f0d1179186972",
+      "statement": "Labelled sources are bounded at the write boundary to at most 12 entries, each with a trimmed label of 1 to 80 characters and text of at most 20,000 characters, and the same bounds are shared with the wire schema so saved and imported sets cannot differ.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/itemSets.ts#L24-L40",
+          "version": "repo-lines-v1:sha256:0b9d5775e04070c4cfdd4af5506e1a850ce18469dc90c6803cf0d03f118762cf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0M2QyYTNiMjc4ZTNhNWJiZTI2OTY1ODg1MTlmMWU2OGYxZjQxMDUyODAxNzQ1MzBkNzNlODRmNWFkNTU2MDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3N2Y4YjJhNzU3YTE5M2FkZTg1MjM1Y2RjYzUxMDBhN2MxY2M2ZThhNzU2OTNjMjRhMWI3MjM2NTMzNDAwZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2MGI5Y2Q3MjU3OGYxNjA3ZmU5OTYwNWVjZGIxZjhhMzc5YmJlNjk5OGE4YzQ5ZjY2NDY3YzUzMmRmZTg5ZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5YmVhMjg4N2E2ZmZlNDVmZGMyMTI1OTRhYTUyZTUyOWJlM2Y4ZjNkMGEyMWJhNTJjNjY4NzlkNDlhMzI2MjQifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts",
+          "version": "repo-file-v1:sha256:d48f31be6e64fc8672a426500047e13eee355533858a91722ad5c0d5b9092b9d"
+        }
+      ]
+    },
+    {
+      "id": "claim_355f80da4e26431eb82373d4d33cf5ca",
+      "statement": "The server stores the layout it is sent; side_by_side is a teacher-chosen value never inferred from the source count, and the only automatic layout change is the editor's addSource default that flips an inline set to side_by_side when its first source is added.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L1115-L1130",
+          "version": "repo-lines-v1:sha256:46d141772fa791ff0d1efc967532645dd8e72cfcab70d214e4eeb887f82a7511:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxMWU4ZDExZWVmZWVhNDU1NWFkNTAyNWJiNDQ5NWQyYjY0ZjdlZjg5ODJlZWFkYjdhYjNlZGJlNGYzZDdmYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzZmI4MGNjMDcyMGFhOTJlYmJiODMyNzc0NzkyYmMzNDA0YTI3MjRiYjY3ZmViNDU1MDA2YThkYTFhYTZlMzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1YzMyYWUzNTI3MDM0MTI0OTQyNTNkNzY4ZGE5MGZhYjVkMmYxZjdjM2UwYjk5ODE2NzEyMTE5ZjdjZTI4MTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzZGI2NzVjOWZjZTZhZDVkMTZlNGQzZjliNmVlZDMwNzBmNTAwYTFjMTZkZDM0NzNhMjgwYWY4Nzg5N2M5ZmEifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/itemSetLayout.ts#L1-L21",
+          "version": "repo-lines-v1:sha256:832820ccd19dd28f00f7d5b5502abc7258a540ee22e900ef599d7ed4675c16b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiOTAwZWExNjZkZTk1MWUyYzA1ZjYyZGUxOGE3MzI4NmE3YWRjZTFhYmQxNjcyYThhMGI1MmExMDg1ZWUwMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts#L454-L460",
+          "version": "repo-lines-v1:sha256:d434315af20194086fc95ef5bf44ddd97a87bf9ea11351dcf4f9c76115a3cdbf:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQyOWI1MjFiZmVhZDQzMjVlOWIyYTAxNTI3MGMyYzU2MmJhODQxODFlNmQwMjIzYTJhN2IxMmY0MGE5MzdlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTdhODJhNzhiODRkZmM4ZWY3Y2M4MGNlNzliOThkNGE1NTMyNzBiYmM5ZGVjMTIyZmI5ODMwMjZjZTU2MWVkMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTg2ZGI0NDIxMTk1NjU4NDQ1YjNiM2QxMjI5ZTQwMTE0NmUyMDZjNDYzMGI2OWNhZmYwYTllZDgzY2QwY2Y2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDFkZmU2M2Y2ZmEyNGQ1Njg1ZjllNmUwZjQ2ZDU0NTE1ODgyNDllNjg4NDZjODE3ZTc2MTAxYzhiYzZhMTE1NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a5e8f4754e4e431e9e0df0cf55f5199c",
+      "statement": "The student client lays out a side_by_side set as sources on the left and questions on the right only on a wide viewport; on a narrow one it renders the set as own_page.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L6915-L6925",
+          "version": "repo-lines-v1:sha256:dc3a42798af8a63429e1b1bb33253f68ed5815587e12e1fdecb71c99b5e88223:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExMTQ0MWIzNzk1NDQ0NzczZDNlMzUwZTM3OTk5ZGFlNDkzZTY4ZTIwMDc5MWUxNDhkZDE2NWI2NDMzMGYxNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhYzA0NjU1NjE4ODFjMjg5NDU1NzgxNDI1MjcyYTk3NGQyMmQwYjI3ZTU2NDhmYTViNGFhMGZkMmMzMzI0NmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f493e2a577a45248a543d3ebc94e95b",
+      "statement": "PDF and Word import proposals default to side_by_side when a set has sources and to own_page when it does not; the editor's own addSource default is a separate rule.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/pdfImport/setLayout.ts#L1-L14",
+          "version": "repo-lines-v1:sha256:beab9e2f98fdd1275c4764df6f3c1165bdc70866547845145d3c88a793efeecb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2ZGRmMDI5MTc2OWYwZDE3MTQ4NWRmZTdkZDZlOThjZWNlOTZhNmY0ZDNhM2ZiYjBmYWY1YmY2NTIyYTdlNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_596ec8ca671a4062b3947fc4be4060da",
+      "statement": "A page group is inferred, never stored: an item set spanning two or more questions with no stimulus text, no sources, no answer sources and no source link is treated as questions kept on one student page.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/authoring/pageGroup.ts#L1-L35",
+          "version": "repo-lines-v1:sha256:645c46bc956c87a53589f8d17f05bdcad65a02a2c0afac7c83a4bcd854b59c9f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzMjA5MTlkNzE0NjczMjJlYTIzMGE5MDgzZDcxZmMyNGVlYjMyOWEzMmZhMzVlYTdkZmYxZmJjNDI0ZTFjNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/page-group.test.ts",
+          "version": "repo-file-v1:sha256:468eaa5a3378a20b6321543f46da44772af0d8a0d2119f14c570931c6b512864"
+        }
+      ]
+    },
+    {
+      "id": "claim_4809241110e84b2fb20a3e2cc4671199",
+      "statement": "The student renderer hides any set block with no text, sources, answer sources or outline area, lays a page group out inline whatever its saved layout, and marks its members in-group rather than in-set, without applying the two-question rule.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L6626-L6645",
+          "version": "repo-lines-v1:sha256:ae2a06e9854874ae989cd536bcb536b81e5dd0893be51aaec56384e6d13c3b29:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiMTM5Y2MxYjc0OGI3OWI5OGQzOGM5OGY5MThlN2Q4YmJiYTAzMGEwNDUyNTNhYmJkZTcxMWFmZTRmYzliZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwOTk3ODRlODUwM2ZkNjdiYWVlMGU0YTE5MDZlMmY0Yzg3Yjc0MjA4OTk5ZGFlZjlhOGQwZTFhZDNhZmNmN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwZDNmMzQ0NWNhZjQzZmU5NDA2NzkxYzI1ZWNhNzJjYTFiODhiOTkxNGE0ZjRhMjhhM2E5NmU3MWZhMDYxM2IifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L6738-L6741",
+          "version": "repo-lines-v1:sha256:a315190c74c5ce643c91ba28f27f309b24f5283d15c30252270f1796ad300173:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWNjNGExNjY0NTdiNjg3ZDczMzBlZWZiYjVjMzUwMzBiZjMzY2JkYmU3NTkyMGEzZWZmNjk1MjFhYjYzYjUxNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDZhMGNkMzJjMmIxYjhmYjMwYmQwOTk4NjQwOTg1YmU0NjgwNWMxZDJkZTZhNTg1OTE1ZjIwYzZjYzY0YzdiMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmYxZjc3ZjQ4YTE5ZTU4MjU0MWI0N2U3NzYzM2U4NzZlZjE4NmExZjFhNzZjOGI4NzU5YjQzNDE2MWQ4NGFmMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjZhNWM0NDU4MzA3MGUxODAzZWZhN2YxY2VkZTJkYTg2MTc0ODRkNzk4YmY4OGQzMmY3ODlhNDJmN2M4Y2Q5MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_41051322d4364d4bacb75bda4d84d2b8",
+      "statement": "Readiness skips page groups, treats an empty stimulus as a gap only when a set has no sources, and reports each source with blank text as its own gap named by its label.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/readiness.ts#L239-L275",
+          "version": "repo-lines-v1:sha256:fe6b294fd004d863a32762231f6c1f2beb67d28f381a9cfd5c9c0bd70aea109b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1N2E0MjBjNDNlOTc1NGRkMjBiZTcxYWFmZTdiNjJiZTQwNzhkNTZmMjI2NzYwNzVlM2I4YTFmM2NkNmFkOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwNDNjYzE4MzQ2MjExZTk2ZTk0ZTZiNDI2ZjQwNmE5NzExMjkxMjY2ZGM2ZGNhM2UxNmI0YTBmMjY2ZTU3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5Yzc5ZWQ4Mzg5YzllMmFlMTBkZDlkY2NiNGRmZWExMTI1ODU2MzZmODRkZmNlMTdkZGU3ZjMyOWJlZTVjNGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5MjY4ZjBiZWNlZWU0MjU3ZDNjZjk4NjI2MTcxNGQxNjQ3NTZlNDI1NzFkYmE2M2U4ZGY2NjgzYmQyMGNiMjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cba970ad9c5d45969e49a97814b833f0",
+      "statement": "Readiness warns, but does not block, when an E12 source-backed set pulls from an assessment that is not yet published.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/readiness.ts#L244-L256",
+          "version": "repo-lines-v1:sha256:7034f956283c5589ddcc10d1af619f225b1c9d63cf51fc0338efc2abed9afa5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyNzMzZGZhZjBjNjE1MjVhYWQ4ZWRhZmMxMDY4NTkxMzU0Y2VhZDMzZTM1Y2RiZWZkMTIwNTFiOTlkZmVkMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkNDU4NTBiODg4ZWEyMmRjN2I3MDg3OWNiYjc5MDI1ODRkOTE5OTc3ZmNmMGJjZmI5NjhkYWU0OWYwOGVjYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5YTYzODMxMTBmMzNkYzA1MWQyZjNlMTBiNjM2MGNhYmYzYTlkMmExM2ZhYWQ5NDNmODcxNDIyYTY4ZGY0NjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c1fe56dde1844c53a62b27813d090c5e",
+      "statement": "The static teacher preview and print output draw no box for a page group.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/preview/renderHtml.ts#L655-L662",
+          "version": "repo-lines-v1:sha256:f6e035a09c6e2a9bf4f1de0ea8fbf2dc229e6954d1cd8de3f20eb6a07c5a7796:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGRlMzI5ZmU4NmViNzk1YTExMTZhNmI5MjVhZTAzZWY3MjY4YzYwODg5Y2NiODQyMjFkZGZlNDA4MDg3MGFlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGNjYjJkNTk1MDhjNzE5NGYxYmUwNzY4OWZlZTc4M2ExYzJkOGQ4MzMwN2ZjNDA1OTIwMjIyYzI2OGEyMTgzMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzJhYWMzMzIwYTU3NjY3MGE1NTgxOTFiYmI0ODRkMzc4NzMxNDA0OTk0ZjFkZjA0YmJiNDVmMDYwNDlkMzM3NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjNkZTBhY2FiYzhlMmFjMjBiMzU4YzQyMGY3NTM2NjYxYTEzZWUyODZhZDE1ZGNlZWNhMDg4MzQ1ZWQzNjBhMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7cebedf4de98433ab90ac983a149c9c1",
+      "statement": "The split route runs in one transaction that locks the set row and reads its members inside the transaction; it refuses a set that is not a page group (not_a_page_group, 409) or a question already first (already_first, 409), frees a single-question tail, creates a new empty inline set for a tail of two or more, and frees the head and deletes the set when the head is left with one question.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/item-sets/%5BsetId%5D/split/route.ts",
+          "version": "repo-file-v1:sha256:1d35f0a701587102fb309dc3b9ae9b5608e1ff40042e25ceee7558ad764507a2"
+        }
+      ]
+    },
+    {
+      "id": "claim_154c562b058940cca88e89b15f9dc440",
+      "statement": "Answer sources let a set show up to four essay or short-text questions of the same assessment as extra read-only tabs; checkAnswerSources refuses a new entry that names a question elsewhere (answer_source_not_found) or of another type (answer_source_type_not_allowed), while a stored entry whose question was deleted or retyped is dropped silently on a later save.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/item-sets/%5BsetId%5D/route.ts#L56-L65",
+          "version": "repo-lines-v1:sha256:b0dfd9732bc8a0edc81b9427c0abbf53af1836f42dccd4ebf59453762393b211:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwOTU2MTg1M2ZiNjkxNjk5OWZmOWE1YWJmZGIxNzU2YTk5ZDdjYWQzNjBlNTE3NDlmOWVkMTY3ZDM5MTg5ZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OWE2YzJhODgwMjZhYTg3MDY2NWIyZWM5ZWI4MmI2Yjg0MzQ5MWRkMDVjNDIyYjE1YTY2ZjVkZmUyMGVjZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0NjY4OWY5NWNiYWI0ZGJkYWYwMzVkN2VkYTRjOTAyMjgzYzg3NmRiNGJkOWQwOTkzYjk0MWVkNjlhMWRkMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxMTlkZjZhYTI1Njk2ZTMzMjA2NDQ3N2NmYmZjZjBkMTM1MGUxZTM1ZjY2NTdiZTNkNDQzZjBmMGQ3YjE1YWMifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/itemSets.ts#L114-L152",
+          "version": "repo-lines-v1:sha256:6eaf734c3210c6acc54c8c88b5f6301fd6ef9535941974852b27bf48be47c32e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1ODMwNmM2YzYxNjA4YTE4ZDkxY2YxZWJhZjhjYTJiYmVkZWUzNjM4YjQ1MjFjNzQ2ZTZhMmJkZWJlOGMyNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4NmJiMjE3YTNkNGY0NDhkY2FiYTU0NzQ5NTIwMmE5ZDZkOTZkNDkyYjc4MDI5ZTc5YzcxNTAxMmRiMzFjNGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyN2Y2MjlhYzRhYzI1ZDI3M2I5MzJjYWJjZDRmNWFmOGY0ZmQwMDEwZTRkZDdkOWRjNzdiMzg1Y2M0ZjhkMGEifQ"
+        },
+        {
+          "resource": "repo://packages/schema/src/items.ts",
+          "version": "repo-file-v1:sha256:d48f31be6e64fc8672a426500047e13eee355533858a91722ad5c0d5b9092b9d"
+        }
+      ]
+    },
+    {
+      "id": "claim_bb311c185f8e41e2ae99636a83d6dfe2",
+      "statement": "The bundle emitted for a set keeps an answer source only while its question is in the bundle and still an essay or short-text question, and omits the answer_sources field entirely when none remain.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/itemSetsBundle.ts#L44-L76",
+          "version": "repo-lines-v1:sha256:ccb26f21e3593d66e3fecd1b5b594cf68ae936852e2cc942726b697b2f58f3e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3MzViZDE4MWNkYzJlZTRiOWFlMmZiNDZhZGQxNDNiMzY0YjZlMDAzYTdlZTMxMmIyMGYxMDU1MTlhOGE2ZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyOTk1M2QwMDFlMWY0YWMyODNiNjQzNGQ4YzY4YTI1YzE3N2RjZTdkNzU3ZWM3ZGNlYTIyYjAxZWNhZmI0NmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5M2YxZjNkNTdlYjMzODY2N2I3MjBlZjY2MmZiZWU5ZTI1N2NjOWFjNGE4Mjc0NjhiYzY2NmYyMGUyNWUwYzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzZDZiMjEzOThiOTc5MmNlNjM2MjRhNjFiNmU0OTNlYTMwZjMwYzBiOTM0M2JhNzFiZmE1ZWI0YWQxMTU3MTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_58ab122405db4579a0c9605dbf164f71",
+      "statement": "The student client builds one source tab per answer source whose item_id names an essay or short-text question in the same bundle, and ignores any entry that does not.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L6490-L6502",
+          "version": "repo-lines-v1:sha256:3ca242807d012a983bcd5f9b0ca6985c24480abfdc827e8096c038164cb2986d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3N2NiODM2OWM2MmQ3NzFlZTNlYTc4ZDkzNmEyMjE4YTNiN2E4ZjEwMjVmNjM2N2NlNDIzNzA2NjAwNWE3NmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5YzBkYzI5NGNiNzI4MWJlM2U4MzQxNjFlODg3NjBjNzkyNDQwODJmMWE0ZmJhMmNjNTlhNTkzYThmYzA3YzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwNWUwMzUwZTAxYjdkNWI4NDM5OTdjNWZkNzNhY2E1ZDYxODAwYmE2MTRmYjc2NzAzNWE4M2QzZmMzMjc4ZjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e32630294c034416a8191b89c4889643",
+      "statement": "An E12 source-backed set must name an essay or short-text question in an assessment the caller can edit and in a different assessment; a question that is missing or inaccessible reads as source_not_found, so ids cannot be probed.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/itemSets.ts#L84-L112",
+          "version": "repo-lines-v1:sha256:5e9ef63fd9ea090e6826b8f4c056d330c8d75433e5d4a5157103d6bbdf75459c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MDM4MmY5YWRmMzcxOGEyZjc5NzZlMTg2MGQzODExNzQxNTM4MjhjZGIxYzFiZGM4YjgyMzdmOWRiZWRkYzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhMTg0YWMyMzkyNWIyYzk3MGY2YzE3NGU0NTlkNGJlMGJmYjVkZjIwMjQ0OTE2M2QxM2M1NTYwZTM2YWE0ZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiYjc1OWNlMzc5NjliMjc4MzZiMzM1MmVhY2IxZDc2YjBmMzAxYzg5NGJjYmUwOGZhYzlhNjY4Y2I2OTA0MjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d7e8d8f7fc62470ea0b7f7e461abc825",
+      "statement": "At delivery each student's view of an E12 set is resolved from their own saved answer on the source assessment (any attempt status), then an outline written inline on this attempt, then a missing marker that lets the client offer a writing area; nothing per student is stored for the set.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/buildDeliveryBundle.ts#L108-L131",
+          "version": "repo-lines-v1:sha256:1278baa638262adbbb69813713e1270df3e078e27b3c59cee9b12bc14ffad745:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZWYwMWJjMDhkYmMzYjYzZTRlNzVlYTNkMjZhNWI5NDE4OTE4NzdlMjdhZDg5MTMyOWM4NDExZDdkOGRjNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0MGEzOTIzODM4NWNlZmJiYTViOGFlYmJjMGM5ZTNiYjU0YmQ2ZmNhODZjOTFlZWU0MTk3YjdmMTA3ZTRlZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5NWQxNDA0NWI5MTI1YzJiYzQzYmVkMGIxMWUwNDljZmI5OTc5ODI2MTE2YjhlNzk3ZTQwZTQwZjA0ODlhNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzZmY4ZTAzYmM3NTFlMmMxZmZhY2FkMzhjN2RlYmQzMmYyNGY2MjljZWZkYWIzZDQ1MDc2OWU2YjRiYTY4N2EifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/setSources.ts#L27-L60",
+          "version": "repo-lines-v1:sha256:8c7858136e94cb330e7d4f303f95122677e38eaac71a8d8ff3a02a37f89448c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NjY1MzgwYTNlMjgwYjBhNzBkOTdiNjY5MDkyOWJmYTA3NzcxMjgzZDIxNDRiMzgzMWRhZmVjMGMyMTcwOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiNGRhNjM1MTY4YmFmOGY4Y2MzMWZiOWZjMmRmYzQ4NzI2MmI4NjY2Y2JmMDhhNDhhZjk3ODFiZTAwMmViNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyOGJkODU3N2EwYjQ5MTE4ZTk1Nzg4MzhlNjcyYjVlNDExMzRjOTcxZTg2MDQ3NDU3MTBjOTE3Yzg5YWQ3NDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmNTM0OWM1YjExOGZlNGNmM2Q1NzJlMmExMTllY2M0NTc3MDM3NjJhZTQ4MjE5NGU0MDQyMTQ3YmYxM2M3NWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_55f5bbff2db644d8b6c8c7c271a049e5",
+      "statement": "The student delivery bundle never carries the teacher-only E12 source link, while the teacher export includes it only when requested with withSource.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/exportBundle.ts#L268-L268",
+          "version": "repo-lines-v1:sha256:b8bbabd2d662e966fc7849f5afe35fd266db5f0bf2c3ed9967f57bb62ab03d1e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjhiYmFiZDJkNjYyZTk2NmZjNzg0OWY1YWZlMzVmZDI2NmRiNWYwYmYyYzNlZDk5NjdmNTdiYjYyYWIwM2QxZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjhiYmFiZDJkNjYyZTk2NmZjNzg0OWY1YWZlMzVmZDI2NmRiNWYwYmYyYzNlZDk5NjdmNTdiYjYyYWIwM2QxZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTQyM2Q0ZmRkNDIxMGFiMTI2NzIwMjFhNzBkMjdiOGY0Y2ZiZmU4NDdmNjQ4YmQxM2NlNDllNGRmN2MwMDJhYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGI3NzYzYjNlYjQyYzliNGI2NzkzZmYyNzQwODU4MGZmMjQ1YjhiNGUzMWY3MWZhZTYxMzgyZDkwZjNhNjM2ZCJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/itemSetsBundle.ts#L18-L24",
+          "version": "repo-lines-v1:sha256:03b73e7a70e969b32ce0728178d19490df0322309bc3bd8a3d0164a9ba1f3cb7:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTg1MmFkNWMyYTY0OTYxYWZkN2JhMTM3ZGJmOTNmYjlmNjRhYTI1OGVkOGZmN2IyZjVmNmRhMWNkZTVjNDdlMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODkwYjUyNTExMmE1MWViZDc4N2FiZGM0ZmE5OTBjOWM2ZTYwM2ExZTk2YzgyNzFiMDIxYTg1NDFiNmNlNzhjZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTQxZjEwZmYyYzY1YTdlNDBiNjhhODQ4ZDhiYTVmZjdkMDRkNmY2MGI2OWU0M2QxMmMxNjJmZTQ1MDI0YzA4NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWEzYmI0ZWIwOThmYzMxMmJlMGRhZTdmODFmNDJhNDk4MTcxNjBlYTc1MWFiZGU1ZTZkNTQ3NjY4M2JiOGM3ZiJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/setSources.ts#L81-L110",
+          "version": "repo-lines-v1:sha256:e5a735ae347f9ecde399bdca8517232cdc47e6790d1f47de208114c9186e5a53:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyODZiZTNhMTI2NWY0YjAxZTY4YThhNWZjNDI1YWExNGYzYmJkNGQ4ZWFiOTRhNjI3ZGFhZmJiYWU5YmI5NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyMzk5Njg4ZTM4ZWY2Mjc4ZDg4YmUyNmEyZmI3M2Y5NzBhNDZlYmMzMjMyOTlhZmJkY2RjNzUyMWJjYTNiYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_29161e032858473fa9700d32f7c13c2b",
+      "statement": "On import a set's E12 source link is kept only when the importing owner owns the source assessment and the question is still an allowed type; otherwise the link is dropped and counted in sources_dropped.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/importBundle.ts#L263-L320",
+          "version": "repo-lines-v1:sha256:5c4873741a3f15b907b5c5984bb2bce6be5026cdd2e5fd96efee48ed00dafbc3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkM2NiY2Y3YjEzNzk4OWE5ZjFjZDVlZjY4ODA0NTBkMTAzNGFiYWM0MTU0NWEwZDljOGJkNTYxZWQ2NGZkY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwY2IwNWViMzAxZmViMjZmZTU4YmU3YTZiMDM1MzQ5YzUwYzZhNDRkYzU0NzIwMGU1NDMwYTkzYThmMDQyNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1YWE4YmFhNzNmYTgzZTJlZjYzZWYxYWUyZWI0OWMxZmE5ZTE1OThlZTdlY2FmNGE4ODA2ZDA5M2MxZTgzY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhNjhlMThhNGFlZTI3YjdjNzJjZDRhNTZkMTdkNzA0ZGNkNDUxMDU0MTVkNWFmM2UxNTJhZTFhNWI4NGE0YjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_09dfe6e3dd5f407880445044794ac88d",
+      "statement": "Set write tests pin the publish lock, split atomicity including concurrent splits, source and answer-source bounds, and the E12 source checks.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/cba-page-flow-api.test.ts",
+          "version": "repo-file-v1:sha256:f8e425bb26019e1e859752d65f4406898e4e41453b1b6e903ea9190193d00ff7"
+        },
+        {
+          "resource": "repo://design-tool/test/item-sets-api.test.ts",
+          "version": "repo-file-v1:sha256:07959d7bc8baa87f16494a161d57cc1b0701cb0c23943e4fce054e728555207e"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T08:03:27.802Z"
+  }
+}
