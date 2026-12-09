@@ -316,14 +316,15 @@ describe("scoreCore validators", () => {
       points: 2,
       max_points: 7,
     };
-    const { result: fixed, repaired } = reconcileLevelIds(result, rubric);
+    const { result: fixed, repaired, criteria } = reconcileLevelIds(result, rubric);
     expect(repaired).toBe(1);
+    expect(criteria).toEqual(["c1"]);
     expect(fixed.criterion_scores.map((cs) => cs.level_id)).toEqual(["l2", "l3", "l7"]);
     // the unrepairable ones still fail the bounds check, as before
     expect(validateAgainstRubric(fixed, rubric).valid).toBe(false);
     // a consistent id is never touched
     const ok = { criterion_scores: [{ criterion_id: "c1", level_id: "l1", points: 1 }] };
-    expect(reconcileLevelIds(ok, rubric)).toEqual({ result: ok, repaired: 0 });
+    expect(reconcileLevelIds(ok, rubric)).toEqual({ result: ok, repaired: 0, criteria: [] });
   });
 
   test("a single-point view: exceeds with 0 points repairs to below; below with P points stays", () => {
@@ -336,7 +337,10 @@ describe("scoreCore validators", () => {
     );
     expect(ra).toBe(1);
     expect(a.criterion_scores[0]!.level_id).toBe(c.levels[0]!.id);
-    // meets and exceeds both carry P — ambiguous, left alone
+    // "below" (0 points) sent with P points: inconsistent, so not the early
+    // return — and meets and exceeds both carry P, so ambiguous, left alone
+    expect([c.levels[0]!.id, c.levels[0]!.points]).toEqual(["t.below", 0]);
+    expect(target).toBeGreaterThan(0);
     const { repaired: rb } = reconcileLevelIds(
       { criterion_scores: [{ criterion_id: c.id, level_id: c.levels[0]!.id, points: target }] },
       view,

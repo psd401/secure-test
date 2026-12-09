@@ -331,14 +331,17 @@ export function validateAgainstRubric(
  * answered `l1` (the 1-point level) with `points: 0` — the points named the
  * level it meant, as on 2026-09-15 — and was refused on every retry. The
  * points are trusted over the id, and only when exactly one level of that
- * criterion carries them.
+ * criterion carries them. The repaired criterion ids are returned too, for
+ * the provider's log line, so an audit can tell a repaired level from one
+ * the model chose.
  */
 export function reconcileLevelIds<
   T extends {
     criterion_scores: Array<{ criterion_id: string; level_id: string; points: number }>;
   },
->(result: T, rubric: Rubric): { result: T; repaired: number } {
+>(result: T, rubric: Rubric): { result: T; repaired: number; criteria: string[] } {
   let repaired = 0;
+  const criteria: string[] = [];
   const criterion_scores = result.criterion_scores.map((cs) => {
     const criterion = rubric.criteria.find((c) => c.id === cs.criterion_id);
     if (!criterion) return cs;
@@ -347,9 +350,10 @@ export function reconcileLevelIds<
     const byPoints = criterion.levels.filter((l) => Math.abs(l.points - cs.points) <= EPS);
     if (byPoints.length !== 1) return cs;
     repaired += 1;
+    criteria.push(cs.criterion_id);
     return { ...cs, level_id: byPoints[0]!.id };
   });
-  return { result: { ...result, criterion_scores }, repaired };
+  return { result: { ...result, criterion_scores }, repaired, criteria };
 }
 
 type Correction = { from: number; to: number };
