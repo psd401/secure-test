@@ -6,6 +6,7 @@ import { requireStaff } from "@/lib/api/requireSession";
 import { UUID_RE } from "@/lib/uuid";
 import { JSON_BODY_LIMITS, readJsonBody, type JsonBodyRead } from "@/lib/api/jsonBody";
 import { injectionAlertFor, recordAiForced } from "@/lib/safeguarding/alerts";
+import { rubricMismatchDetail } from "@/lib/scoring/rubricMismatch";
 import { screenResponse } from "@/lib/safeguarding/screening/screen";
 
 interface RouteContext {
@@ -112,13 +113,24 @@ export async function POST(req: Request, ctx: RouteContext) {
           ok: false,
           error: "provider_error",
           // Beta report 2026-11-20: without a detail the queue showed the raw
-          // code. The outcome also covers a score that failed the rubric
-          // check (the AI's own arithmetic) and a failed write, so the copy
-          // names no cause.
+          // code. The outcome also covers a rubric-check slip a retry can fix
+          // (a criterion left out, a wrong total) and a failed write, so the
+          // copy names no cause; points no level offers is rubric_mismatch.
           detail:
             "The AI couldn't produce a usable score for this answer. Try again in a minute, or score it by hand with the rubric.",
         },
         { status: 502 },
+      );
+    case "rubric_mismatch":
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "rubric_mismatch",
+          // 2026-12-09: the AI kept choosing points no level offers (partial
+          // credit on an all-or-nothing criterion), so a retry cannot help.
+          detail: rubricMismatchDetail(outcome.criterion),
+        },
+        { status: 422 },
       );
     case "in_progress":
     case "already_scored":

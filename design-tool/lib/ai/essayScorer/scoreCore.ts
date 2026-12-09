@@ -254,8 +254,37 @@ export function describeReplyShape(text: string) {
 
 const EPS = 1e-6;
 
-export type RubricBoundsError = { valid: false; reason: string };
+/**
+ * `criterion_id` names the criterion whose selection failed, when one did
+ * (not for a wrong total, max or a missing criterion). `points_mismatch` is
+ * set only when no level of that criterion carries the points the model
+ * gave — the one failure that is the rubric's shape rather than a model
+ * slip a retry can fix (a wrong level id whose points another level has).
+ */
+export type RubricBoundsError = {
+  valid: false;
+  reason: string;
+  criterion_id?: string;
+  points_mismatch?: true;
+};
 export type RubricBoundsOk = { valid: true };
+
+/**
+ * Thrown by a provider when, after its retries, its output still gives a
+ * criterion points no level offers (a `points_mismatch` bounds failure).
+ * Carries the criterion so the teacher can be told which part of the rubric
+ * the AI's score did not fit, not a generic failure that invites a retry
+ * that cannot help. Every other bounds failure stays a plain Error. The
+ * message is the same text the log line always carried.
+ */
+export class RubricMismatchError extends Error {
+  readonly criterionId: string | null;
+  constructor(message: string, criterionId: string | null) {
+    super(message);
+    this.name = "RubricMismatchError";
+    this.criterionId = criterionId;
+  }
+}
 
 // Second validation pass: the Zod shape can't know the rubric, so check
 // the selections against it — every criterion scored exactly once, chosen
@@ -282,7 +311,7 @@ export function validateAgainstRubric(
       return { valid: false, reason: `unknown criterion "${cs.criterion_id}"` };
     }
     if (seen.has(cs.criterion_id)) {
-      return { valid: false, reason: `criterion "${cs.criterion_id}" scored twice` };
+      return { valid: false, reason: `criterion "${cs.criterion_id}" scored twice`, criterion_id: cs.criterion_id };
     }
     seen.add(cs.criterion_id);
     const level = criterion.levels.find((l) => l.id === cs.level_id);
@@ -290,12 +319,19 @@ export function validateAgainstRubric(
       return {
         valid: false,
         reason: `unknown level "${cs.level_id}" for criterion "${cs.criterion_id}"`,
+        criterion_id: cs.criterion_id,
       };
     }
     if (Math.abs(cs.points - level.points) > EPS) {
+      // Only when NO level of the criterion carries these points is it the
+      // rubric's shape; if one does, the model named the wrong level — a
+      // slip a retry can fix, not "no level offers".
+      const offered = criterion.levels.some((l) => Math.abs(l.points - cs.points) <= EPS);
       return {
         valid: false,
         reason: `points ${cs.points} != level "${cs.level_id}" points ${level.points}`,
+        criterion_id: cs.criterion_id,
+        ...(offered ? {} : { points_mismatch: true as const }),
       };
     }
     sum += level.points;

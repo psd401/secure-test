@@ -18,6 +18,7 @@ import { getEssayScorerProvider } from "@/lib/ai/essayScorer/provider";
 import {
   HYBRID_AUTO_FINALIZE_CONFIDENCE,
   isScorableRubricStyle,
+  RubricMismatchError,
   scoringView,
   validateAgainstRubric,
 } from "@/lib/ai/essayScorer/scoreCore";
@@ -66,15 +67,19 @@ export type AiScoreOutcome =
   | { kind: "in_progress" }
   // `skipIfScored` only: a non-research score row appeared after the
   // caller's own snapshot (a concurrent request finished first).
-  | { kind: "already_scored" };
+  | { kind: "already_scored" }
+  // 2026-12-09: the AI's score did not fit the rubric after its retries —
+  // most often points no level of a criterion offers (partial credit on an
+  // all-or-nothing criterion). A retry cannot help, so it is told apart
+  // from provider_error; `criterion` is that criterion's name when known.
+  | { kind: "rubric_mismatch"; criterion: string | null };
 
 // Slice 2 of docs/scoring-corpus-design.md: the "run the provider and
 // validate its output" half, extracted so the corpus runner uses the SAME
 // guarded path as the live route (guardrail surface `essay-score`,
 // `ownerSub` = the assessment owner so the `ai_usage` line attributes spend
-// as today) and only the persistence differs. aiScoreResponse's behaviour is
-// unchanged: it maps a bounds failure onto `provider_error` exactly as
-// before.
+// as today) and only the persistence differs. aiScoreResponse maps a bounds
+// failure onto `rubric_mismatch` (2026-12-09; `provider_error` before).
 
 /** Why an essay could not be sent to the scorer (2026-09-14, corpus slice 3
  * reading): the runner's operator needs the word, not a query. */
@@ -98,7 +103,7 @@ export type EssayScoreAttempt =
   | { kind: "unscorable"; reason: UnscorableReason }
   | { kind: "blocked" }
   | { kind: "provider_error" }
-  | { kind: "bounds"; reason: string };
+  | { kind: "bounds"; reason: string; criterion_id: string | null; points_mismatch: boolean };
 
 export async function runEssayScorer(opts: {
   item: ItemRow;
@@ -191,7 +196,12 @@ export async function runEssayScorer(opts: {
     }
     const bounds = validateAgainstRubric(result, view);
     if (!bounds.valid) {
-      return { kind: "bounds", reason: bounds.reason };
+      return {
+        kind: "bounds",
+        reason: bounds.reason,
+        criterion_id: bounds.criterion_id ?? null,
+        points_mismatch: bounds.points_mismatch === true,
+      };
     }
     return {
       kind: "ok",
@@ -210,6 +220,11 @@ export async function runEssayScorer(opts: {
       response_id: response.id,
       message: truncate(err instanceof Error ? err.message : String(err)),
     });
+    // The provider's own retries could not make its output fit the rubric:
+    // a bounds failure, told apart so the teacher hears why (2026-12-09).
+    if (err instanceof RubricMismatchError) {
+      return { kind: "bounds", reason: err.message, criterion_id: err.criterionId, points_mismatch: true };
+    }
     return { kind: "provider_error" };
   }
 }
@@ -295,8 +310,19 @@ async function scoreClaimed(opts: {
   const { response } = opts;
   const attempt = await runEssayScorer({ ...opts, withholdBlockedFeedback: true });
   if (attempt.kind !== "ok") {
-    // A bounds failure was and stays a provider_error to this caller.
-    return attempt.kind === "bounds" ? { kind: "provider_error" } : attempt;
+    if (attempt.kind === "bounds") {
+      // Any other bounds failure (a criterion left out, a wrong total) is a
+      // slip a retry can fix: the generic provider_error, as before.
+      if (!attempt.points_mismatch) return { kind: "provider_error" };
+      // 2026-12-09: named, so the teacher is told which criterion the AI's
+      // score did not fit instead of a generic failure to retry.
+      const rubric = opts.item.config.rubric;
+      const name = rubric
+        ? scoringView(rubric).criteria.find((c) => c.id === attempt.criterion_id)?.name ?? null
+        : null;
+      return { kind: "rubric_mismatch", criterion: name };
+    }
+    return attempt;
   }
   const { result, provider, method, feedbackWithheld } = attempt;
   const db = getDb();

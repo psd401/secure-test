@@ -104,6 +104,8 @@ export async function POST(_req: Request, ctx: RouteContext) {
   let skippedUnscorable = 0;
   let blocked = 0;
   let providerErrors = 0;
+  let rubricMismatches = 0;
+  const rubricMismatchCriteria = new Set<string>();
   let withheld = 0;
   let screeningFailed = 0;
   let inProgress = 0;
@@ -160,6 +162,10 @@ export async function POST(_req: Request, ctx: RouteContext) {
       case "provider_error":
         providerErrors++;
         break;
+      case "rubric_mismatch":
+        rubricMismatches++;
+        if (outcome.criterion) rubricMismatchCriteria.add(outcome.criterion);
+        break;
       case "already_final":
       case "already_scored":
         // Lost a race to a concurrent request — the response IS scored.
@@ -183,6 +189,8 @@ export async function POST(_req: Request, ctx: RouteContext) {
     screening_failed: screeningFailed,
     in_progress: inProgress,
     provider_errors: providerErrors,
+    rubric_mismatches: rubricMismatches,
+    rubric_mismatch_criteria: [...rubricMismatchCriteria],
     total_responses: responseRows.length,
   });
 }

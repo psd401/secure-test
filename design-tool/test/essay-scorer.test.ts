@@ -36,6 +36,7 @@ import {
   parseScoreResult,
   reconcileLevelIds,
   reconcilePointsTotal,
+  RubricMismatchError,
   rubricMaxPoints,
   scoringView,
   validateAgainstRubric,
@@ -293,6 +294,35 @@ describe("scoreCore validators", () => {
     expect(fixed.criterion_scores[1]!.level_id).toBe("l4");
     expect(fixed.criterion_scores[2]!.level_id).toBe("l9");
     expect(fixed.criterion_scores[0]!.level_id).toBe("l2");
+  });
+
+  test("validateAgainstRubric names the criterion whose selection failed (2026-12-09)", () => {
+    const bad = (cs: { criterion_id: string; level_id: string; points: number }[]) =>
+      validateAgainstRubric({ criterion_scores: cs, points: 0, max_points: 5 }, RUBRIC);
+    // only points NO level of the criterion carries is a points_mismatch
+    expect(bad([{ criterion_id: "ideas", level_id: "i1", points: 2.5 }])).toMatchObject({
+      valid: false,
+      criterion_id: "ideas",
+      points_mismatch: true,
+    });
+    // another level (o1) carries 1 point: the model named the wrong level, a
+    // retryable slip — not "no level offers" (PR 321 re-review)
+    const wrongLevel = bad([{ criterion_id: "org", level_id: "o2", points: 1 }]);
+    expect(wrongLevel).toMatchObject({ valid: false, criterion_id: "org" });
+    expect("points_mismatch" in wrongLevel).toBe(false);
+    const unknownLevel = bad([{ criterion_id: "org", level_id: "zz", points: 1 }]);
+    expect(unknownLevel).toMatchObject({ valid: false, criterion_id: "org" });
+    expect("points_mismatch" in unknownLevel).toBe(false);
+    expect(
+      bad([
+        { criterion_id: "org", level_id: "o1", points: 1 },
+        { criterion_id: "org", level_id: "o1", points: 1 },
+      ]),
+    ).toMatchObject({ valid: false, criterion_id: "org" });
+    // a missing criterion names none
+    const missing = bad([{ criterion_id: "ideas", level_id: "i1", points: 1 }]);
+    expect(missing).toMatchObject({ valid: false, reason: "not every rubric criterion was scored" });
+    expect("criterion_id" in missing).toBe(false);
   });
 
   test("reconcileLevelIds repairs an existing id whose points disagree, by points (2026-12-09)", () => {
@@ -846,6 +876,90 @@ describe("POST /api/responses/:id/rescore-ai body", () => {
         "The AI couldn't produce a usable score for this answer. Try again in a minute, or score it by hand with the rubric.",
       );
       expect(await db.select().from(scores)).toHaveLength(0);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  test("a score that didn't fit the rubric is 422 rubric_mismatch naming the criterion (2026-12-09)", async () => {
+    const spy = spyOn(mockEssayScorer, "scoreEssay").mockRejectedValue(
+      new RubricMismatchError(
+        'bedrock: model score failed rubric bounds: points 2 != level "o2" points 2.5 (after 2 attempts)',
+        "org",
+      ),
+    );
+    try {
+      const { db, itemRows } = await seedAiScenario();
+      const [aiResponse] = await db
+        .select()
+        .from(responses)
+        .where(eq(responses.item_id, itemRows[0]!.id));
+      const res = await postRescoreAi(aiResponse!.id);
+      expect(res.status).toBe(422);
+      const body = (await res.json()) as { error: string; detail?: string };
+      expect(body.error).toBe("rubric_mismatch");
+      expect(body.detail).toBe(
+        "The AI's score didn't fit the rubric at “Organization”: it chose points that no level there offers. " +
+          "Retrying won't help. Give that criterion a level for each point value, or score this answer by hand.",
+      );
+      expect(await db.select().from(scores)).toHaveLength(0);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});
+
+describe("POST /api/attempts/:id/score-ai rubric mismatches", () => {
+  test("counted apart from provider errors, with the criteria named (2026-12-09)", async () => {
+    let call = 0;
+    const spy = spyOn(mockEssayScorer, "scoreEssay").mockImplementation(async () => {
+      call += 1;
+      if (call === 1) throw new RubricMismatchError("bedrock: model score failed rubric bounds: x", "ideas");
+      throw new Error("bedrock: model did not return valid JSON");
+    });
+    try {
+      const { db, attempt } = await seedAiScenario();
+      const res = await postScoreAi(attempt.id);
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as Record<string, unknown>;
+      expect(body.rubric_mismatches).toBe(1);
+      expect(body.rubric_mismatch_criteria).toEqual(["Ideas"]);
+      expect(body.provider_errors).toBe(1);
+      expect(await db.select().from(scores)).toHaveLength(0);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  test("a rubric-check slip a retry can fix (a criterion left out) stays a provider error", async () => {
+    const original = mockEssayScorer.scoreEssay.bind(mockEssayScorer);
+    const spy = spyOn(mockEssayScorer, "scoreEssay").mockImplementation(async (...args: Parameters<typeof original>) => {
+      const full = await original(...args);
+      // drop the second criterion: "not every rubric criterion was scored"
+      const kept = full.criterion_scores.slice(0, 1);
+      return { ...full, criterion_scores: kept, points: kept[0]!.points };
+    });
+    try {
+      const { attempt } = await seedAiScenario();
+      const body = (await (await postScoreAi(attempt.id)).json()) as Record<string, unknown>;
+      expect(body.provider_errors).toBe(2);
+      expect(body.rubric_mismatches).toBe(0);
+      expect(body.rubric_mismatch_criteria).toEqual([]);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  test("a mismatch with no criterion id is still counted, unnamed", async () => {
+    const spy = spyOn(mockEssayScorer, "scoreEssay").mockRejectedValue(
+      new RubricMismatchError("bedrock: model score failed rubric bounds: points 5 != criterion sum 4", null),
+    );
+    try {
+      const { attempt } = await seedAiScenario();
+      const body = (await (await postScoreAi(attempt.id)).json()) as Record<string, unknown>;
+      expect(body.rubric_mismatches).toBe(2);
+      expect(body.rubric_mismatch_criteria).toEqual([]);
+      expect(body.provider_errors).toBe(0);
     } finally {
       spy.mockRestore();
     }
