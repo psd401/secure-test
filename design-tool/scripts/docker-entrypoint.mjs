@@ -66,7 +66,7 @@ const MODES = {
   // the evidence for the per-route JSON body caps. Read-only, aggregates
   // only — no id, no content.
   "payload-sizes": "./payload-sizes.mjs",
-  // Rubric shapes behind failed AI scores (2026-12-09): response ids from
+  // Rubric shapes behind failed AI scores: response ids from
   // `essay_score_failed` lines → each item's rubric ids, points and short
   // labels. Read-only; no descriptor, stem or student text.
   "rubric-shape": "./rubric-shape.mjs",

@@ -1,4 +1,4 @@
-// Which rubric did these AI scores fail against? (2026-12-09)
+// Which rubric did these AI scores fail against?
 //
 //   DATABASE_URL=postgres://… bun scripts/rubric-shape.ts --response <uuid> [--response <uuid>…]
 //   infra/scripts/oneoff-aurora.sh rubric-shape --response <uuid>[,<uuid>…]

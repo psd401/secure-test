@@ -1,4 +1,4 @@
-// Rubric shapes (2026-12-09): failed-score response ids → their items'
+// Rubric shapes: failed-score response ids → their items'
 // rubric structure. The flags must catch the shapes that confuse the model,
 // and the printed text must carry no descriptor, stem or student text — it
 // lands in CloudWatch.
@@ -7,7 +7,6 @@ import { sql } from "drizzle-orm";
 import type { Rubric } from "@secure-test/schema";
 import { closeDb, getDb } from "../db/client";
 import { assessments, attempts, items, responses, students } from "../db/schema";
-import { scoringView } from "../lib/ai/essayScorer/scoreCore";
 import {
   formatRubricShapes,
   isUuid,
@@ -99,7 +98,21 @@ describe("rubricFlags", () => {
       style: "single_point",
       criteria: [{ id: "t1", name: "Thesis", levels: [{ id: "t1l", label: "Target", points: 3 }] }],
     };
-    expect(rubricFlags(scoringView(sp))).toEqual([]);
+    expect(rubricFlags(sp)).toEqual([]);
+  });
+
+  test("an analytic rubric's own .exceeds level is still checked for shared points", () => {
+    const r = analytic([
+      {
+        id: "c1",
+        name: "Claim",
+        levels: [
+          { id: "t.meets", label: "Meets", points: 3 },
+          { id: "t.exceeds", label: "Exceeds", points: 3 },
+        ],
+      },
+    ]);
+    expect(rubricFlags(r)).toEqual(['criterion "c1" levels "t.meets" and "t.exceeds" share 3 points']);
   });
 
   test("numberInLabel / isUuid", () => {

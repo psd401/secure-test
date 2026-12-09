@@ -1,11 +1,9 @@
-// Rubric shapes behind failed AI scores (2026-12-09). One teacher's batch had
-// 29 of ~76 essays fail the rubric bounds check after both attempts
-// ("criterion c1 scored twice", "points 0 != level l1 points 1"), and the log
-// line names the response, not the item or its rubric. This maps response ids
-// to their items and prints each rubric's STRUCTURE as the scorer sees it
-// (the scoring view): ids, points, short labels, and flags for the shapes
-// that can confuse the model. Never a descriptor, a stem or student text —
-// the one-off task's stdout lands in CloudWatch.
+// Rubric shapes behind failed AI scores. An `essay_score_failed` log line
+// names the response, not the item or its rubric; this maps response ids to
+// their items and prints each rubric's STRUCTURE as the scorer sees it (the
+// scoring view): ids, points, short labels, and flags for shapes that can
+// confuse the model. Never a descriptor, a stem or student text — the
+// one-off task's stdout lands in CloudWatch.
 import { inArray, sql } from "drizzle-orm";
 import type { Rubric } from "@secure-test/schema";
 import type { getDb } from "@/db/client";
@@ -90,6 +88,10 @@ export async function loadRubricShapes(db: Db, responseIds: string[]): Promise<R
   };
 }
 
+// The flags below are heuristics — hints to look at, not verdicts. A sentence
+// digit ("Grade 4. Claim") or a range ("3-4 points" reads as 3) will
+// false-positive; the printed ids, points and labels are what to check.
+
 /** The first number written in a label ("4 - Exceeds" → 4), or null. */
 export function numberInLabel(label: string): number | null {
   const m = label.match(/-?\d+(?:\.\d+)?/);
@@ -108,10 +110,12 @@ export function partMarkers(name: string): number {
 const EPS = 1e-6;
 
 /**
- * Shapes that can make the model's reply contradict the rubric. Run on the
- * scoring view — the rubric the model is actually shown.
+ * Shapes that can make the model's reply contradict the rubric. Checked on
+ * the scoring view — the rubric the model is actually shown.
  */
-export function rubricFlags(view: Rubric): string[] {
+export function rubricFlags(rubric: Rubric): string[] {
+  const view = scoringView(rubric);
+  const singlePoint = rubric.style === "single_point";
   const flags: string[] = [];
   const criterionIds = new Map<string, number>();
   const levelIds = new Map<string, number>();
@@ -137,7 +141,7 @@ export function rubricFlags(view: Rubric): string[] {
       }
       const twin = seen.get(l.points);
       // A single-point view's `.exceeds` shares the target's points by design.
-      if (l.id.endsWith(".exceeds")) continue;
+      if (singlePoint && l.id.endsWith(".exceeds")) continue;
       if (twin !== undefined) flags.push(`criterion "${c.id}" levels "${twin}" and "${l.id}" share ${l.points} points`);
       else seen.set(l.points, l.id);
     }
@@ -172,7 +176,7 @@ export function formatRubricShapes(report: RubricShapeReport): string {
         lines.push(`    level ${l.id.padEnd(10)} points=${String(l.points).padEnd(5)} label=${q(l.label)}`);
       }
     }
-    const flags = rubricFlags(view);
+    const flags = rubricFlags(it.rubric);
     lines.push(flags.length === 0 ? "  flags: none" : "  flags:");
     for (const f of flags) lines.push(`    - ${f}`);
   }
