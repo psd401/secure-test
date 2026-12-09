@@ -257,10 +257,9 @@ const EPS = 1e-6;
 /**
  * `criterion_id` names the criterion whose selection failed, when one did
  * (not for a wrong total, max or a missing criterion). `points_mismatch` is
- * set only when the points the model gave match no level it named — the one
- * failure that is the rubric's shape rather than a model slip a retry can
- * fix (after reconcileLevelIds, no single level of the criterion carries
- * those points).
+ * set only when no level of that criterion carries the points the model
+ * gave — the one failure that is the rubric's shape rather than a model
+ * slip a retry can fix (a wrong level id whose points another level has).
  */
 export type RubricBoundsError = {
   valid: false;
@@ -324,11 +323,15 @@ export function validateAgainstRubric(
       };
     }
     if (Math.abs(cs.points - level.points) > EPS) {
+      // Only when NO level of the criterion carries these points is it the
+      // rubric's shape; if one does, the model named the wrong level — a
+      // slip a retry can fix, not "no level offers".
+      const offered = criterion.levels.some((l) => Math.abs(l.points - cs.points) <= EPS);
       return {
         valid: false,
         reason: `points ${cs.points} != level "${cs.level_id}" points ${level.points}`,
         criterion_id: cs.criterion_id,
-        points_mismatch: true,
+        ...(offered ? {} : { points_mismatch: true as const }),
       };
     }
     sum += level.points;

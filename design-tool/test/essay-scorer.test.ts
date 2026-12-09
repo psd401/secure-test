@@ -299,12 +299,17 @@ describe("scoreCore validators", () => {
   test("validateAgainstRubric names the criterion whose selection failed (2026-12-09)", () => {
     const bad = (cs: { criterion_id: string; level_id: string; points: number }[]) =>
       validateAgainstRubric({ criterion_scores: cs, points: 0, max_points: 5 }, RUBRIC);
-    // only points no named level carries is a points_mismatch
-    expect(bad([{ criterion_id: "ideas", level_id: "i1", points: 2 }])).toMatchObject({
+    // only points NO level of the criterion carries is a points_mismatch
+    expect(bad([{ criterion_id: "ideas", level_id: "i1", points: 2.5 }])).toMatchObject({
       valid: false,
       criterion_id: "ideas",
       points_mismatch: true,
     });
+    // another level (o1) carries 1 point: the model named the wrong level, a
+    // retryable slip — not "no level offers" (PR 321 re-review)
+    const wrongLevel = bad([{ criterion_id: "org", level_id: "o2", points: 1 }]);
+    expect(wrongLevel).toMatchObject({ valid: false, criterion_id: "org" });
+    expect("points_mismatch" in wrongLevel).toBe(false);
     const unknownLevel = bad([{ criterion_id: "org", level_id: "zz", points: 1 }]);
     expect(unknownLevel).toMatchObject({ valid: false, criterion_id: "org" });
     expect("points_mismatch" in unknownLevel).toBe(false);
