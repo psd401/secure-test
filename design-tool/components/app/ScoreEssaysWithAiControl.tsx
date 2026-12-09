@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { rubricMismatchSummary } from "@/lib/scoring/rubricMismatch";
 import { Button } from "@/components/ui/button";
 
 // Score a section's essays with AI in one press (roadmap U-24,
@@ -80,6 +81,13 @@ export type ScoreAiTally = {
   screening_failed: number;
   blocked: number;
   provider_errors: number;
+  /**
+   * Essays whose AI score didn't fit the rubric (2026-12-09), and the names
+   * of the criteria it didn't fit. Absent from routes before that change,
+   * so they read as 0 and [].
+   */
+  rubric_mismatches: number;
+  rubric_mismatch_criteria: string[];
   skipped_unscorable: number;
   /**
    * Essays another request was already scoring (the claim in
@@ -103,6 +111,8 @@ export const EMPTY_TALLY: ScoreAiTally = {
   screening_failed: 0,
   blocked: 0,
   provider_errors: 0,
+  rubric_mismatches: 0,
+  rubric_mismatch_criteria: [],
   skipped_unscorable: 0,
   in_progress: 0,
   failed_students: 0,
@@ -121,6 +131,9 @@ export function addToTally(
   const b = body as Partial<Record<keyof ScoreAiTally, unknown>>;
   const n = (k: keyof ScoreAiTally) =>
     typeof b[k] === "number" ? (b[k] as number) : 0;
+  const names = Array.isArray(b.rubric_mismatch_criteria)
+    ? b.rubric_mismatch_criteria.filter((c): c is string => typeof c === "string")
+    : [];
   return {
     scored_proposed: tally.scored_proposed + n("scored_proposed"),
     scored_final: tally.scored_final + n("scored_final"),
@@ -128,6 +141,8 @@ export function addToTally(
     screening_failed: tally.screening_failed + n("screening_failed"),
     blocked: tally.blocked + n("blocked"),
     provider_errors: tally.provider_errors + n("provider_errors"),
+    rubric_mismatches: tally.rubric_mismatches + n("rubric_mismatches"),
+    rubric_mismatch_criteria: [...new Set([...tally.rubric_mismatch_criteria, ...names])],
     skipped_unscorable: tally.skipped_unscorable + n("skipped_unscorable"),
     in_progress: tally.in_progress + n("in_progress"),
     failed_students: tally.failed_students,
@@ -179,6 +194,9 @@ export function scoreEssaysSummary(t: ScoreAiTally): string[] {
       `${t.provider_errors} couldn't be scored (the AI didn't return a usable score). ` +
         `Press the button again to retry, or score ${t.provider_errors === 1 ? "it" : "them"} by hand.`,
     );
+  }
+  if (t.rubric_mismatches > 0) {
+    lines.push(rubricMismatchSummary(t.rubric_mismatches, t.rubric_mismatch_criteria));
   }
   if (t.failed_students > 0) {
     lines.push(

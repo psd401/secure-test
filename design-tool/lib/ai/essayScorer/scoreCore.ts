@@ -254,7 +254,25 @@ export function describeReplyShape(text: string) {
 
 const EPS = 1e-6;
 
-export type RubricBoundsError = { valid: false; reason: string };
+/** `criterion_id` names the criterion whose selection failed, when one did
+ * (not for a wrong total, max or a missing criterion). */
+export type RubricBoundsError = { valid: false; reason: string; criterion_id?: string };
+
+/**
+ * Thrown by a provider when its output still fails the rubric bounds check
+ * after its retries. Carries the criterion so the teacher can be told which
+ * part of the rubric the AI's score did not fit (a level for the points it
+ * chose is missing), not a generic failure that invites a retry that cannot
+ * help. The message is the same text the log line always carried.
+ */
+export class RubricMismatchError extends Error {
+  readonly criterionId: string | null;
+  constructor(message: string, criterionId: string | null) {
+    super(message);
+    this.name = "RubricMismatchError";
+    this.criterionId = criterionId;
+  }
+}
 export type RubricBoundsOk = { valid: true };
 
 // Second validation pass: the Zod shape can't know the rubric, so check
@@ -282,7 +300,7 @@ export function validateAgainstRubric(
       return { valid: false, reason: `unknown criterion "${cs.criterion_id}"` };
     }
     if (seen.has(cs.criterion_id)) {
-      return { valid: false, reason: `criterion "${cs.criterion_id}" scored twice` };
+      return { valid: false, reason: `criterion "${cs.criterion_id}" scored twice`, criterion_id: cs.criterion_id };
     }
     seen.add(cs.criterion_id);
     const level = criterion.levels.find((l) => l.id === cs.level_id);
@@ -290,12 +308,14 @@ export function validateAgainstRubric(
       return {
         valid: false,
         reason: `unknown level "${cs.level_id}" for criterion "${cs.criterion_id}"`,
+        criterion_id: cs.criterion_id,
       };
     }
     if (Math.abs(cs.points - level.points) > EPS) {
       return {
         valid: false,
         reason: `points ${cs.points} != level "${cs.level_id}" points ${level.points}`,
+        criterion_id: cs.criterion_id,
       };
     }
     sum += level.points;

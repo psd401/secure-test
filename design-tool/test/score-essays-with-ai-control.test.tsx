@@ -87,6 +87,8 @@ describe("tally and summary", () => {
       screening_failed: 0,
       blocked: 1,
       provider_errors: 1,
+      rubric_mismatches: 0,
+      rubric_mismatch_criteria: [],
       skipped_unscorable: 0,
       in_progress: 1,
       failed_students: 1,
@@ -103,6 +105,8 @@ describe("tally and summary", () => {
         screening_failed: 1,
         blocked: 1,
         provider_errors: 1,
+        rubric_mismatches: 0,
+        rubric_mismatch_criteria: [],
         skipped_unscorable: 3,
         in_progress: 2,
         failed_students: 1,
@@ -156,6 +160,26 @@ describe("tally and summary", () => {
     expect(outcomeForStatus(403)).toBe(REFUSED);
     expect(outcomeForStatus(404)).toBe(REFUSED);
     expect(outcomeForStatus(400)).toBe(REFUSED);
+  });
+
+  test("an AI score that didn't fit the rubric names the criteria and does not invite a retry (2026-12-09)", () => {
+    let t = addToTally(EMPTY_TALLY, {
+      ok: true,
+      rubric_mismatches: 2,
+      rubric_mismatch_criteria: ["C. Barriers"],
+    });
+    t = addToTally(t, { ok: true, rubric_mismatches: 1, rubric_mismatch_criteria: ["C. Barriers", "D. Effects"] });
+    expect(t.rubric_mismatches).toBe(3);
+    expect(t.rubric_mismatch_criteria).toEqual(["C. Barriers", "D. Effects"]);
+    const [line] = scoreEssaysSummary({ ...EMPTY_TALLY, rubric_mismatches: 3, rubric_mismatch_criteria: ["C. Barriers"] });
+    expect(line).toBe(
+      "3 couldn't be scored: the AI's score didn't fit the rubric at “C. Barriers” (it chose points no level offers). " +
+        "Retrying won't help. Give that criterion a level for each point value, or score them by hand.",
+    );
+    expect(line).not.toContain("Press the button again");
+    // a route from before the change sends neither field
+    const old = addToTally(EMPTY_TALLY, { ok: true, provider_errors: 1 });
+    expect([old.rubric_mismatches, old.rubric_mismatch_criteria]).toEqual([0, []]);
   });
 
   test("nothing to report", () => {

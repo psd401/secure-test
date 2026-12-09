@@ -9,6 +9,7 @@ import {
   parseScoreResult,
   reconcileLevelIds,
   reconcilePointsTotal,
+  RubricMismatchError,
   scoringView,
   validateAgainstRubric,
 } from "./scoreCore";
@@ -115,7 +116,10 @@ export const bedrockEssayScorer: EssayScorerProvider = {
       log.warn("essay_score_rubric_mismatch", { attempt, retrying: retry, reason: bounds.reason });
       if (retry) continue;
       const tries = attempt > 1 ? ` (after ${attempt} attempts)` : "";
-      throw new Error(`bedrock: model score failed rubric bounds: ${bounds.reason}${tries}`);
+      throw new RubricMismatchError(
+        `bedrock: model score failed rubric bounds: ${bounds.reason}${tries}`,
+        bounds.criterion_id ?? null,
+      );
     }
   },
 };

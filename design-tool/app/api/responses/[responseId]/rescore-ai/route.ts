@@ -6,6 +6,7 @@ import { requireStaff } from "@/lib/api/requireSession";
 import { UUID_RE } from "@/lib/uuid";
 import { JSON_BODY_LIMITS, readJsonBody, type JsonBodyRead } from "@/lib/api/jsonBody";
 import { injectionAlertFor, recordAiForced } from "@/lib/safeguarding/alerts";
+import { rubricMismatchDetail } from "@/lib/scoring/rubricMismatch";
 import { screenResponse } from "@/lib/safeguarding/screening/screen";
 
 interface RouteContext {
@@ -119,6 +120,17 @@ export async function POST(req: Request, ctx: RouteContext) {
             "The AI couldn't produce a usable score for this answer. Try again in a minute, or score it by hand with the rubric.",
         },
         { status: 502 },
+      );
+    case "rubric_mismatch":
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "rubric_mismatch",
+          // 2026-12-09: the AI kept choosing points no level offers (partial
+          // credit on an all-or-nothing criterion), so a retry cannot help.
+          detail: rubricMismatchDetail(outcome.criterion),
+        },
+        { status: 422 },
       );
     case "in_progress":
     case "already_scored":
