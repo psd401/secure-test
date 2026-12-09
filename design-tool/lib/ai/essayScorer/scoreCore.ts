@@ -325,23 +325,35 @@ export function validateAgainstRubric(
  * the model returned. Zero or several candidates → left alone, and
  * validateAgainstRubric reports it as before. Nothing else is touched; the
  * repaired ids are returned so the provider can log how many it fixed.
+ *
+ * The same holds when the id DOES exist but names a level worth other points
+ * than the model returned: on a two-level "1 point / 0" criterion the model
+ * answered `l1` (the 1-point level) with `points: 0` — the points named the
+ * level it meant, as on 2026-09-15 — and was refused on every retry. The
+ * points are trusted over the id, and only when exactly one level of that
+ * criterion carries them. The repaired criterion ids are returned too, for
+ * the provider's log line, so an audit can tell a repaired level from one
+ * the model chose.
  */
 export function reconcileLevelIds<
   T extends {
     criterion_scores: Array<{ criterion_id: string; level_id: string; points: number }>;
   },
->(result: T, rubric: Rubric): { result: T; repaired: number } {
+>(result: T, rubric: Rubric): { result: T; repaired: number; criteria: string[] } {
   let repaired = 0;
+  const criteria: string[] = [];
   const criterion_scores = result.criterion_scores.map((cs) => {
     const criterion = rubric.criteria.find((c) => c.id === cs.criterion_id);
     if (!criterion) return cs;
-    if (criterion.levels.some((l) => l.id === cs.level_id)) return cs;
+    const named = criterion.levels.find((l) => l.id === cs.level_id);
+    if (named && Math.abs(named.points - cs.points) <= EPS) return cs;
     const byPoints = criterion.levels.filter((l) => Math.abs(l.points - cs.points) <= EPS);
     if (byPoints.length !== 1) return cs;
     repaired += 1;
+    criteria.push(cs.criterion_id);
     return { ...cs, level_id: byPoints[0]!.id };
   });
-  return { result: { ...result, criterion_scores }, repaired };
+  return { result: { ...result, criterion_scores }, repaired, criteria };
 }
 
 type Correction = { from: number; to: number };
