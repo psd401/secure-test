@@ -479,12 +479,12 @@ Dated status entries moved out of `CLAUDE.md` on 2026-10-19 (verbatim, original 
   - **#318** (squash `d9ea8d86`): item DELETE collapsed later positions with one `position - 1` UPDATE; `items_assessment_position_unq` is not deferrable, so it is checked per row in storage order, and a row rewritten to a later TID (an edit that spills its page) made the collapse land on a position not yet vacated — the 12-08 500s, identical on every retry. Now two passes with the reorder route's offset, shared as `POSITION_OFFSET` in `lib/items/positions.ts`.
     - **Tests:** a new `items-api` test moves a row to a later TID (asserted via `ctid`) and deletes the first item; it fails on `main`'s route with the prod duplicate-key error and passes with the fix. Item suites 147 pass.
     - **Review:** 0 IMPORTANT, 2 nits (shared constant; ctid guard), fixed in `bb7d156d`; re-review 0 open. CI green.
-  - **Deployed `d9ea8d86`** on a Wednesday ~14:00–14:05 PT, attended, during school hours (allowed: "no new migrations"), from this session's worktree detached at `origin/main`. Production only; staging not deployed.
+  - **Deployed `d9ea8d86`** on a Wednesday ~14:00–14:05 PT, attended, during school hours (allowed: "no new migrations"), from a clean worktree at `origin/main` (default `deploy.sh`). Production only; staging not deployed.
     - **Renderer:** unchanged (D-12: same files, valid to 2027-02-04): v1796578387, nothing signed.
     - **Verified:** health stamp = HEAD; rollout COMPLETED (task def rev 152, 1 running); 0 alarms in ALARM. Error-level logs after the deploy not checked.
   - **rubric-shape run on the 31 failed responses** (all found, 3 items, 2 assessments):
     - 25 on one essay that is now `method=human` with no rubric — changed after the failures, so the rubric that produced "criterion c1 scored twice" (15) and "points 0 != level l1 points 1" (10) is no longer stored.
-    - 4 on an essay whose analytic rubric is all-or-nothing per criterion ("4 points maximum" / "Not evident", 4 or 0): the model wanted partial credit ("points 2 != level l9 points 4") and no level carries 2.
+    - 4 on an essay whose analytic rubric is all-or-nothing per criterion (full points or zero, two levels each): the model wanted partial credit ("points 2 != level l9 points 4") and no level carries 2.
     - 2 (12-08) on a 4-level analytic rubric where the model omitted a `rationale` (Zod shape failure).
     - The flags reported none on either stored rubric: the all-or-nothing shape is not one they check.
   - **Open:** a scorer or authoring change for all-or-nothing criteria (decision pending); the teacher's 25 essays are now hand-scored; error-level logs after this deploy.
