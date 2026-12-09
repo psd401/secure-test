@@ -627,6 +627,16 @@ a criterion name holding several numbered parts (2026-12-09):
 scripts/oneoff-aurora.sh rubric-shape --response <uuid>,<uuid>
 ```
 
+`--all-or-nothing` instead lists every AI- or hybrid-scored item whose rubric
+has a criterion worth 2 or more points with only full and zero levels — the
+shape that makes the AI's partial-credit score fail the rubric check on every
+retry (`lib/rubric/allOrNothing.ts`) — with ids, type, method and status, and
+a tally:
+
+```bash
+scripts/oneoff-aurora.sh rubric-shape --all-or-nothing
+```
+
 Read-only (a READ ONLY transaction). Prints no descriptor, stem or student
 text — stdout lands in CloudWatch.
 
