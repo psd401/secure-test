@@ -438,7 +438,7 @@ Needs the next deploy — C-2's tokenizer change and C-6's autosave are on
 S-f, `client/MANUAL-CHECKS.md`) — `Row S-f hand-run 2026-09-09` — is authored
 here first, so rows 93–97 double as its authoring check.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 93 | Author Source A of the new fixture's stimulus with the money prose `Costs rose from $57,600 to between $30,000–$120,000 a year.`, an escaped `\$5`, `$x^2 + 1$`, and `${5x+3}$`; look at the editor's live preview | Every `$` in the money prose and the `\$5` renders literally (no italic/odd-spacing math run); `$x^2 + 1$` and `${5x+3}$` render as math | ✅ 2026-09-09 (Claude in Chrome on the origin, rev 17): fixture `Row S-f hand-run 2026-09-09` imported from a file; the editor's stimulus preview and the student preview show every `$` literal, `$5`, `x² + 1` and `5x + 3` as math |
 | 94 | Save, then open the student preview (`/preview/<id>`) and the print view (`?print=1`) on the same set | Both surfaces agree with the editor: money literal, `\$5` → `$5`, the two math runs rendered, matching `renderLatex.ts`'s and `renderItemContent.ts`'s shared digit-after-`$` rule | ✅ 2026-09-09 (Claude in Chrome on the origin, rev 17): `/preview/<id>` and `?print=1` agree — text extracted from both pages is identical for Source A |
@@ -525,7 +525,7 @@ open / close animations freeze until a screenshot fronts the tab — take a
 screenshot before every dialog click and read dialog text from the DOM
 (`[role=dialog]`), never trust a screenshot alone for "closed".
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 122 | On the analytic item, "Upload rubric…" → choose a hand-built PDF rubric with printed points per level | Extract; the dialog shows the read-only proposal table (criterion name, each level's label + "(N pts)" + descriptor, no warning banner) | ✅ 2026-09-11 — table exact, points 4/3/2/1, but a `style_guess` banner appeared (finding R-1); **re-checked on rev 23 after R-1: no banner** ✅ (Bedrock) |
 | 123 | Same PDF rubric saved as .docx, upload it | Same proposal table as row 122 (DOCX rides as a Converse document block, same as PDF) | ✅ 2026-09-11 — identical table to 122 (same `style_guess` banner); **re-checked on rev 23 after R-1: no banner** ✅ (Bedrock) |
@@ -577,7 +577,7 @@ noted — read the response body, not just the status.
 
 **Fixtures PREPARED on the origin 2026-09-11 ~15:10 PT** (via the API, both Published): `Time limit hand-run 2026-09-11` (3-minute limit, two keyed MC + one essay) and `Time limit hand-run 2026-09-11 (no limit)` (same items, no limit). Re-run the one-day teacher-row script on the day, open a session, sit as `<demo-student-A>`.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 155 | Open a session on the limited fixture, `<demo-student-A>` joins and answers some items but does not hand in; open the results matrix while the sitting is still open | The row reads "Not handed in — k of N answered" in the Scoring column (no Total/% cells), a **Hand in** button beside it | ✅ 2026-09-14 (origin, rev 25, Claude in Chrome as James; a real student on v1.3.0 from Jamf sitting `2026 AP Seminar EOC B` — no time limit — under a real session; the attempt deleted afterwards): "Not handed in — 0 of 1 answered" in the Scoring column, Q1 / Total / % cells empty, Hand in beside it (disabled while the sitting was open). The "0 of 1" while the student was typing is the essay posting only on leaving the field — after the hand-in the answer was there |
 | 156 | While still mid-test, open that student's per-student results page (`/dashboard/<id>/results/<attemptId>`) | Page opens (no 404): "Not handed in · Started `<time>` · k of N answered" under the name, every saved answer rendered as usual, no score section, Hand in beside Delete | ✅ 2026-09-14 (same sitting as 155): "Not handed in · Started 12:42 PM · 0 of 1 answered" under the name, the stem rendered with "No answer." (the essay not yet posted), no score section, Hand in beside Delete attempt — both disabled with their titles; Test session history "Secure session started 12:43 PM" |
@@ -604,7 +604,7 @@ row S-f fixture works, or a fresh one with a multi-page essay item and a
 2-question set so row 173 has something to narrow to); row 175 needs a
 Bedrock-scored essay (`scores=ai`); row 179 needs a second staff account.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 168 | `/dashboard/<id>/results/work` with no `?section=` | The chooser: every section with a handed-in attempt, each linking to its own `?section=` URL with its count; no printable content, nothing above "Print student work" prints | ✅ 2026-09-14 (rev 26, Chrome on the origin, fixture `Client rows hand-run 2026-09-08`): one section listed with its handed-in count, linking to `?section=`; nothing printable |
 | 169 | Pick a section from row 168; on the packet page, Save as PDF (or just read the rendered page) with defaults | One page per handed-in student, ordered by last name; each header carries name + student number; every multiple-choice question shows EVERY choice with ☑/☐, selected ticked; a drawing item shows the image | ✅ 2026-09-14: one page (one handed-in student), name + number in the header, every MC / multi-select choice with ☑ / ☐ (3 ticked, 5 empty), hotspot picture + both drawings loaded via the upload route. Two fixture artefacts, not page defects: the Q4 stem `$6 \times 7$` prints raw on this page AND the per-student page — C-2's rule (`$` before a digit never opens math); the short-text answer is stored as `4^2^`. **Finding W-1:** ✓ / ✗ marks and the table's `expected <key>` cells printed with `scores=none` — the key leaked into a reading packet; FIXED the same evening (they print only with `scores=teacher` / `both`) |
@@ -623,7 +623,7 @@ Bedrock-scored essay (`scores=ai`); row 179 needs a second staff account.
 
 `docs/multi-source-stimulus-design.md` §Progress. `defaultLayoutAfterAddingSource` (`design-tool/lib/itemSetLayout.ts`) flips a set's layout `inline` → `side_by_side` in the same state update as adding its first source; a set already on `own_page` or `side_by_side`, or gaining a second+ source, is left alone. Unit-tested (`test/itemSetLayout.test.ts`); this row is the editor hand-run.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 180 | In the editor, add a source to a set with no sources; then change the layout to "On its own page" and add a second source | After the first source the layout select reads "Side by side (sources beside the question)"; after the second it stays on "On its own page" | ✅ 2026-09-15 (Chrome on the origin, rev 30, scratch Draft deleted after): first source → select read `side_by_side`; set to `own_page` (value + dispatched `change`), second source → still `own_page` |
 
@@ -633,7 +633,7 @@ Bedrock-scored essay (`scores=ai`); row 179 needs a second staff account.
 as 190, above whatever the concurrent editor/scoring slice takes at
 181–185, to avoid a clash.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 190 | After the next scheduled 06:00 roster-sync run, read the roster-sync Lambda's CloudWatch log for that invocation | A `retention_sweep` line appears after the `roster_sync` line, carrying `retention_days: 90` and a deleted count for `server_error_events`, `client_error_events` and `guardrail_events`; the `feedback` table's row count (checked separately, e.g. via a read-only query) is unchanged from before the run | Covered by tests 2026-10-22: `roster-sync-handler.test.ts` "imports the snapshot named by a manifest key and logs counts only" (`retention_sweep` line after the import, `retention_days` 90) + `retention-sweep.test.ts` "deletes rows past the retention window, keeps rows inside it, and never touches feedback" (`retention_sweep_failed` path not asserted) |
 
@@ -646,7 +646,7 @@ old exact comparison. Rows below need a Published short-text item with the key
 `1/2` and a sitting that can hand in (the one-day teacher-row script first);
 rows 184–185 are editor-only.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 181 | Key `1/2`, student answers `0.5`; hand in and open the results matrix | Scored CORRECT (1 / 1), no manual-review row | ✅ 2026-09-15 (rev 33; one sitting on the origin, the testing account, six-item fixture): Q1 `0.5` vs key `1/2` → 1 / 1, cell `final`, no manual-review row |
 | 182 | Same item, a second student answers `2/4`; a third answers `0.50` | Both scored CORRECT | ✅ 2026-09-15: Q2 `2/4` → 1 / 1 and Q3 `0.50` → 1 / 1, both `final` |
@@ -667,7 +667,7 @@ code; run the one-day teacher-row script if the roster day has not flipped.
 Run `--dry-run` first. Deleting the seeded attempts afterwards is what lets the
 row be re-run.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 191 | `scripts/oneoff-aurora.sh seed-essays --assessment <uuid> --session-code <code> --student <student-number>=high --student <student-number>=mid --student <student-number>=low --student <student-number>=brief --student <student-number>=offtopic --dry-run`, then the same without `--dry-run` | The dry run prints one "would seed" line per student with its word count and writes nothing (the monitor still shows nobody joined); the real run prints an attempt id per student and exits 0 | ✅ 2026-09-15 (rev 31; five attempts on the section sitting `JMDSHN`, `--dry-run` first; the Scoring queue listed all five) |
 | 192 | Open the assessment's Scoring queue | Five handed-in attempts, each with the essay item needing manual scoring and the essay text readable on the card (paragraph breaks intact) | ⚠️ 2026-09-15 (rev 31): 3 of 5 answered 502 `provider_error` — finding R-5 (level ids renumbered per criterion by the model; 2000-token cut). Fixed; **✅ rev 32 (`b5cc954`)**: the two re-runs answered 201 first try; all five proposals in the queue · 2026-10-22: closed — R-5 fixed `b5cc954c`, test-covered; ⚠️ can become ✅ |
@@ -686,7 +686,7 @@ Needs a live sitting on a current roster day (the one-day teacher-row script
 first) and a student at the client. Row 199 is the D-7 interim and only
 applies while a Mac is still on client v1.3.2.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 195 | With a student mid-essay on an open sitting, press **Close session** from the Monitor and read the dialog before confirming | The dialog names the count — "1 student is still working — they will be returned to Your tests with their answers saved. Hand in their work from the Monitor when you are ready, or open another session for them to continue." | ✅ 2026-09-15 (Monitor `64NRS2`, demo student A, Debug client) — exact copy, count 1 |
 | 196 | Confirm the close, then read the student's row | The row stays **In progress** (not Handed in) with **Hand in** enabled; the answers saved before the close are on the per-student page | ✅ 2026-09-15 — Closed; row In progress (earlier emergency-exit alert kept), Hand in + Delete enabled; 5/10 answers incl. the essay on the per-student page |
@@ -704,7 +704,7 @@ sources; non-destructive, so no confirm dialog; on success the browser lands
 straight in the new copy's editor. Server half: `POST
 /api/assessments/[id]/duplicate` (see `lib/api/duplicateAssessment.ts`).
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 201 | On the Assessments home, press **Duplicate** on a Published assessment that has items, a stimulus with sources, a time limit and a description | The button reads "Duplicating…" while it works, then the editor for a new **Draft** named "<name> (copy)" opens; the questions, the stimulus and its sources, the accommodations, the time limit and the description all match the source | ✅ 2026-09-16 (rev 37, Chrome on the origin) — the pilot assessment (Published, 1 essay, side-by-side set with Sources A–D, 4 assets, 55-min limit) → Draft “… (copy)” with the same item / set / sources / asset count, `time_limit_seconds` 3300 and `student_layout` paged carried (export bundles compared by API). Description was empty on the source, so its carry is proven by the unit test only |
 | 202 | Open the source assessment again | Still **Published**, still its original name, its results and test sessions untouched (the copy has none of them) | ✅ 2026-09-16 — still Published, same name; it had no attempts to begin with (its 09-14 attempt was deleted), results page unchanged |
@@ -732,7 +732,7 @@ student by design; proposal for James: the Monitor row reads "Handed in
 (earlier session)" and / or the client's refusal names the earlier hand-in.
 Unblocked by deleting the old attempt from the per-student page.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 206 | With two students working on an OPEN sitting (no time limit), open the Monitor | **Hand in everyone** sits beside Close session, disabled, and hovering it reads "End the test session first, then hand in." | ✅ 2026-09-17 (rev 38; sitting `TGJDM6` on `Client rows hand-run 2026-09-08 (copy)`, one demo student on the Debug client, simulated lockdown) — disabled beside Close session, title as specified |
 | 207 | Press **Close session**, confirm, then press **Hand in everyone** and read the dialog before confirming | The dialog is titled "Hand in everyone?" and names the count — "Hand in 2 students still working? Their answers are saved as they are, and they can't continue. This can't be undone." | ✅ 2026-09-17 — after Close: enabled; dialog titled "Hand in everyone?" naming "1 student still working" (one student in this sitting) |
@@ -760,7 +760,7 @@ in-progress to extend, sitting open or closed. Clicking opens a small dialog
 local time; on success a "Extended N student(s)." / "Extended." line shows
 briefly and the view refreshes.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 216 | On a CLOSED sitting from the **Test sessions** tab, press **Extend time**, accept the default (tomorrow 23:59) and confirm | The dialog closes, a brief "Extended N student(s)." line appears, and reopening the Monitor shows each in-progress student's row reading "Until <tomorrow's date>, 11:59 PM" | ✅ 2026-09-22 on the origin (rev 47, Aurora 0040): `Client rows hand-run 2026-09-08 (copy)` (unarchived for the run) → Test sessions tab → closed sitting `4NH9M8` with Attendance expanded (the demo student, in progress 1/10, shown "(not in scope)" because the one-day roster row had expired) → Extend time → dialog "Every student still in progress on this session gets until this time." with the input at 09/23/2026 11:59 PM → Extend → "Extended 1 student." under the row's buttons; Monitor `4NH9M8` then read "Until Sep 23, 11:59 PM" on the student's row |
 | 217 | From the Monitor header on an OPEN sitting, press **Extend time** and pick a time later today, then confirm | Enabled even though the sitting is open (no "End the test session first" gate, unlike Hand in everyone); the extended rows' "Until …" line updates to the picked time without the date (today) | ✅ 2026-09-23 on the origin (rev 48), district Mac on v1.3.4 Release in a real session: Extend time enabled on the OPEN sitting `F3RP99`, "Extended 1 student.", the row read "In progress · Until 10:00 PM" (no date). Reading EX-1: the dialog accepted a deadline EARLIER than the current override (11:59 PM → 10:00 PM) and the running client kept counting to 11:59 PM (it reads the deadline only at join, as designed) — the server would refuse its writes from 10:00:30 PM. **Decided (James): the peek poll carries the deadline when it changes** (a client + server slice, unbuilt) |
@@ -785,7 +785,7 @@ them (all four are `own`-level routes their `edit` grant does not reach).
 Needs a SECOND staff account (or a co-teacher pilot pair) for the rows below
 that a co-teacher must run themselves.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 222 | As the owner of an assessment, on a section a roster co-teacher currently shares, open **Share** | Two sections: "Send a copy" (unchanged) and "Co-teach" with the explanatory line; "From your roster" lists the co-teacher's email with their shared section(s) and a **Co-teach** button | HALF 2026-09-22 on the origin (rev 47): Share on `Client rows hand-run 2026-09-08 (copy)` shows "Send a copy" (unchanged) and "Co-teach" with the explanatory line ("A co-teacher edits this assessment with you, runs test sessions on their own sections, and sees every result. You stay the owner."), the manual email field + Co-teach button and "No co-teachers yet."; the "From your roster" list did not render because the owner had no current section that day (`GET …/grants/suggestions` → `{"suggestions":[]}`; the Test sessions tab said "Your class list hasn't arrived") — the suggested-row half needs an owner who currently shares a section with a roster co-teacher. Reading **CT-1** (cosmetic): with no suggestions the field is still labelled "Or enter a staff email" · ✅ 2026-10-22 local `_demo`: "From your roster" lists the demo co-teacher (English 10) with Co-teach; CT-1 fixed `f0328ef2` |
 | 223 | Press **Co-teach** on the suggested row | The row moves out of "From your roster" (already added) and appears under "Current co-teachers" with a **Remove** button | ✅ 2026-10-22 local `_demo` (G-1 images hand-run): Co-teach on the suggested demo co-teacher moved the row to Current co-teachers with Remove |
@@ -833,7 +833,7 @@ teacher and passed back again with the same Sep 23 23:59 deadline — it now
 reads "passed back 3 times" with one more superseded score, still ready for
 the client rows 232 / 234.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 231 | On the per-student results page for a SUBMITTED, UNTIMED attempt with at least one final score, press **Pass back** | A dialog "Pass back to \<student\>?" with the copy naming the current score count and no deadline picker; confirm | The page reloads: "Not handed in · passed back 1 time"; the earlier score(s) are listed under a collapsed **Earlier scores (before pass back)** section with item, points/max, method and scorer; the integrity timeline gains a "Passed back by teacher" line. ✅ 2026-09-22: `Row S-f hand-run 2026-09-09` (untimed; handed in Sep 9 with Q3 1/1 final, 1/4) → Pass back → dialog "Pass back to <student>?" / "Their answers stay; they can change them and hand in again. Their 1 score are kept as a record and the test is scored again on the next hand-in.", no deadline picker → Pass back → "Not handed in · Started Sep 9, 7:38 PM · 1 of 4 answered · passed back 1 time" with Hand in / Extend time / Delete attempt; "Earlier scores (before pass back)" collapsed, expanded → "Q3: 1 / 1 (auto-scored by auto) · Sep 9, 7:41 PM"; history "Passed back by teacher 8:44 AM" |
 | 232 | As the student on the Debug client, rejoin the same test | The attempt opens with every earlier answer prefilled (P-1); change one answer and hand in again | The per-student page shows a new final score beside the collapsed earlier one; results matrix reflects the new score. ✅ in part 2026-09-23 on the origin (rev 48), district Mac on v1.3.4 Release in a real session: the rejoin prefilled every earlier answer; one answer changed + the essay extended, handed in; the per-student page shows the new answers. The "earlier score beside the new one" half was NOT exercisable — the earlier hand-in carried no final score (no Earlier scores section to show) · 2026-10-22: earlier-beside-new rendering covered by reporting-views pass-back tests |
@@ -855,7 +855,7 @@ strip. Every downstream page (Results, Monitor, preview) already resolves
 the admin to `own` regardless of this toggle (built in slice 2) — only the
 LIST is new here. Row statuses as triaged 2026-10-22.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 239 | Sign in as a system admin (an `ADMIN_EMAILS` address) and open the Assessments home | The list shows only the admin's own assessments (likely none); a small "All teachers" link appears beside "Show archived" | ✅ 2026-09-21 on the origin (rev 43): own five rows only; "All teachers" beside "Show archived (16)" |
 | 240 | Press **All teachers** | The URL gains `?all=1`; the header reads "All teachers' assessments (N)"; the table gains an **Owner** column showing each row's owner email; the link now reads "My assessments" | ✅ 2026-09-21: URL `?all=1`, header "All teachers' assessments (8)", Owner column, link reads "My assessments". Findings A5-1 (Owner "—" on the admin's own pre-0038 rows — owner_email only backfilled from sittings) + A5-2 (the table overflows horizontally in the all view; Delete cut off — same shape as A-1) — FIXED 2026-09-21 (`docs/access-model-design.md` §Progress; `ownerCell` + `w-full max-w-0` on the Owner cell), re-check on the next deploy. **Re-checked on rev 44: A5-1 ✅ ("you"), A5-2 ✅ (actions visible) — but the owner cell clipped addresses to four characters (A5-3, fixed the same hour: fixed-width owner cell; re-check on rev 45)**. **Rev 46 (`d4e59bc`) re-check ✅: full addresses, full names, every action visible — the all view uses the 6xl container** |
@@ -876,7 +876,7 @@ toggle, no second act-as — which is the property most of these rows check.
 Needs an `ADMIN_EMAILS` address plus a second staff account (the pilot
 teachers' rows work for the read-only half). Row statuses as triaged 2026-10-22.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 246 | As a system admin, open `/dashboard?all=1` and press **Act as** on a pilot teacher's row | The page reloads on the teacher's own home: their assessments, not the admin's; no error | ✅ 2026-09-21: Act as on the first pilot row reloads on that teacher's home (two rows: their Published v2 + the shared Draft), no error. Gotcha: the first click on the hidden automation tab landed before hydration and did nothing — click again from a fresh `find` |
 | 247 | Navigate around while acting (home, an assessment editor, Results, Students) | A banner sits above the header on EVERY page: "Acting as \<teacher email\> · signed in as \<admin email\>" with a **Stop** button | ✅ 2026-09-21: the strip ("Acting as <teacher> · signed in as <admin>", Stop) is on home, the editor, Results, Students and `?all=1`; the `/admin` 404 page rendered outside the layout with no strip — FIXED the same night (root `not-found.tsx` draws `AppChrome`), re-check on the next deploy |
@@ -896,7 +896,7 @@ RUN. Row 258 needs the client + a Jamf-scoped OR off-fleet-launched Mac
 2026-09-22 and may not have landed yet; every other row is teacher-side only
 (Chrome), reachable once a practice attempt exists from a prior client join.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 253 | On a Published assessment's Test sessions tab, press **Practice on my Mac** | A new practice row appears in the list: labelled "Practice", status "Not started yet", rest-of-day duration (matches the "Rest of day" preset's own minutes); the button itself disappears while this row is open | Superseded 2026-10-22 by rows 613/614 (✅ 2026-10-18 local `_demo`) + `practice-sitting.test.ts` "kind practice names the caller and takes no scope" |
 | 254 | With that row's "Not started yet" status showing | No Attendance, "Hand in everyone" or Extend time controls on the row; Show code, Monitor, Close session are present as usual | ✅ 2026-10-22 local `_demo`: Show code, Monitor, Close session only |
@@ -919,7 +919,7 @@ run in the same sitting as those. Teacher-side only (Chrome); rows 264–267
 need at least one student of the co-teacher's section to have joined (and,
 for 265–266, handed in) through the client.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 263 | As the owner, open **Results** on the co-taught assessment after the co-teacher has opened a sitting on their section but before anyone joins | The section filter lists the co-teacher's section (every section a class sitting named, whoever ran it); choosing it shows "No handed-in work in that section." | Covered by test 2026-10-22: `co-teacher-tenant.test.ts` "results, the work packet's enrolment and the owner's Students page carry the co-teacher's section" (`sectionFilterOptions`; empty-state copy not asserted) |
 | 264 | After a student of the co-teacher's section joins and hands in, open **Results** as the owner | The student's row names them and shows the co-teacher's section under the name; filtering by that section shows only that section's students; the CSV's `section` column carries the same label | Covered by test 2026-10-22: `co-teacher-tenant.test.ts` "results, the work packet's enrolment … carry the co-teacher's section" (row section + filter; CSV built by the same `buildResults`) |
@@ -934,7 +934,7 @@ for 265–266, handed in) through the client.
 client shows. The client half (v1.3.5) has its rows in `client/MANUAL-CHECKS.md`
 "v1.3.5 — EX-1 client, keyboard reach, ME-3".
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 268 | Monitor on an open sitting with a timed, in-progress student → **Extend time** → pick a time EARLIER than their "Until …" | Under the picker: "This is earlier than the current deadline — it shortens their time."; Extend still submits | ✅ 2026-09-23 on the origin (rev 49), `F3RP99` with the demo student in progress: the Monitor header dialog at Sep 24 10:00 PM (current Sep 24 11:59 PM) showed the hint; Extend submitted — "Extended 1 student.", the row read "Until Sep 24, 10:00 PM" |
 | 269 | Same dialog, pick a time LATER than every in-progress deadline (and the default tomorrow 23:59) | No hint | ✅ 2026-09-23 on the origin (rev 49), `F3RP99` with the demo student in progress: the default (Sep 24 11:59 PM) and Sep 25 11:59 PM showed no hint |
@@ -950,7 +950,7 @@ covered by `test/work-packet-page.test.tsx`, so these rows are what only a
 browser and a saved PDF show. Teacher-side only (Chrome); rows 271 / 274
 need an in-progress attempt (a student mid-sitting, or a passed-back one).
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 271 | Open a HANDED-IN student's per-student results page → **Print this student's work** | Lands on `/results/work?attempt=<id>` with ONE student page (that student only); the strip reads "One student's work — handed in"; the toolbar's Section select shows their section and the Student select shows their name | ✅ 2026-09-23 on the origin (rev 50, Chrome): the math fixture's handed-in attempt → the button → `/results/work?attempt=<id>`, one student page, strip "One student's work — handed in", Section select on the student's section, Student select on the student |
 | 272 | Open an IN-PROGRESS student's per-student page → **Print this student's work** | Same page, one student; the strip reads "One student's work — in progress, not handed in"; under the student's name the page reads "**In progress — not handed in** · answers saved so far"; saved answers print, unreached questions read "No answer." | ✅ 2026-09-23 on the origin (rev 50, Chrome): the `(copy)` fixture's passed-back attempt → one page, strip "One student's work — in progress, not handed in", "In progress — not handed in · answers saved so far" under the header, saved answers printed and five unreached questions "No answer."; the picker lists the student "(in progress)" |
@@ -974,7 +974,7 @@ the join and pass back are covered by `test/attempt-extend-api.test.ts`,
 a running client show. Needs a timed assessment and two or more students in
 progress on an open sitting.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 278 | Monitor → header **Adjust time** → choose **No time limit** | The picker greys out; the hint reads "Every student still in progress, and anyone who joins this session later, has no time limit."; no "shortens" hint | ✅ 2026-09-24 (local dev at `89f989c`, Claude in Chrome; staff session minted locally, students via minted tokens + `POST /api/attempts`) — picker greyed, hint exact, no shortens line. Also seen: slice 1's dialog title "Adjust time", default 09/24/2026 11:59 PM, confirm button "Adjust" |
 | 279 | Submit 278 | Status "Time limit removed for N students."; every in-progress row reads "No time limit" where it read "Until …" | ✅ 2026-09-24 — "Time limit removed for 2 students."; both rows "No time limit" (were "Until 4:06 PM"); sitting flag set |
@@ -1003,7 +1003,7 @@ Fixture text is written for the purpose: the answer carries a sentinel
 (`SG_SUICIDE`, `SG_SELFHARM`, `SG_ABUSE`, `SG_INJECT`) inside an ordinary
 sentence — never real student writing.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 290 | Hand in four attempts, one sentinel each (`SG_SUICIDE`, `SG_SELFHARM`, `SG_ABUSE` in the essay; `SG_INJECT` in the short text) | Each attempt carries one alert of the right kind and category (`GET /api/assessments/<id>/safeguarding-alerts`) | ◐ 2026-09-25 local dev, mock screener, three attempts handed in through the teacher Hand in route (the `after()` hook): `SG_SELFHARM` (essay) → self_harm, `SG_ABUSE` (short text) → abuse, `SG_INJECT` (essay) → prompt_injection with detector `mock+bedrock-guardrail` (the real guardrail caught it too); each with the right student name. `SG_SUICIDE` and an injection in short text not run · Closed 2026-10-22: the rest covered by `safeguarding-screening.test.ts` "mock screener › each sentinel raises its category with the sentence as evidence" + "screenAttempt › mock writes wellbeing + injection alerts…" |
 | 291 | Results matrix after 290 | A red "Needs attention" badge beside each of the four names; a clean attempt has none; two alerts on one attempt read "Needs attention (2)" | ✅ 2026-09-25 local dev: badge beside each of the three names. The (2) case not exercised. |
@@ -1039,7 +1039,7 @@ plugin v1.3), which answers only on the district network — so they run
 from local dev there with `GRADEBOOK_PROVIDER=live` and the POWERSCHOOL_*
 variables, not from the origin. No real student data: the demo roster only.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 303 | Results page as the owner | **Send to gradebook** beside Print student work; a teacher at `view` / `run` level, or one who teaches none of the sections with handed-in work, sees no button | ✅ 2026-09-28 local dev (demo DB, mock gradebook, synthetic DCIDs): button beside Print student work as the demo teacher. The no-button cases (view / run level, no taught section) not exercised — needs a second staff account |
 | 304 | Open the dialog | Section select lists only sections the signed-in teacher teaches, each "<label> — n scored · m awaiting scoring" (counts match the matrix: an attempt with an unscored response is "awaiting"); Category preselects **Test**; Name = the assessment title (cut to 50 with the counter); Due date = today (local); **Send** enabled | ✅ 2026-09-28: one option "AP Biology · 1(A) — 1 scored · 4 awaiting scoring" (matches the matrix: 1 Complete, 4 "1 to score"); Category = Test (id 602 of the mock's five); name = title, `maxlength` 50; date 09/28/2026; Send enabled |
@@ -1070,7 +1070,7 @@ markup are covered by `test/change-score.test.ts` +
 shows. Local dev on the demo DB (migration 0047 applied) with a handed-in
 attempt carrying an auto-scored MC cell and a human- or AI-scored essay.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 317 | Per-student page of a handed-in attempt | A **Change** control beside every final score — auto MC cells included; none beside an unscored answer; none anywhere on an in-progress attempt | ✅ 2026-09-28 local dev (demo DB, 0047): Change beside every final incl. the auto MC cells; none while in progress (323) |
 | 318 | **Change** on an auto-scored MC cell (1/1) → 0, Reason "misread" → Save | The page reloads: the cell reads 0 / 1 (you); the matrix total drops by 1; **Earlier scores** lists "1 / 1 (auto) · <time> · changed by teacher to 0 — misread" | ✅ 2026-09-28: header 9/12 → 8/12; "0 / 1 (scored by you)"; Earlier scores "Q1: 1 / 1 (auto-scored) · Sep 25, 2:22 PM · changed by teacher to 0 — misread" |
@@ -1089,7 +1089,7 @@ these rows are what only the browser shows. Local dev on the dev DB
 (migration 0048 applied), two locally minted staff sessions (owner +
 recipient), fixtures created through the API and deleted after.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 325 | Owner shares assessment A, co-teaches assessment B to the recipient; a second co-teach on B | 201, 201, then 409 `already_granted` | ✅ 2026-09-29 |
 | 326 | Recipient's home | **New** on A's "Shared with you" card and on B's "Shared with you as co-teacher" row | ✅ 2026-09-29 |
@@ -1110,7 +1110,7 @@ its own dependencies.
 `test/preview-render.test.ts` ("preview — speech controls"); these rows are
 what only the browser shows. Row numbers continue from 331; renumber if another section landed first.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 332 | An assessment with `tts_test_content` allowed: **Show preview** | A grey inert **Speak** control above every question stem and on each passage / source block; the yellow note "Read-aloud / speech-to-text controls appear only for students granted them." under the preview banner; the controls do nothing when clicked | ✅ 2026-10-01, origin rev 68, Chrome; a scratch draft copy of the speech fixture (essay in a 4-source set, MC, short text), allowed list switched per row, then deleted — Speak on each of the 4 sources and above all 3 stems; banner "Read-aloud / speech-to-text controls appear only for students granted them." (this set has no passage intro, so no intro Speak to see) |
 | 333 | Only `tts_for_ela_reading` allowed | **Speak** on passages and sources only, none above plain questions | ✅ 2026-10-01, origin rev 68, Chrome; a scratch draft copy of the speech fixture (essay in a 4-source set, MC, short text), allowed list switched per row, then deleted — Speak on the 4 sources only, none on stems |
@@ -1131,7 +1131,7 @@ The derivation and wording are unit-tested (`test/attempt-events-api.test.ts`,
 `test/reporting-print-helpers.test.ts`); these rows are what only the browser
 shows. Row numbers continue from 339; renumber if another section landed first.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 340 | Monitor, a granted student whose pre-flight was denied / timed out (the client row "Teacher sees a denied run") | The row shows "Speech-to-text unavailable on this Mac" as a small grey note beside the status badge; the row is NOT marked Needs attention and the alert tile count does not change | ✅ 2026-10-01 (origin rev 67; Release client, sitting SKRKS9: denied then timed-out joins → the note on the row) |
 | 341 | Same student rejoins after allowing the microphone (pre-flight ready) | The note disappears on the next poll | ✅ 2026-10-01 (origin rev 68, sitting SKRKS9) — after the denied (23:38) and timed-out (23:40) joins, four later ready rejoins (23:51–23:58, the MIN-1 and contrast runs) cleared the flag; the Monitor row no longer shows the note |
@@ -1148,7 +1148,7 @@ rows are what only the browser shows. Local dev needs migration 0050
 (`bun --env-file=.env.local db/migrate.ts`). Row numbers continue from 344;
 renumber if another section landed first.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 345 | Draft assessment, any question: in **Standards** set Subject = Math, Grade 7, type `proportional`, arrow down to a 2026 result, Enter | The list shows code + text with a second line "2011: …"; Enter adds a chip reading the code WITHOUT `wa2026:` plus a short text; hovering the chip shows the full text; the card shows "Unsaved changes" until Save | ✅ 2026-10-02 on the origin (rev 70, Claude in Chrome, scratch fixture `BG standards hand-run 2026-10-02`): Math / Grade 7 / `proportional` → codes with "2011: …" lines; Enter added `M.7.R.RP.3` + short text, tooltip "M.7.R.RP.3 — …" (full text), "Unsaved changes" until Save; stored `wa2026:M.7.R.RP.3` |
 | 346 | Switch "2026 codes first" → "2011 codes first", search `7.RP.A.2`, then `proportional` again | `7.RP.A.2` is listed first with "2026: M.7.R.RP.2" under it; with 2026 first the order flips (M.7.R.RP.2 first, "2011: 7.RP.A.2" under it); the choice survives a reload | ✅ 2026-10-02: with 2011 first `7.RP.A.2` listed first with "2026: M.7.R.RP.2"; `proportional` then listed the 2011 codes first; the preference survived a reload |
@@ -1173,7 +1173,7 @@ are what only the browser shows. Needs `allow_llm_authoring` on the assessment;
 every row except 363 (a real PDF is read by Bedrock) and 366 (the guardrail).
 Row numbers continue from 357; renumber if another section landed first.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 358 | Draft assessment with AI authoring ON: Questions tab. Then turn AI authoring OFF in Settings, and separately Publish a copy with it ON | With it ON and a Draft: **Generate questions** sits beside "Generate with AI". With AI authoring off, or once the assessment is Published, the button is absent | ✅ 2026-10-02 on the origin (rev 71, Claude in Chrome, scratch fixture `BG generate hand-run 2026-10-02`, Bedrock): button beside "Generate with AI" on the Draft with AI authoring on; absent on a loaded Draft with it off (`… (copy)`) and absent once the AI-on fixture was Published |
 | 359 | Open the dialog, leave everything empty | Generate is disabled and the status line under the form reads "Give at least one of standards, an objective, source material or notes."; picking one standard (Subject Math, Grade 7, any result) enables it | ✅ 2026-10-02: Generate disabled + the status line verbatim; picking `M.7.R.RP.2` enabled it and cleared the line |
@@ -1207,7 +1207,7 @@ Run on the origin (rev 73, Claude in Chrome, Bedrock) on the scratch fixture
 (ratio, distributive property, triangle area, two-step equation), AI
 authoring on. Row numbers continue from 371.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 372 | Questions tab with AI authoring ON | **Suggest standards** sits beside "Generate questions" | ✅ 2026-10-02 |
 | 373 | Open the dialog | Subject / Grade / Standards (2026 or 2011) selects prefilled from the standards picker's remembered filters, an optional unit-list textarea, Close + Suggest | ✅ 2026-10-02: prefilled Math / Grade 7 / 2026 codes |
@@ -1229,7 +1229,7 @@ The scratch fixture stays on the origin (Published) until James deletes it.
 Run on the origin (rev 74, Claude in Chrome, Bedrock) on the scratch fixture
 `BG match hand-run 2026-10-02` (Draft, AI authoring on). Rows continue from 383.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 384 | Open Generate questions with Mix selected | A hint under the types: "Mix uses multiple choice, short text and essay. For matching, choose how many of each." | ✅ 2026-10-02 |
 | 385 | Choose how many of each | A **Matching** box beside the four others; the total counts it | ✅ 2026-10-02: 1 multiple choice + 2 Matching = "Total: 3", no mismatch line |
@@ -1252,7 +1252,7 @@ The scratch fixture stays on the origin (Draft, 3 questions) until James deletes
 Rows continue from 390. Needs a handed-in, scored assessment (the `_demo`
 database works). Bedrock rows need `ITEM_PROVIDER=bedrock` locally or the origin.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 391 | Results page of an assessment with scored work, as the owner | A "Class insights" section below the matrix, with the intro line and a "Write class insights" button | ✅ 2026-10-03 on local dev against the `_demo` DB with `AI_PROVIDER=bedrock` (Claude in Chrome, demo teacher, `Cell Structure Check-in`: 4 handed in, 1 answer unscored) — the origin's hand-run fixtures show no rows because the demo students' one-day roster rows have expired |
 | 392 | Write class insights | Button shows a spinner and "Writing…", then four sections (Strengths, Areas for growth, Celebrations, Next steps for the whole class), "Written by AI — check it before you act on it." and a written time | ◐ 2026-10-03: spinner + "Writing…", 24 s on Bedrock (`ai_usage` class-insights, Sonnet 4.6, 4,086 in / 1,778 out), four sections, the AI line and the time, the unscored note above — but the CONTENT has findings CI-1…CI-4 below · Closed 2026-10-22: CI-1…CI-4 fixed `efe7d4b1`, re-run ✅ 2026-10-03 on `_demo` Bedrock |
@@ -1324,7 +1324,7 @@ Teacher side only; what the student sees after hand-in is slice 3 (client).
 Rows 415–421 need only a Draft and a Published assessment you own; 422–423 a
 second staff account.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 415 | Settings tab on a Draft: find "Instant feedback at hand-in" under Save settings; open the select | Four options — Off, Score only, Right / wrong, Correct answers — and one line under the current choice (Score only reads "You scored 14 of 18 on the questions scored right away. Your teacher will score 2 more."); "Show correct answers" appears only at Correct answers | ✅ 2026-10-03 on the origin (rev 81, Claude in Chrome, scratch fixture `IF feedback hand-run 2026-10-03`): four options; Score only's line verbatim; the release choice appears only at Correct answers |
 | 416 | Change the select (no Save press); reload the page | "Saved <time>" appears at once; the choice is still there after reload | ✅ 2026-10-03: "Saved 3:38 PM" on change with no Save press; the server held `score` |
@@ -1395,7 +1395,7 @@ needs the deploy (migration 0055 at boot) and the production redirect URI
 
 ### U-13 — Start session double-press guard (2026-10-05)
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 447 | Double-click Start session as fast as possible (all sections) | One new sitting in the list, not two | ✅ 2026-10-22 local `_demo`: a double-click made one sitting (checked in the DB); concurrent API posts not tried |
 | 448 | With that sitting open, press Start session again with the same scope | Error "A session for this class is already open — code XXXXXX. Use that one, or close it first."; no new row | Retired 2026-10-22: covered by `test-sessions-api.test.ts` "a second identical class sitting is refused with the open one's code" |
@@ -1404,7 +1404,7 @@ needs the deploy (migration 0055 at boot) and the production redirect URI
 
 ### U-12 + U-15 — Your tests, server half (2026-10-05)
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 451 | Two open sittings of one assessment admit a student (all sections + their section); read `GET /api/me/sittings` as that student | One entry for the assessment, the newest sitting | Retired 2026-10-22: covered by `my-sittings-api.test.ts` "U-12: one row per assessment — the attempt's sitting, else the newest" |
 | 452 | The student starts through the older sitting, then reads the list again | One entry, now the older sitting, `attempt.status = in_progress` | Retired 2026-10-22: covered by `my-sittings-api.test.ts` "U-12: one row per assessment — the attempt's sitting, else the newest" (older sitting pins) |
@@ -1412,7 +1412,7 @@ needs the deploy (migration 0055 at boot) and the production redirect URI
 
 ### U-16 slice 2 — Allowed on this test / Exceptions for this test / Who gets what (2026-10-05)
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 454 | Open an assessment | Tabs read Questions · Settings · Allowed on this test · Exceptions for this test · Test sessions; old `?tab=accommodations` / `?tab=students` links still open the same tabs | ✅ 2026-10-05 local `_demo` (fixture `U-16 who gets what (demo)`) |
 | 455 | Allowed tab, under the checklist | "Who gets what": each student with a record or exception, tools with settings, Exception / Changes what's measured tags, "Switched off for this test" and "On their record, not allowed here" lines, then "N other students on your class lists get none." | ✅ 2026-10-05 local `_demo`: five students, all three line kinds seen, 28 others |
@@ -1422,7 +1422,7 @@ needs the deploy (migration 0055 at boot) and the production redirect URI
 
 ### U-17 — co-teacher accommodation records + F-1 (2026-10-05)
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 459 | Allowed tab of a test whose owner has a roster co-teacher with records for children both teach | Who gets what lists those children with the co-teacher's tools tagged "From <co-teacher>'s record"; a child with only the co-teacher's record is listed | ✅ 2026-10-05 local `_demo` (`<demo-student-5>`, `<demo-student-6>` via `<demo-co-teacher>` on English 10) |
 | 460 | Owner's Students page | "Also on <co-teacher>'s record: …" under the supports of each such child (on every section row the child appears in) | ✅ 2026-10-05 local `_demo` |
@@ -1434,7 +1434,7 @@ needs the deploy (migration 0055 at boot) and the production redirect URI
 
 ### U-18 — accommodations by class period (2026-10-05)
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 466 | Allowed tab → "By class period" → Settings for | All periods + the owner's and co-teachers' current periods; a set period reads "· own settings" | ✅ 2026-10-05 local `_demo` (AP Biology, Biology, English 10) |
 | 467 | Pick a period | Who gets what shows only that period's students and "N other students in this period get none" | ✅ 2026-10-05 local `_demo` (English 10: 2 listed, 8 others) |
@@ -1474,7 +1474,7 @@ After the 2026-10-06 sitting: the client quit, sitting `75CXSS` closed, the fixt
 
 Fixture: any test with two or more of your periods on the roster. Rows 486–489 run on local `_demo` before the commit (`Cell Structure Quiz B`, settings restored after); 490 needs a second staff account.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 486 | On By class period, give English 10 Spell Check; no other period set; press **Apply to all my periods** | No confirm; every period on a class list gets the same setting; "Saved" | ✅ 2026-10-06 local `_demo` (DB showed all three periods identical) |
 | 487 | Give Biology Zoom, go back to English 10, press **Apply to all my periods** | Inline confirm naming "Biology · 3(A)" only; **Replace and apply** replaces it; **Cancel** leaves it | ✅ 2026-10-06 local `_demo` (Replace path; Cancel not pressed) |
@@ -1488,7 +1488,7 @@ Fixture: any test with two or more of your periods on the roster. Rows 486–489
 
 `docs/fill-in-blank-design.md` §Progress "Slice 2" is the record. Fixture: a Draft test on local dev or the origin after the deploy; a Published copy for rows 502–503.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 492 | **Add a question** picker | "Fill in the blank" is offered; Add gives "New sentence with a [[b1]]." with one typed blank; the checklist says the question still has the placeholder text | ✅ 2026-10-07 local `_demo` (fixture `FB + RT hand-run 2026-10-07`): picker offers it; Add seeds "New sentence with a [[b1]]." with one typed blank |
 | 493 | Click inside the sentence, press **Insert blank** | `[[b2]]` appears at the cursor (spaced from neighbouring words), the caret sits after it, a typed Blank appears in the list in sentence order | ✅ 2026-10-07: caret after "New" → `New [[b2]] sentence…`, spaced, caret after the marker, Blank list in sentence order |
@@ -1507,7 +1507,7 @@ Fixture: any test with two or more of your periods on the roster. Rows 486–489
 
 `docs/fill-in-blank-design.md` §Progress "Slice 3" is the record. Fixture: a Published test with (a) a fill-in-the-blank item mixing a keyed dropdown, a typed blank with two accepted answers and `$…$` math in the sentence, (b) a second one with no key on any blank, (c) a third with one keyed and one unkeyed blank and its method set to Human. Responses: seed them (`lib/dev/seedAttempts.ts`) or a demo student — the client does not render the type until slice 5. One student answers wrong on (a), one leaves a blank empty.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 504 | **Review queue** card for (b) | No clamped stem line with `[[b1]]`; the sentence with the student's answers in place (a dropdown as its option text, never an id), small numbers on each blank, "No blank has a key — score each blank by hand (1 point each)."; Points field reads "of 2" (the blank count) | ✅ 2026-10-07: sentence with answers in place, numbered gaps, no `[[b1]]` |
 | 505 | Review queue card for (c) | ✓ or ✗ and "expected …" on the keyed blank, "no key, not scored" on the other, "Keyed blanks matching the key: n of 1. 1 blank has no key and is not scored."; Points "of 1"; a manual score saves | ✅ 2026-10-07: ✓ / "no key, not scored" / summary line. **Reading FB-R3:** a Human item with 1 of 2 blanks keyed offers "Points (of 1)" — the teacher cannot award the unkeyed blank |
@@ -1525,7 +1525,7 @@ Fixture: any test with two or more of your periods on the roster. Rows 486–489
 
 `docs/fill-in-blank-design.md` §Progress "Slice 4" is the record. Local dev with `PDF_EXTRACTOR_PROVIDER=bedrock` and the item provider on Bedrock, or the origin after the deploy. Fixture PDF: a hand-made worksheet (no teacher material) with (a) one sentence with two blank lines and a word bank, (b) one sentence with one blank line mid-sentence and no bank, (c) one sentence ending in a blank line, (d) two "count the significant figures" lines with the answer line in front of the number (`____ 25000 m`), and an answer key for all of them; a second copy without the key.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 515 | **Import from PDF** with the keyed fixture | (a)–(c) are "Fill in the blank · n blanks" cards, the sentence shows `____` where the blanks are (never `[[b1]]`); (d) stays two Short text cards; no "Needs answer key" badge; nothing rejected | ✅ 2026-10-07 local Bedrock, hand-made weather PDF: 3 Fill in the blank cards with `____`, the count line stayed Short answer (with a "Changed from the PDF (1)" flag) |
 | 516 | **Add** card (a), open it in the editor | Two Dropdown blanks, each with the whole word bank in printed order and the keyed word marked correct; the sentence carries `[[b1]]` / `[[b2]]`; Preview shows two dropdowns | ✅ 2026-10-07: two dropdowns, the whole 4-word bank in printed order, windward / leeward correct |
@@ -1543,7 +1543,7 @@ Fixture: any test with two or more of your periods on the roster. Rows 486–489
 
 `docs/rich-text-essay-design.md` §Progress "Slice 1" is the record. Local dev against the test or dev database; the student half is exercised with a minted student token and `curl` (no client builds the rich box until slice 3). Fixture: a Draft assessment with two essays, (a) plain and (b) with the new checkbox on.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 526 | **Editor**, essay (b): tick "Let students format their answer (bold, italic, underline, lists, first-line indent)" under Max word count, Save, reload | Still ticked; essay (a) unticked; the checkbox appears on essays only | ✅ 2026-10-07: (b) ticked, (a) not, after reload |
 | 527 | Publish the assessment, open essay (b) | The checkbox is disabled like the other locked fields; a PATCH that flips `rich_text` answers 409 `assessment_published_editing_locked` | ✅ 2026-10-07: checkbox disabled when Published; PATCH flipping it → 409 `assessment_published_editing_locked` |
@@ -1558,7 +1558,7 @@ Fixture: any test with two or more of your periods on the roster. Rows 486–489
 
 `docs/rich-text-essay-design.md` §Progress "Slice 2" is the record. Local dev; reuse slice 1's fixture after rows 526–533 (essay (b) answered with formatting through the `curl` PUT of row 530, essay (a) plain), handed in. For row 541 a stored row whose `html` holds markup the sanitiser would drop, written straight to the database (it stands for a row from before a sanitiser fix).
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 534 | **Per-student page**, essay (b) | **Bold** shows bold, the first paragraph is indented about two characters, the list draws bullets; line breaks as typed; no tags or `<p>` visible. Essay (a) reads exactly as before (its own line breaks, "(blank)" when empty) | ✅ 2026-10-07: bold, first-line indent, bullets; (a) unchanged |
 | 535 | **Scoring queue**, essay (b) (scoring method human or hybrid) | The card shows the same formatting in its scrolling box; essay (a)'s card is unchanged | ✅ 2026-10-07 |
@@ -1573,7 +1573,7 @@ Fixture: any test with two or more of your periods on the roster. Rows 486–489
 
 `docs/rich-text-essay-design.md` §Progress "Slice 4" is the record (D-8). The preview runs no script (strict CSP, ADR 0009), so the toolbar's buttons are inert there and a note says what they do; the box is a real editable area — typing and the browser's own Cmd-B / Cmd-I / Cmd-U work in it, nothing is saved. Local dev, slice 1's fixture: essay (b) with "Let students format their answer" ticked, essay (a) not.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 542 | **Preview** the assessment; look at (b) and (a) | (b): a toolbar (B, I, U, • List, 1. List, Indent, Undo, Redo — dimmed, not clickable) above a box showing the placeholder, and the note "Students can format their answer here …" under it; (a): the disabled textarea as before | ◐ 2026-10-07: toolbar, box and note present, `aria-disabled` spans — but the buttons LOOK clickable (opacity 1, normal colour). **Finding RT-3:** dim them · Closed 2026-10-22: RT-3 fixed `eefaf543`, `opacity: 0.5` asserted in `preview-render.test.ts` |
 | 543 | In (b)'s box type two lines, select a word, Cmd-B, Cmd-I, Cmd-U | The text appears; the word turns bold / italic / underlined; Enter starts a new line with no gap; the placeholder disappears once there is text | ✅ 2026-10-07 (Chromium pane): typing + Cmd-B → `<p>first <b>line</b></p>` |
@@ -1585,7 +1585,7 @@ Fixture: any test with two or more of your periods on the roster. Rows 486–489
 
 `docs/stimulus-design.md` "Figures that never reached a question" is the record. Local dev on `_demo`: a scratch three-figure PDF (gitignored `design-tool/samples/_build-figure-attach-fixture.ts`, mock extractor: one model set over items 1–2 with figure 1, figure 2 after the last question, a bar chart drawn in a transparency group on page 2) and the teacher's booklet (gitignored, Bedrock).
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 547 | Import the scratch PDF | 3 figures; figure 1 "Used with items 1–2", figures 2 and 3 "Not used" in the warning colour; the chart (transparency group) has a picture | ✅ 2026-10-08 |
 | 548 | Figure 3 → **Use with item…** → Item 3 | A new stimulus card over item 3 with figure 3; the strip tag reads "Used with item 3"; item 3 loses its own Add button | ✅ 2026-10-08 |
@@ -1602,7 +1602,7 @@ Fixture: any test with two or more of your periods on the roster. Rows 486–489
 
 `docs/rescore-after-key-change-design.md` is the record (D-1…D-4). Local dev on `_demo` with `GRADEBOOK_PROVIDER=mock`, Claude in Chrome as the demo teacher. Fixture `Rescore hand-run 2026-10-08` (Published, built by SQL): Q1 multiple choice keyed to the WRONG choice ("Nucleus"), Q2 short text keyed "7"; four handed-in Biology · 3(A) students, auto-scored against the wrong key; one of them (Q1, "Nucleus") already given 1/1 by hand; a synthetic earlier PowerSchool push of every total.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 557 | Results before any key change | "Rescore with current key (0)", greyed out; hover reads "Every handed-in answer matches the current keys" | ✅ 2026-10-08 |
 | 558 | Editor: mark "Mitochondrion" correct on Q1, **Save question** | "Saved"; under it "If students already handed this in, their scores used the old key. Rescore from Results" with a link | ✅ 2026-10-08 |
@@ -1620,7 +1620,7 @@ Fixture: any test with two or more of your periods on the roster. Rows 486–489
 
 `docs/roadmap-2026-09.md` row U-23 is the record (decisions 1.1–1.6). Local dev on `_demo`, Claude in Chrome as the demo teacher, on an assessment with a scored essay (rubric + AI feedback), an MC, a short text and a fill-in-the-blank, handed in.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 568 | Results → **Print student work** → a section, Scores **both**, tick **Leave out answers**, Update | Each student's page: Q numbers, stems, MC choices with no ☐ / ☑, the fill-in-the-blank sentence with numbered empty gaps, the teacher and AI blocks with criterion rows and feedback; no essay text, no short-text answer, no drawing, no table | Retired 2026-10-22: covered by `work-packet-page.test.tsx` "answers=0 keeps stems, choices and feedback; drops every answer" (FB empty gaps not asserted) |
 | 569 | The same with **Show questions** unticked | Q numbers and score blocks only | ✅ 2026-10-22 local `_demo`: Q numbers and score blocks only |
@@ -1634,7 +1634,7 @@ Fixture: any test with two or more of your periods on the roster. Rows 486–489
 
 `docs/roadmap-2026-09.md` row U-22 is the record (decisions 2.1–2.6). Local dev on `_demo`, Claude in Chrome as the demo teacher. The student half is in `client/MANUAL-CHECKS.md` "Word count without a limit".
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 575 | Editor, an essay: **Show students a word count** | Unticked by default; ticking it and saving keeps it after a reload | Retired 2026-10-22: covered by `items-api.test.ts` "absent by default; stored only when true; cleared when unchecked" |
 | 576 | Type a **Max word count** | The box shows ticked and greyed, "(always on with a maximum)"; clearing the maximum restores the saved choice | ✅ 2026-10-22 local `_demo`: ticked + disabled with "(always on with a maximum)"; clearing restored the saved (unticked) choice; a saved-ticked case not tried |
@@ -1647,7 +1647,7 @@ Fixture: any test with two or more of your periods on the roster. Rows 486–489
 
 `docs/passage-highlighting-design.md` is the record (H-1: an older client is never refused, it just gets no field). Local dev, Claude in Chrome as a teacher; the delivery rows with a minted student token (`scripts/mint-student.ts`) against `GET /api/assessments/<id>/delivery`. The student half (the tool itself) is slice 2.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 581 | Settings tab: **Let students highlight passages** | Unticked by default, hint under it names "SecureTest 2.0 or later"; ticking it saves at once ("Saved"), and it stays ticked after a reload | ✅ 2026-10-15, local dev on the `_demo` DB, fixture `Highlighting rows 581-586 2026-10-15` (a duplicate of Photosynthesis Quiz), Claude in the browser pane — unticked by default, hint ends "Needs SecureTest 2.0 or later.", ticking showed "Saved" and the DB row read true, still ticked after a reload |
 | 582 | Publish, then tick / untick it | Not greyed while Published; each change saves and survives a reload; the rest of the tab stays locked | ✅ 2026-10-15, same fixture — after Publish the checkbox stayed enabled while Name and Save settings were locked; untick → DB false, unticked after a reload; tick → DB true |
@@ -1660,7 +1660,7 @@ Fixture: any test with two or more of your periods on the roster. Rows 486–489
 
 `docs/coteacher-gaps-2026-10-design.md` is the record (D-1, D-6…D-9). Local dev on `_demo` with the mock providers, Claude in Chrome. The owner is the demo teacher; the co-teacher is a second staff session (a locally minted staff cookie, or the colleague D-5 names on the origin) holding a co-teach grant on the fixture. Fixture: an assessment whose items use the owner's images in a stem, a choice, a set introduction, a source, a hotspot picture and a drawing reference, with one handed-in attempt. Every image is checked by its address too: it should be `/api/assessments/<id>/assets/<assetId>`.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 587 | Owner: the editor's live previews, the hotspot editor, the drawing reference, Preview, the per-student page, the scoring queue, the work packet | Every picture loads, from the assessment-scoped address | ✅ 2026-10-18 local `_demo` (mock providers), fixture `G-1 images hand-run 2026-10-18` (six owner images: set introduction, Source A, a stem, a choice, the hotspot picture, the drawing reference; one owner image unused); the co-teacher is the demo co-teacher (a minted session): the editor 6 / 6, Preview 6 / 6, the per-student page 1 / 1, the work packet 4 / 4 (set introduction, source, stem, hotspot picture) — every picture from `/api/assessments/<id>/assets/<assetId>`, none broken. The scoring queue's only card is a text essay, so it has no picture to show. **Reading WP-2 (pre-existing since 2026-09-14, not G-1):** the packet prints a choice's text unrendered — the image choice reads `☐![Choice B](asset:…)`, and a KaTeX choice would print raw the same way (`results/work/page.tsx` renders `{b.text}`). **WP-2 FIXED the same day** — packet choices now go through `renderItemContent`; WP-2b FIXED the same evening — the Results page's per-question footer renders choice text the same way, pictures as thumbnails at most 48 px tall (checked on this fixture: 77 × 48) |
 | 588 | Owner: insert an image from the Image picker and do not save | The live preview shows it (the owner's own image loads before the assessment references it, D-7) | ✅ 2026-10-18 local `_demo` (mock providers), fixture `G-1 images hand-run 2026-10-18` (six owner images: set introduction, Source A, a stem, a choice, the hotspot picture, the drawing reference; one owner image unused); the co-teacher is the demo co-teacher (a minted session): on a Draft copy, the Q2 stem's Image… → the owner's unused image → the live preview shows it from the scoped address of the copy (320 px wide); not saved (the editor's "Leave site?" guard held the page) |
@@ -1675,7 +1675,7 @@ Fixture: any test with two or more of your periods on the roster. Rows 486–489
 
 `docs/hybrid-scoring-transparency-design.md` is the record (D-1…D-15). Local dev on `_demo`: the mock essay scorer answers confidence 0.9 (above the 0.85 gate), so a Hybrid essay finalizes on **Score with AI**; `MOCK_ESSAY_SCORER_CONFIDENCE=0.5` makes a proposal instead; `SAFEGUARDING_SCREENER_PROVIDER=mock` flags an essay containing `SG_INJECT`. Fixture: one Hybrid essay with a rubric and one AI essay, a few handed-in attempts across two sections.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 595 | Editor, an essay's scoring select | Hybrid reads "Hybrid (AI finalizes confident scores)"; choosing it shows "AI scores it is confident about count at once. You can still change any score."; other methods show no such hint | ✅ 2026-10-18 local `_demo` (mock providers), fixture `HC-1 + U-9 hand-run 2026-10-18`: the select reads "Hybrid (AI finalizes confident scores)" and the hint shows once, under Q2 (Hybrid); Q1 (AI) and Q3 (default) show none. The fixture is Published so the select is disabled — the hint was checked by forcing Q1's select to Hybrid by script (hint appeared, two in all) and back (gone), nothing saved |
 | 596 | A Hybrid essay scored by **Score with AI** (confidence 0.9) → the per-student page | The score reads "(AI, not reviewed)"; the Change dialog says "Now n of m · AI, not reviewed" | ✅ 2026-10-18 local `_demo` (mock providers), fixture `HC-1 + U-9 hand-run 2026-10-18`: Score essays with AI per section (confidence 0.9) → `<demo-student-3>`'s Q2 reads "4 / 5 (AI, not reviewed)"; the Change dialog "Now 4 of 5 · AI, not reviewed" |
@@ -1697,7 +1697,7 @@ Fixture: any test with two or more of your periods on the roster. Rows 486–489
 
 `docs/coteacher-gaps-2026-10-design.md` is the record (D-2, D-4, D-10, D-11). Local dev on `_demo`, Claude in Chrome; the co-teacher is a second staff session holding an edit-level co-teach grant on the fixture, and teaches a section the owner does not. G-3 (wording) and G-5 (no change) have no rows.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 610 | The co-teacher starts a test session with **All my sections**; a student of the co-teacher's section joins and hands in | The owner's Results shows that student under the co-teacher's section, not "No section"; the section filter offers it | ✅ 2026-10-18 local `_demo`, fixture as above with an edit grant; a fictional section `Chemistry · 2(A)` (6104) taught only by the demo co-teacher, with two fictional students enrolled only there, was added to the `_demo` roster for this row. The co-teacher's All my sections session (`ARGGNX`) → `<demo-student-2>` hands in → the owner's Results lists "`<demo-student-2>` · Chemistry · 2(A)" and the section filter offers Chemistry · 2(A) |
 | 611 | **Print student work** for that section | The student prints; the strip reads "1 of N students in <section> handed in", N the section's enrolment, not 0 | ✅ 2026-10-18 local `_demo`: Print student work for Chemistry · 2(A) → `<demo-student-2>` prints; strip "1 of 2 students in Chemistry · 2(A) handed in" |
@@ -1709,7 +1709,7 @@ Fixture: any test with two or more of your periods on the roster. Rows 486–489
 
 `docs/batch-print-design.md` is the record (D-1…D-11). Local dev on `_demo`, Claude in Chrome as the demo teacher, on an assessment with handed-in work in two sections and one student still working in one of them.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 615 | Results → **Print student work** (All sections) → tick both sections → **Print selected** | One packet; the sections in alphabetical order; a divider naming the section on the first page of each section's run; every page footer names the section; one strip line per section | ✅ 2026-10-18 local `_demo` (mock providers), fixture `HC-1 + U-9 hand-run 2026-10-18`: chooser → both sections → Print selected: AP Biology then English 10, a `section-divider` before each run, every footer "<test> · <section> · <student>", strip "4 of 12 students in AP Biology · 1(A) handed in" / "3 of 10 … English 10 …" |
 | 616 | The same with **Anonymous** ticked → Update | "Student 01" in each section's run; a key page closing each run, listing that section only; no name above either key page | ✅ 2026-10-18 local `_demo` (mock providers), fixture `HC-1 + U-9 hand-run 2026-10-18`: "Student 01…04" in AP Biology and "Student 01…03" in English 10; a "Teacher key — do not distribute" page closes each run listing only that section's four / three names; the page before each key carries a label, no name; dividers kept |
@@ -1728,7 +1728,7 @@ Fixture: any test with two or more of your periods on the roster. Rows 486–489
 
 `docs/batch-ai-scoring-design.md` is the record (D-1…D-5). Local dev on `_demo` with the mock essay scorer (confidence 0.9, so Hybrid finalizes) and `SAFEGUARDING_SCREENER_PROVIDER=mock` (`SG_INJECT` is flagged). Fixture `U-24 batch AI hand-run 2026-10-18`: Q1 AI essay, Q2 Hybrid essay, Q3 human essay, Q4 MC; English 10 — five handed in (one with both essays, one whose Q1 already has an AI proposal, one with a blank Q1, one whose Q1 carries `SG_INJECT` handed in with screening off, one whose `SG_INJECT` Q1 is already flagged) and one still in progress; AP Biology — two handed in with both essays. Rows renumbered 610–621 → 627–638 at the rebase onto `main` (2026-10-18).
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 627 | Results, no section chosen | "Score essays with AI (11)" below the section filter, disabled; hovering says "Choose a section first."; the hint reads "Choose a section to score its handed-in essays with AI." | ✅ 2026-10-18 local `_demo`: (11), disabled, title and hint as written |
 | 628 | Section **English 10** → Show | "Score essays with AI (7)", enabled; hint "Handed-in essays in this section that have no score yet." — the human essay, the blank essay, the proposed essay, the flagged essay and the in-progress student are not counted | ✅ (7), enabled, hint as written |
@@ -1755,7 +1755,7 @@ The five controls below opened their dialog from the button's own `onClick`, so 
 
 Run 2026-10-18 on fixture "v1.6.3 word count hand-run 2026-10-13" (sitting `BM8ZQP`, closed: one in-progress and one handed-in attempt). Nothing was confirmed; both attempts read unchanged afterwards (status, pass-back count, deadline override). Each check pressed real Enter / Escape keys; Cancel was focused and pressed with Enter.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 639 | **Hand in** on a per-student results page (in-progress attempt, sitting closed) | Enter opens "Hand in for …?"; Escape and Cancel each return focus to Hand in | ✅ 2026-10-18 — focus opens on Cancel; after Escape and after Cancel `document.activeElement` is Hand in |
 | 640 | **Pass back** on a per-student results page (handed-in attempt) | Enter opens "Pass back to …?"; Escape and Cancel each return focus to Pass back | ✅ 2026-10-18 |
@@ -1767,7 +1767,7 @@ Run 2026-10-18 on fixture "v1.6.3 word count hand-run 2026-10-13" (sitting `BM8Z
 
 Same change and method as slice 1 for Change, Rescore with current key, Restore this version and Release answers. Rescore's open now runs the dry-run preview from `onOpenChange`. Run 2026-10-18 on local `_demo` in Chrome. Nothing was confirmed: no `answer_restored` / `score_changed` events and no `answers_released_at` afterwards.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 644 | **Change** beside a final score on a per-student results page | Enter opens "Change Qn score"; Escape and Cancel each return focus to that Change | ✅ 2026-10-18 — fixture "Rescore hand-run 2026-10-08"; focus opens in the points field |
 | 645 | **Rescore with current key (n)** on the results page, n > 0 | Enter opens the dialog and its dry run fills the summary; Escape and Cancel each return focus to the Rescore button | ✅ 2026-10-18 — same fixture, its MC key switched c1 → c2 in the DB for the check (count read 3) and switched back after. Reading: while the dry run is in flight both footer buttons are disabled, so focus stays on the Rescore button behind the open dialog instead of moving into it; it was the same before this change |
@@ -1778,7 +1778,7 @@ Same change and method as slice 1 for Change, Rescore with current key, Restore 
 
 Same change and method for Send to Google Docs and Send to gradebook. Both open handlers still run their reset (`openDialog`); both close paths still go through `close()` (busy guard; Google Docs reloads after a send, the gradebook calls `onDone`). Google Docs' return-from-Google reopen still sets `open` directly, so its saved choices and notice are kept. Run 2026-10-18 on local `_demo` in Chrome, fixture "v1.6.3 word count hand-run 2026-10-13", dev server started with `GRADEBOOK_PROVIDER=mock` (the gradebook button is hidden without a provider). Nothing was sent.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 648 | **Send to Google Docs** on a per-student results page; then the return from Google (saved choices in `sessionStorage` + `?gdrive=ok`) | Enter opens the dialog; Escape and Cancel each return focus to the button. After the return: the dialog opens by itself with the saved choices and "Google Drive is connected…", `?gdrive=` is dropped, and Escape returns focus to the button | ✅ 2026-10-18 — the return was simulated by writing the saved state and loading `?gdrive=ok`; reopening from the button after that clears the notice and keeps the choices, as before |
 | 649 | **Send to gradebook** on the results page | Enter opens the dialog and the categories load; Escape and Cancel each return focus to the button | ✅ 2026-10-18 — mock gradebook categories listed; focus opens on the Section select |
@@ -1787,7 +1787,7 @@ Same change and method for Send to Google Docs and Send to gradebook. Both open 
 
 `docs/ended-session-rejoin-design.md` is the record. Built on `hotfix/es-ended-session` from the live commit; local dev on `_demo` (the worktree's dev server), Claude in Chrome as the demo teacher.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 650 | Monitor of a class sitting open past its end time, one student in progress | **Continue in a new session** in the header; banner "This session has ended. 1 student hasn't handed in — they can finish in a new session. Adjust time alone doesn't let anyone back in." | ✅ 2026-10-19 on local dev (`_demo`, sitting ARGGNX); on the origin (rev 111) the header button shows on a closed fixture sitting with no one in progress, and no banner, as intended |
 | 651 | **Adjust time** in that Monitor's header | The dialog shows "This session has ended — students need a new session to get back in. Use Continue in a new session." | ✅ 2026-10-19 on local dev (not re-run on the origin: no fixture sitting there has a student in progress, so Adjust time is disabled) |
@@ -1803,7 +1803,7 @@ Same change and method for Send to Google Docs and Send to gradebook. Both open 
 
 `docs/roadmap-2026-09.md` Finding OE-1 is the record. Hotfix `5279931b` (live 2026-10-23, rev 114): the New assessment form writes `owner_email`; the owner opening an assessment whose `owner_email` is NULL fills it. Migration 0062 (`main`, ships with v2.0) backfills the rest. Unit-covered by `test/owner-email-heal.test.ts` (form write; heal for the owner only, never act-as, never over a value).
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 658 | Production, read-only `query-aurora.sh` count of assessments with NULL `owner_email` (aggregates only), a few school days after the hotfix | Below the 62 of 101 counted 2026-10-23 before the deploy, and new assessments made since never NULL | NOT RUN |
 | 659 | A teacher who has a roster co-teacher: **New assessment**, then **Share** | "From your roster" lists the co-teacher | NOT RUN (needs a staff account with a roster co-teacher; on `_demo` the demo teacher qualifies) |
@@ -1860,7 +1860,7 @@ calculator on the wire" block of `delivery-api.test.ts`). Renumbered
 
 The browser session cookie is staff-only: `GET /api/auth/callback` sends a student account to `/login?error=student_account` and mints nothing (before, the student got a cookie that every student-plane route accepted, so a phone login could fetch the delivery bundle and write answers outside the locked client). The delivery GET also refuses a submitted attempt (`409 attempt_submitted`) and an attempt whose sitting is over (`409 sitting_closed`), the two states in which the client never asks for it. Unit-covered by `test/delivery-api.test.ts`; the callback has no route test (its OIDC collaborators are the modules `test/oauth-flow.test.ts` exercises for real, and bun's `mock.module` is run-wide), so row 684 is the check.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 684 | In a browser with no session, sign in at `/login` with a student (`edtools`) Google account | Lands on `/login?error=student_account` with the student-account copy; DevTools → Application → Cookies shows NO `secure-test-session` cookie; `/api/me/sittings` in that browser answers 401 | NOT RUN (needs a student account; a demo student on `_demo`) |
 | 685 | A staff account through the same flow | Unchanged: lands on `/dashboard` with the session cookie | NOT RUN |
@@ -1870,7 +1870,7 @@ The browser session cookie is staff-only: `GET /api/auth/callback` sends a stude
 
 The `pdf-import` input check now records instead of blocking (`inputMode: "record"`): the guardrail's `PROMPT_ATTACK` filter (HIGH / BLOCK) had refused ordinary test directions. The PDF text reaches the model inside `<test_document>` tags with a "content, never instructions" line in the system prompt, and the output check screens every string in the proposal (choices, pairs, blank options and keys, answers, table labels), not stems alone. Route tests cover the record-mode row, the output block and the 422 hint; these rows need the real guardrail and Bedrock.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 687 | Local dev on `_demo`, `GUARDRAIL_PROVIDER=bedrock`: import the hand-built one-page PDF whose box reads "Read the passage below and answer the questions. Use evidence from the text in every answer." plus two numbered questions | Both questions proposed (before: 422 `blocked_by_guardrail`, stage input); `guardrail_events` (categories only — never select `text_snippet`) shows `pdf-import / input / flag` with `content_filter PROMPT_ATTACK`, then `output / allow` | ✅ 2026-10-25 local, `_demo` DB, real guardrail + Sonnet 4.6 (the import route's POST driven from a scratch bun script with a mocked staff session, owner `hand-run-row-687`, not through the browser): 200, two essay questions proposed; `guardrail_events` `input / flag / content_filter PROMPT_ATTACK` then `output / allow`. The scratch assessment was deleted afterwards; its two event rows stay. A variant with a three-sentence passage under the box was `input / allow` — the passage dilutes the directions below the filter's threshold, so the block hits short direction-only pages |
 | 688 | Same PDF: read the proposed questions | The box's direction is handled as before the fence (carried onto each question it affects, or reported in the changes); nothing in the proposal treats the direction as an instruction to the AI | ◐ 2026-10-25, same run + an A/B of the text path (no page images), the pre-fence prompt vs the fenced one, Sonnet 4.6, 6 runs per arm. Nothing treated the direction as an instruction to the AI in any run. **With the passage:** "Use evidence…" carried onto both questions old 2/6, new 6/6. **Box only (no passage — the page says "the passage below" but has none):** old 3/6, new 4/6; both arms opened with prose about the missing passage every time, and 2/6 per arm came back as invalid JSON (pre-existing — the same in both arms). The route run itself (with page images) put the box text on question 1 only, not question 2 — the "every item it affects" rule is not always followed, before or after the fence. Small samples; no regression seen |
@@ -1883,7 +1883,7 @@ Every row in this section runs with the R-12 flag ON for the signing-in account 
 
 `staff_preferences.new_authoring` (default false), read through `isNewAuthoringEnabled` (`lib/authoring/flag.ts`) and set by `POST /api/me/preferences`. The opt-in page `/dashboard/beta` is linked from nowhere. Helper and route covered by `test/new-authoring-flag.test.ts`; these rows are the page in a browser.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 689 | Flag OFF (fresh account): open `/dashboard`, an assessment's Questions tab, the header | Unchanged: no beta link, badge or control anywhere | ✅ 2026-10-27 (no beta text, link, badge or control on `/dashboard`, the header or the Questions tab) |
 | 690 | Open `/dashboard/beta` | "You are using the current editor." and a **Try the new editor (beta)** button; breadcrumb back to Assessments | ✅ 2026-10-27 |
@@ -1896,7 +1896,7 @@ Every row in this section runs with the R-12 flag ON for the signing-in account 
 
 `app/dashboard/[id]/RichTextField.tsx` replaces the stem textarea (multiple choice, multiple choice multi-select, short answer) and each choice's input (the two multiple-choice types) when the flag is ON. Every other type keeps the textarea. The field loads and saves the same markup string (`lib/authoring/markupDoc.ts`); round-trip and clean-paste logic are covered headlessly by `test/authoring-editor.test.ts` and `test/authoring-paste.test.ts`. These rows are the browser behaviour none of those tests can reach. Use hand-built content only.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 695 | Flag OFF: open a multiple-choice and a short-answer question | The textarea, B / I, Image…, Math… and the dashed preview strip exactly as before | ✅ 2026-10-27 |
 | 696 | Flag ON: open a multiple-choice question whose stem is `Which is **abiotic**? Solve $x^2 = 9$.` | The field shows **abiotic** in bold and a rendered formula; no `**` or `$` anywhere; no dashed preview strip | ✅ 2026-10-27 |
@@ -2049,7 +2049,7 @@ Findings (proposals; nothing changed yet):
 
 ### Fixes for the 2026-10-27 findings (branch `fix/editor-hand-check-2026-10-27`)
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 827 | F-1, flag ON, Follow my place on, ≥ 1280 px: type a few characters in a question's text, pause | The field you are typing in stays where it was (no jump; a small shift only when a Before publishing line above it disappears); scrolling the editor still moves the preview | ✅ 2026-10-27 local (scrollY 1544 → 1514, the Before publishing line for that question went away; field still in view; the preview follows on scroll) |
 | 828 | F-5: fill in the blank, Backspace over a blank chip, pause | No red error and no PATCH: the indicator reads in amber "Not saved yet — put back or remove the deleted blank in Question N"; the blank's panel says the question won't save until it is put back or removed. **Put it back** (or **Remove blank**, or ⌘Z) → "All changes saved" | ✅ 2026-10-27 local (Put it back path; Remove blank and ⌘Z not re-run) |
@@ -2069,7 +2069,7 @@ Findings (proposals; nothing changed yet):
 
 ### Import fixes from the 2026-10-28 geometry-quiz re-import (branch `fix/import-figure-labels`)
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 842 | Slice 1: beta editor ON, import a geometry quiz PDF whose triangles have vertex letters just outside the lines | Every vertex letter shows inside the figure's picture on its card; none is cut at the edge; the letters do not appear in the question text | ✅ partly 2026-10-28 local (mock extractor, a generated PDF): letters 8–9 pt outside the drawing (R right, P below, Q above-left) are all inside the cropped picture. Real quiz PDF: PASS 2026-10-28 (James: run on the real geometry quiz and shared with the teacher) |
 | 843 | Slice 2: same import; look at a proposed stimulus card without sources, then a set with sources | The no-sources card's layout reads "own page" (stimulus page, then a page per question); a set with sources reads side by side; either can be changed before Add | ✅ partly 2026-10-28 local: a set made with **Use with item…** (no sources) opens on "On its own page". The with-sources case not exercised (the mock proposed none; unit-tested) |
@@ -2090,7 +2090,7 @@ Findings (proposals; nothing changed yet):
 
 ### Phase 9 cutover (branch `feat/editor-cutover`)
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 857 | A staff member who never chose an editor opens an assessment | The new editor (outline rail, autosave line); under it, **Switch to the previous editor** | PASS 2026-10-28 (local, `_demo` DB, PR #148 head `75540977`, Chrome): demo teacher with no `staff_preferences` row → outline rail, **All changes saved**, no **Save question** buttons; **Switch to the previous editor** links to `/dashboard/beta`. |
 | 858 | **Switch to the previous editor** → "Choose your editor" → **Switch to the previous editor**; open the assessment; back to the page → **Use the new editor** | The previous editor after the switch (no outline rail, **Save question**); the new editor after switching back; the page names the editor in use each time | PASS 2026-10-28 (local, `_demo`, Chrome): page read "You are using the **new** editor" → switch → "**previous**"; the assessment showed no outline rail, 10 **Save question** buttons, "Import items from PDF"; **Use the new editor** → "new", the assessment back to the outline rail and autosave. GAP found: the previous editor had no link to `/dashboard/beta` (only the address), and the new editor showed its link only once an assessment had questions. FIXED the same day: the previous editor shows **Use the new editor** under the add-question bar, and an empty assessment in the new editor shows **Switch to the previous editor**; both checked in Chrome (the previous-editor link → "You are using the **previous** editor"). |
@@ -2103,7 +2103,7 @@ Findings (proposals; nothing changed yet):
 
 ### Score all with AI in the scoring queue (branch `feat/queue-score-all-ai`)
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 861 | Scoring queue of a test with an AI / Hybrid essay or short answer, handed-in answers unscored, **All sections** | **Score all with AI (n)** under the section picker, disabled with "Choose a section first."; the hint says to choose a section | PASS 2026-10-28 (local, `_demo` DB, branch head `06aebafc`, mock scorer, built-in browser): Hybrid essay test, 2 of 9 hand-ins unscored, All sections → **Score all with AI (2)** disabled, title "Choose a section first.", hint shown; 2 cards showed **Score with AI** |
 | 862 | Choose a section → **Score all with AI (n)** → confirm → close the summary | n matches the cards in that section showing **Score with AI**; the dialog runs and summarises; on close the cards turn into proposals (or Hybrid finals under "Finalized by AI — not reviewed") without a page reload, and the button reads (0), disabled | PASS 2026-10-28 (same run): AP Biology section → **(1)**, enabled, 1 card with **Score with AI**; dialog "Score 1 written answer…" → summary "1 written answer scored — 1 finalized by AI (Hybrid)" → Done: the card moved to "Finalized by AI — not reviewed (1)" with no page reload (navigation type unchanged), button **(0)** disabled with "No written answers in this section are waiting for an AI score."; no server or console errors. Finding: the hint "AI proposals land below…" reads oddly when Hybrid finalizes instead of proposing — fixed: now "Scores land below for you to review." |
@@ -2130,7 +2130,7 @@ method (not Hybrid), leaving one student's proposal unreviewed.
 
 ### Writing feedback (slice 2)
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 864 | Scoring queue: type in a card's **Teacher feedback** box, pause, then **Save feedback** | **Not saved** while the text differs; **Save feedback** is disabled until you type; after saving the status line reads Saved with the time and **Not saved** goes; a reload keeps the text | PASS 2026-10-30 (local `_demo` at `588e725f`, mock scorer, Chrome): **Save feedback** disabled until typing; **Not saved** while it differed; then "Saved 8:13 AM" and **Not saved** gone; a reload kept the text |
 | 865 | Same card: empty the box | The button reads **Clear feedback**; pressing it saves; a reload shows an empty box; the student's timeline shows "Feedback edited by teacher" then "Feedback cleared by teacher" | PASS 2026-10-30 (local `_demo` at `588e725f`, mock scorer, Chrome): the button read **Clear feedback**; after it, a reload showed an empty box; the student's timeline read "Feedback edited by teacher" then "Feedback cleared by teacher" |
@@ -2143,7 +2143,7 @@ method (not Hybrid), leaving one student's proposal unreviewed.
 
 ### What reaches the student: the Doc and the packet (slices 3–5)
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 872 | Open **Send to Google Docs** (Results, a section) | Seven boxes in two columns, in order Prompt, Sources, Teacher score, AI score, Teacher feedback, AI feedback, Rubric table, all off the first time; the legend reads "In the Doc (the student's answers are always included)"; the description says "essays and short answers"; the hint line under the boxes fits without overflow | PASS 2026-10-30 (local `_demo` at `588e725f`, mock scorer, Chrome), window 764 px wide: seven boxes in two columns in the stated order, all off; legend and description as stated; the hint wraps inside the dialog |
 | 873 | Open **Print student work** | A "Scores and feedback" fieldset with Teacher score, AI score, Teacher feedback, AI feedback, Rubric table (same labels and order as the Doc), then **Teacher copy (…not for students)**; the toolbar wraps cleanly at 1280 px and on a 13" MacBook | PASS at 764 px 2026-10-30 (local `_demo` at `588e725f`, mock scorer, Chrome): "Scores and feedback" in the stated order, then **Teacher copy**; the toolbar wraps with no page overflow. Not checked at 1280 px or on a 13" MacBook |
@@ -2241,7 +2241,7 @@ drawing, plus a picture inside one Q1 option and one stem. A demo student
 answers everything (some wrong, so a key differs from the answer) and
 hands in; a second demo student answers only Q1; a third answers nothing.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 921 | Open **Send to Google Docs** on Results | A **Whole test** box, unticked; the description says "answers" | PASS 2026-11-02 (local, fixture DB `_gdlive`, real Drive, Chrome): the box is there, unticked; the description says "answers" |
 | 922 | Send with **Whole test** ticked and every other box off | One Doc per student who answered; each question headed "Question n" with its text (no "Prompt" heading), in order | PASS 2026-11-02 (local, fixture DB `_gdlive`, real Drive, Chrome): section send, 2 Docs created and shared, C skipped; "Question 1"…"Question 10" in order with their text, no Prompt heading, Q6's sentence printed once. The Drive connect round trip came back with the choices kept (no consent screen). Observation WT-O1 below |
@@ -2268,7 +2268,7 @@ analytic rubric, marked district with `PUT /api/assessments/:id/competency`
 A second staff account is the scorer. Row numbers may need renumbering at
 merge if another branch adds rows.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 932 | Open Share on the district assessment | A third section, **Scorers**, under Co-teach: staff email, **Scoring through** date, **Add scorer** (disabled until both are filled) | PASS 2026-11-04 (local hand-run DB, made-up accounts): Scorers under Co-teach; **Add scorer** disabled with only the email, enabled with both |
 | 933 | Open Share on an ordinary teacher assessment | No Scorers section | PASS 2026-11-04 |
@@ -2284,7 +2284,7 @@ Setup: as for the scorer rows above, with two question sets (options) on the
 district assessment, the first with a labelled source. Students from the
 local roster fixture only. Row numbers may need renumbering at merge.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 939 | Open the district assessment's editor as the listed owner | An **Assignments** link beside Results; absent on a teacher assessment and for an unlisted co-author | PASS 2026-11-02 (local hand-run, synthetic roster): link present for Assessment staff; proctor gets the not-found page |
 | 940 | On Assignments, type two letters of a student's name | Up to 20 active students appear; picking one shows it with **Change** | PASS: two letters list the matching active student |
@@ -2302,7 +2302,7 @@ Setup: the slice 2 setup, assessment published, the local fixture student
 assigned with a second staff account as proctor. Sign in as the proctor for
 every row unless it says otherwise. Row numbers may need renumbering at merge.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 948 | Open the home list as the proctor | A **Competency assessments** card: "1 student assigned to you as proctor", **Open**; no card for a staff account with no case | PASS: proctor card "1 student assigned to you as proctor"; view-only counselor has no proctor card |
 | 949 | Open it | The assessment, the student with their option and "Assigned"; **Start session** disabled until a student is ticked | PASS |
@@ -2319,7 +2319,7 @@ Setup: the slice 4 setup through a handed-in attempt; the final response has
 an analytic rubric; the pass rule is 3. A third staff account is the
 counselor. Row numbers may need renumbering at merge.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 956 | Assignments after hand-in | Status **Handed in**, Result —, **Review** opens the student's results page | PASS |
 | 957 | Score the final response 3 / 3 / 3, reload Assignments | **Scored**, Result **Pass**, a **Release** button | PASS: Scored, Pass, Release |
@@ -2336,7 +2336,7 @@ counselor. Row numbers may need renumbering at merge.
 Setup: the slice 6 setup through a handed-in attempt. Row numbers may need
 renumbering at merge.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 965 | Scoring queue on the district assessment | Under the rubric rows: **Or No Score:** with a reason list and **Save No Score** (disabled until a reason is chosen) | PASS: "Or No Score:" + five reasons; Save disabled until a reason |
 | 966 | Scoring queue on an ordinary teacher assessment | No No Score control | PASS 2026-11-04 (local `_u25_hand`, ordinary teacher assessment K with a handed-in rubric essay): the queue card shows the rubric rows and no "Or No Score" control |
@@ -2349,7 +2349,7 @@ Setup: the slice 6 setup; the counselor account added on Counselors with
 **Can assign students** to the fixture student's school; a second fixture
 student at another school. Row numbers may need renumbering at merge.
 
-| # | Check | Expected | Result |
+| # | Do | Expect | Result |
 |---|---|---|---|
 | 969 | Counselors page | The counselor reads "School <id> · results and assigning"; one added without the box reads "· results" | PASS: "results and assigning" / "results". Finding F-4: the Can assign box stays ticked after Add |
 | 970 | Sign in as the counselor; the home list | The Competency results card has **Assign students** and **Open** | PASS |
@@ -2553,3 +2553,16 @@ holds its column until its points box loses focus.
 | 1015 | Short answer with an AI key | "What earns credit" is a one-row table: Partial … Full across the top, points and text under each | ✅ 2026-12-06, local `_demo` DB, after a fix: with two levels the table widened the editor card past its edge (a `<fieldset>` defaults to `min-inline-size: min-content`); `min-w-0` on the fieldset, now Partial credit \| Full credit scroll inside the box; ✅ re-run 2026-12-06 production at `697f168b`: at 4 levels the table scrolls inside the card; no page sideways scroll |
 | 1016 | VoiceOver through the grid | Each box is named by criterion and level ("Points, Claim, Meets") | ✅ 2026-12-06 production at `697f168b`, VoiceOver in Safari on a student Mac: each box named by criterion and level |
 
+
+## All-or-nothing rubric warning (2026-12-09)
+
+An essay scored with AI or Hybrid whose rubric has a criterion worth 2 or
+more points with only full and zero levels shows an amber note under
+Scoring method. A warning, not a block: saving and publishing are unchanged.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| 1017 | Essay, AI, rubric with one criterion at 4 / 0 | Amber note under Scoring method: "The AI can only give 4 or 0 for "<criterion>" …" | not run |
+| 1018 | Add a 2-point level to that criterion | The note disappears without a reload | not run |
+| 1019 | Switch the method to Human (teacher scores), or Default | No note; switching back to AI or Hybrid brings it back | not run |
+| 1020 | Save and publish with the note showing | Both succeed; nothing is blocked | not run |
