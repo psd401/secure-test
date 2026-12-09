@@ -212,7 +212,7 @@ export interface AllOrNothingReport {
  * would refuse. Read-only, same transaction rules as loadRubricShapes; the
  * output names ids, types, methods and statuses only.
  */
-export async function countAllOrNothing(db: Db): Promise<AllOrNothingReport> {
+export async function findAllOrNothing(db: Db): Promise<AllOrNothingReport> {
   const rows = await db.transaction(async (tx) => {
     await tx.execute(sql`set transaction read only`);
     await tx.execute(sql.raw(`set local statement_timeout = '${RUBRIC_SHAPE_STATEMENT_TIMEOUT}'`));

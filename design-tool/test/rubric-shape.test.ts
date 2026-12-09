@@ -9,7 +9,7 @@ import { closeDb, getDb } from "../db/client";
 import { assessments, attempts, items, responses, students } from "../db/schema";
 import { allOrNothingCriteria } from "../lib/rubric/allOrNothing";
 import {
-  countAllOrNothing,
+  findAllOrNothing,
   formatAllOrNothing,
   formatRubricShapes,
   isUuid,
@@ -275,7 +275,7 @@ describe("allOrNothingCriteria", () => {
   });
 });
 
-describe("countAllOrNothing", () => {
+describe("findAllOrNothing", () => {
   test("lists AI/hybrid items with an all-or-nothing criterion, by status; ignores human items", async () => {
     const db = getDb();
     const aon = analytic([
@@ -302,7 +302,7 @@ describe("countAllOrNothing", () => {
       .values({ assessment_id: pub!.id, position: 0, type: "essay", stem: STEM, config: { scoring_method: "hybrid", rubric: aon } })
       .returning();
 
-    const report = await countAllOrNothing(db);
+    const report = await findAllOrNothing(db);
     expect(report.aiItems).toBe(3);
     expect(report.affected.map((a) => [a.item_id, a.method, a.status, a.criteria])).toEqual(
       expect.arrayContaining([

@@ -15,7 +15,7 @@
 // Exit code: 0 on success, 2 on a bad argument.
 import { closeDb, getDb } from "../db/client";
 import {
-  countAllOrNothing,
+  findAllOrNothing,
   formatAllOrNothing,
   formatRubricShapes,
   isUuid,
@@ -26,13 +26,18 @@ const USAGE =
   "usage: rubric-shape --response <uuid>[,<uuid>…] [--response <uuid>…]\n" +
   "       rubric-shape --all-or-nothing";
 
-const argv = process.argv.slice(2);
-if (argv.length === 1 && argv[0] === "--all-or-nothing") {
+/** Prints what `read` returns, then always closes the pool. */
+async function printThenClose(read: () => Promise<string>): Promise<void> {
   try {
-    console.log(formatAllOrNothing(await countAllOrNothing(getDb())));
+    console.log(await read());
   } finally {
     await closeDb();
   }
+}
+
+const argv = process.argv.slice(2);
+if (argv.length === 1 && argv[0] === "--all-or-nothing") {
+  await printThenClose(async () => formatAllOrNothing(await findAllOrNothing(getDb())));
   process.exit(0);
 }
 
@@ -52,8 +57,4 @@ if (ids.length === 0 || bad.length > 0) {
   process.exit(2);
 }
 
-try {
-  console.log(formatRubricShapes(await loadRubricShapes(getDb(), ids)));
-} finally {
-  await closeDb();
-}
+await printThenClose(async () => formatRubricShapes(await loadRubricShapes(getDb(), ids)));
