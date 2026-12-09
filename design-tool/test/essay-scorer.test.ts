@@ -295,6 +295,55 @@ describe("scoreCore validators", () => {
     expect(fixed.criterion_scores[0]!.level_id).toBe("l2");
   });
 
+  test("reconcileLevelIds repairs an existing id whose points disagree, by points (2026-12-09)", () => {
+    const rubric: Rubric = {
+      style: "analytic",
+      criteria: [
+        // "1 point / Not evident": the model answered l1 with 0 points
+        { id: "c1", name: "A", levels: [{ id: "l1", label: "1", points: 1 }, { id: "l2", label: "0", points: 0 }] },
+        // all-or-nothing 4 / 0: 2 points match no level — left alone
+        { id: "c2", name: "B", levels: [{ id: "l3", label: "4", points: 4 }, { id: "l4", label: "0", points: 0 }] },
+        // two levels carry 2 — ambiguous, left alone
+        { id: "c3", name: "C", levels: [{ id: "l5", label: "2a", points: 2 }, { id: "l6", label: "2b", points: 2 }, { id: "l7", label: "0", points: 0 }] },
+      ],
+    };
+    const result = {
+      criterion_scores: [
+        { criterion_id: "c1", level_id: "l1", points: 0 },
+        { criterion_id: "c2", level_id: "l3", points: 2 },
+        { criterion_id: "c3", level_id: "l7", points: 2 },
+      ],
+      points: 2,
+      max_points: 7,
+    };
+    const { result: fixed, repaired } = reconcileLevelIds(result, rubric);
+    expect(repaired).toBe(1);
+    expect(fixed.criterion_scores.map((cs) => cs.level_id)).toEqual(["l2", "l3", "l7"]);
+    // the unrepairable ones still fail the bounds check, as before
+    expect(validateAgainstRubric(fixed, rubric).valid).toBe(false);
+    // a consistent id is never touched
+    const ok = { criterion_scores: [{ criterion_id: "c1", level_id: "l1", points: 1 }] };
+    expect(reconcileLevelIds(ok, rubric)).toEqual({ result: ok, repaired: 0 });
+  });
+
+  test("a single-point view: exceeds with 0 points repairs to below; below with P points stays", () => {
+    const view = scoringView(SINGLE_POINT);
+    const c = view.criteria[0]!;
+    const target = c.levels[1]!.points;
+    const { result: a, repaired: ra } = reconcileLevelIds(
+      { criterion_scores: [{ criterion_id: c.id, level_id: c.levels[2]!.id, points: 0 }] },
+      view,
+    );
+    expect(ra).toBe(1);
+    expect(a.criterion_scores[0]!.level_id).toBe(c.levels[0]!.id);
+    // meets and exceeds both carry P — ambiguous, left alone
+    const { repaired: rb } = reconcileLevelIds(
+      { criterion_scores: [{ criterion_id: c.id, level_id: c.levels[0]!.id, points: target }] },
+      view,
+    );
+    expect(rb).toBe(0);
+  });
+
   test("parseScoreResult strips markdown fences and validates shape", () => {
     const fenced = "```json\n" + JSON.stringify(good) + "\n```";
     expect(parseScoreResult(fenced, "t").points).toBe(4);
