@@ -1,0 +1,180 @@
+// Rubric shapes behind failed AI scores (2026-12-09). One teacher's batch had
+// 29 of ~76 essays fail the rubric bounds check after both attempts
+// ("criterion c1 scored twice", "points 0 != level l1 points 1"), and the log
+// line names the response, not the item or its rubric. This maps response ids
+// to their items and prints each rubric's STRUCTURE as the scorer sees it
+// (the scoring view): ids, points, short labels, and flags for the shapes
+// that can confuse the model. Never a descriptor, a stem or student text —
+// the one-off task's stdout lands in CloudWatch.
+import { inArray, sql } from "drizzle-orm";
+import type { Rubric } from "@secure-test/schema";
+import type { getDb } from "@/db/client";
+import { items, responses, type ItemConfig, type ItemType } from "@/db/schema";
+import { effectiveScoringMethod } from "@/lib/api/items";
+import { scoringView } from "@/lib/ai/essayScorer/scoreCore";
+
+type Db = ReturnType<typeof getDb>;
+
+/** Labels and criterion names are cut to this many characters when printed. */
+export const RUBRIC_SHAPE_LABEL_CHARS = 40;
+export const RUBRIC_SHAPE_STATEMENT_TIMEOUT = "30s";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isUuid(s: string): boolean {
+  return UUID.test(s);
+}
+
+export interface ItemRubricShape {
+  assessment_id: string;
+  item_id: string;
+  type: string;
+  method: string;
+  /** How many of the requested responses belong to this item. */
+  responses: number;
+  rubric: Rubric | null;
+}
+
+export interface RubricShapeReport {
+  requested: number;
+  /** Requested ids with no response row (deleted, or a typo). */
+  missing: string[];
+  items: ItemRubricShape[];
+}
+
+/**
+ * Read-only: one READ ONLY transaction with a statement timeout, ids bound as
+ * parameters (never spliced into the SQL).
+ */
+export async function loadRubricShapes(db: Db, responseIds: string[]): Promise<RubricShapeReport> {
+  const ids = [...new Set(responseIds)];
+  const rows = await db.transaction(async (tx) => {
+    await tx.execute(sql`set transaction read only`);
+    await tx.execute(sql.raw(`set local statement_timeout = '${RUBRIC_SHAPE_STATEMENT_TIMEOUT}'`));
+    if (ids.length === 0) return [];
+    return tx
+      .select({
+        response_id: responses.id,
+        item_id: items.id,
+        assessment_id: items.assessment_id,
+        type: items.type,
+        config: items.config,
+      })
+      .from(responses)
+      .innerJoin(items, sql`${items.id} = ${responses.item_id}`)
+      .where(inArray(responses.id, ids));
+  });
+
+  const found = new Set(rows.map((r) => r.response_id));
+  const byItem = new Map<string, ItemRubricShape>();
+  for (const r of rows) {
+    const existing = byItem.get(r.item_id);
+    if (existing) {
+      existing.responses += 1;
+      continue;
+    }
+    const config = r.config as ItemConfig | null;
+    byItem.set(r.item_id, {
+      assessment_id: r.assessment_id,
+      item_id: r.item_id,
+      type: r.type,
+      method: effectiveScoringMethod(r.type as ItemType, config),
+      responses: 1,
+      rubric: (config?.rubric as Rubric | undefined) ?? null,
+    });
+  }
+  return {
+    requested: ids.length,
+    missing: ids.filter((id) => !found.has(id)),
+    items: [...byItem.values()].sort((a, b) => b.responses - a.responses),
+  };
+}
+
+/** The first number written in a label ("4 - Exceeds" → 4), or null. */
+export function numberInLabel(label: string): number | null {
+  const m = label.match(/-?\d+(?:\.\d+)?/);
+  return m ? Number(m[0]) : null;
+}
+
+// "1a) … 1b) …", "Part 1 … Part 2", "a) … b) …": numbered markers inside ONE
+// criterion's name, which can lead the model to score each part separately
+// under the same criterion id.
+const PART_MARKER = /(?:^|[\s(])(?:\d+[a-z]?[.)]|[a-z]\)|part\s+\d+)/gi;
+
+export function partMarkers(name: string): number {
+  return name.match(PART_MARKER)?.length ?? 0;
+}
+
+const EPS = 1e-6;
+
+/**
+ * Shapes that can make the model's reply contradict the rubric. Run on the
+ * scoring view — the rubric the model is actually shown.
+ */
+export function rubricFlags(view: Rubric): string[] {
+  const flags: string[] = [];
+  const criterionIds = new Map<string, number>();
+  const levelIds = new Map<string, number>();
+  for (const c of view.criteria) {
+    criterionIds.set(c.id, (criterionIds.get(c.id) ?? 0) + 1);
+    for (const l of c.levels) levelIds.set(l.id, (levelIds.get(l.id) ?? 0) + 1);
+  }
+  for (const [id, n] of criterionIds) if (n > 1) flags.push(`duplicate criterion id "${id}" (×${n})`);
+  for (const [id, n] of levelIds) if (n > 1) flags.push(`duplicate level id "${id}" (×${n})`);
+
+  for (const c of view.criteria) {
+    const parts = partMarkers(c.name);
+    if (parts >= 2) flags.push(`criterion "${c.id}" name has ${parts} numbered parts`);
+    const pts = c.levels.map((l) => l.points);
+    const up = pts.every((p, i) => i === 0 || p >= pts[i - 1]! - EPS);
+    const down = pts.every((p, i) => i === 0 || p <= pts[i - 1]! + EPS);
+    if (!up && !down) flags.push(`criterion "${c.id}" level points out of order (${pts.join(", ")})`);
+    const seen = new Map<number, string>();
+    for (const l of c.levels) {
+      const n = numberInLabel(l.label);
+      if (n !== null && Math.abs(n - l.points) > EPS) {
+        flags.push(`level "${l.id}" label says ${n}, points ${l.points}`);
+      }
+      const twin = seen.get(l.points);
+      // A single-point view's `.exceeds` shares the target's points by design.
+      if (l.id.endsWith(".exceeds")) continue;
+      if (twin !== undefined) flags.push(`criterion "${c.id}" levels "${twin}" and "${l.id}" share ${l.points} points`);
+      else seen.set(l.points, l.id);
+    }
+  }
+  return flags;
+}
+
+const cut = (s: string) =>
+  s.length > RUBRIC_SHAPE_LABEL_CHARS ? `${s.slice(0, RUBRIC_SHAPE_LABEL_CHARS - 1)}…` : s;
+const q = (s: string) => JSON.stringify(cut(s.replace(/\s+/g, " ").trim()));
+
+/** The text the script prints. No descriptor, stem or response text. */
+export function formatRubricShapes(report: RubricShapeReport): string {
+  const lines = [
+    `── rubric shapes for ${report.requested} response id(s): ${report.items.length} item(s), ${report.missing.length} not found`,
+  ];
+  for (const id of report.missing) lines.push(`  not found: ${id}`);
+  for (const it of report.items) {
+    lines.push("");
+    lines.push(
+      `item ${it.item_id}  assessment ${it.assessment_id}  type=${it.type}  method=${it.method}  responses=${it.responses}`,
+    );
+    if (!it.rubric) {
+      lines.push("  (no rubric)");
+      continue;
+    }
+    const view = scoringView(it.rubric);
+    lines.push(`  style=${it.rubric.style}  criteria=${view.criteria.length}`);
+    for (const c of view.criteria) {
+      lines.push(`  criterion ${c.id}  name=${q(c.name)}`);
+      for (const l of c.levels) {
+        lines.push(`    level ${l.id.padEnd(10)} points=${String(l.points).padEnd(5)} label=${q(l.label)}`);
+      }
+    }
+    const flags = rubricFlags(view);
+    lines.push(flags.length === 0 ? "  flags: none" : "  flags:");
+    for (const f of flags) lines.push(`    - ${f}`);
+  }
+  return lines.join("\n");
+}

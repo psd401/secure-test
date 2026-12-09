@@ -28,6 +28,7 @@
 //   ps-reach      → ps-reach.mjs      (read-only PowerSchool check)
 //   student-lookup → student-lookup.mjs (read-only; README "Student lookup")
 //   payload-sizes → payload-sizes.mjs (read-only aggregates; README "Payload sizes")
+//   rubric-shape  → rubric-shape.mjs  (read-only; README "Rubric shapes")
 //   seed-staging  → seed-staging.mjs  (STAGING only; README "Staging")
 //
 // A one-off ECS run-task on the service's own task definition is how any of
@@ -65,6 +66,10 @@ const MODES = {
   // the evidence for the per-route JSON body caps. Read-only, aggregates
   // only — no id, no content.
   "payload-sizes": "./payload-sizes.mjs",
+  // Rubric shapes behind failed AI scores (2026-12-09): response ids from
+  // `essay_score_failed` lines → each item's rubric ids, points and short
+  // labels. Read-only; no descriptor, stem or student text.
+  "rubric-shape": "./rubric-shape.mjs",
   // Renderer slice 2 (D-7): the fictional demo roster plus the rehearsal's
   // real accounts, on the STAGING stack only — the script itself refuses
   // anywhere SECURE_TEST_DEPLOYMENT is not "staging" or the database name
