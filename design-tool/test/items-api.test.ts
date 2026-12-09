@@ -295,6 +295,13 @@ describe("items DELETE collapses positions", () => {
     const db = getDb();
     await db.execute(sql`update items set position = position + 1000000 where id = ${ids[1]!}`);
     await db.execute(sql`update items set position = position - 1000000 where id = ${ids[1]!}`);
+    // Guard the setup itself: B's row must now sit after C's, or the
+    // collapse below would visit rows in position order and prove nothing.
+    const [order] = (await db.execute(sql`
+      select (select ctid from items where id = ${ids[1]!}) >
+             (select ctid from items where id = ${ids[2]!}) as b_after_c
+    `)) as unknown as Array<{ b_after_c: boolean }>;
+    expect(order!.b_after_c).toBe(true);
 
     const del = await deleteItem(aid, ids[0]!);
     expect(del.status).toBe(204);

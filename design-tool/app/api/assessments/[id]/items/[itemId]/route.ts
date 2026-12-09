@@ -13,10 +13,7 @@ import { authorizeAssessment, notFoundResponse, type AccessIntent } from "@/lib/
 import type { SessionPayload } from "@/lib/auth/session";
 import { JSON_BODY_LIMITS, readJsonBody } from "@/lib/api/jsonBody";
 import { captureItemSnapshot } from "@/lib/authoring/itemHistory";
-
-// DELETE's position collapse moves rows out of the live range first; the same
-// offset as the reorder route's two-pass write.
-const COLLAPSE_OFFSET = 1_000_000;
+import { POSITION_OFFSET } from "@/lib/items/positions";
 
 interface RouteContext {
   params: Promise<{ id: string; itemId: string }>;
@@ -246,13 +243,13 @@ export async function DELETE(_req: Request, ctx: RouteContext) {
     const above = and(eq(items.assessment_id, id), gt(items.position, removedPosition));
     await tx
       .update(items)
-      .set({ position: sql`${items.position} + ${COLLAPSE_OFFSET}` })
+      .set({ position: sql`${items.position} + ${POSITION_OFFSET}` })
       .where(above);
     await tx
       .update(items)
-      .set({ position: sql`${items.position} - ${COLLAPSE_OFFSET + 1}` })
+      .set({ position: sql`${items.position} - ${POSITION_OFFSET + 1}` })
       .where(
-        and(eq(items.assessment_id, id), gt(items.position, COLLAPSE_OFFSET)),
+        and(eq(items.assessment_id, id), gt(items.position, POSITION_OFFSET)),
       );
     await tx
       .update(assessments)

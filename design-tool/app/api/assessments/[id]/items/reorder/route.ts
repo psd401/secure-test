@@ -9,12 +9,11 @@ import { splitSetInOrder } from "@/lib/api/itemSets";
 import { UUID_RE } from "@/lib/uuid";
 import { authorizeAssessment } from "@/lib/api/access";
 import { JSON_BODY_LIMITS, readJsonBody } from "@/lib/api/jsonBody";
+import { POSITION_OFFSET } from "@/lib/items/positions";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
 }
-
-const POSITION_OFFSET = 1_000_000;
 
 export async function POST(req: Request, ctx: RouteContext) {
   const auth = await requireStaff();
