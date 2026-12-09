@@ -208,8 +208,9 @@ export interface AllOrNothingReport {
 
 /**
  * Every AI- or hybrid-scored item whose rubric has an all-or-nothing
- * criterion (lib/rubric/allOrNothing.ts) — the items a blocking save rule
- * would refuse. Read-only, same transaction rules as loadRubricShapes; the
+ * criterion (lib/rubric/allOrNothing.ts): the scope of a proposed save rule
+ * that would refuse such a rubric on AI-scored essays (not built yet; this
+ * count decides it). Read-only, same transaction rules as loadRubricShapes; the
  * output names ids, types, methods and statuses only.
  */
 export async function findAllOrNothing(db: Db): Promise<AllOrNothingReport> {
