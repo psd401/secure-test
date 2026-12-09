@@ -100,9 +100,11 @@ export const bedrockEssayScorer: EssayScorerProvider = {
         const tries = attempt > 1 ? `, after ${attempt} attempts` : "";
         throw new Error(`${message} (stopReason ${stopReason ?? "unknown"}${tries})`);
       }
-      const { result: levelled, repaired } = reconcileLevelIds(parsed, rubric);
+      const { result: levelled, repaired, criteria } = reconcileLevelIds(parsed, rubric);
       if (repaired > 0) {
-        console.warn(`bedrock essay score: repaired ${repaired} level id(s) by points`);
+        // Structured, with the criterion ids (ids only, never text), so an
+        // audit can tell a repaired level from one the model chose.
+        log.warn("essay_score_level_repaired", { attempt, repaired, criteria });
       }
       const { result, corrected } = reconcilePointsTotal(levelled, rubric);
       if (corrected) {
