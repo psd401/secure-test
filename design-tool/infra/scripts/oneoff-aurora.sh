@@ -24,6 +24,7 @@
 #   oneoff-aurora.sh ps-reach [teacher@psd401.net]   # read-only PowerSchool check
 #   oneoff-aurora.sh student-lookup <email | student-number>  # read-only
 #   oneoff-aurora.sh payload-sizes   # read-only; stored-size aggregates only
+#   oneoff-aurora.sh rubric-shape --response <uuid>[,<uuid>…]  # read-only
 #   STACK=SecureTestDesignToolStaging oneoff-aurora.sh seed-staging \
 #       --teacher <staff email> --student <demo student email>=<number>
 #       # STAGING only (README "Staging"); refuses on production
@@ -41,7 +42,7 @@ set -euo pipefail
 
 if [[ $# -lt 1 ]]; then
   echo "usage: oneoff-aurora.sh <mode> [args…]" >&2
-  echo "  modes: migrate, corpus, compare, seed-essays, roster-health, ps-reach, student-lookup, payload-sizes, seed-staging" >&2
+  echo "  modes: migrate, corpus, compare, seed-essays, roster-health, ps-reach, student-lookup, payload-sizes, rubric-shape, seed-staging" >&2
   exit 2
 fi
 MODE="$1"

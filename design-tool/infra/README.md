@@ -613,6 +613,23 @@ Read-only, aggregates only: no id, no content and no per-row line reach
 stdout (it lands in CloudWatch). Locally:
 `bun --env-file=.env.local scripts/payload-sizes.ts`.
 
+## Rubric shapes — which rubric did an AI score fail against?
+
+An `essay_score_failed` log line names the response, not the item or its
+rubric. `scripts/rubric-shape.ts` maps response ids to their items and prints
+each rubric as the scorer sees it (the scoring view): criterion and level
+ids, points, labels and criterion names cut to 40 characters, and flags for
+shapes that confuse the model — duplicate ids, a number in a label that
+differs from the level's points, levels sharing points, points out of order,
+a criterion name holding several numbered parts (2026-12-09):
+
+```bash
+scripts/oneoff-aurora.sh rubric-shape --response <uuid>,<uuid>
+```
+
+Read-only (a READ ONLY transaction). Prints no descriptor, stem or student
+text — stdout lands in CloudWatch.
+
 ## Student lookup — "my student can't get in"
 
 `scripts/student-lookup.ts` answers one student at a time with the join
