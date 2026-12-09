@@ -14,6 +14,10 @@ import type { SessionPayload } from "@/lib/auth/session";
 import { JSON_BODY_LIMITS, readJsonBody } from "@/lib/api/jsonBody";
 import { captureItemSnapshot } from "@/lib/authoring/itemHistory";
 
+// DELETE's position collapse moves rows out of the live range first; the same
+// offset as the reorder route's two-pass write.
+const COLLAPSE_OFFSET = 1_000_000;
+
 interface RouteContext {
   params: Promise<{ id: string; itemId: string }>;
 }
@@ -233,11 +237,22 @@ export async function DELETE(_req: Request, ctx: RouteContext) {
       if ((left?.n ?? 0) === 0) await tx.delete(item_sets).where(eq(item_sets.id, setId));
     }
     // Collapse positions above the removed one so they remain contiguous.
+    // Two passes, as the reorder route does (2026-12-09, prod 500 on
+    // 12-08): the unique (assessment_id, position) is not deferrable, so it
+    // is checked per row in the order the UPDATE visits rows — storage
+    // order, which an edit can leave out of position order. A single
+    // `position - 1` then lands a row on a position not yet vacated. Bump
+    // the range clear of every live position first, then bring it back down.
+    const above = and(eq(items.assessment_id, id), gt(items.position, removedPosition));
     await tx
       .update(items)
-      .set({ position: sql`${items.position} - 1` })
+      .set({ position: sql`${items.position} + ${COLLAPSE_OFFSET}` })
+      .where(above);
+    await tx
+      .update(items)
+      .set({ position: sql`${items.position} - ${COLLAPSE_OFFSET + 1}` })
       .where(
-        and(eq(items.assessment_id, id), gt(items.position, removedPosition)),
+        and(eq(items.assessment_id, id), gt(items.position, COLLAPSE_OFFSET)),
       );
     await tx
       .update(assessments)

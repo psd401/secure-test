@@ -275,6 +275,38 @@ describe("items DELETE collapses positions", () => {
       ["C", 1],
     ]);
   });
+
+  // 2026-12-09 (prod request_error, 12-08): the collapse was ONE
+  // `position - 1` UPDATE, and the non-deferrable unique (assessment_id,
+  // position) is checked per row as the UPDATE visits rows — in storage
+  // (TID) order, not position order. An edit that cannot stay on its page
+  // (big real items fill pages) rewrites the row to a new TID after the
+  // later items'; collapsing then moved C onto B's still-occupied position,
+  // a 500 on every retry. Test pages have room, so edits stay in place; the
+  // two raw writes below move B's row the way such an edit does.
+  test("removing the first item when a later row was rewritten out of order", async () => {
+    asUser("teacher-1");
+    const aid = await createAssessment("x");
+    const ids: string[] = [];
+    for (const stem of ["A", "B", "C", "D"]) {
+      const res = await createItem(aid, { ...SAMPLE_MC, stem });
+      ids.push(((await res.json()) as { item: { id: string } }).item.id);
+    }
+    const db = getDb();
+    await db.execute(sql`update items set position = position + 1000000 where id = ${ids[1]!}`);
+    await db.execute(sql`update items set position = position - 1000000 where id = ${ids[1]!}`);
+
+    const del = await deleteItem(aid, ids[0]!);
+    expect(del.status).toBe(204);
+
+    const list = await listItems(aid);
+    const body = (await list.json()) as { items: { stem: string; position: number }[] };
+    expect(body.items.map((i) => [i.stem, i.position])).toEqual([
+      ["B", 0],
+      ["C", 1],
+      ["D", 2],
+    ]);
+  });
 });
 
 describe("items reorder", () => {
