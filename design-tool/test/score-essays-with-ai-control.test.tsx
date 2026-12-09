@@ -177,6 +177,15 @@ describe("tally and summary", () => {
         "Retrying won't help. Give that criterion a level for each point value, or score them by hand.",
     );
     expect(line).not.toContain("Press the button again");
+    // unnamed (the criterion could not be resolved): no names, "each criterion"
+    expect(scoreEssaysSummary({ ...EMPTY_TALLY, rubric_mismatches: 1 })).toEqual([
+      "1 couldn't be scored: the AI's score didn't fit the rubric (it chose points no level offers). " +
+        "Retrying won't help. Give each criterion a level for each point value, or score it by hand.",
+    ]);
+    // two named criteria
+    expect(
+      scoreEssaysSummary({ ...EMPTY_TALLY, rubric_mismatches: 2, rubric_mismatch_criteria: ["A", "B"] })[0],
+    ).toContain("at “A”, “B” (it chose points no level offers). Retrying won't help. Give those criteria");
     // a route from before the change sends neither field
     const old = addToTally(EMPTY_TALLY, { ok: true, provider_errors: 1 });
     expect([old.rubric_mismatches, old.rubric_mismatch_criteria]).toEqual([0, []]);
@@ -243,5 +252,19 @@ describe("the scoring queue's Score all with AI", () => {
     expect(queueSectionLabel("")).toBeNull();
     expect(queueSectionLabel(NO_SECTION)).toBe("No section");
     expect(queueSectionLabel("P2 English")).toBe("P2 English");
+  });
+});
+
+describe("rubricMismatchDetail (the scoring queue's copy)", () => {
+  test("named and unnamed", async () => {
+    const { rubricMismatchDetail } = await import("../lib/scoring/rubricMismatch");
+    expect(rubricMismatchDetail("C. Barriers")).toBe(
+      "The AI's score didn't fit the rubric at “C. Barriers”: it chose points that no level there offers. " +
+        "Retrying won't help. Give that criterion a level for each point value, or score this answer by hand.",
+    );
+    expect(rubricMismatchDetail(null)).toBe(
+      "The AI's score didn't fit the rubric: it chose points that no level there offers. " +
+        "Retrying won't help. Give each criterion a level for each point value, or score this answer by hand.",
+    );
   });
 });

@@ -4,12 +4,18 @@
 // retrying gives the same answer, so the copy points at the rubric, not at
 // the button.
 
+function criteriaToFix(named: number): string {
+  if (named === 1) return "that criterion";
+  if (named > 1) return "those criteria";
+  return "each criterion";
+}
+
 /** The scoring queue's detail for one answer (the rescore route). */
 export function rubricMismatchDetail(criterion: string | null): string {
   const where = criterion ? ` at “${criterion}”` : "";
   return (
     `The AI's score didn't fit the rubric${where}: it chose points that no level there offers. ` +
-    "Retrying won't help. Give that criterion a level for each point value, or score this answer by hand."
+    `Retrying won't help. Give ${criteriaToFix(criterion ? 1 : 0)} a level for each point value, or score this answer by hand.`
   );
 }
 
@@ -23,7 +29,7 @@ export function rubricMismatchSummary(count: number, criteria: readonly string[]
   return (
     `${count} couldn't be scored: the AI's score didn't fit the rubric${where} ` +
     "(it chose points no level offers). Retrying won't help. Give " +
-    `${criteria.length === 1 ? "that criterion" : criteria.length > 1 ? "those criteria" : "each criterion"} a level for each point value, ` +
+    `${criteriaToFix(criteria.length)} a level for each point value, ` +
     `or score ${them} by hand.`
   );
 }

@@ -299,8 +299,15 @@ describe("scoreCore validators", () => {
   test("validateAgainstRubric names the criterion whose selection failed (2026-12-09)", () => {
     const bad = (cs: { criterion_id: string; level_id: string; points: number }[]) =>
       validateAgainstRubric({ criterion_scores: cs, points: 0, max_points: 5 }, RUBRIC);
-    expect(bad([{ criterion_id: "ideas", level_id: "i1", points: 2 }])).toMatchObject({ valid: false, criterion_id: "ideas" });
-    expect(bad([{ criterion_id: "org", level_id: "zz", points: 1 }])).toMatchObject({ valid: false, criterion_id: "org" });
+    // only points no named level carries is a points_mismatch
+    expect(bad([{ criterion_id: "ideas", level_id: "i1", points: 2 }])).toMatchObject({
+      valid: false,
+      criterion_id: "ideas",
+      points_mismatch: true,
+    });
+    const unknownLevel = bad([{ criterion_id: "org", level_id: "zz", points: 1 }]);
+    expect(unknownLevel).toMatchObject({ valid: false, criterion_id: "org" });
+    expect("points_mismatch" in unknownLevel).toBe(false);
     expect(
       bad([
         { criterion_id: "org", level_id: "o1", points: 1 },
@@ -861,6 +868,25 @@ describe("POST /api/attempts/:id/score-ai rubric mismatches", () => {
       expect(body.rubric_mismatch_criteria).toEqual(["Ideas"]);
       expect(body.provider_errors).toBe(1);
       expect(await db.select().from(scores)).toHaveLength(0);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  test("a rubric-check slip a retry can fix (a criterion left out) stays a provider error", async () => {
+    const original = mockEssayScorer.scoreEssay.bind(mockEssayScorer);
+    const spy = spyOn(mockEssayScorer, "scoreEssay").mockImplementation(async (...args: Parameters<typeof original>) => {
+      const full = await original(...args);
+      // drop the second criterion: "not every rubric criterion was scored"
+      const kept = full.criterion_scores.slice(0, 1);
+      return { ...full, criterion_scores: kept, points: kept[0]!.points };
+    });
+    try {
+      const { attempt } = await seedAiScenario();
+      const body = (await (await postScoreAi(attempt.id)).json()) as Record<string, unknown>;
+      expect(body.provider_errors).toBe(2);
+      expect(body.rubric_mismatches).toBe(0);
+      expect(body.rubric_mismatch_criteria).toEqual([]);
     } finally {
       spy.mockRestore();
     }

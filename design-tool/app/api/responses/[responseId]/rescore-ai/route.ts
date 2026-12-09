@@ -113,9 +113,9 @@ export async function POST(req: Request, ctx: RouteContext) {
           ok: false,
           error: "provider_error",
           // Beta report 2026-11-20: without a detail the queue showed the raw
-          // code. The outcome also covers a score that failed the rubric
-          // check (the AI's own arithmetic) and a failed write, so the copy
-          // names no cause.
+          // code. The outcome also covers a rubric-check slip a retry can fix
+          // (a criterion left out, a wrong total) and a failed write, so the
+          // copy names no cause; points no level offers is rubric_mismatch.
           detail:
             "The AI couldn't produce a usable score for this answer. Try again in a minute, or score it by hand with the rubric.",
         },

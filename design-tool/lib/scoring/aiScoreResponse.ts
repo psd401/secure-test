@@ -103,7 +103,7 @@ export type EssayScoreAttempt =
   | { kind: "unscorable"; reason: UnscorableReason }
   | { kind: "blocked" }
   | { kind: "provider_error" }
-  | { kind: "bounds"; reason: string; criterion_id: string | null };
+  | { kind: "bounds"; reason: string; criterion_id: string | null; points_mismatch: boolean };
 
 export async function runEssayScorer(opts: {
   item: ItemRow;
@@ -196,7 +196,12 @@ export async function runEssayScorer(opts: {
     }
     const bounds = validateAgainstRubric(result, view);
     if (!bounds.valid) {
-      return { kind: "bounds", reason: bounds.reason, criterion_id: bounds.criterion_id ?? null };
+      return {
+        kind: "bounds",
+        reason: bounds.reason,
+        criterion_id: bounds.criterion_id ?? null,
+        points_mismatch: bounds.points_mismatch === true,
+      };
     }
     return {
       kind: "ok",
@@ -218,7 +223,7 @@ export async function runEssayScorer(opts: {
     // The provider's own retries could not make its output fit the rubric:
     // a bounds failure, told apart so the teacher hears why (2026-12-09).
     if (err instanceof RubricMismatchError) {
-      return { kind: "bounds", reason: err.message, criterion_id: err.criterionId };
+      return { kind: "bounds", reason: err.message, criterion_id: err.criterionId, points_mismatch: true };
     }
     return { kind: "provider_error" };
   }
@@ -306,6 +311,9 @@ async function scoreClaimed(opts: {
   const attempt = await runEssayScorer({ ...opts, withholdBlockedFeedback: true });
   if (attempt.kind !== "ok") {
     if (attempt.kind === "bounds") {
+      // Any other bounds failure (a criterion left out, a wrong total) is a
+      // slip a retry can fix: the generic provider_error, as before.
+      if (!attempt.points_mismatch) return { kind: "provider_error" };
       // 2026-12-09: named, so the teacher is told which criterion the AI's
       // score did not fit instead of a generic failure to retry.
       const rubric = opts.item.config.rubric;

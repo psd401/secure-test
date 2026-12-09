@@ -116,10 +116,12 @@ export const bedrockEssayScorer: EssayScorerProvider = {
       log.warn("essay_score_rubric_mismatch", { attempt, retrying: retry, reason: bounds.reason });
       if (retry) continue;
       const tries = attempt > 1 ? ` (after ${attempt} attempts)` : "";
-      throw new RubricMismatchError(
-        `bedrock: model score failed rubric bounds: ${bounds.reason}${tries}`,
-        bounds.criterion_id ?? null,
-      );
+      const message = `bedrock: model score failed rubric bounds: ${bounds.reason}${tries}`;
+      // Only points no level offers is the rubric's shape; anything else
+      // (a criterion left out or scored twice, a wrong total) is a slip a
+      // retry can fix, so it stays a plain provider failure.
+      if (bounds.points_mismatch) throw new RubricMismatchError(message, bounds.criterion_id ?? null);
+      throw new Error(message);
     }
   },
 };

@@ -254,16 +254,29 @@ export function describeReplyShape(text: string) {
 
 const EPS = 1e-6;
 
-/** `criterion_id` names the criterion whose selection failed, when one did
- * (not for a wrong total, max or a missing criterion). */
-export type RubricBoundsError = { valid: false; reason: string; criterion_id?: string };
+/**
+ * `criterion_id` names the criterion whose selection failed, when one did
+ * (not for a wrong total, max or a missing criterion). `points_mismatch` is
+ * set only when the points the model gave match no level it named — the one
+ * failure that is the rubric's shape rather than a model slip a retry can
+ * fix (after reconcileLevelIds, no single level of the criterion carries
+ * those points).
+ */
+export type RubricBoundsError = {
+  valid: false;
+  reason: string;
+  criterion_id?: string;
+  points_mismatch?: true;
+};
+export type RubricBoundsOk = { valid: true };
 
 /**
- * Thrown by a provider when its output still fails the rubric bounds check
- * after its retries. Carries the criterion so the teacher can be told which
- * part of the rubric the AI's score did not fit (a level for the points it
- * chose is missing), not a generic failure that invites a retry that cannot
- * help. The message is the same text the log line always carried.
+ * Thrown by a provider when, after its retries, its output still gives a
+ * criterion points no level offers (a `points_mismatch` bounds failure).
+ * Carries the criterion so the teacher can be told which part of the rubric
+ * the AI's score did not fit, not a generic failure that invites a retry
+ * that cannot help. Every other bounds failure stays a plain Error. The
+ * message is the same text the log line always carried.
  */
 export class RubricMismatchError extends Error {
   readonly criterionId: string | null;
@@ -273,7 +286,6 @@ export class RubricMismatchError extends Error {
     this.criterionId = criterionId;
   }
 }
-export type RubricBoundsOk = { valid: true };
 
 // Second validation pass: the Zod shape can't know the rubric, so check
 // the selections against it — every criterion scored exactly once, chosen
@@ -316,6 +328,7 @@ export function validateAgainstRubric(
         valid: false,
         reason: `points ${cs.points} != level "${cs.level_id}" points ${level.points}`,
         criterion_id: cs.criterion_id,
+        points_mismatch: true,
       };
     }
     sum += level.points;
