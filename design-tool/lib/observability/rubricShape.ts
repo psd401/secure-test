@@ -7,7 +7,8 @@
 import { inArray, sql } from "drizzle-orm";
 import type { Rubric } from "@secure-test/schema";
 import type { getDb } from "@/db/client";
-import { items, responses, type ItemConfig, type ItemType } from "@/db/schema";
+import { assessments, items, responses, type ItemConfig, type ItemType } from "@/db/schema";
+import { allOrNothingCriteria } from "@/lib/rubric/allOrNothing";
 import { effectiveScoringMethod } from "@/lib/api/items";
 import { scoringView } from "@/lib/ai/essayScorer/scoreCore";
 
@@ -117,6 +118,9 @@ export function rubricFlags(rubric: Rubric): string[] {
   const view = scoringView(rubric);
   const singlePoint = rubric.style === "single_point";
   const flags: string[] = [];
+  for (const c of allOrNothingCriteria(rubric)) {
+    flags.push(`criterion "${c.id}" is all-or-nothing (${c.points}/0): no level for partial credit`);
+  }
   const criterionIds = new Map<string, number>();
   const levelIds = new Map<string, number>();
   for (const c of view.criteria) {
@@ -179,6 +183,89 @@ export function formatRubricShapes(report: RubricShapeReport): string {
     const flags = rubricFlags(it.rubric);
     lines.push(flags.length === 0 ? "  flags: none" : "  flags:");
     for (const f of flags) lines.push(`    - ${f}`);
+  }
+  return lines.join("\n");
+}
+
+// ---- all-or-nothing count ----------------------------------------------
+
+export interface AllOrNothingItem {
+  item_id: string;
+  assessment_id: string;
+  type: string;
+  method: string;
+  /** draft / published, or "archived" when the assessment is archived. */
+  status: string;
+  /** "<criterion id> (<points>/0)" for each all-or-nothing criterion. */
+  criteria: string[];
+}
+
+export interface AllOrNothingReport {
+  /** AI- or hybrid-scored items with a rubric. */
+  aiItems: number;
+  affected: AllOrNothingItem[];
+}
+
+/**
+ * Every AI- or hybrid-scored item whose rubric has an all-or-nothing
+ * criterion (lib/rubric/allOrNothing.ts) — the items a blocking save rule
+ * would refuse. Read-only, same transaction rules as loadRubricShapes; the
+ * output names ids, types, methods and statuses only.
+ */
+export async function countAllOrNothing(db: Db): Promise<AllOrNothingReport> {
+  const rows = await db.transaction(async (tx) => {
+    await tx.execute(sql`set transaction read only`);
+    await tx.execute(sql.raw(`set local statement_timeout = '${RUBRIC_SHAPE_STATEMENT_TIMEOUT}'`));
+    return tx
+      .select({
+        item_id: items.id,
+        assessment_id: items.assessment_id,
+        type: items.type,
+        config: items.config,
+        status: assessments.status,
+        archived_at: assessments.archived_at,
+      })
+      .from(items)
+      .innerJoin(assessments, sql`${assessments.id} = ${items.assessment_id}`)
+      .where(sql`${items.config} -> 'rubric' is not null and jsonb_typeof(${items.config} -> 'rubric') = 'object'`);
+  });
+  let aiItems = 0;
+  const affected: AllOrNothingItem[] = [];
+  for (const r of rows) {
+    const config = r.config as ItemConfig | null;
+    const rubric = config?.rubric as Rubric | undefined;
+    const method = effectiveScoringMethod(r.type as ItemType, config);
+    if (!rubric || (method !== "ai" && method !== "hybrid")) continue;
+    aiItems += 1;
+    const hits = allOrNothingCriteria(rubric);
+    if (hits.length === 0) continue;
+    affected.push({
+      item_id: r.item_id,
+      assessment_id: r.assessment_id,
+      type: r.type,
+      method,
+      status: r.archived_at ? "archived" : r.status,
+      criteria: hits.map((h) => `${h.id} (${h.points}/0)`),
+    });
+  }
+  return { aiItems, affected };
+}
+
+export function formatAllOrNothing(report: AllOrNothingReport): string {
+  const lines = [
+    `── all-or-nothing criteria: ${report.affected.length} of ${report.aiItems} AI/hybrid item(s) with a rubric`,
+  ];
+  const tally = new Map<string, number>();
+  for (const a of report.affected) {
+    const key = `${a.type} ${a.method} ${a.status}`;
+    tally.set(key, (tally.get(key) ?? 0) + 1);
+  }
+  for (const [key, n] of [...tally].sort()) lines.push(`  ${key.padEnd(32)} ${n}`);
+  if (report.affected.length > 0) lines.push("");
+  for (const a of report.affected) {
+    lines.push(
+      `item ${a.item_id}  assessment ${a.assessment_id}  ${a.type} ${a.method} ${a.status}  ${a.criteria.join(", ")}`,
+    );
   }
   return lines.join("\n");
 }

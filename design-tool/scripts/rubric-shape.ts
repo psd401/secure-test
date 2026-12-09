@@ -6,17 +6,37 @@
 // Read-only. Takes the response ids from `essay_score_failed` log lines,
 // maps them to their items and prints each item's rubric structure as the
 // scorer sees it — ids, points, labels cut to 40 characters — plus flags for
-// shapes that confuse the model (lib/observability/rubricShape.ts). Prints no
-// descriptor, stem or student text (stdout lands in CloudWatch).
+// shapes that confuse the model (lib/observability/rubricShape.ts).
+// `--all-or-nothing` instead lists every AI/hybrid item whose rubric has a
+// criterion worth 2+ points with only full and zero levels (ids, type,
+// method and status only). Prints no descriptor, stem or student text
+// (stdout lands in CloudWatch).
 //
 // Exit code: 0 on success, 2 on a bad argument.
 import { closeDb, getDb } from "../db/client";
-import { formatRubricShapes, isUuid, loadRubricShapes } from "../lib/observability/rubricShape";
+import {
+  countAllOrNothing,
+  formatAllOrNothing,
+  formatRubricShapes,
+  isUuid,
+  loadRubricShapes,
+} from "../lib/observability/rubricShape";
 
-const USAGE = "usage: rubric-shape --response <uuid>[,<uuid>…] [--response <uuid>…]";
+const USAGE =
+  "usage: rubric-shape --response <uuid>[,<uuid>…] [--response <uuid>…]\n" +
+  "       rubric-shape --all-or-nothing";
+
+const argv = process.argv.slice(2);
+if (argv.length === 1 && argv[0] === "--all-or-nothing") {
+  try {
+    console.log(formatAllOrNothing(await countAllOrNothing(getDb())));
+  } finally {
+    await closeDb();
+  }
+  process.exit(0);
+}
 
 const ids: string[] = [];
-const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i]!;
   const value = a === "--response" ? argv[++i] : a.startsWith("--response=") ? a.slice(11) : undefined;
