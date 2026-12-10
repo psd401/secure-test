@@ -455,17 +455,17 @@ James), Aurora migrated 0020 → 0022, the dev server on :3000 restarted with
 `DATABASE_URL` = the cluster (the Google redirect URIs are bound to that
 origin), the seed assessment imported + published there as James
 (`d2c39017…`). Two ONE-DAY hand edits, both rewritten by the 06:00 PT import:
-James as Lead Teacher on section `284609` (ALGEBRA 1 S1), and that one
+James as Lead Teacher on section `<section-id>` (ALGEBRA 1 S1), and that one
 enrollment's `dateenrolled` backdated from 2026-09-02 to 2026-08-01 — see the
 finding below. Real student (the test student — number kept out of the repo; SSID present, today's snapshot).
 
 | Check | Result |
 |---|---|
 | Sign in as the real student against the real import | ✅ `session minted for role student`, `my-sittings: 0 row(s)` with NO reason (resolved by email on `roster_students`); the demo account on the same server said `reason not_on_roster` — the right negative |
-| Sitting on the real section → row → Join | ✅ sitting `FFWUPC` on 284609; row appeared after Refresh; join created the attempt and auto-bound the `students` overlay row with `roster_ps_id the test student` + the real SSID |
+| Sitting on the real section → row → Join | ✅ sitting `FFWUPC` on `<section-id>`; row appeared after Refresh; join created the attempt and auto-bound the `students` overlay row with `roster_ps_id the test student` + the real SSID |
 | Answer inside a real AAC session, hand in | ⚠️ **every save / event / peek poll during the session got HTTP 500** — the dev server, on the same Mac, could not resolve the cluster hostname (`getaddrinfo ENOTFOUND …rds.amazonaws.com`) from `begin()` until `DID END`; the spool kept all 6 answers, `submit refused: 6 answers still unsent` ×3, page "Could not hand in. Tell your teacher." (correct). After End secure session: `peek poll recovered`, **Finish again → all 6 `PUT … 200`, `submit 200`**, attempt `submitted` with 6 responses; monitor "1 of 1 joined · 1 submitted", 6/6. Finding 10.7 |
 | Events during the outage | ❌ `lockdown_begin` was never delivered (`event lockdown_begin not delivered: refused(status: 500)`), and unlike responses it is not retried — Aurora holds `emergency_exit`, `focus_*`, `lockdown_end` only. Finding 10.8 |
-| The teacher's section list / monitor roster | ✅ shows exactly the students whose enrollment is current — tonight that is ONE (the backdated row); everyone else in 284609 starts 2026-09-02. Finding 10.9 |
+| The teacher's section list / monitor roster | ✅ shows exactly the students whose enrollment is current — tonight that is ONE (the backdated row); everyone else in `<section-id>` starts 2026-09-02. Finding 10.9 |
 
 ## Still open
 
