@@ -29,7 +29,12 @@ for (let i = 0; i < argv.length; i++) {
     process.exit(2);
   }
   const value = a.includes("=") ? a.slice(a.indexOf("=") + 1) : argv[++i];
-  for (const v of (value ?? "").split(",").map((s) => s.trim()).filter(Boolean)) {
+  const values = (value ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (values.length === 0 || value?.startsWith("--")) {
+    console.error(`attempt-events: ${flag} needs a value\n${USAGE}`);
+    process.exit(2);
+  }
+  for (const v of values) {
     if (flag === "--attempt") {
       if (isUuid(v)) attemptIds.push(v);
       else bad.push(v);
