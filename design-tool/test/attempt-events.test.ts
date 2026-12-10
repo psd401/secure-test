@@ -1,0 +1,184 @@
+// attempt-events one-off (lib/observability/attemptEvents.ts): which attempts
+// a set of ids and sitting codes picks out, the per-attempt summary a teacher's
+// "left the test window" question needs, and that nothing identifying — a
+// student's name or number, a client-error message — reaches the output.
+import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
+import { sql } from "drizzle-orm";
+import { closeDb, getDb } from "../db/client";
+import { assessments, attempt_events, attempts, students, test_sessions } from "../db/schema";
+import {
+  attemptSummary,
+  detailSuffix,
+  formatAttemptEvents,
+  loadAttemptEvents,
+  normalizeSessionCode,
+} from "../lib/observability/attemptEvents";
+
+const expectTestDb = () => {
+  const url = process.env.DATABASE_URL ?? "";
+  if (!url.includes("secure_test_design_tool_test")) {
+    throw new Error(`attempt-events tests require the test DB; got: ${url}`);
+  }
+};
+
+const OWNER = "attempt-events-owner";
+const NAME = "NAME-SENTINEL";
+const SSID = "SSID-SENTINEL";
+const MESSAGE = "MESSAGE-SENTINEL";
+
+const at = (s: number) => new Date(Date.UTC(2026, 11, 10, 19, 0, s)).toISOString();
+
+describe("normalizeSessionCode", () => {
+  test("upper-cases and trims a code; refuses anything else", () => {
+    expect(normalizeSessionCode(" byvwg4 ")).toBe("BYVWG4");
+    expect(normalizeSessionCode("YNKACH")).toBe("YNKACH");
+    expect(normalizeSessionCode("AB-12")).toBeNull();
+    expect(normalizeSessionCode("")).toBeNull();
+  });
+});
+
+describe("attemptSummary", () => {
+  test("counts gaps from each loss to the next regain, and says whether lockdown began", () => {
+    const s = attemptSummary([
+      { at: at(0), kind: "lockdown_begin" },
+      { at: at(10), kind: "focus_loss" },
+      { at: at(15), kind: "focus_regained" },
+      { at: at(20), kind: "focus_loss" },
+      { at: at(50), kind: "focus_regained" },
+    ]);
+    expect(s).toBe(
+      "secure session began; 2 focus gaps, total 35 sec, longest 30 sec; " +
+        "focus_loss=2 focus_regained=2 lockdown_begin=1",
+    );
+  });
+
+  test("an attempt with no lockdown_begin says so plainly", () => {
+    expect(attemptSummary([{ at: at(0), kind: "focus_loss" }])).toBe(
+      "NO lockdown_begin; no closed focus gaps; focus_loss=1",
+    );
+    expect(attemptSummary([])).toBe("NO lockdown_begin; no closed focus gaps; no events");
+  });
+});
+
+describe("detailSuffix", () => {
+  test("prints a lockdown reason, never a client error's message", () => {
+    expect(detailSuffix({ at: at(0), kind: "lockdown_failed", detail: { reason: "denied" } })).toBe(
+      '  {"reason":"denied"}',
+    );
+    expect(detailSuffix({ at: at(0), kind: "client_error", detail: { kind: "x", message: MESSAGE } })).toBe("");
+  });
+
+  test("a long detail is cut short", () => {
+    const out = detailSuffix({ at: at(0), kind: "clock_gap", detail: { note: "y".repeat(500) } });
+    expect(out.length).toBeLessThan(130);
+    expect(out.endsWith("…")).toBe(true);
+  });
+});
+
+const clear = async () => {
+  await getDb().execute(sql`truncate table assessments restart identity cascade`);
+  await getDb().execute(sql`delete from students where owner_sub = ${OWNER}`);
+};
+
+beforeAll(async () => {
+  expectTestDb();
+  await clear();
+});
+afterEach(clear);
+afterAll(async () => {
+  await closeDb();
+});
+
+async function seed() {
+  const db = getDb();
+  const [a] = await db
+    .insert(assessments)
+    .values({ owner_sub: OWNER, owner_email: "owner@example.test", name: "Events" })
+    .returning();
+  const sitting = async (code: string) =>
+    (
+      await db
+        .insert(test_sessions)
+        .values({ assessment_id: a!.id, owner_sub: OWNER, code, expires_at: new Date(Date.now() + 3_600_000) })
+        .returning()
+    )[0]!;
+  const s1 = await sitting("EVTAAA");
+  const s2 = await sitting("EVTBBB");
+  const attempt = async (sessionId: string | null, n: number) => {
+    const [stu] = await db
+      .insert(students)
+      .values({ owner_sub: OWNER, ssid: `${SSID}-${n}`, name: `${NAME} ${n}` })
+      .returning();
+    return (
+      await db
+        .insert(attempts)
+        .values({ assessment_id: a!.id, student_id: stu!.id, test_session_id: sessionId })
+        .returning()
+    )[0]!;
+  };
+  const inS1 = await attempt(s1.id, 1);
+  const inS2 = await attempt(s2.id, 2);
+  const loose = await attempt(null, 3);
+  await db.insert(attempt_events).values([
+    { attempt_id: inS1.id, kind: "lockdown_begin", at: new Date(at(0)) },
+    { attempt_id: inS1.id, kind: "focus_loss", at: new Date(at(10)) },
+    { attempt_id: inS1.id, kind: "client_error", at: new Date(at(12)), detail: { kind: "event_not_delivered", message: MESSAGE } },
+    { attempt_id: inS1.id, kind: "focus_regained", at: new Date(at(40)) },
+    { attempt_id: inS2.id, kind: "lockdown_failed", at: new Date(at(0)), detail: { reason: "denied" } },
+  ]);
+  return { inS1, inS2, loose };
+}
+
+describe("loadAttemptEvents", () => {
+  test("picks attempts by id or by sitting code, and names what matched nothing", async () => {
+    const { inS1, inS2, loose } = await seed();
+    const missingId = "00000000-0000-4000-8000-000000000000";
+    const report = await loadAttemptEvents(getDb(), {
+      attemptIds: [loose.id, missingId],
+      sessionCodes: ["EVTAAA", "NOPE99"],
+    });
+    expect(report.attempts.map((a) => a.attempt_id).sort()).toEqual([inS1.id, loose.id].sort());
+    expect(report.attempts.map((a) => a.attempt_id)).not.toContain(inS2.id);
+    expect(report.missing).toEqual([missingId, "NOPE99"]);
+    const one = report.attempts.find((a) => a.attempt_id === inS1.id)!;
+    expect(one.session_code).toBe("EVTAAA");
+    expect(one.events.map((e) => e.kind)).toEqual(["lockdown_begin", "focus_loss", "client_error", "focus_regained"]);
+  });
+
+  test("the printed report carries the gap and the error kind, never a name, number or message", async () => {
+    await seed();
+    const text = formatAttemptEvents(
+      await loadAttemptEvents(getDb(), { attemptIds: [], sessionCodes: ["EVTAAA", "EVTBBB"] }),
+    );
+    expect(text).toContain("attempts: 2");
+    expect(text).toContain("secure session began; 1 focus gaps, total 30 sec, longest 30 sec");
+    expect(text).toContain("The app hit a problem: event_not_delivered");
+    expect(text).toContain("NO lockdown_begin");
+    expect(text).toContain('{"reason":"denied"}');
+    for (const secret of [NAME, SSID, MESSAGE]) expect(text).not.toContain(secret);
+  });
+
+  test("nothing asked, nothing read", async () => {
+    expect(await loadAttemptEvents(getDb(), { attemptIds: [], sessionCodes: [] })).toEqual({
+      missing: [],
+      attempts: [],
+    });
+  });
+
+  test("the read runs in a READ ONLY transaction", async () => {
+    const seen: Array<Record<string, unknown>> = [];
+    const real = getDb();
+    const spy = {
+      transaction: (fn: (tx: unknown) => Promise<unknown>) =>
+        real.transaction(async (tx) => {
+          const out = await fn(tx);
+          const [mode] = (await tx.execute(sql`show transaction_read_only`)) as unknown as Array<Record<string, unknown>>;
+          const [to] = (await tx.execute(sql`show statement_timeout`)) as unknown as Array<Record<string, unknown>>;
+          seen.push({ ...mode, ...to });
+          return out;
+        }),
+    } as unknown as typeof real;
+    await loadAttemptEvents(spy, { attemptIds: ["00000000-0000-4000-8000-000000000000"], sessionCodes: [] });
+    expect(seen).toEqual([{ transaction_read_only: "on", statement_timeout: "30s" }]);
+  });
+});

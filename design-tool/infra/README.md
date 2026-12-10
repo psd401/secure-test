@@ -640,6 +640,25 @@ scripts/oneoff-aurora.sh rubric-shape --all-or-nothing
 Read-only (a READ ONLY transaction). Prints no descriptor, stem or student
 text — stdout lands in CloudWatch.
 
+## Attempt events — "the student left the test window"
+
+When a teacher asks what happened during a sitting, `scripts/attempt-events.ts`
+prints each attempt's event history: status, start and hand-in instants, a
+summary (did the secure session begin; how many focus gaps, their total and
+longest; a count per event kind), then the teacher's timeline lines
+(`lib/reporting/timeline.ts`) with exact UTC instants. Lockdown, quit and
+clock-gap lines carry their short detail (2026-12-10):
+
+```bash
+scripts/oneoff-aurora.sh attempt-events --attempt <uuid>
+scripts/oneoff-aurora.sh attempt-events --session <code>,<code>
+```
+
+The attempt id is the last segment of a results URL
+(`/dashboard/<assessment>/results/<attempt>`). Read-only (a READ ONLY
+transaction). Attempts appear by id only — no name, student number, answer
+or client-error message — since stdout lands in CloudWatch.
+
 ## Student lookup — "my student can't get in"
 
 `scripts/student-lookup.ts` answers one student at a time with the join
