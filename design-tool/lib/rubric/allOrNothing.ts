@@ -19,25 +19,33 @@ export function allOrNothingCriteria(rubric: Rubric): Array<{ id: string; name: 
   });
 }
 
+/** What the warning reads from an item (the editor's view of it). */
+export type AllOrNothingItem = {
+  type: string;
+  scoring_method?: string | null;
+  rubric?: Rubric | null;
+};
+
 /**
  * The editor's warning for an AI- or hybrid-scored essay whose rubric has an
  * all-or-nothing criterion (James 2026-12-09: warn, not block — a teacher may
  * mean it). Shown before publishing, because once a test is published its
  * rubric is locked and the failures only appear after students hand in.
+ * "Goes unscored" is the scoring path's outcome: validateAgainstRubric marks
+ * points no level offers as points_mismatch, the provider gives up after its
+ * retries, and aiScoreResponse returns rubric_mismatch, which writes no score
+ * (lib/ai/essayScorer/scoreCore.ts, lib/scoring/aiScoreResponse.ts).
  * null when there is nothing to warn about.
  */
-export function allOrNothingWarning(item: {
-  type: string;
-  scoring_method?: string | null;
-  rubric?: Rubric | null;
-}): string | null {
+export function allOrNothingWarning(item: AllOrNothingItem): string | null {
   if (item.type !== "essay" || !item.rubric) return null;
   if (item.scoring_method !== "ai" && item.scoring_method !== "hybrid") return null;
   const hits = allOrNothingCriteria(item.rubric);
-  if (hits.length === 0) return null;
+  const [only, ...more] = hits;
+  if (!only) return null;
   const which =
-    hits.length === 1
-      ? `${hits[0]!.points} or 0 for “${hits[0]!.name}”`
+    more.length === 0
+      ? `${only.points} or 0 for “${only.name}”`
       : `full points or 0 for ${hits.map((h) => `“${h.name}” (${h.points})`).join(", ")}`;
   return (
     `The AI can only give ${which}. If an answer can earn partial credit, the AI's score ` +
