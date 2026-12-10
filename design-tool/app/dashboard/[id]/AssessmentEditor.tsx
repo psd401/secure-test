@@ -125,6 +125,7 @@ import { AccommodationsTab } from "./AccommodationsTab";
 import { QuestionsToolbar } from "./QuestionsToolbar";
 import { StimulusSetCard } from "./StimulusSetCard";
 import { ItemTypeFields } from "./ItemTypeFields";
+import { AllOrNothingNote } from "./AllOrNothingNote";
 import { InteractivePreview } from "./InteractivePreview";
 
 // Phase 4 slice D: the moved helpers stay importable from here (tests and
@@ -2191,6 +2192,7 @@ export function AssessmentEditor({
                       {HYBRID_HINT}
                     </p>
                   ) : null}
+                  <AllOrNothingNote item={item} />
                 </label>
 
                 {/* B1: hidden on a competency assessment (D6); editable while

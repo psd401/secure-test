@@ -2553,3 +2553,16 @@ holds its column until its points box loses focus.
 | 1015 | Short answer with an AI key | "What earns credit" is a one-row table: Partial … Full across the top, points and text under each | ✅ 2026-12-06, local `_demo` DB, after a fix: with two levels the table widened the editor card past its edge (a `<fieldset>` defaults to `min-inline-size: min-content`); `min-w-0` on the fieldset, now Partial credit \| Full credit scroll inside the box; ✅ re-run 2026-12-06 production at `697f168b`: at 4 levels the table scrolls inside the card; no page sideways scroll |
 | 1016 | VoiceOver through the grid | Each box is named by criterion and level ("Points, Claim, Meets") | ✅ 2026-12-06 production at `697f168b`, VoiceOver in Safari on a student Mac: each box named by criterion and level |
 
+
+## All-or-nothing rubric warning (2026-12-09)
+
+An essay scored with AI or Hybrid whose rubric has a criterion worth 2 or
+more points with only full and zero levels shows an amber note under
+Scoring method. A warning, not a block: saving and publishing are unchanged.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| 1017 | Essay, AI, rubric with one criterion at 4 / 0 | Amber note under Scoring method: “The AI can only give 4 or 0 for “<criterion>”. …” | not run |
+| 1018 | Add a 2-point level to that criterion | The note disappears without a reload | not run |
+| 1019 | Switch the method to Human (teacher scores), or Default | No note; switching back to AI or Hybrid brings it back | not run |
+| 1020 | Save and publish with the note showing | Both succeed; nothing is blocked | not run |
