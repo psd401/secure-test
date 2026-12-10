@@ -4,7 +4,7 @@ Reconciles WA OSPI's TIDE accommodations format with the PSD secure-test browser
 
 ## Source files
 
-- `docs/AccommodationData.xlsx` — TIDE student-accommodations **export**. Columns: `Student ID | Subject | Tool Name | Value`. The "Student ID" column carries what PSD calls SSID — TIDE labels it inconsistently across export and upload.
+- `docs/AccommodationData.xlsx` — TIDE student-accommodations **export**. Columns: `Student ID | Subject | Tool Name | Value`. The "Student ID" column carries what PSD calls SSID — TIDE labels it inconsistently across export and upload. The committed copy keeps only the header row and the lookup sheet: its student rows were removed, and a filled export must never be committed.
 - `docs/StudentSettings.xlsx` — TIDE **upload template**. Columns: `SSID | Subject | Tool Name | Value`. Cascading dropdown validations (Subject → Tool → Value) defined in `Sheet2` via `OFFSET()` formulas.
 - Both files share an identical lookup sheet (`Dropdown_Lookup` / `Sheet2`) with 448 rows covering all `(Subject, Tool, Value, TDS_code)` combinations.
 
@@ -116,7 +116,7 @@ These are OSPI universal tools — TIDE doesn't track them per student because t
 
 ## Validation
 
-Run `python3 docs/scripts/parse-tide-xlsx.py --validate` to confirm every `(Subject, Tool, Value)` triple in `AccommodationData.xlsx` is mapped to a row above. The script:
+Run `python3 docs/scripts/parse-tide-xlsx.py --validate` to confirm every `(Subject, Tool, Value)` triple in `AccommodationData.xlsx` is mapped to a row above. The committed copy has no student rows, so this needs a real export put there locally (do not commit it); without one it stops with an error. The script:
 
 - Parses dictionary tables that contain a `Value` column header.
 - Expands `Subject(s)` cells using aliases (`all` → 4 subjects; `Math` → `Mathematics`).

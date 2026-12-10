@@ -197,6 +197,14 @@ def main() -> int:
         sys.stdout.write("\n")
         return 0
 
+    if not observed:
+        print(
+            f"ERROR: {ACCOMM_DATA.name} has no accommodation rows to validate "
+            "(the committed copy keeps only its lookup sheet)",
+            file=sys.stderr,
+        )
+        return 2
+
     if not DICTIONARY.exists():
         print(f"ERROR: {DICTIONARY} not found", file=sys.stderr)
         return 2

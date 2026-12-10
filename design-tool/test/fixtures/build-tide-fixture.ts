@@ -2,8 +2,9 @@
 // load-bearing columns from a real TIDE accommodations export:
 //   SSID | Subject | Tool Name | Value
 //
-// docs/AccommodationData.xlsx contains real student SSIDs and is NOT
-// committed to source control; tests build a tiny synthetic xlsx in
+// A real TIDE export never goes in this repo (the committed
+// docs/AccommodationData.xlsx holds no student rows, only headers and the
+// lookup sheet); tests build a tiny synthetic xlsx in
 // memory via this helper so the test harness never touches the real
 // file.
 import ExcelJS from "exceljs";
