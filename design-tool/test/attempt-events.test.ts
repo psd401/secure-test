@@ -61,17 +61,30 @@ describe("attemptSummary", () => {
 });
 
 describe("detailSuffix", () => {
-  test("prints a lockdown reason, never a client error's message", () => {
-    expect(detailSuffix({ at: at(0), kind: "lockdown_failed", detail: { reason: "denied" } })).toBe(
-      '  {"reason":"denied"}',
-    );
-    expect(detailSuffix({ at: at(0), kind: "client_error", detail: { kind: "x", message: MESSAGE } })).toBe("");
+  const suffix = (kind: string, detail: Record<string, unknown>) => detailSuffix({ at: at(0), kind, detail });
+
+  test("a lockdown reason keeps its error domain and code, not its sentence", () => {
+    expect(
+      suffix("lockdown_interrupted", { reason: `${MESSAGE} [domain=AEAssessmentErrorDomain code=1] (per AEErrors.h)` }),
+    ).toBe('  {"reason":"AEAssessmentErrorDomain 1"}');
   });
 
-  test("a long detail is cut short", () => {
-    const out = detailSuffix({ at: at(0), kind: "clock_gap", detail: { note: "y".repeat(500) } });
-    expect(out.length).toBeLessThan(130);
-    expect(out.endsWith("…")).toBe(true);
+  test("known keys in the expected shape are printed", () => {
+    expect(suffix("quit", { via: "terminate" })).toBe('  {"via":"terminate"}');
+    expect(suffix("clock_gap", { seconds: 240, counted: true })).toBe('  {"seconds":240,"counted":true}');
+    expect(suffix("lockdown_failed", { os_version: "26.4.1", model: "Mac15,12" })).toBe(
+      '  {"os_version":"26.4.1","model":"Mac15,12"}',
+    );
+  });
+
+  test("free text never prints, under a known key or an unknown one, on any kind", () => {
+    const keys = ["reason", "via", "seconds", "counted", "os_version", "model", "note"];
+    const detail = Object.fromEntries(keys.map((k) => [k, MESSAGE]));
+    const kinds = [
+      "lockdown_failed", "lockdown_interrupted", "lockdown_end", "clock_gap", "quit",
+      "emergency_exit", "sitting_closed", "time_expired", "focus_loss", "client_error",
+    ];
+    for (const kind of kinds) expect(suffix(kind, detail)).not.toContain(MESSAGE);
   });
 });
 
@@ -124,7 +137,10 @@ async function seed() {
     { attempt_id: inS1.id, kind: "focus_loss", at: new Date(at(10)) },
     { attempt_id: inS1.id, kind: "client_error", at: new Date(at(12)), detail: { kind: "event_not_delivered", message: MESSAGE } },
     { attempt_id: inS1.id, kind: "focus_regained", at: new Date(at(40)) },
-    { attempt_id: inS2.id, kind: "lockdown_failed", at: new Date(at(0)), detail: { reason: "denied" } },
+    { attempt_id: inS2.id, kind: "lockdown_failed", at: new Date(at(0)), detail: { reason: `${MESSAGE} [domain=AEAssessmentErrorDomain code=1]` } },
+    { attempt_id: inS2.id, kind: "client_error", at: new Date(at(5)), detail: { kind: `typed text ${MESSAGE}`, message: MESSAGE } },
+    { attempt_id: inS2.id, kind: "quit", at: new Date(at(6)), detail: { via: "terminate" } },
+    { attempt_id: inS2.id, kind: "quit", at: new Date(at(6)), detail: { via: MESSAGE } },
   ]);
   return { inS1, inS2, loose };
 }
@@ -151,10 +167,14 @@ describe("loadAttemptEvents", () => {
       await loadAttemptEvents(getDb(), { attemptIds: [], sessionCodes: ["EVTAAA", "EVTBBB"] }),
     );
     expect(text).toContain("attempts: 2");
-    expect(text).toContain("secure session began; 1 focus gaps, total 30 sec, longest 30 sec");
+    expect(text).toContain("secure session began; 1 focus gap, total 30 sec, longest 30 sec");
     expect(text).toContain("The app hit a problem: event_not_delivered");
     expect(text).toContain("NO lockdown_begin");
-    expect(text).toContain('{"reason":"denied"}');
+    expect(text).toContain('{"reason":"AEAssessmentErrorDomain 1"}');
+    expect(text).toContain("The app hit a problem: (not printed)");
+    // Two quits at one instant each keep their own detail.
+    expect(text).toContain('{"via":"terminate"}');
+    expect(text).toContain('{"via":"(not printed)"}');
     for (const secret of [NAME, SSID, MESSAGE]) expect(text).not.toContain(secret);
   });
 
