@@ -657,7 +657,9 @@ scripts/oneoff-aurora.sh attempt-events --session <code>,<code>
 The attempt id is the last segment of a results URL
 (`/dashboard/<assessment>/results/<attempt>`). Read-only (a READ ONLY
 transaction). Attempts appear by id only — no name, student number, answer
-or client-error message — since stdout lands in CloudWatch.
+or client-error message, and event detail only by known key and checked
+value — since stdout lands in CloudWatch. Sitting codes are printed too: they
+are join codes, so keep the output to staff.
 
 ## Student lookup — "my student can't get in"
 

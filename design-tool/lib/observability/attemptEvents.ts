@@ -6,8 +6,8 @@
 // with its exact UTC instant, plus a tally per attempt.
 //
 // Never a name, student number, answer or client-error message: attempts are
-// printed by id only, and a `client_error` line carries its short kind alone
-// (the timeline's rule). The one-off task's stdout lands in CloudWatch.
+// printed by id only, and event detail is printed by known key and checked
+// value (DETAIL_KEYS). The one-off task's stdout lands in CloudWatch.
 import { asc, inArray, or, sql } from "drizzle-orm";
 import type { getDb } from "@/db/client";
 import { attempt_events, attempts, test_sessions } from "@/db/schema";
@@ -16,17 +16,83 @@ import { buildTimeline, durationLabel, type TimelineEvent } from "@/lib/reportin
 type Db = ReturnType<typeof getDb>;
 
 export const ATTEMPT_EVENTS_STATEMENT_TIMEOUT = "30s";
-/** Kinds whose `detail` is printed (cut short): closed-list reasons, no text. */
-export const DETAIL_KINDS = new Set([
-  "lockdown_failed",
-  "lockdown_interrupted",
-  "lockdown_end",
-  "clock_gap",
-  "quit",
-  "emergency_exit",
-  "sitting_closed",
-]);
-export const DETAIL_CHARS = 120;
+/** Stands in for a detail value that is not in the shape expected of it. */
+export const UNPRINTED = "(not printed)";
+
+type DetailCheck = (value: unknown) => string | number | boolean;
+
+const matching =
+  (shape: RegExp): DetailCheck =>
+  (v) =>
+    typeof v === "string" && shape.test(v) ? v : UNPRINTED;
+
+const oneOf =
+  (...allowed: string[]): DetailCheck =>
+  (v) =>
+    typeof v === "string" && allowed.includes(v) ? v : UNPRINTED;
+
+/**
+ * The client's lockdown reason is a sentence (`RealLockdownSession.describe`)
+ * holding the error's `[domain=… code=…]`; those two are all that is kept,
+ * for the system's own error domains and a short code.
+ */
+const errorDomainAndCode: DetailCheck = (v) => {
+  const m =
+    typeof v === "string"
+      ? /\[domain=(AEAssessmentErrorDomain|NSCocoaErrorDomain|NSPOSIXErrorDomain|NSOSStatusErrorDomain) code=(-?\d{1,4})\]/.exec(v)
+      : null;
+  return m ? `${m[1]} ${m[2]}` : UNPRINTED;
+};
+
+const via = oneOf("button", "watchdog", "terminate", "peek", "write");
+
+/**
+ * What may be printed of an event's `detail`: these keys of these kinds, each
+ * value checked. The events route caps a client's detail by size only, so any
+ * key could hold any text; nothing is printed on the client's word.
+ */
+const DETAIL_KEYS: Record<string, Record<string, DetailCheck>> = {
+  lockdown_failed: {
+    reason: errorDomainAndCode,
+    os_version: matching(/^\d{1,3}(\.\d{1,3}){0,2}$/),
+    model: matching(/^(Mac|MacBook|MacBookAir|MacBookPro|MacPro|Macmini|iMac|VirtualMac)\d{1,2},\d{1,2}$/),
+  },
+  lockdown_interrupted: { reason: errorDomainAndCode },
+  clock_gap: {
+    seconds: (v) => (typeof v === "number" ? v : UNPRINTED),
+    counted: (v) => (typeof v === "boolean" ? v : UNPRINTED),
+  },
+  quit: { via },
+  emergency_exit: { via },
+  sitting_closed: { via },
+};
+
+/**
+ * The `client_error` kinds the app sends (`logError(kind:)`, `ClientErrorLog`,
+ * `CrashReporter`). A closed list, because any one-word shape also fits a
+ * name; a kind added to the client prints as UNPRINTED until it is added here.
+ */
+const errorKind = oneOf(
+  "blocked",
+  "bundle_fetch_failed",
+  "bundle_rejected",
+  "crash",
+  "drawing_upload_failed",
+  "event_not_delivered",
+  "join_failed",
+  "lockdown_unrecoverable",
+  "peek_upload_failed",
+  "renderer_load_failed",
+  "responses_dropped",
+  "secure_start_refused",
+  "signin_exchange_refused",
+  "signin_failed",
+  "sittings_failed",
+  "spool_failed",
+  "submit_blocked",
+  "submit_failed",
+  "uncaught_exception",
+);
 
 const SESSION_CODE = /^[A-Z0-9]{4,12}$/;
 
@@ -119,11 +185,21 @@ export async function loadAttemptEvents(
   };
 }
 
-/** A kind's detail as short JSON, or "" for kinds whose detail is not printed. */
+/** The printable part of an event's detail as JSON, or "" when there is none. */
 export function detailSuffix(event: TimelineEvent): string {
-  if (!DETAIL_KINDS.has(event.kind) || !event.detail) return "";
-  const json = JSON.stringify(event.detail);
-  return `  ${json.length > DETAIL_CHARS ? `${json.slice(0, DETAIL_CHARS)}…` : json}`;
+  const keys = DETAIL_KEYS[event.kind];
+  const detail = event.detail;
+  if (!keys || !detail) return "";
+  const printable = Object.entries(keys)
+    .filter(([key]) => Object.hasOwn(detail, key))
+    .map(([key, check]) => [key, check(detail[key])]);
+  return printable.length === 0 ? "" : `  ${JSON.stringify(Object.fromEntries(printable))}`;
+}
+
+/** The timeline prints a client error's kind as sent, so check it first. */
+function printableEvent(event: TimelineEvent): TimelineEvent {
+  if (event.kind !== "client_error") return event;
+  return { ...event, detail: { kind: errorKind(event.detail?.kind) } };
 }
 
 /** Counts per kind, the focus gaps' total and longest, and whether lockdown began. */
@@ -147,7 +223,7 @@ export function attemptSummary(events: TimelineEvent[]): string {
   const gapText =
     gaps.length === 0
       ? "no closed focus gaps"
-      : `${gaps.length} focus gaps, total ${durationLabel(gaps.reduce((s, g) => s + g, 0))}, longest ${durationLabel(Math.max(...gaps))}`;
+      : `${gaps.length} focus ${gaps.length === 1 ? "gap" : "gaps"}, total ${durationLabel(gaps.reduce((s, g) => s + g, 0))}, longest ${durationLabel(Math.max(...gaps))}`;
   const lockdown = counts.has("lockdown_begin") ? "secure session began" : "NO lockdown_begin";
   return `${lockdown}; ${gapText}; ${kinds || "no events"}`;
 }
@@ -162,9 +238,16 @@ export function formatAttemptEvents(report: AttemptEventsReport): string {
         ` · started ${a.started_at}${a.submitted_at ? ` · submitted ${a.submitted_at}` : ""}`,
       `  summary: ${attemptSummary(a.events)}`,
     );
-    const byInstant = new Map(a.events.map((e) => [`${e.at}|${e.kind}`, e]));
-    for (const line of buildTimeline(a.events)) {
-      const event = byInstant.get(`${line.at}|${line.kind}`);
+    const events = a.events.map(printableEvent);
+    // A list per key: two events of one kind can share an instant, and the
+    // timeline keeps their order.
+    const byInstant = new Map<string, TimelineEvent[]>();
+    for (const e of events) {
+      const key = `${e.at}|${e.kind}`;
+      byInstant.set(key, [...(byInstant.get(key) ?? []), e]);
+    }
+    for (const line of buildTimeline(events)) {
+      const event = byInstant.get(`${line.at}|${line.kind}`)?.shift();
       out.push(`  ${line.at}  ${line.text}${event ? detailSuffix(event) : ""}`);
     }
   }
