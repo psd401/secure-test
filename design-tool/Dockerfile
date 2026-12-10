@@ -93,8 +93,8 @@ COPY --from=builder /repo/design-tool/node_modules/@napi-rs ./design-tool/node_m
 # `seed-essays`, `roster-health`, `ps-reach`, `student-lookup`, `payload-sizes`,
 # `rubric-shape`, `attempt-events`, `seed-staging` — the last refuses anywhere
 # but the staging stack; a one-off ECS run-task, infra/README.md "Migrating
-# Aurora" and "Corpus runs on Aurora"). Local runs that set DATABASE_URL directly pass
-# straight through.
+# Aurora" and "Corpus runs on Aurora"). Local runs that set DATABASE_URL
+# directly pass straight through.
 COPY --from=builder /repo/design-tool/scripts/docker-entrypoint.mjs ./design-tool/scripts/docker-entrypoint.mjs
 COPY --from=builder /repo/design-tool/scripts/score-corpus.mjs ./design-tool/scripts/score-corpus.mjs
 COPY --from=builder /repo/design-tool/scripts/compare-runs.mjs ./design-tool/scripts/compare-runs.mjs

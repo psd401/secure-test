@@ -88,6 +88,49 @@ describe("detailSuffix", () => {
   });
 });
 
+describe("a one-word name in a detail value", () => {
+  const WORD = "Jordan";
+  const report = (kind: string, detail: Record<string, unknown>) =>
+    formatAttemptEvents({
+      missing: [],
+      attempts: [
+        {
+          attempt_id: "00000000-0000-4000-8000-000000000000",
+          session_code: null,
+          status: "in_progress",
+          started_at: at(0),
+          submitted_at: null,
+          events: [{ at: at(0), kind, detail }],
+        },
+      ],
+    });
+
+  test("is not printed as a client error's kind; a known kind is", () => {
+    const line = (kind: string) => report("client_error", { kind }).split("\n").at(-1);
+    expect(line(WORD)).toContain("The app hit a problem: (not printed)");
+    expect(line(WORD)).not.toContain(WORD);
+    expect(line("event_not_delivered")).toContain("The app hit a problem: event_not_delivered");
+  });
+
+  test("is not printed under any other printable key", () => {
+    for (const [kind, key, value] of [
+      ["lockdown_failed", "reason", `[domain=${WORD} code=1]`],
+      ["lockdown_interrupted", "reason", `[domain=${WORD} code=1]`],
+      ["lockdown_failed", "model", `${WORD}1,2`],
+      ["lockdown_failed", "os_version", WORD],
+      ["clock_gap", "seconds", WORD],
+      ["clock_gap", "counted", WORD],
+      ["quit", "via", WORD],
+      ["emergency_exit", "via", WORD],
+      ["sitting_closed", "via", WORD],
+    ] as const) {
+      const text = report(kind, { [key]: value });
+      expect(text).toContain(`{"${key}":"(not printed)"}`);
+      expect(text).not.toContain(WORD);
+    }
+  });
+});
+
 const clear = async () => {
   await getDb().execute(sql`truncate table assessments restart identity cascade`);
   await getDb().execute(sql`delete from students where owner_sub = ${OWNER}`);

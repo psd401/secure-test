@@ -33,10 +33,14 @@ const oneOf =
 
 /**
  * The client's lockdown reason is a sentence (`RealLockdownSession.describe`)
- * holding the error's `[domain=… code=…]`; those two are all that is kept.
+ * holding the error's `[domain=… code=…]`; those two are all that is kept,
+ * for the system's own error domains and a short code.
  */
 const errorDomainAndCode: DetailCheck = (v) => {
-  const m = typeof v === "string" ? /\[domain=([A-Za-z0-9_.]{1,60}) code=(-?\d{1,10})\]/.exec(v) : null;
+  const m =
+    typeof v === "string"
+      ? /\[domain=(AEAssessmentErrorDomain|NSCocoaErrorDomain|NSPOSIXErrorDomain|NSOSStatusErrorDomain) code=(-?\d{1,4})\]/.exec(v)
+      : null;
   return m ? `${m[1]} ${m[2]}` : UNPRINTED;
 };
 
@@ -51,7 +55,7 @@ const DETAIL_KEYS: Record<string, Record<string, DetailCheck>> = {
   lockdown_failed: {
     reason: errorDomainAndCode,
     os_version: matching(/^\d{1,3}(\.\d{1,3}){0,2}$/),
-    model: matching(/^[A-Za-z]{1,20}\d{1,3},\d{1,3}$/),
+    model: matching(/^(Mac|MacBook|MacBookAir|MacBookPro|MacPro|Macmini|iMac|VirtualMac)\d{1,2},\d{1,2}$/),
   },
   lockdown_interrupted: { reason: errorDomainAndCode },
   clock_gap: {
@@ -63,8 +67,32 @@ const DETAIL_KEYS: Record<string, Record<string, DetailCheck>> = {
   sitting_closed: { via },
 };
 
-/** A client error's kind is a short code (`signal_SIGABRT`), never a sentence. */
-const errorKind = matching(/^[A-Za-z][A-Za-z0-9_]{0,60}$/);
+/**
+ * The `client_error` kinds the app sends (`logError(kind:)`, `ClientErrorLog`,
+ * `CrashReporter`). A closed list, because any one-word shape also fits a
+ * name; a kind added to the client prints as UNPRINTED until it is added here.
+ */
+const errorKind = oneOf(
+  "blocked",
+  "bundle_fetch_failed",
+  "bundle_rejected",
+  "crash",
+  "drawing_upload_failed",
+  "event_not_delivered",
+  "join_failed",
+  "lockdown_unrecoverable",
+  "peek_upload_failed",
+  "renderer_load_failed",
+  "responses_dropped",
+  "secure_start_refused",
+  "signin_exchange_refused",
+  "signin_failed",
+  "sittings_failed",
+  "spool_failed",
+  "submit_blocked",
+  "submit_failed",
+  "uncaught_exception",
+);
 
 const SESSION_CODE = /^[A-Z0-9]{4,12}$/;
 
