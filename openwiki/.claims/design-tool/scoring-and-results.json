@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:dbc013752d98ad59734787f967ed95b2aee9381ebe9d4a4b5a5805f7ccaa5add",
+  "pageVersion": "sha256:62407b9b5a81fb1568374fdb058bd992dd7c6d23465c555bfbc4dad6a4e3bdd8",
   "claims": [
     {
       "id": "claim_5632a612b1794f4ca7ace15837abe259",
@@ -49,8 +49,8 @@
           "version": "repo-lines-v1:sha256:a828784f23669bdac665d312e6463ba62d40d29e812aa135aae0c218be853898:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyODc4NGYyMzY2OWJkYWM2NjVkMzEyZTY0NjNiYTYyZDQwZDI5ZTgxMmFhMTM1YWFlMGMyMThiZTg1Mzg5OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyODc4NGYyMzY2OWJkYWM2NjVkMzEyZTY0NjNiYTYyZDQwZDI5ZTgxMmFhMTM1YWFlMGMyMThiZTg1Mzg5OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDlhMzVjZDU5ZGNkY2I3ZDYwNTE1NDJiZDQzYmIyZTQ2NWYzMGE2MWY5NjJjNDNhNTY5NzE2NTQ0N2FhZjBmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTdhY2FkMjMwMjE2ZDRiYmY5YTFmMDhjNzEzZjc0YmIwOTRlM2UwM2FkMjM3YTc3N2VhMjE2N2Y1ZTQ3MTFmNyJ9"
         },
         {
-          "resource": "repo://design-tool/lib/scoring/aiScoreResponse.ts#L1-L359",
-          "version": "repo-lines-v1:sha256:d0b054a96400f13bc4975f67616591edaf96dd5ee8a08ba772bf18b1d1e76f51:eyJzZWxlY3RlZExpbmVDb3VudCI6MzU5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlODIwMDk2NGE5Nzg2MzU1MjJiMmFiMDkwYzY1MDY1ZDhlZjhlODVjNDczMGJiMmViMDQ2MGQzNGM2NzdkZGJiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkMTBiMzZhYTc0YTU5YmNmNGE4ODE4NTgzN2Y2NThhZmFmMzY0NmVmZjJiYjE2YzM5MjhkMGU5MzM1ZTk0NWQyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://design-tool/lib/scoring/aiScoreResponse.ts#L305-L342",
+          "version": "repo-lines-v1:sha256:ee08848840e03c97828ecce5f218a35ab9a0291c65ed02711234493c255a906c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwY2JhZTk2ZGY0OTc4MTZmNTgxODMzNDQ5YzJjNmY2MWZhNTM1NzhlYmU4MjRhOTAzMmYxYzRmZTA4ZjIxMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhNmYxYjNjYjI5Nzk2N2I2N2JmNjFhMTE2ZTcxMGNiMTM3ZmE1OWY3MzA2ODkwNGE4NmRlYWYzYTk2NDYwZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwOTExYzgwYmUxZGFmMWQwMDYwMWZjZGI0YzQyMTI2NDI2ZTk0N2U4YWJlNDgyMWJlN2E4ZDU2MmY5YmMzOTMifQ"
         }
       ]
     },
@@ -181,8 +181,12 @@
       "statement": "The attempt-wide AI batch route skips essays that have an unforced prompt-injection alert (counted as withheld) and essays whose screening failed (counted as screening_failed) so an unscreened answer is never scored as if it were screened clean; per-essay rescore-ai does not apply this batch skip.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/score-ai/route.ts#L1-L188",
-          "version": "repo-lines-v1:sha256:d956a5b08b32a653fbc0f921121f460821c841e69d5eff631a12339f6eeb4d19:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkODM2YTU5NDc5OTFjMWM3ODkyODE0MTI2YjBjYzYwYzBjYTdhMWE4YmI2MGUyNTJkNjZjYzU3MGFmNjhhMjM0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/score-ai/route.ts#L113-L141",
+          "version": "repo-lines-v1:sha256:5bd96e2794e84e7b1bf39464588e58b04adef079780cba3597dc5e850790793d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjMWU2MzVhNjc1NjM4ZDI1ZWViMGVjMWNkYjZkYTFjMzE5ZGVlNzUzYzMyODVlZDM5OGQ5MDUxYzFhZTY5YTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmNGUyYWMwYzEzZjlhNGE0ZmE4NzBhOWE2OTNjNTI3NDQ5NGQ5ZjIyNjNkMTIxNWQxNzgyZWFmNzAyMjUyNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjMjk2MzMzNDg1ZWEyY2U1Mjg3NjNhNTNlZWYyZDM0ZjNkOWZjOTE5MGQ1OWM0ZDNmYjczZjU1ZjE0ODFlZWMifQ"
+        },
+        {
+          "resource": "repo://design-tool/app/api/responses/%5BresponseId%5D/rescore-ai/route.ts#L58-L75",
+          "version": "repo-lines-v1:sha256:4c31200cd3b1b2d6e7640480edaa7357516d95c1f4114216d568d4aaa70f887a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzYTRmMTAzYjQ1MTQxNmJkOWM0NTdjZWM4YzIwY2EwZWQ5ZTNmMTQxNjQwODY3MmE5NmY1MzNjNzRmNTg2MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NTAwN2ZkZGUwNWQzMGM1MDRjYTkzM2QwMWY3NjRhMDgwYmY5NjM1NDNjODYxOWVmYjQxNzAyZTdjYzQ3YzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlNmRmNzdjYjFlZmJkMDQyODdkNDdiNzJkMmQ4MjU5MjYyNTYzNWE0ZjJiMDE2MmNlNTRiMmJhZmU0YzFlODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiZmEyNTEyNWU5ZDI1OWQyOTI2Y2FkMzdjYmEwYzY5MGUyZjkwODY2ZmI5MTBlMjEyMWJhMjI3OWNmMzM2YmIifQ"
         }
       ]
     },
@@ -199,10 +203,84 @@
           "version": "repo-lines-v1:sha256:72fd734ef326202d966c28d187a8921d0469ce3db5697fa67d19a5afd4e66929:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhZmMyYTg1YzY2OTQzNzVlOTI4NWQ1YTg4YjA1NTBhMzQ0NGVmNWM3N2FjMWQ1MjdhOTJkZDJmMGE2ZDVkNDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmZGRkMzkxYzBhZmNmZWQ2Y2Q1NWExZjI4ZDViYTZkNmU3ZGQ5NDM3OTBlYWE4YTJiZTJmMTJhMDQyYjYyZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjYmI2MGQ4ZmVlNWRkMmZhYTMzMThjZDRkZjEzODEwZWY2YjNlMjZjYzBjMDY5ODIxYjYyOTZiOTUxN2RiYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwOWQ3MjEwNGYyNjVjNDk5OWJjMmViNWY3ZjMzOWI0Y2QyNmNlN2MxZjUwOGJkMGMwNGFlNmMyNWIzMTMyMzYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_a19cecc7801f4d7e862a9bd5ee17f7ac",
+      "statement": "When the AI's points for a criterion match no level the rubric offers after the provider's retries, aiScoreResponse returns a rubric_mismatch outcome naming that criterion and writes no score row; any other bounds failure (a criterion left out or scored twice, a wrong total) is a provider_error that a retry can fix.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/essayScorer/bedrockProvider.ts#L113-L128",
+          "version": "repo-lines-v1:sha256:5376186b8cdb4b0c949eec65a7f2fd935352d9d5554458942b3d6c8310932b44:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZGQ5Zjc0ZTlmM2UzNGFmNWYxZGJlNWMxYWNlOGI5ZGU2M2MxNzM2M2I1MzMwMzJlMGUzODRjMzI5MTI3MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkYWVmNTZjMjFjMGY0NDg3MWQ4ZDIzZGUwNjA1NTUzNGI0ZTE5NTVkZDJiN2JjMjQ4ZjdkZmM2NmQwYmY5ZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/ai/essayScorer/scoreCore.ts#L276-L286",
+          "version": "repo-lines-v1:sha256:8e325220b3d60c572eaebe9e3f5427b119916d92f0cc20afe56349f717b6c0a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhZDUwNzZiNmMxZDg5MGY1MzM5YzZlYjVhNzA0NTAwOTZhNmRjNTA2NDM4MTVjOWYxMzIxNzg5MmU4Y2RlYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2YjEwZDgyMGQ2MzZiOGI2MWE2ZGY3NzM4ODk0Mjk4MzM1YTkyMmMyOWVjYmM5Mzc2OWQ4MmI3MTk4ZTQxNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhMjgxYjk1MDJlZjIzZmJiMGNmMjE1MTM1N2NiY2M2MDJmZDhjYTg4OWJiNzM5NGI3YzQwZmMxNGRlNTZjZTEifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/aiScoreResponse.ts#L305-L325",
+          "version": "repo-lines-v1:sha256:0a4c7e45238f7bbe66fed9416f8477745672612426b1be580b4143b95da62407:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwY2JhZTk2ZGY0OTc4MTZmNTgxODMzNDQ5YzJjNmY2MWZhNTM1NzhlYmU4MjRhOTAzMmYxYzRmZTA4ZjIxMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiYmY5MDU2YjhkY2IyNmQ0ODkwZDM3MjAxNTY2NWM0YzdkZDAxMmExMGJlODVkZDg4OWE3MmM2ZmJlYjE1NTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3NjVmMzQyZDg3OWM2YTU1YzZlZTVhMDIxMmUzN2M0OGMyNmZkMDFkZmEzNzdhNWNhZWIzMDY2MjY4ZDM3OWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e8788857f92847cbb449e00ca5e454f4",
+      "statement": "The per-essay rescore-ai route reports a rubric mismatch as HTTP 422 with error rubric_mismatch and the rubricMismatchDetail copy, which tells the teacher that retrying will not help and to give the named criterion a level per point value or score by hand; the attempt-wide score-ai route instead counts rubric_mismatches and collects the distinct criterion names in rubric_mismatch_criteria.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/score-ai/route.ts#L160-L196",
+          "version": "repo-lines-v1:sha256:9001c620c9b7998ac6269c15c343769abf1a581a4aaf6fbfab6a4e0a86c581d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlYTc3NmFlODE1M2Y5OGI1ZmIyZDg2NTFmNDc5MmE3YWEwOGUwZTA2M2Q5NTFiYmI2OGYzYmM1MDNjYzg3OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkZGFhYzIzNDVkNTBiMGQxOGRhYjcyMzI4M2E2ZGRjZTQ0ZmI1ZDlmOGU1Zjk4Y2Y1Mjc1NzNkMjBiY2Q0MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/app/api/responses/%5BresponseId%5D/rescore-ai/route.ts#L1-L171",
+          "version": "repo-lines-v1:sha256:ce431146b4e6bc71d2ffc3e3dd90d1b41634e86388afee284b0754787fcbe954:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkODM2YTU5NDc5OTFjMWM3ODkyODE0MTI2YjBjYzYwYzBjYTdhMWE4YmI2MGUyNTJkNjZjYzU3MGFmNjhhMjM0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/rubricMismatch.ts#L1-L35",
+          "version": "repo-lines-v1:sha256:53edd3faf84e71648b2fefe325914f79401e52209211d3866b3296354cef29a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NjQyODJiMGQxNGVjYmY2MmVlNzMwZWMyNGE4Y2ZlMjAyODdlZGQzNmU4ZDBhZmIzMWZjMjhiNDMzNjg3YWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_dc0fe11c9a8340d99be32f49a8ec8924",
+      "statement": "After a batch press the teacher sees one summary line per non-zero outcome, built by scoreEssaysSummary: scored answers split into waiting for review and finalized by AI under Hybrid, withheld prompt-injection answers, screening failures, answers already being scored, safety-filter stops, provider errors, rubric mismatches naming the criteria, students whose requests failed (retry) or were refused (reload and check access), and answers with no rubric or empty; a run with nothing left says so.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/components/app/ScoreEssaysWithAiControl.tsx#L154-L236",
+          "version": "repo-lines-v1:sha256:c8547e602bd042bc1c8d38086fd786002f51ecf0faf43b21af4466a14108993d:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmOGUwNDg1MmYzYTRjOGZkOTQwZDBlZmJmMDVjMzQyM2ZiMDZkMmQxOWVjZDc5NGViNDM0NjZiNTY0ODU2OWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNmQzMmYwNmEwY2UwZTcwMTgxZTllODBhMjBiYjdmMDk3NzZmM2E2NWIzN2EyNjM4YzU5NTM3MGZkYTY1ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiYmM5ZjdlYWVmNzIwZmIzMDljOTdiZTkzMzU1NTIyOTc0ZTIwZGMwNmNkYzhiYmY5OWJkNzgxODczMTFkODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlZTk4OTgxODQxZDRiNzAxODgwNDIwY2E1YjQ2MGM4NWRjM2FjYjM4YzcxNDI4NjgyMDMwMzk4NDc5NjU3Y2YifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/rubricMismatch.ts#L23-L35",
+          "version": "repo-lines-v1:sha256:417fe83fa696baec218f50e8251a5788d405ca8a04e1d9a153cccfa5234c264f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjZjg2N2RmZjJlZjcwZjYzOThmYTFhNGM2ZTNiOTA5YmRmOTIyNTdjZmJmM2I2NTNjNzRjMTE5NDZmMTM5ZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzZGUzNjM4NDM4MTA2YzIxYzBiNGZjYzRkZGFhYWY3NjdhNzFhNGRmZmNhM2ZjMTZjNTIyMTdiNmUzYjBkNDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f42f198ad1524faaaea8628e00084da2",
+      "statement": "An answer that ends in rubric_mismatch, provider_error, blocked or screening_failed writes no score row, so it stays in the scoring queue without a proposal and remains counted in the batch (n) (aiBatchCounts excludes only answers with a non-research score row or an unforced prompt-injection alert), so a later press sends it again.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/aiBatch.ts#L36-L107",
+          "version": "repo-lines-v1:sha256:2fd8a0d356af23791943113c7ce416f077aaca65001ef074e48702dfbddaeb21:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4OTVmNTc5NmI0MmU4ZmU5MzczNDY4NzQwNDNjZDk3NTQyMjIyZjA0M2NlMDIzNTNkYTJhYjVjNTY1NTFkZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/aiScoreResponse.ts#L305-L325",
+          "version": "repo-lines-v1:sha256:0a4c7e45238f7bbe66fed9416f8477745672612426b1be580b4143b95da62407:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwY2JhZTk2ZGY0OTc4MTZmNTgxODMzNDQ5YzJjNmY2MWZhNTM1NzhlYmU4MjRhOTAzMmYxYzRmZTA4ZjIxMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiYmY5MDU2YjhkY2IyNmQ0ODkwZDM3MjAxNTY2NWM0YzdkZDAxMmExMGJlODVkZDg4OWE3MmM2ZmJlYjE1NTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3NjVmMzQyZDg3OWM2YTU1YzZlZTVhMDIxMmUzN2M0OGMyNmZkMDFkZmEzNzdhNWNhZWIzMDY2MjY4ZDM3OWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_dcbdabe8d31f495792808581736887eb",
+      "statement": "The assessment editor warns, without blocking, before publishing when an ai or hybrid essay's rubric has a two-level criterion offering zero or full points only, because the AI cannot give partial credit on such a criterion and its scores then fail the rubric check.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/rubric/allOrNothing.ts#L1-L55",
+          "version": "repo-lines-v1:sha256:6a76e6f0dd996e09e291e3c541412d63f7eff8cc40424005f84f53c29968f96b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiOGU3MzY5ZjNhNDgwODg5MmRiZTBlNDNjMzJhZjdlMjQ1YTI3YTg2YjQ0MjBjN2E4OTczMDJlMWJiMjE3M2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-14T08:03:58.388Z"
   }
 }

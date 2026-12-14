@@ -51,7 +51,7 @@ openwiki:
     - cd design-tool && bun test test/docker-entrypoint.test.ts test/log.test.ts
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-14T08:03:58.388Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -115,7 +115,7 @@ sources:
     resource: repo://design-tool/scripts/docker-entrypoint.mjs
   - id: openwiki-source-053d7fbcef26c636b2577c85
     resource: repo://design-tool/test/docker-entrypoint.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:03:58.388Z" }
 ---
 
 # Deployment and observability
@@ -126,7 +126,7 @@ Consult this page when changing how the design tool is built into an image, star
 
 - Build from the **repository root** (`docker build -f design-tool/Dockerfile .`) because the bun workspace needs `packages/` in the build context. The builder stage uses `node:22.23.2-slim` with bun 1.3.6 copied in as the package manager and script runner; it runs `bun install --frozen-lockfile`, then `bun run build` for the design tool. The runner stage is plain `node:22.23.2-slim` that copies the Next standalone output.
 - The Dockerfile pins base versions deliberately rather than floating tags. `next build` runs without network access; fonts are vendored under `app/fonts/` (per the Dockerfile comments).
-- The runtime image has no bun, and the standalone trace does not carry drizzle or postgres as resolvable modules. Operator scripts are therefore bundled in the builder stage with `bun build --target=node --format=esm`. The bundled set includes `db/migrate.mjs`, which the entrypoint uses at boot, and a number of one-off operator scripts. Each bundled file is copied into the runner. The operator scripts are not described on this page; the entrypoint test (below) checks that every mode target has a matching build and copy line.
+- The runtime image has no bun, and the standalone trace does not carry drizzle or postgres as resolvable modules. Operator scripts are therefore bundled in the builder stage with `bun build --target=node --format=esm`. The bundled set includes `db/migrate.mjs`, which the entrypoint uses at boot, and a number of one-off operator scripts. Each bundled file is copied into the runner. The operator scripts are described on the [one-off operator tasks](one-off-operator-tasks.md) page; the entrypoint test (below) checks that every mode target has a matching build and copy line.
 - `ARG APP_COMMIT` is written to the `APP_COMMIT` environment variable. The CDK asset passes the checkout's HEAD as the build argument. The value is returned by `GET /api/health` and written into `feedback.app_commit`. It is empty when the image is built by hand without the argument.
 - The runner runs as the `node` user, exposes port 3000 and starts `node design-tool/scripts/docker-entrypoint.mjs`.
 
@@ -138,7 +138,7 @@ The entrypoint is the only process the image starts. It does three things in ord
 2. **Selects a mode.** With no argument it boots the web server. The first argument must name one of the bundled one-off modes. Any other argument exits 64 with the list of modes, so a stray invocation cannot start a web server with no load balancer in front. Everything after the mode is passed to the bundled script as its own `process.argv.slice(2)`.
 3. **Migrates, then serves.** Only in the no-argument web mode, and unless `SKIP_MIGRATE_ON_START=1`, the entrypoint imports `db/migrate.mjs` before it imports `server.js`. If the migration throws, the process exits non-zero and never starts the server. The ECS service then fails the deploy and its circuit breaker rolls back, so the previous task keeps serving (see the Fargate notes below).
 
-The `migrate` mode runs `db/migrate.mjs` to apply Drizzle migrations. The other modes are one-off operator tools; they are outside the scope of this page.
+The `migrate` mode runs `db/migrate.mjs` to apply Drizzle migrations on demand. The other modes are one-off operator tools; their list, arguments and runbooks are on the [one-off operator tasks](one-off-operator-tasks.md) page.
 
 `db/migrate.ts` takes a session-level Postgres advisory lock (`secure-test:migrate`) so concurrent boots serialise, and it prints the applied migration count against the journal length ([data model](../design-tool/data-model.md#migrations)).
 
@@ -217,8 +217,7 @@ Peek images are not on this path. They expire lazily from the peek routes after 
 
 ## Request ids, logs and error capture
 
-<!-- openwiki: broken internal link [../design-tool/auth-and-access.md#guards] heading anchor "guards" does not exist in "../design-tool/auth-and-access.md". Fix the href or restore the target, then delete this comment. -->
-**Request ids (`proxy.ts`, `lib/observability/requestId.ts`).** The proxy matcher covers every page request except `/api/` paths, Next's static output, the image optimiser, favicon, icon and woff2 font assets. For each matched request it reuses an inbound `x-request-id` or `x-amzn-trace-id` if the value matches a bounded safe alphabet (1 to 128 characters of letters, digits and `=_.:-`), and otherwise mints a UUID. The id is set on the forwarded request and echoed as the `x-request-id` response header. Error screens show it as the "ref" a teacher hands to IT. Before any other work, the proxy answers WordPress and PHP scanner paths with an empty 404 that still carries the id, which keeps them out of the 5xx alarm ([auth and access](../design-tool/auth-and-access.md#guards)). A multipart POST that carries no `next-action` header and no server-action field is answered 400 before the renderer, because Next would otherwise throw on it.
+**Request ids (`proxy.ts`, `lib/observability/requestId.ts`).** The proxy matcher covers every page request except `/api/` paths, Next's static output, the image optimiser, favicon, icon and woff2 font assets. For each matched request it reuses an inbound `x-request-id` or `x-amzn-trace-id` if the value matches a bounded safe alphabet (1 to 128 characters of letters, digits and `=_.:-`), and otherwise mints a UUID. The id is set on the forwarded request and echoed as the `x-request-id` response header. Error screens show it as the "ref" a teacher hands to IT. Before any other work, the proxy answers WordPress and PHP scanner paths with an empty 404 that still carries the id, which keeps them out of the 5xx alarm ([auth and access](../design-tool/auth-and-access.md#route-guards)). A multipart POST that carries no `next-action` header and no server-action field is answered 400 before the renderer, because Next would otherwise throw on it.
 
 API routes do not pass through the proxy. They read an existing id with `requestIdOf`, which returns the inbound id only when it matches the safe alphabet (behind the ALB that is the trace id) and null otherwise, so a local API call may have no id at all.
 
@@ -266,7 +265,7 @@ The verdict is only as good as the shared rules, so a change to admission in [si
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on pull requests only, on `ubuntu-latest`, against a `postgres:16` service. It runs the schema, renderer, markup and graphing package builds and tests, then in the design tool: `bun run typecheck`, `bun run build` (`next build`, which also compiles server bundles that `tsc` does not check), `bun db/migrate.ts` against the test database, and `bun test`. The workflow's comments state that the signed-renderer gate reads a green `ci` run for the merged pull request. The Swift client and anything needing AWS are not covered.
+The GitHub workflows, including the `ci.yml` pipeline, are documented on the [CI and automation workflows](ci-and-automation.md) page. This page covers only what the image and the running task do.
 
 ## Secrets and configuration
 
@@ -282,6 +281,8 @@ Names only; values never belong in the repository. `DATABASE_URL` (or the `DB_*`
 | Change logging or error capture | `lib/log.ts`, `lib/observability/serverError.ts`, `proxy.ts` | `log.test.ts`, `server-error-record.test.ts`, `proxy-scanner-probe.test.ts`, `health-route.test.ts` |
 | Change refusal logging or the student lookup | `lib/api/resolutionLog.ts`, `lib/roster/lookup.ts` | `resolution-log.test.ts`, `student-lookup.test.ts` |
 | Change the migration boot | `scripts/docker-entrypoint.mjs`, `db/migrate.ts` | `test/docker-entrypoint.test.ts` |
+| Add or change a one-off operator mode | the [one-off operator tasks](one-off-operator-tasks.md) page, then the `Dockerfile` and `MODES` | `test/docker-entrypoint.test.ts` |
+| Change GitHub workflows | the [CI and automation workflows](ci-and-automation.md) page | the workflow file's own checks |
 
 The full validation matrix is on the [testing and validation](../testing/testing-and-validation.md) page. Do not run a full image build to check an app-only change.
 
@@ -291,3 +292,5 @@ The full validation matrix is on the [testing and validation](../testing/testing
 - [Auth and access](../design-tool/auth-and-access.md) for the proxy guards and session cookie.
 - [Storage and assets](../design-tool/storage-and-assets.md) for the asset bucket and provider selection.
 - [Testing and validation](../testing/testing-and-validation.md) for the wider test suite.
+- [One-off operator tasks](one-off-operator-tasks.md) for the operator modes the entrypoint can run.
+- [CI and automation workflows](ci-and-automation.md) for the GitHub Actions workflows.

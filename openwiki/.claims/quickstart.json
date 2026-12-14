@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4cee6db8cd17c67862201589a0943c26f0d201eb5ae3d250c8cad5ce306870f9",
+  "pageVersion": "sha256:a74a890cef63cb6b6ee580c7bbe5cbdd043995a568110b59178e334dc32d1e8d",
   "claims": [
     {
       "id": "claim_1904bd0a87ba46e5b94a5f4b84839480",
@@ -95,10 +95,60 @@
           "version": "repo-file-v1:sha256:0ad73ee28bc132e3fce388dd3f617330731a203499156506d42c461047936cd0"
         }
       ]
+    },
+    {
+      "id": "claim_5c217118a54241fab47f827894fc6cb4",
+      "statement": "AI essay scoring reports a rubric points mismatch as a distinct rubric_mismatch outcome that names the criterion the AI score did not fit, instead of the generic provider_error retry outcome used for other bounds failures.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/aiScoreResponse.ts#L300-L325",
+          "version": "repo-lines-v1:sha256:fc74338479150ab64f9884828eb425c55f40523fc7d8f89d282212dc3bf9291a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxN2FmMTEwMWM5N2I3YzJmNTI1NDA3ODJlNjM0Y2M0NDQwZjBlOTcwMzQxZTUyZjk3NTIzMTFkNzhiN2Q3ZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiYmY5MDU2YjhkY2IyNmQ0ODkwZDM3MjAxNTY2NWM0YzdkZDAxMmExMGJlODVkZDg4OWE3MmM2ZmJlYjE1NTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlMDFhMmQ1MGRiZjBhODE0Mzc3NTI2ZmNiZjI1ZDkyYzg1YTE0ZGNjMjUwOWUzNDExNThjYmU1OTk2MDFkZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3NjVmMzQyZDg3OWM2YTU1YzZlZTVhMDIxMmUzN2M0OGMyNmZkMDFkZmEzNzdhNWNhZWIzMDY2MjY4ZDM3OWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_652f9ea855ae49358ed145dd9994059a",
+      "statement": "The design tool container entrypoint runs a one-off operator mode only when the first argument names an entry in its MODES table; an unknown first argument exits with status 64 and starts no server, while no argument boots the web server.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/scripts/docker-entrypoint.mjs#L46-L100",
+          "version": "repo-lines-v1:sha256:d3cb49a8d1b73b0e57a8b9134907903f56f74cd9355ca69d03c1cb24ed726066:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYWM4YTllZTgzMTY3NmI3YTJiNzZmMGM3OGFiOTQ2YjhjNzE1YzA3NmRhYmExNTk5ZTg4OGRhMDdkMDE5YzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkYTM4NWY2OGU4Y2VkYmM5MDA2NjVlM2FiY2RhYWIzZDlmODI0MDc0YjkwZTAwMTEyNjg5NjZkMmZkYmI4ZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkMmJiYTBlZDI4MmIxZjMwZTAzMjUxZDJiZDcyNjZkYjhjMTE5ZTg3NTI1ZTMzMjRhMzc1MDU5YWRjYTU5MWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0MDNhNDFmOTAyMTYwNGU0OWQ4ZTVmMmI3MWQzMDBhODllOTFkMGM4NTA5OTJiNTJhODEyYzZmYmE0Y2M2YTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d6e3a4f572df42979fd1d1565a5eb029",
+      "statement": "The entrypoint's MODES table includes read-only operator diagnostics (rubric-shape, attempt-events, payload-sizes, roster-health, student-lookup, ps-reach), each documented in the script as reading or printing only and writing nothing, alongside the write-capable modes migrate, corpus, seed-essays and seed-staging.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/scripts/docker-entrypoint.mjs#L46-L100",
+          "version": "repo-lines-v1:sha256:d3cb49a8d1b73b0e57a8b9134907903f56f74cd9355ca69d03c1cb24ed726066:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYWM4YTllZTgzMTY3NmI3YTJiNzZmMGM3OGFiOTQ2YjhjNzE1YzA3NmRhYmExNTk5ZTg4OGRhMDdkMDE5YzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkYTM4NWY2OGU4Y2VkYmM5MDA2NjVlM2FiY2RhYWIzZDlmODI0MDc0YjkwZTAwMTEyNjg5NjZkMmZkYmI4ZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkMmJiYTBlZDI4MmIxZjMwZTAzMjUxZDJiZDcyNjZkYjhjMTE5ZTg3NTI1ZTMzMjRhMzc1MDU5YWRjYTU5MWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0MDNhNDFmOTAyMTYwNGU0OWQ4ZTVmMmI3MWQzMDBhODllOTFkMGM4NTA5OTJiNTJhODEyYzZmYmE0Y2M2YTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_66ebd5464db441de9e54c4d390443030",
+      "statement": "The OpenWiki update workflow runs only on workflow_dispatch and a weekly cron (Mondays 08:00 UTC) with no push trigger, runs only when the repository is psd401/secure-test, and uses the concurrency group openwiki with cancel-in-progress enabled so a newer run cancels a superseded one.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/openwiki-update.yml#L1-L29",
+          "version": "repo-lines-v1:sha256:5f56ccf0f00723f4ad7cbec10e6659d7a8599cd0a85dd8e677d9ff622b8d6dad:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MDI3ODdhZjZkY2MwODM0ZGUxMjFjYmIxY2I5NWY5NDU5YjcyMWVhYjAzNDlmMTA1MDFiOTk2YzFjNzdmZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmM2ExYWM3M2M1N2RiYmM5MzAyZGMyOTQxOWQ5MGRmZGQyNWRiYzViYWY3NTQ5NGUzZmI0NjYxNGVmZDlmNzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2804531d3fef4e4090295ab5d659a6d2",
+      "statement": "The quickstart's Postgres test command, DATABASE_URL=postgres://$USER@localhost:5432/secure_test_design_tool_test with cd design-tool and bun test, matches the command the README gives for running design-tool tests.",
+      "evidence": [
+        {
+          "resource": "repo://README.md",
+          "version": "repo-file-v1:sha256:35961f3558ec8014f6fb2de137c19f45170d0404cbe2afa2c28bd04da2d9cb41"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-14T08:03:58.388Z"
   }
 }
