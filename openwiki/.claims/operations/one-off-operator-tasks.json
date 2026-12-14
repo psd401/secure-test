@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:081e23504e51b5df5d5c64b40ef6263d43ed383abbc21d3b0191ef22291f0a33",
+  "claims": [
+    {
+      "id": "claim_30bf4b8f28674aa4b4dc1a831c2a9726",
+      "statement": "The container entrypoint accepts exactly the eleven one-off modes in its MODES table (migrate, corpus, compare, seed-essays, roster-health, ps-reach, student-lookup, payload-sizes, rubric-shape, attempt-events, seed-staging). An unknown first argument exits 64 with the list of modes, and with no argument the entrypoint runs the boot-time migration and then starts the web server, so no argument other than a mode name can start a server.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/scripts/docker-entrypoint.mjs",
+          "version": "repo-file-v1:sha256:8fae4f270a1d40a46d545a291f22c592ec1a46a16ab1fb2cf123fc81cdd1f9f1"
+        },
+        {
+          "resource": "repo://design-tool/test/docker-entrypoint.test.ts",
+          "version": "repo-file-v1:sha256:3f3f35bfda166ef05eb3e255eb8844959e656d22d2caf8d04d594308eda2fae8"
+        }
+      ]
+    },
+    {
+      "id": "claim_1fa4979395044f4b8863053a450a77cd",
+      "statement": "Only the no-argument web boot applies migrations before serving (unless SKIP_MIGRATE_ON_START=1); a one-off mode never migrates implicitly, and a failing boot migration exits non-zero without starting the server.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/scripts/docker-entrypoint.mjs",
+          "version": "repo-file-v1:sha256:8fae4f270a1d40a46d545a291f22c592ec1a46a16ab1fb2cf123fc81cdd1f9f1"
+        },
+        {
+          "resource": "repo://design-tool/test/docker-entrypoint.test.ts",
+          "version": "repo-file-v1:sha256:3f3f35bfda166ef05eb3e255eb8844959e656d22d2caf8d04d594308eda2fae8"
+        }
+      ]
+    },
+    {
+      "id": "claim_79e1b5620f374241bf5f86d8a5fe42da",
+      "statement": "When a mode is named, the entrypoint removes the mode from process.argv before importing the target, so each bundled script sees only its own arguments in process.argv.slice(2); arguments after the mode are never interpreted as modes.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/scripts/docker-entrypoint.mjs",
+          "version": "repo-file-v1:sha256:8fae4f270a1d40a46d545a291f22c592ec1a46a16ab1fb2cf123fc81cdd1f9f1"
+        },
+        {
+          "resource": "repo://design-tool/test/docker-entrypoint.test.ts",
+          "version": "repo-file-v1:sha256:3f3f35bfda166ef05eb3e255eb8844959e656d22d2caf8d04d594308eda2fae8"
+        }
+      ]
+    },
+    {
+      "id": "claim_402306ac788c4c5db689983aed3515c9",
+      "statement": "Every mode needs a database connection: a pre-set DATABASE_URL is used as given, otherwise DB_HOST, DB_PORT, DB_NAME, DB_USER and DB_PASSWORD must all be present and are assembled into a URL with URI-encoded credentials and sslmode=require; if neither is available the process exits 64.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/scripts/docker-entrypoint.mjs",
+          "version": "repo-file-v1:sha256:8fae4f270a1d40a46d545a291f22c592ec1a46a16ab1fb2cf123fc81cdd1f9f1"
+        },
+        {
+          "resource": "repo://design-tool/test/docker-entrypoint.test.ts",
+          "version": "repo-file-v1:sha256:3f3f35bfda166ef05eb3e255eb8844959e656d22d2caf8d04d594308eda2fae8"
+        }
+      ]
+    },
+    {
+      "id": "claim_6a0203a159a94d83b066616356b5233b",
+      "statement": "Operator one-offs reach Aurora as ECS run-task invocations on the app service's own task definition with its own security group, because the Aurora cluster security group has no CIDR ingress and admits only the app service's and the roster importer's security groups on port 5432.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/infra/lib/app-service.ts",
+          "version": "repo-file-v1:sha256:05470df75383c2852de7f323f05c883693f52671328b79c9ecf0876a017159f4"
+        },
+        {
+          "resource": "repo://design-tool/infra/lib/design-tool-stack.ts",
+          "version": "repo-file-v1:sha256:b620962e8b71aa8c2367fdc3ba0ebd898e37b9c55dcda2fbed95a5f84f7de0cd"
+        }
+      ]
+    },
+    {
+      "id": "claim_6789071a34c14aeb9c2c35a79d3c14d1",
+      "statement": "The Dockerfile bundles every mode target with bun build (--target=node, ESM) in the builder stage and copies each one into the runner stage, and a test fails if any mode target lacks its build or copy line.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/Dockerfile",
+          "version": "repo-file-v1:sha256:0fcd5d9181a50f84ce5a3dcb3adf559593715331bceffb00e37c0f9e2209c4a4"
+        },
+        {
+          "resource": "repo://design-tool/test/docker-entrypoint.test.ts",
+          "version": "repo-file-v1:sha256:3f3f35bfda166ef05eb3e255eb8844959e656d22d2caf8d04d594308eda2fae8"
+        }
+      ]
+    },
+    {
+      "id": "claim_3b217460157c47fbaa61755d151c82cc",
+      "statement": "The read-only diagnostic modes (attempt-events, rubric-shape and payload-sizes) run their queries inside one transaction that starts with set transaction read only and sets a statement timeout (30 seconds for attempt-events and rubric-shape, 60 seconds for payload-sizes), and they bind ids as query parameters.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/attemptEvents.ts",
+          "version": "repo-file-v1:sha256:be09f7a24c2e2092a45eba40561a044e44ba4ceddea29f312d3ace32e1d3177e"
+        },
+        {
+          "resource": "repo://design-tool/lib/observability/payloadSizes.ts",
+          "version": "repo-file-v1:sha256:d7e65ac00731fbb00b4a78611b550b6aaac2085ec56abd3ff4f0d98d77c9b840"
+        },
+        {
+          "resource": "repo://design-tool/lib/observability/rubricShape.ts",
+          "version": "repo-file-v1:sha256:2256714e99ee7757973519904492320e18f0b83445c97aac3ad72f360c55e33e"
+        }
+      ]
+    },
+    {
+      "id": "claim_f9da7e3715f040fcbb3a32ec36eb08c5",
+      "statement": "Because one-off stdout lands in CloudWatch, the diagnostics print attempts and responses by id only: no name, student number, account id, answer, client-error message, rubric descriptor or stem is printed by attempt-events, rubric-shape or payload-sizes.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/attemptEvents.ts",
+          "version": "repo-file-v1:sha256:be09f7a24c2e2092a45eba40561a044e44ba4ceddea29f312d3ace32e1d3177e"
+        },
+        {
+          "resource": "repo://design-tool/lib/observability/rubricShape.ts",
+          "version": "repo-file-v1:sha256:2256714e99ee7757973519904492320e18f0b83445c97aac3ad72f360c55e33e"
+        },
+        {
+          "resource": "repo://design-tool/scripts/attempt-events.ts",
+          "version": "repo-file-v1:sha256:5ba0bee314146ac6a9d3fa4223a52e41d744b5544e351245660c1d6e7b11581c"
+        },
+        {
+          "resource": "repo://design-tool/scripts/payload-sizes.ts",
+          "version": "repo-file-v1:sha256:1e0377d8f0596bd3a2a979fb1c7bc07a7257239354dbd9f0fc3d29392656d942"
+        },
+        {
+          "resource": "repo://design-tool/scripts/rubric-shape.ts",
+          "version": "repo-file-v1:sha256:b581f8fa2a8330e2eb9d88e0b6e885e20ff728c338e75cb55f9d89cdee6aaadb"
+        }
+      ]
+    },
+    {
+      "id": "claim_4acf5ae140d343ff9627dce6d8c61b84",
+      "statement": "attempt-events prints an event's detail only for the known keys of each event kind (DETAIL_KEYS), and each printed value must pass a per-key check; a value that fails its check prints as (not printed). Lockdown error reasons are reduced to an error domain and numeric code, and a client_error kind is printed only if it appears on a closed list of kinds the app sends.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/attemptEvents.ts",
+          "version": "repo-file-v1:sha256:be09f7a24c2e2092a45eba40561a044e44ba4ceddea29f312d3ace32e1d3177e"
+        },
+        {
+          "resource": "repo://design-tool/test/attempt-events.test.ts",
+          "version": "repo-file-v1:sha256:83dc76eb7f7742274db2690bd1696b37761f901112149201ca33ed8d89c1dbd0"
+        }
+      ]
+    },
+    {
+      "id": "claim_e29af406cbdf4b839d0f31b14c6ae7ba",
+      "statement": "attempt-events validates its arguments before connecting to the database: it requires at least one --attempt (UUID) or --session (a code of 4 to 12 letters or digits, normalized to upper case), exits 2 on a bad or unexpected argument, and lists requested ids and codes that match nothing under 'not found'.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/attemptEvents.ts",
+          "version": "repo-file-v1:sha256:be09f7a24c2e2092a45eba40561a044e44ba4ceddea29f312d3ace32e1d3177e"
+        },
+        {
+          "resource": "repo://design-tool/scripts/attempt-events.ts",
+          "version": "repo-file-v1:sha256:5ba0bee314146ac6a9d3fa4223a52e41d744b5544e351245660c1d6e7b11581c"
+        }
+      ]
+    },
+    {
+      "id": "claim_63998331587e4bc4b3ee0c06002ab61e",
+      "statement": "The attempt-events summary pairs each focus_loss with the next focus_regained to report the number, total and longest focus gaps, and reports 'NO lockdown_begin' when an attempt has no lockdown_begin event, so an attempt whose secure session never began is visible at a glance.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/attemptEvents.ts",
+          "version": "repo-file-v1:sha256:be09f7a24c2e2092a45eba40561a044e44ba4ceddea29f312d3ace32e1d3177e"
+        },
+        {
+          "resource": "repo://design-tool/test/attempt-events.test.ts",
+          "version": "repo-file-v1:sha256:83dc76eb7f7742274db2690bd1696b37761f901112149201ca33ed8d89c1dbd0"
+        }
+      ]
+    },
+    {
+      "id": "claim_e169cf0a36794a46890071a553e5c505",
+      "statement": "rubric-shape prints each requested response's item and rubric structure as the scorer sees it (criterion and level ids, points, labels cut to 40 characters) with heuristic flags; its --all-or-nothing form lists every AI or hybrid item with a rubric that has an all-or-nothing criterion, printing only ids, type, method and status.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/rubricShape.ts",
+          "version": "repo-file-v1:sha256:2256714e99ee7757973519904492320e18f0b83445c97aac3ad72f360c55e33e"
+        },
+        {
+          "resource": "repo://design-tool/scripts/rubric-shape.ts",
+          "version": "repo-file-v1:sha256:b581f8fa2a8330e2eb9d88e0b6e885e20ff728c338e75cb55f9d89cdee6aaadb"
+        },
+        {
+          "resource": "repo://design-tool/test/rubric-shape.test.ts",
+          "version": "repo-file-v1:sha256:964ddea6d4c269ab08121dc9cf68f11147ecee4c43510b392cdaedb27bda761f"
+        }
+      ]
+    },
+    {
+      "id": "claim_bceb10b41690493680e9c0b57f5857b6",
+      "statement": "payload-sizes reports, for seven stored categories (items, rubrics, assessments, item sets, responses, attempt event details and peek image uploads), the row count and p50, p99 and max JSON size, using size expressions fixed in the script so that no argument reaches the SQL, and it prints no id or per-row line.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/payloadSizes.ts",
+          "version": "repo-file-v1:sha256:d7e65ac00731fbb00b4a78611b550b6aaac2085ec56abd3ff4f0d98d77c9b840"
+        },
+        {
+          "resource": "repo://design-tool/scripts/payload-sizes.ts",
+          "version": "repo-file-v1:sha256:1e0377d8f0596bd3a2a979fb1c7bc07a7257239354dbd9f0fc3d29392656d942"
+        }
+      ]
+    },
+    {
+      "id": "claim_cb7f97399b624e598262b7b2e5960ce3",
+      "statement": "The migrate, corpus, seed-essays and seed-staging modes change the database, whereas compare, roster-health, ps-reach, student-lookup, payload-sizes, rubric-shape and attempt-events are documented as read-only; seed-staging is documented to refuse anywhere other than the staging stack, and corpus runs are recorded as scoring runs.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/scripts/compare-runs.ts",
+          "version": "repo-file-v1:sha256:456a4863e23fd816e5a6e2929095e5a501699d85a1c195c976f6b13ba724786a"
+        },
+        {
+          "resource": "repo://design-tool/scripts/docker-entrypoint.mjs",
+          "version": "repo-file-v1:sha256:8fae4f270a1d40a46d545a291f22c592ec1a46a16ab1fb2cf123fc81cdd1f9f1"
+        },
+        {
+          "resource": "repo://docs/ledger.md",
+          "version": "repo-file-v1:sha256:9a5d97dc8c8c25e1426c001f59c4d1a6ebb034f22b700a95ea7dd37ac6906a38"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-14T08:03:58.388Z"
+  }
+}

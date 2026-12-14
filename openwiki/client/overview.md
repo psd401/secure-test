@@ -12,6 +12,14 @@ openwiki:
     - client/SecureTest/AppDelegate.swift
     - client/SecureTest/AssessmentViewController.swift
     - client/SecureTest/SessionEntryViewController.swift
+    - client/SecureTest/LockedDownWebView.swift
+    - client/SecureTest/RealLockdownSession.swift
+    - client/SecureTest/WebViewAuthPresenter.swift
+    - client/SecureTest/SecureTest.entitlements
+    - client/SecureTestCore/Sources/SecureTestCore/AssessmentLockdown.swift
+    - client/SecureTestCore/Sources/SecureTestCore/PageShell.swift
+    - client/SecureTestCore/Sources/SecureTestCore/ZoomLevel.swift
+    - client/SecureTestCore/Sources/SecureTestCore/OfflineBundle.swift
     - client/SecureTestCore/Sources/SecureTestCore/APIClient.swift
     - client/SecureTestCore/Sources/SecureTestCore/ResponseSpool.swift
     - client/SecureTestCore/Sources/SecureTestCore/DeliveryBundle.swift
@@ -36,6 +44,51 @@ openwiki:
     - The Swift delivery model has no case or field that can hold an answer key.
   validation_commands:
     - cd client/SecureTestCore && swift test --filter DeliveryBundleTests
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-14T08:03:58.388Z
+sources:
+  - id: openwiki-source-61fafffac07a0fdf636cac43
+    resource: repo://client/README.md
+  - id: openwiki-source-94c21558a859ca882d7a5640
+    resource: repo://client/scripts/vendor-fonts.mjs
+  - id: openwiki-source-fcc7ff2ecab95f4e104126aa
+    resource: repo://client/scripts/vendor-katex.mjs
+  - id: openwiki-source-88873ae0cbe00f92562f5ecc
+    resource: repo://client/SecureTest/AppDelegate.swift
+  - id: openwiki-source-550c5c8e32b6cc4a902e5969
+    resource: repo://client/SecureTest/AppVersion.swift
+  - id: openwiki-source-c7316b98bce6a62cb555c9d3
+    resource: repo://client/SecureTest/AssessmentViewController.swift
+  - id: openwiki-source-45dd7c24172545c436fcb727
+    resource: repo://client/SecureTest/LockedDownWebView.swift
+  - id: openwiki-source-c373b757c206f3b7a01c8bbd
+    resource: repo://client/SecureTest/RealLockdownSession.swift
+  - id: openwiki-source-9efcd76c2bbe2c2ec0e31f87
+    resource: repo://client/SecureTest/SecureTest.entitlements
+  - id: openwiki-source-06710559d043249b8b963359
+    resource: repo://client/SecureTest/WebViewAuthPresenter.swift
+  - id: openwiki-source-8f069d60cb6d184d723fd572
+    resource: repo://client/SecureTestCore/Package.swift
+  - id: openwiki-source-0181cea933dda169b1bc9deb
+    resource: repo://client/SecureTestCore/Sources/SecureTestCore/APIClient.swift
+  - id: openwiki-source-dd4d0d90150c6105022ba500
+    resource: repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentLockdown.swift
+  - id: openwiki-source-4c14fd6209229dc9b38dd51a
+    resource: repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift
+  - id: openwiki-source-baf1562466de145b7d690937
+    resource: repo://client/SecureTestCore/Sources/SecureTestCore/ClientConfiguration.swift
+  - id: openwiki-source-be7dded71dd0a9b3a4327906
+    resource: repo://client/SecureTestCore/Sources/SecureTestCore/OfflineBundle.swift
+  - id: openwiki-source-a67f8ed3baa55e28f5eb63ba
+    resource: repo://client/SecureTestCore/Sources/SecureTestCore/PageShell.swift
+  - id: openwiki-source-51a823b9ec6fc642580453f0
+    resource: repo://client/SecureTestCore/Sources/SecureTestCore/ResponseSpool.swift
+  - id: openwiki-source-813af6c57f33b6d4877737b7
+    resource: repo://client/SecureTestCore/Sources/SecureTestCore/ZoomLevel.swift
+  - id: openwiki-source-deda691463a29a02f631b59c
+    resource: repo://client/SecureTestCore/Tests/SecureTestCoreTests/ResponseSpoolMidSendTests.swift
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:03:58.388Z" }
 ---
 
 # macOS student client
@@ -50,6 +103,17 @@ The student app renders an assessment delivered by the design tool inside a lock
 | `SecureTest` (Xcode app) | `client/SecureTest/` plus `SecureTest.xcodeproj` | Thin AppKit shell: `AppDelegate`, `SessionEntryViewController` (sign-in, "Your tests", code entry), `AssessmentViewController` (the web view), `LockedDownWebView`, `RealLockdownSession`, `SpeechListener`/`SpeechReader`, `WebViewAuthPresenter`. `AppVersion.swift` reads the marketing version and the stamped build commit from `Bundle.main` (it cannot live in Core, which has no app bundle), and `PSDColor.swift` holds the AppKit palette that matches the web page's tokens. |
 
 Why an `.xcodeproj`: SwiftPM packages do not expose the Signing & Capabilities tab where the restricted Automatic Assessment Configuration (AAC) entitlement lives. `RealLockdownSession.swift` is the only file that touches `AutomaticAssessmentConfiguration`; `client/expected-entitlements.txt` records the entitlements a built app should carry (verify with `codesign -d --entitlements -`). The UI cannot be driven headlessly in this environment (per the comments in `APIClient.swift`), so anything not unit-testable in Core is a manual hand-check.
+
+## App shell, web view and session selection
+
+- **Shell.** `AppDelegate` owns the app lifecycle, the one `AssessmentLockdown` controller that lives for the whole app, the in-memory token store and the attempt's event reporter. `AssessmentViewController` hosts the page: it owns the `LockedDownWebView`, the `WKUserContentController` message channels, and the `PageLoadGate` that holds the page back until a lockdown session is active.
+- **Session selection.** `AppDelegate.makeLockdown()` picks the `AssessmentLockdown.Session` backing on every `begin()`, in this order: a Debug-only `SECURE_TEST_SIMULATE_LOCKDOWN` override gives a `SimulatedLockdownSession`; a binary whose `RealLockdownSession.binaryHasEntitlement` check passes gets `RealLockdownSession`, which wraps a real `AEAssessmentSession`; otherwise a Debug build falls back to a cooperative `SimulatedLockdownSession`, and a Release build gets `RefusedLockdownSession`. A refused session reports `failedToBegin`, so the test is never drawn on an unlocked Mac. The state machine, watchdog and teardown rules are in [lockdown and security](lockdown-and-security.md).
+- **Begin and gate.** For a server-delivered attempt, the lockdown begins when the delivery bundle arrives (`onBundleLoaded` calls `beginLockdown()`), before the page is built. The page build opens only when the lockdown reaches `.active`, and it is refused when the lifecycle returns to `.idle`. The offline `--bundle` path has no lockdown and no gate.
+- **Web view.** `LockedDownWebView` is a `WKWebView` subclass that unregisters dragged types, swallows right-mouse menus, opts out of Services requestors and returns no Touch Bar. `AssessmentViewController` builds it with a non-persistent website data store, no JavaScript-opened windows and inline predictions enabled. Host pages load through `loadHostPage` with `baseURL: nil`, and the navigation delegate allows only `about`-scheme loads while a host load is pending. Every other navigation is cancelled and logged.
+- **Page channel.** The page's CSP is `default-src 'none'`, with inline style and script allowed and only `data:` fonts and images. Its only way out is one of eight named `WKScriptMessage` channels: `response`, `upload`, `submit`, `home`, `withdraw`, `timer`, `tts` and `stt`.
+- **Sign-in is outside the lockdown.** `WebViewAuthPresenter` uses a plain `WKWebView`, not `LockedDownWebView`, with a non-persistent store. It runs on the entry screen, before any session exists.
+- **Simulated session.** `SimulatedLockdownSession` has five behaviours: cooperative, refuses to begin, hangs on `end()`, interrupts after begin, and slow to begin. Like the real framework, it drops an `end()` that arrives before `didBegin`. The `SECURE_TEST_SIMULATE_LOCKDOWN` variable selects the behaviour.
+- **Build posture caveat.** `AppDelegate` gates development knobs, the offline path and the fallback on `BuildPosture`. That type is referenced but not defined anywhere in the checked-out sources, so the Debug and Release rules on this page follow the call sites and the README. Verify them against the built app before relying on them.
 
 ## Student flow
 
@@ -81,7 +145,7 @@ The session JWT lives only in memory (`InMemoryTokenStore`): every launch is sig
 
 ## Server contract (`APIClient.swift`)
 
-- Transport is the `HTTPTransport` protocol (`URLSessionTransport` in the app, fakes in tests) and the token store is the `TokenStore` protocol, so every request and response decode is testable offline. Every call sends the version header `X-SecureTest-Version` that the server's `requiredClientUpgrade` reads ([sittings and attempts](../design-tool/sittings-and-attempts.md)).
+- Transport is the `HTTPTransport` protocol (`URLSessionTransport` in the app, fakes in tests) and the token store is the `TokenStore` protocol, so every request and response decode is testable offline. The app builds its client with `AppVersion.marketing`, so requests carry the version header `X-SecureTest-Version` that the server's `requiredClientUpgrade` reads ([sittings and attempts](../design-tool/sittings-and-attempts.md)). The header is sent only when the client was constructed with a version, so a client built without one sends no version.
 - Server errors are `{ ok: false, error }`; `APIError.refused(status:code:)` carries the string. Codes the UI branches on: `sitting_closed`, `time_expired`, `attempt_submitted`, `session_unavailable`, `not_on_roster`; a 401 means the 8-hour session ended (`isSessionExpired`). The bundle fetch's reaction to `time_expired`, `sitting_closed` and `attempt_submitted` before any session begins is in [refusals before a secure session begins](lockdown-and-security.md#refusals-before-a-secure-session-begins).
 - Student-plane endpoints used: `/api/me/sittings` (`MySittings`), `/api/test-sessions/redeem`, `/api/attempts`, `/api/assessments/:id/delivery`, `/api/attempts/:id/responses/:itemId`, upload slots, `/events`, `/peek/pending`, `/submit`, `/api/client-errors`.
 - Configuration (`ClientConfiguration`) resolves the server URL and Google client id from launch argument, environment, then MDM managed preference; a Release build inverts the order so a managed preference always wins.
@@ -109,7 +173,7 @@ flowchart TD
 
 Caption: a flush sends one row at a time and keeps any row the server has not accepted.
 
-Rows of other attempts are purged at launch and whenever the app returns to the entry screen (`AppDelegate.purgeStaleSpooledResponses`, called from launch and `showEntry()`; the store call is `ResponseSpool.purge(keeping:olderThan:)`). Only rows older than `ResponseSpool.staleAfter` (24 hours) go, so a student's only copy of unsent work survives a day offline.
+After a successful hand-in the attempt's rows are cleared from the spool (`spool.clear(attemptID:)`). Submit runs only after the spool flush leaves no unsent rows and no drawing upload is in flight, so the server holds every answer before the local copies are removed. Rows of other attempts are purged at launch and whenever the app returns to the entry screen (`AppDelegate.purgeStaleSpooledResponses`, called from launch and `showEntry()`; the store call is `ResponseSpool.purge(keeping:olderThan:)`). Only rows older than `ResponseSpool.staleAfter` (24 hours) go, so a student's only copy of unsent work survives a day offline.
 
 Typed text is saved while the student types, not only on blur (v1.3.4, `docs/client-autosave-and-deferred-spool-design.md`). `AssessmentPage.swift` posts a free-text field through the same send path its `change` handler uses, five seconds after the last keystroke and within thirty seconds of the first unsaved one (`TEXT_AUTOSAVE_IDLE_MS`, `TEXT_AUTOSAVE_CEILING_MS`). Before teardown the page's `flushAllText` saves any dirty field that is not focused, so text typed just before the student switches apps during the timer is not lost. The spool and the server still see one latest-write-wins row per answer, so an autosave is an ordinary write.
 

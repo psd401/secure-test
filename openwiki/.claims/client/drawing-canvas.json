@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:8da68dacd55cfaa972a1b6882b2947db045f02acc386bb766df9315ead04df54",
+  "claims": [
+    {
+      "id": "claim_b265aff9d5fe4291b55b7e8778f43b5b",
+      "statement": "The drawing tool strip offers pen sizes of 1.5, 2.5 and 5 canvas pixels and eraser sizes of 6, 10 and 20 (four times the pen at each size), with Medium pen in Black as the default; the four inks Black, Red, Blue and Green are canvas paint, not CSS tokens, and choosing the eraser disables the ink buttons.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift",
+          "version": "repo-file-v1:sha256:4847806d43b5f4cabdb7c30b02c603f3810346a4ae53a0f941b01439f788690b"
+        }
+      ]
+    },
+    {
+      "id": "claim_213066a4a98046a1b5d698fbe42515d3",
+      "statement": "The eraser cuts to transparent with destination-out during the stroke and the paper is repainted underneath with destination-over on every eraser pointermove and at stroke end, so the eraser never paints the paper colour and a blank canvas stays transparent when erased.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift",
+          "version": "repo-file-v1:sha256:4847806d43b5f4cabdb7c30b02c603f3810346a4ae53a0f941b01439f788690b"
+        }
+      ]
+    },
+    {
+      "id": "claim_681d9d3276bc405b8564811f0d0836b4",
+      "statement": "Undo pops the last stroke and rebuilds the canvas by clearing it, repainting the paper, redrawing any restored picture as a baseline, replaying the remaining strokes and then painting the paper under them; there is no redo, a restored picture is not undoable as a stroke, and the Undo button is disabled when no stroke remains.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift",
+          "version": "repo-file-v1:sha256:4847806d43b5f4cabdb7c30b02c603f3810346a4ae53a0f941b01439f788690b"
+        }
+      ]
+    },
+    {
+      "id": "claim_414e9e9a5fbe4390a26d9a2c40f79317",
+      "statement": "Clear wipes the canvas, repaints only the paper, empties the stroke list, drops any restored picture and unmarks the answer; Clear is deliberately not undoable.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift",
+          "version": "repo-file-v1:sha256:4847806d43b5f4cabdb7c30b02c603f3810346a4ae53a0f941b01439f788690b"
+        }
+      ]
+    },
+    {
+      "id": "claim_72a6aa02c0214c00a08b5f72dcc78e37",
+      "statement": "Cmd-Z undoes only when plain Cmd-Z is pressed inside the drawing item's wrapper element, so two drawing items cannot undo each other and the essay textarea keeps its own undo.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift",
+          "version": "repo-file-v1:sha256:4847806d43b5f4cabdb7c30b02c603f3810346a4ae53a0f941b01439f788690b"
+        }
+      ]
+    },
+    {
+      "id": "claim_f51d3de2d5a3486c9a91b9c8df625c37",
+      "statement": "The drawing toolbar is a single roving tab stop: Left, Right, Home and End move between enabled buttons, disabled buttons are skipped, and a pointer click makes the clicked button the tab stop.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift",
+          "version": "repo-file-v1:sha256:4847806d43b5f4cabdb7c30b02c603f3810346a4ae53a0f941b01439f788690b"
+        }
+      ]
+    },
+    {
+      "id": "claim_e59dca54b49546b4a2fc424eebf923c6",
+      "statement": "A drawing is considered an answer (the Draw something first guard passes) only when its stroke list contains a pen stroke or a saved answer exists; eraser-only work on a blank canvas is not an answer and undoing everything makes the guard fail again.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift",
+          "version": "repo-file-v1:sha256:4847806d43b5f4cabdb7c30b02c603f3810346a4ae53a0f941b01439f788690b"
+        }
+      ]
+    },
+    {
+      "id": "claim_3612dfc4db7040008b66e3832dfeee6b",
+      "statement": "The graph paper is painted into the canvas bitmap with 40-pixel cells before any stroke, before a restored picture is drawn, and again by Clear; only the grid and axes background values paint, while any other or absent value paints nothing, so the saved PNG carries the paper.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift",
+          "version": "repo-file-v1:sha256:4847806d43b5f4cabdb7c30b02c603f3810346a4ae53a0f941b01439f788690b"
+        }
+      ]
+    },
+    {
+      "id": "claim_aee30988e236496fbf3b3698880fa9e1",
+      "statement": "The on-screen ground of a drawing canvas is the --canvas-paper token, declared on :root in PageShell and deliberately not overridden by any contrast set, so a blank canvas shows white paper behind dark ink on dark contrast sets while the PNG itself stays transparent.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift",
+          "version": "repo-file-v1:sha256:4847806d43b5f4cabdb7c30b02c603f3810346a4ae53a0f941b01439f788690b"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/PageShell.swift",
+          "version": "repo-file-v1:sha256:3b602bc614687650b974ec28232c4b99643bc69fadd20db4ac87134333b6c6b1"
+        }
+      ]
+    },
+    {
+      "id": "claim_caf4814dcc4b454ca649b64607adb2c4",
+      "statement": "Each marked change to a drawing (an ended stroke, an undo or a Clear) cancels any pending timer and, if the canvas is still marked, restarts a 5000 ms idle timer that triggers an auto-save; if the canvas is no longer marked, no timer is scheduled and the dirty flag is cleared so a blank PNG is never uploaded.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift",
+          "version": "repo-file-v1:sha256:4847806d43b5f4cabdb7c30b02c603f3810346a4ae53a0f941b01439f788690b"
+        }
+      ]
+    },
+    {
+      "id": "claim_53e009740c684c4b8dedfb8ead1856f4",
+      "statement": "Auto-save keeps at most one drawing upload in flight per item: flushNow does nothing while an upload is out, changes made during the upload are sent when the host's result callback arrives, and a failed upload is not retried by the page, so the next change restarts the timer.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift",
+          "version": "repo-file-v1:sha256:4847806d43b5f4cabdb7c30b02c603f3810346a4ae53a0f941b01439f788690b"
+        }
+      ]
+    },
+    {
+      "id": "claim_d85c6ce87dda4a4f9ee281e94ad1d62c",
+      "statement": "Drawing flushes run at every page turn, when focus leaves the drawing item (but not when it moves between its toolbar and canvas), when Finish is pressed before the hand-in message is posted, and when the host asks the page to flush before a non-hand-in session end; each flush is a no-op for a clean item.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift",
+          "version": "repo-file-v1:sha256:4847806d43b5f4cabdb7c30b02c603f3810346a4ae53a0f941b01439f788690b"
+        }
+      ]
+    },
+    {
+      "id": "claim_4996ddcbe56645de93143efd03627182",
+      "statement": "Auto-save is disabled in offline bundles, while the manual Save drawing button still posts the PNG so the host can log that it was ignored; a manual save on a marked canvas waits for any upload already in flight.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift",
+          "version": "repo-file-v1:sha256:ab55b4872d3035636fe2a2b0310774f0b88e5e9bb91495b49a9c8b6c08c9164e"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift",
+          "version": "repo-file-v1:sha256:4847806d43b5f4cabdb7c30b02c603f3810346a4ae53a0f941b01439f788690b"
+        }
+      ]
+    },
+    {
+      "id": "claim_6045f860a6164cd786053d3ccd871b3b",
+      "statement": "The page cannot make network requests, so it posts the drawing as a PNG data URL on the upload message channel; the host's handleDrawing refuses messages after hand-in or without a server session, refuses items not in the bundle or not drawing items, and refuses payloads that are not base64 PNG data.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift",
+          "version": "repo-file-v1:sha256:ab55b4872d3035636fe2a2b0310774f0b88e5e9bb91495b49a9c8b6c08c9164e"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/BridgeChecks.swift",
+          "version": "repo-file-v1:sha256:5006d1e3bc0c0c9335b2e302d54f82d972307210c864d5151c2774b4de118555"
+        }
+      ]
+    },
+    {
+      "id": "claim_031551bd152d4048880f9a20587450ab",
+      "statement": "The host refuses a drawing larger than the 20 MB drawing limit before decoding, judging from the base64 length, and then refuses decoded bytes that do not begin with the PNG signature.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/BridgeChecks.swift",
+          "version": "repo-file-v1:sha256:5006d1e3bc0c0c9335b2e302d54f82d972307210c864d5151c2774b4de118555"
+        }
+      ]
+    },
+    {
+      "id": "claim_ae343ff59aca4be08299e9e96734b90d",
+      "statement": "After a valid drawing the host requests an upload slot that declares the exact byte length, uploads the bytes, and spools a drawing_upload response; the server caps the declared size at UPLOAD_MAX_BYTES, and the page marks the item answered only after the host reports the bytes stored.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift",
+          "version": "repo-file-v1:sha256:ab55b4872d3035636fe2a2b0310774f0b88e5e9bb91495b49a9c8b6c08c9164e"
+        },
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/upload-url/route.ts",
+          "version": "repo-file-v1:sha256:1f5993078fa21023e5b27e07a9d80c9bb4e76a334dca3683f7349743fe4f8016"
+        }
+      ]
+    },
+    {
+      "id": "claim_db0c612dd6234f63935c9952274cfebc",
+      "statement": "Each drawing upload is counted by the UploadGate actor, which a failed upload also releases; when a student presses Finish the host waits up to 20 seconds for the gate to reach zero and refuses the hand-in with a submit_blocked error if drawing uploads are still in flight.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift",
+          "version": "repo-file-v1:sha256:ab55b4872d3035636fe2a2b0310774f0b88e5e9bb91495b49a9c8b6c08c9164e"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/UploadGate.swift",
+          "version": "repo-file-v1:sha256:472d7f5f9cc732fd937c0d6e0cde05f7e122f84425564b47f7645ce5f307ba09"
+        }
+      ]
+    },
+    {
+      "id": "claim_478dad59bae64c2f9604cb3d0f705ba6",
+      "statement": "On resume the saved picture is redrawn after the paper paint as a baseline that rebuilds reuse, the answer reads Saved and counts as marked even when its bytes were not supplied, and the server returns saved picture bytes inline only up to 2 MB.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift",
+          "version": "repo-file-v1:sha256:4847806d43b5f4cabdb7c30b02c603f3810346a4ae53a0f941b01439f788690b"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/savedResponses.ts",
+          "version": "repo-file-v1:sha256:d5faa238c4fc4c491637452a86fc8ce450f9be913296600be2738b321995ebb8"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-14T08:03:58.388Z"
+  }
+}

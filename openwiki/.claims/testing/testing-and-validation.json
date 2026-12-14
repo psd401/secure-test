@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4b1367a4a52f03b70df18bee279f940bcbc69eb937eab52cdaf1030512bb6c91",
+  "pageVersion": "sha256:09d2d7ac3dcc7208ec028a2f77250ae507c13400fe7c148913a3e2a14743ebbf",
   "claims": [
     {
       "id": "claim_46bc1033691d465588c6ece35f677e28",
@@ -48,7 +48,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/test/items-api.test.ts",
-          "version": "repo-file-v1:sha256:4d62ba249077052aa45d2f2f53c862c3921dbc885a45e8fec8fa3b5dd253d8bf"
+          "version": "repo-file-v1:sha256:d7c3babfab5b795477b020bd110a290069c18c8f3926b5c2e6e867dd87d62537"
         },
         {
           "resource": "repo://design-tool/test/seed-essays.test.ts",
@@ -62,7 +62,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/test/items-api.test.ts",
-          "version": "repo-file-v1:sha256:4d62ba249077052aa45d2f2f53c862c3921dbc885a45e8fec8fa3b5dd253d8bf"
+          "version": "repo-file-v1:sha256:d7c3babfab5b795477b020bd110a290069c18c8f3926b5c2e6e867dd87d62537"
         },
         {
           "resource": "repo://design-tool/test/start-screen.test.ts",
@@ -301,10 +301,254 @@
           "version": "repo-file-v1:sha256:eca482c46c2fa721da3c9a08ef3414facc6e76883684b8e2bca7725b95ce5b76"
         }
       ]
+    },
+    {
+      "id": "claim_8f9623628f804703aff9a042afcd1754",
+      "statement": "The all-or-nothing warning is produced only for essay items whose scoring_method is ai or hybrid and that have a rubric with at least one criterion having exactly two levels, a zero level and a top level worth 2 or more points; human, unset, short-text, no-rubric and partial-credit rubrics get no warning, and single_point rubrics never count.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/rubric/allOrNothing.ts",
+          "version": "repo-file-v1:sha256:6a76e6f0dd996e09e291e3c541412d63f7eff8cc40424005f84f53c29968f96b"
+        },
+        {
+          "resource": "repo://design-tool/test/all-or-nothing-warning.test.ts",
+          "version": "repo-file-v1:sha256:abba2834d8bee0ad865252868df4d41038bd90c56ddb70eb70daccfdf01f3e24"
+        },
+        {
+          "resource": "repo://design-tool/test/rubric-shape.test.ts",
+          "version": "repo-file-v1:sha256:964ddea6d4c269ab08121dc9cf68f11147ecee4c43510b392cdaedb27bda761f"
+        }
+      ]
+    },
+    {
+      "id": "claim_4b96e84adc934e85949fc1704041f96b",
+      "statement": "The design-tool all-or-nothing warning is advisory: it tells the teacher that AI or hybrid scores for such a criterion will go unscored and invites adding a level per point value, but it does not block the teacher from keeping the rubric.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/rubric/allOrNothing.ts",
+          "version": "repo-file-v1:sha256:6a76e6f0dd996e09e291e3c541412d63f7eff8cc40424005f84f53c29968f96b"
+        },
+        {
+          "resource": "repo://design-tool/test/all-or-nothing-warning.test.ts",
+          "version": "repo-file-v1:sha256:abba2834d8bee0ad865252868df4d41038bd90c56ddb70eb70daccfdf01f3e24"
+        }
+      ]
+    },
+    {
+      "id": "claim_23a911f54a314da19a1876df7c25b257",
+      "statement": "The container entrypoint runs pending database migrations before starting the Next server when invoked with no mode argument; SKIP_MIGRATE_ON_START=1 skips that step, and a failing boot migration exits non-zero without starting the server, so a failed deploy does not replace a serving task.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/scripts/docker-entrypoint.mjs",
+          "version": "repo-file-v1:sha256:8fae4f270a1d40a46d545a291f22c592ec1a46a16ab1fb2cf123fc81cdd1f9f1"
+        },
+        {
+          "resource": "repo://design-tool/test/docker-entrypoint.test.ts",
+          "version": "repo-file-v1:sha256:3f3f35bfda166ef05eb3e255eb8844959e656d22d2caf8d04d594308eda2fae8"
+        }
+      ]
+    },
+    {
+      "id": "claim_e478c7c25701441e87ecd90132c0ace8",
+      "statement": "The container entrypoint dispatches a first argument to one bundled operator script and passes every later argument to it unchanged; an unknown mode exits with code 64, and when no DATABASE_URL is set it assembles a percent-encoded URL with sslmode=require from the DB_* variables, exiting 64 if any are missing.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/scripts/docker-entrypoint.mjs",
+          "version": "repo-file-v1:sha256:8fae4f270a1d40a46d545a291f22c592ec1a46a16ab1fb2cf123fc81cdd1f9f1"
+        },
+        {
+          "resource": "repo://design-tool/test/docker-entrypoint.test.ts",
+          "version": "repo-file-v1:sha256:3f3f35bfda166ef05eb3e255eb8844959e656d22d2caf8d04d594308eda2fae8"
+        }
+      ]
+    },
+    {
+      "id": "claim_352a52aacfd24960935e8e0e09c542ca",
+      "statement": "A docker-entrypoint test fails when any script named in the entrypoint's MODES table lacks a bun build line in design-tool/Dockerfile or is not copied into the runner stage, so an operator mode cannot be missing from the image.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/Dockerfile",
+          "version": "repo-file-v1:sha256:0fcd5d9181a50f84ce5a3dcb3adf559593715331bceffb00e37c0f9e2209c4a4"
+        },
+        {
+          "resource": "repo://design-tool/test/docker-entrypoint.test.ts",
+          "version": "repo-file-v1:sha256:3f3f35bfda166ef05eb3e255eb8844959e656d22d2caf8d04d594308eda2fae8"
+        }
+      ]
+    },
+    {
+      "id": "claim_cbcb888af46247f5afc9fb41c5b663a8",
+      "statement": "Essay score validation rejects results with unknown or duplicated criteria or levels, points that no level of the criterion carries, or totals or maximums that do not match the rubric; a wrong level for a valid points value is reported as a retryable mismatch rather than a points mismatch.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/essayScorer/scoreCore.ts",
+          "version": "repo-file-v1:sha256:8dc3e86d4b634ce39a1508ebf3618d23d6ca0b0ff470a1728bc3d8ceb9d11600"
+        },
+        {
+          "resource": "repo://design-tool/test/essay-scorer.test.ts",
+          "version": "repo-file-v1:sha256:a54fbc6477ce297de5af5237bba2c320726076143c77c003780125527ded38f6"
+        }
+      ]
+    },
+    {
+      "id": "claim_cb48692290df4de0a17711cc2d58ecaa",
+      "statement": "Essay score repair is conservative: reconcilePointsTotal corrects a mis-added total and max_points from the rubric but leaves level defects alone, and reconcileLevelIds rewrites a level id only when its points identify exactly one level of that criterion.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/essayScorer/scoreCore.ts",
+          "version": "repo-file-v1:sha256:8dc3e86d4b634ce39a1508ebf3618d23d6ca0b0ff470a1728bc3d8ceb9d11600"
+        },
+        {
+          "resource": "repo://design-tool/test/essay-scorer.test.ts",
+          "version": "repo-file-v1:sha256:a54fbc6477ce297de5af5237bba2c320726076143c77c003780125527ded38f6"
+        }
+      ]
+    },
+    {
+      "id": "claim_92b5ef89586b4b05807cb240b2c29914",
+      "statement": "Single-point rubrics are scored through a derived below, meets and exceeds ladder that leaves the rubric maximum unchanged, so the scorer and validator use the same view of the rubric.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/ai/essayScorer/scoreCore.ts",
+          "version": "repo-file-v1:sha256:8dc3e86d4b634ce39a1508ebf3618d23d6ca0b0ff470a1728bc3d8ceb9d11600"
+        },
+        {
+          "resource": "repo://design-tool/test/essay-scorer.test.ts",
+          "version": "repo-file-v1:sha256:a54fbc6477ce297de5af5237bba2c320726076143c77c003780125527ded38f6"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb7a1c6a7124471295d1267d3b33051e",
+      "statement": "The score-ai route writes an AI-method essay only as a proposal for teacher review, finalises a hybrid essay only when model confidence reaches the 0.85 gate and, when a safeguarding screener is configured, the answer has been screened, and a re-run reports already_scored without writing new scores.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/aiScoreResponse.ts",
+          "version": "repo-file-v1:sha256:0b6e84b63835834081fdd5e452265081f408e82a24a14a812329b54f1068bb8b"
+        },
+        {
+          "resource": "repo://design-tool/test/essay-scorer.test.ts",
+          "version": "repo-file-v1:sha256:a54fbc6477ce297de5af5237bba2c320726076143c77c003780125527ded38f6"
+        }
+      ]
+    },
+    {
+      "id": "claim_7057d2b13d30494bbd0752349f23d7d5",
+      "statement": "In AI essay scoring an input guardrail hit is recorded as a flag and the essay is still scored, whereas an output guardrail block yields a proposal with its feedback withheld that is never finalised, and the corpus runner treats the same block as blocked.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/aiScoreResponse.ts",
+          "version": "repo-file-v1:sha256:0b6e84b63835834081fdd5e452265081f408e82a24a14a812329b54f1068bb8b"
+        },
+        {
+          "resource": "repo://design-tool/test/essay-scorer.test.ts",
+          "version": "repo-file-v1:sha256:a54fbc6477ce297de5af5237bba2c320726076143c77c003780125527ded38f6"
+        }
+      ]
+    },
+    {
+      "id": "claim_25f4dcbf373c4b23b95b834fd56bf3f4",
+      "statement": "rubricFlags reports duplicate criterion or level ids, label numbers that differ from points, out-of-order or repeated level points, several numbered parts in a criterion name, and all-or-nothing criteria, while the rubric-shape report reads response ids in a read-only transaction and prints only ids, points and labels, never stems, descriptors or student text.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/rubricShape.ts",
+          "version": "repo-file-v1:sha256:2256714e99ee7757973519904492320e18f0b83445c97aac3ad72f360c55e33e"
+        },
+        {
+          "resource": "repo://design-tool/test/rubric-shape.test.ts",
+          "version": "repo-file-v1:sha256:964ddea6d4c269ab08121dc9cf68f11147ecee4c43510b392cdaedb27bda761f"
+        }
+      ]
+    },
+    {
+      "id": "claim_85c17efd98e74c9ea2669d68d138c450",
+      "statement": "The attempt-events report is read-only: loadAttemptEvents runs inside a READ ONLY transaction with a 30-second statement timeout, reports unmatched attempt ids and session codes as missing, and its formatter prints only known keys and never free text, names, student numbers or client-error messages.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/attemptEvents.ts",
+          "version": "repo-file-v1:sha256:be09f7a24c2e2092a45eba40561a044e44ba4ceddea29f312d3ace32e1d3177e"
+        },
+        {
+          "resource": "repo://design-tool/test/attempt-events.test.ts",
+          "version": "repo-file-v1:sha256:83dc76eb7f7742274db2690bd1696b37761f901112149201ca33ed8d89c1dbd0"
+        }
+      ]
+    },
+    {
+      "id": "claim_2b7268c5c8eb4ac582725cab4d61a830",
+      "statement": "The Score written answers with AI control is disabled with a reason until a section is chosen and while no written answers are waiting, sends one request per student with a concurrency of three, retries only on 429 and 502, and refuses 400, 403 and 404 without inviting a retry.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/components/app/ScoreEssaysWithAiControl.tsx",
+          "version": "repo-file-v1:sha256:ada20d627b1c1739a6a7551a52f885e6f68ce4e1875aa4b9311425375ef858ca"
+        },
+        {
+          "resource": "repo://design-tool/test/score-essays-with-ai-control.test.tsx",
+          "version": "repo-file-v1:sha256:ee25b9c5660544bc6055c0b202fbd61b321887b674dc461c40a0f8cef63ea2fe"
+        }
+      ]
+    },
+    {
+      "id": "claim_2deb1d5d081c47a9a98bf98c3156ef0e",
+      "statement": "Deleting an item collapses positions after a fixed offset, not a single decrement, so the unique (assessment_id, position) constraint is never violated even when storage order differs from position order; a regression test rewrites a row out of order before deleting the first item.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts",
+          "version": "repo-file-v1:sha256:dd946f1b71af91e8b66471b88885903ec1de875bde2ea6b6ca07fe67053b798f"
+        },
+        {
+          "resource": "repo://design-tool/test/items-api.test.ts",
+          "version": "repo-file-v1:sha256:d7c3babfab5b795477b020bd110a290069c18c8f3926b5c2e6e867dd87d62537"
+        }
+      ]
+    },
+    {
+      "id": "claim_c3acb6f0820a4fc38d9e23e50915255f",
+      "statement": "Items API publish-lock behaviour is tested: creating, patching, deleting or reordering items under a published assessment returns 409 assessment_published_editing_locked, while listing and exporting still succeed.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/items-api.test.ts",
+          "version": "repo-file-v1:sha256:d7c3babfab5b795477b020bd110a290069c18c8f3926b5c2e6e867dd87d62537"
+        }
+      ]
+    },
+    {
+      "id": "claim_410e6f84b4af45509a229884dd581ee9",
+      "statement": "Several design-tool suites (items-api, essay-scorer, rubric-shape and attempt-events) call the test-database guard in a file-level beforeAll, so every test in those files requires DATABASE_URL to contain secure_test_design_tool_test, including their pure tests; the all-or-nothing warning, score-essays control and docker-entrypoint suites do not need a database.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/all-or-nothing-warning.test.ts",
+          "version": "repo-file-v1:sha256:abba2834d8bee0ad865252868df4d41038bd90c56ddb70eb70daccfdf01f3e24"
+        },
+        {
+          "resource": "repo://design-tool/test/attempt-events.test.ts",
+          "version": "repo-file-v1:sha256:83dc76eb7f7742274db2690bd1696b37761f901112149201ca33ed8d89c1dbd0"
+        },
+        {
+          "resource": "repo://design-tool/test/docker-entrypoint.test.ts",
+          "version": "repo-file-v1:sha256:3f3f35bfda166ef05eb3e255eb8844959e656d22d2caf8d04d594308eda2fae8"
+        },
+        {
+          "resource": "repo://design-tool/test/essay-scorer.test.ts",
+          "version": "repo-file-v1:sha256:a54fbc6477ce297de5af5237bba2c320726076143c77c003780125527ded38f6"
+        },
+        {
+          "resource": "repo://design-tool/test/items-api.test.ts",
+          "version": "repo-file-v1:sha256:d7c3babfab5b795477b020bd110a290069c18c8f3926b5c2e6e867dd87d62537"
+        },
+        {
+          "resource": "repo://design-tool/test/rubric-shape.test.ts",
+          "version": "repo-file-v1:sha256:964ddea6d4c269ab08121dc9cf68f11147ecee4c43510b392cdaedb27bda761f"
+        },
+        {
+          "resource": "repo://design-tool/test/score-essays-with-ai-control.test.tsx",
+          "version": "repo-file-v1:sha256:ee25b9c5660544bc6055c0b202fbd61b321887b674dc461c40a0f8cef63ea2fe"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-14T08:03:58.388Z"
   }
 }

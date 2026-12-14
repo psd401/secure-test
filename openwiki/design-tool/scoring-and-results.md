@@ -27,7 +27,13 @@ openwiki:
     - design-tool/lib/scoring/aiBatch.ts
     - design-tool/app/api/attempts/[attemptId]/score-ai/route.ts
     - design-tool/components/app/ScoreEssaysWithAiControl.tsx
-  symbols: [scoreResponse, runAutoScoringPass, buildResults, planRescore, applyRescore, effectiveScoringMethod, shortTextMatches, aiScoreResponse, AI_SCORING_CLAIM_TTL_MINUTES, aiBatchCounts, HYBRID_AUTO_FINALIZE_CONFIDENCE, hasInjectionAlert, isAiUnreviewed, finalMethodWord]
+    - design-tool/app/api/responses/[responseId]/rescore-ai/route.ts
+    - design-tool/lib/scoring/rubricMismatch.ts
+    - design-tool/lib/rubric/allOrNothing.ts
+    - design-tool/app/dashboard/[id]/AllOrNothingNote.tsx
+    - design-tool/lib/ai/essayScorer/scoreCore.ts
+    - design-tool/lib/ai/essayScorer/bedrockProvider.ts
+  symbols: [scoreResponse, runAutoScoringPass, buildResults, planRescore, applyRescore, effectiveScoringMethod, shortTextMatches, aiScoreResponse, runEssayScorer, scoreClaimed, AI_SCORING_CLAIM_TTL_MINUTES, aiBatchCounts, HYBRID_AUTO_FINALIZE_CONFIDENCE, hasInjectionAlert, isAiUnreviewed, finalMethodWord, scoreEssaysSummary, rubricMismatchDetail, rubricMismatchSummary, RubricMismatchError, allOrNothingWarning]
   test_paths:
     - design-tool/test/scoring-auto.test.ts
     - design-tool/test/ai-batch-counts.test.ts
@@ -50,7 +56,7 @@ openwiki:
     - cd design-tool && DATABASE_URL=postgres://$USER@localhost:5432/secure_test_design_tool_test bun test test/scoring-auto.test.ts
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-14T08:03:58.388Z
 sources:
   - id: openwiki-source-70e4796b93bb9076233ae0c9
     resource: repo://design-tool/app/api/assessments/%5Bid%5D/rescore/route.ts
@@ -58,14 +64,20 @@ sources:
     resource: repo://design-tool/app/api/assessments/%5Bid%5D/review-queue/route.ts
   - id: openwiki-source-3b70ab2513903317f08e0542
     resource: repo://design-tool/app/api/attempts/%5BattemptId%5D/score-ai/route.ts
+  - id: openwiki-source-48f1b2ce03a521429c6a04e0
+    resource: repo://design-tool/app/api/responses/%5BresponseId%5D/rescore-ai/route.ts
   - id: openwiki-source-795cce5409b779f23cf1b8f9
     resource: repo://design-tool/app/api/responses/%5BresponseId%5D/score/route.ts
   - id: openwiki-source-12e728c7af810bf1a71373c1
     resource: repo://design-tool/app/api/scores/%5BscoreId%5D/approve/route.ts
+  - id: openwiki-source-aa0fac120ab39e9616fd30fe
+    resource: repo://design-tool/components/app/ScoreEssaysWithAiControl.tsx
   - id: openwiki-source-8287a2ce24d24ee72385d199
     resource: repo://design-tool/db/migrations/0009_ambitious_famine.sql
   - id: openwiki-source-8f31aca9dd6f315657e14763
     resource: repo://design-tool/db/schema.ts
+  - id: openwiki-source-a2454ebdde2d137ec3aead56
+    resource: repo://design-tool/lib/ai/essayScorer/bedrockProvider.ts
   - id: openwiki-source-7edcc68d24e9d8f5814351c2
     resource: repo://design-tool/lib/ai/essayScorer/scoreCore.ts
   - id: openwiki-source-cd6e83ac17f506480f3df658
@@ -74,6 +86,10 @@ sources:
     resource: repo://design-tool/lib/api/passBackAttempt.ts
   - id: openwiki-source-782516b8b8c33335ad1107d7
     resource: repo://design-tool/lib/api/reviewActions.ts
+  - id: openwiki-source-489fd7743160b79d1730a802
+    resource: repo://design-tool/lib/rubric/allOrNothing.ts
+  - id: openwiki-source-fb9c824c78920165934aaf42
+    resource: repo://design-tool/lib/scoring/aiBatch.ts
   - id: openwiki-source-5f2e5029e5fadcba1aafcca6
     resource: repo://design-tool/lib/scoring/aiScoreResponse.ts
   - id: openwiki-source-8d9451ce8fde1239349f08ad
@@ -86,11 +102,13 @@ sources:
     resource: repo://design-tool/lib/scoring/rescore.ts
   - id: openwiki-source-fe14acc6491cfea7e156d698
     resource: repo://design-tool/lib/scoring/results.ts
+  - id: openwiki-source-73d5e5857873d45a2ee486c0
+    resource: repo://design-tool/lib/scoring/rubricMismatch.ts
   - id: openwiki-source-55a8cfe376f74aff68f48699
     resource: repo://design-tool/lib/scoring/runAutoScoring.ts
   - id: openwiki-source-fdd9707ced6213099ec56052
     resource: repo://design-tool/lib/scoring/weight.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:03:58.388Z" }
 ---
 
 # Scoring, results and score corrections
@@ -185,18 +203,54 @@ sequenceDiagram
             end
         end
     end
-    R-->>B: counts scored_proposed, scored_final, already_scored, withheld, in_progress
+    R-->>B: counts scored_proposed, scored_final, already_scored, withheld, screening_failed, in_progress, rubric_mismatches
 ```
 
 Caption: one batch request per student; each essay is claimed before the model call, so two overlapping batches score it once.
 
 - **The claim.** `aiScoreResponse` (`lib/scoring/aiScoreResponse.ts`) takes a claim with one atomic `UPDATE` of `responses.ai_scoring_claimed_at` (migration `0061_ai_scoring_claim.sql`; see [data model](data-model.md)). A claim is only taken when the column is null or older than `AI_SCORING_CLAIM_TTL_MINUTES` (5). The claim is not held in a transaction, because a pool connection must not wait through a 5 to 30 second model call (the pool allows 5 connections). The release in `finally` matches the exact claim value, so it never clears a takeover's claim. A claim left by a task that died expires on its own.
-- **Outcomes.** A lost claim returns `in_progress`. With `skipIfScored` (the batch only), a non-research score row that appears after the request's snapshot returns `already_scored`. The batch JSON reports `scored_proposed`, `scored_final`, `already_scored`, `skipped_not_ai`, `skipped_unscorable`, `blocked`, `withheld`, `in_progress`, `provider_errors` and `total_responses`.
-- **Per-essay re-run.** `POST /api/responses/[responseId]/rescore-ai` (the queue's Score with AI and Re-run AI) does not pass `skipIfScored`, so it deliberately adds another proposal. It refuses with `final_exists` (409) once a final exists, `injection_flagged` (409) unless `force` is sent, and `scoring_in_progress` (409) when it loses the claim.
+- **Outcomes.** A lost claim returns `in_progress`. With `skipIfScored` (the batch only), a non-research score row that appears after the request's snapshot returns `already_scored`. The other outcomes are `scored` (with status `proposed` or `final`), `not_ai`, `unscorable` (no rubric, or an empty answer), `blocked`, `provider_error`, `already_final` and `rubric_mismatch` (see [rubric mismatch](#rubric-mismatch)). The attempt-wide route's JSON reports `scored_proposed`, `scored_final`, `already_scored`, `skipped_not_ai`, `skipped_unscorable`, `blocked`, `withheld`, `screening_failed`, `in_progress`, `provider_errors`, `rubric_mismatches`, `rubric_mismatch_criteria` (the distinct criterion names) and `total_responses`.
+- **Per-essay re-run.** `POST /api/responses/[responseId]/rescore-ai` (the queue's Score with AI and Re-run AI) does not pass `skipIfScored`, so it deliberately adds another proposal. It refuses with `final_exists` (409) once a final exists, `injection_flagged` (409) unless `force` is sent, and `scoring_in_progress` (409) when it loses the claim. A `rubric_mismatch` answers 422 with the criterion named in `detail`, and a `provider_error` answers 502. Unlike the batch route it does not skip an answer whose screening failed; it screens lazily, and `aiScoreResponse` then lands any unscreened hybrid answer as a proposal.
 - **Known gap.** Lazy safeguarding screening runs before the claim in both routes, so two overlapping requests can both screen the same unscreened answer. The design note (`docs/ai-score-concurrency-design.md`) records this as unchanged.
 - **AI short answers.** A `short_text` item scored `ai` or `hybrid` is sent to the same scorer with `kind: "short_answer"` (`aiScoreResponse.ts` sets it from the item type), which selects `SHORT_ANSWER_SCORE_SYSTEM_PROMPT` in `lib/ai/essayScorer/scoreCore.ts` instead of the essay prompt. That prompt treats brevity as expected and never lowers confidence for it, and it scores against the teacher's holistic key (`items.config.rubric`, see [authoring](authoring.md#concepts)). An essay answer sent to a short-answer item is `unscorable`. The prompt change is versioned with `ESSAY_SCORER_PROMPT_VERSION` (2026-10-27). Live model confidence on short answers was not yet verified against Bedrock when this was recorded (ledger entry 2026-10-27, hand-check rows 835–841), so the hybrid auto-finalize threshold has no measured short-answer basis yet.
 - **Invariants.** The (n) and the route must agree: keep `isAiBatchItem` and the route's `isAiEligible` in step when either changes. A rubric-less essay or short answer is counted by the route as `skipped_unscorable`, but `aiBatchCounts` excludes it. Batch scoring writes only proposals and Hybrid finals, through the same `aiScoreResponse` path as the per-essay button, so the rules in [Hybrid and unreviewed AI scores](#hybrid-and-unreviewed-ai-scores) apply.
-- **Tests.** `review-queue-ai-batch.test.ts` (the queue's `ai_batch` count per section, absent below edit access). `essay-scorer.test.ts`, describe `score-ai concurrency (claim)` (two concurrent batch runs score each essay once; a per-essay press during a batch answers 409 `scoring_in_progress`, and a later deliberate re-run still adds a proposal; a claim older than 5 minutes is taken over and a fresh one is honoured). `ai-batch-counts.test.ts` (`aiBatchCounts`, `isAiBatchItem`; needs the test database). `score-essays-with-ai-control.test.tsx` (tally, summary and the bounded `runPool`).
+- **Tests.** `review-queue-ai-batch.test.ts` (the queue's `ai_batch` count per section, absent below edit access). `essay-scorer.test.ts`, describe `score-ai concurrency (claim)` (two concurrent batch runs score each essay once; a per-essay press during a batch answers 409 `scoring_in_progress`, and a later deliberate re-run still adds a proposal; a claim older than 5 minutes is taken over and a fresh one is honoured). `ai-batch-counts.test.ts` (`aiBatchCounts`, `isAiBatchItem`; needs the test database). `score-essays-with-ai-control.test.tsx` (tally, summary and the bounded `runPool`). `essay-scorer.test.ts`, case "a score that didn't fit the rubric is 422 rubric_mismatch naming the criterion (2026-12-09)", and `all-or-nothing-warning.test.ts` (the editor warning).
+
+## What teachers see when some answers cannot be scored
+
+A batch press does not fail as a whole when one answer cannot be scored. Each student is a separate request, and each answer ends in one outcome. The confirm dialog (`scoreEssaysDialogCopy`) says that answers already scored are skipped and asks the teacher to keep the page open. When the run ends, the dialog title becomes "AI scoring finished" and lists one line per non-zero outcome. `scoreEssaysSummary` in `components/app/ScoreEssaysWithAiControl.tsx` builds those lines in this order:
+
+| Tally field | Line the teacher reads | Next step |
+|---|---|---|
+| `scored_proposed`, `scored_final` | "N written answers scored", split into answers waiting for review and answers finalized by AI under Hybrid | Review in the scoring queue |
+| `withheld` | Held back: the answer looks like it tries to instruct the AI | Read it in the queue; Score with AI anyway is the only AI route |
+| `screening_failed` | Not scored: the safety check did not answer | Run Score with AI again later |
+| `in_progress` | Already being scored from another press | Check the queue in a minute |
+| `blocked` | Stopped by the AI safety filter | Score by hand |
+| `provider_errors` | Could not be scored: the AI did not return a usable score | Press again, or score by hand |
+| `rubric_mismatches` | Could not be scored: the AI's score did not fit the rubric at the named criteria, and retrying will not help | Give those criteria a level for each point value, or score by hand |
+| `failed_students` | Some students' answers could not be sent (network, 429 or 5xx) | Press again |
+| `refused_students` | Some students' answers could not be scored from this page (other 4xx) | Reload and check edit access |
+| `skipped_unscorable` | Essays with no rubric, or empty | None from this page |
+
+If nothing is left to score, the summary reads "Nothing was left to score."
+
+Two consequences matter for teachers. An answer that ends in `rubric_mismatch`, `provider_error`, `blocked` or `screening_failed` writes no score row, so it stays in the review queue without a proposal. `aiBatchCounts` still counts it in the (n), so the next press sends it again. A rubric mismatch repeats the same outcome until the rubric changes, which is why the summary says retrying will not help.
+
+### Rubric mismatch
+
+<!-- openwiki: broken internal link [rubric-fit-and-all-or-nothing.md] file "rubric-fit-and-all-or-nothing.md" does not exist. Fix the href or restore the target, then delete this comment. -->
+A rubric mismatch means the AI chose points that no level of a criterion offers. The usual cause is partial credit on an all-or-nothing criterion, such as "4 or 0". The rule and the authoring warning are in [rubric fit and all-or-nothing](rubric-fit-and-all-or-nothing.md); this page covers only the scoring path.
+
+1. The essay scorer's Bedrock provider retries a points mismatch. If its last attempt still fails, it throws `RubricMismatchError` with the criterion id (`lib/ai/essayScorer/bedrockProvider.ts`, `lib/ai/essayScorer/scoreCore.ts`). Other bounds slips, such as a criterion left out or scored twice, or a wrong total, remain plain errors.
+2. `runEssayScorer` reports a points-mismatch bounds failure as `bounds`. `scoreClaimed` in `lib/scoring/aiScoreResponse.ts` turns it into `rubric_mismatch` with the criterion's display name. Any other bounds failure becomes `provider_error`. No score row is written.
+3. On the per-essay route, `rescore-ai` answers 422 `rubric_mismatch` with the `rubricMismatchDetail` copy: the AI's score did not fit the rubric at the named criterion, retrying will not help, and the teacher should give that criterion a level for each point value or score the answer by hand.
+4. On the batch route, `rubric_mismatches` counts the answers and `rubric_mismatch_criteria` lists the distinct criterion names. `rubricMismatchSummary` (`lib/scoring/rubricMismatch.ts`) writes the summary line.
+
+### All-or-nothing warning in the editor
+
+<!-- openwiki: broken internal link [rubric-fit-and-all-or-nothing.md] file "rubric-fit-and-all-or-nothing.md" does not exist. Fix the href or restore the target, then delete this comment. -->
+`allOrNothingWarning` (`lib/rubric/allOrNothing.ts`) is shown by `AllOrNothingNote` in the assessment editor. It applies to an `ai` or `hybrid` essay whose rubric has a criterion with exactly two levels, zero and a positive value. The warning is shown before publishing, because a published rubric is locked. It warns and does not block, since a teacher may mean all-or-nothing. Its wording and the scorer behaviour behind it are in [rubric fit and all-or-nothing](rubric-fit-and-all-or-nothing.md).
 
 ## Hybrid and unreviewed AI scores
 

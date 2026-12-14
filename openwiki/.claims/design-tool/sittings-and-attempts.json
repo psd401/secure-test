@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:07496c61d518d9f72c4c4cafeab32f7671727489852ad6766f898af2b57aff77",
+  "pageVersion": "sha256:c2c41a556d35443c3a24e1e9f8bdbc0ef0c8b1bc529f29c97a45e3fdc3134640",
   "claims": [
     {
       "id": "claim_4c701c4f6ff64886acf76cc11f08e750",
@@ -261,10 +261,168 @@
           "version": "repo-file-v1:sha256:2174453568b24b4d57992c7a8dd18e83990d916a63059a93d6c503162bf53398"
         }
       ]
+    },
+    {
+      "id": "claim_0353cfe5322244c38ffb7514d1a7b3ce",
+      "statement": "Every attempt event is an append-only row in attempt_events keyed to its attempt with a cascade delete; the server stamps the at instant on insert and the detail is an optional JSON bag. The application inserts these rows and does not update them, and deleting an attempt copies its events into attempt_deletions first.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/schema.ts#L1158-L1176",
+          "version": "repo-lines-v1:sha256:2b7556bda8a54df0d9619db4cde8949f85142e955f4e0f4a4eefc3f4f7ad101f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NWMxZWNhODIyNTBmMzNjMjdkM2ExNmVkNzQ0YWUzNzc0ODFkMmY3NmYzY2QzZTM3NmM1OTNmZGMzNGEwMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzOGI1OTJlMzBmMzE3M2M0YWIwNjFjNDZmNWIyYTQ1ZDM0ODY1ZWUwNzc2NTZjN2EzZjcwYzVlZmUwNTFlZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyMWQ2MDc3ZDQ4YzBkZTAwNmY0ZjNhZGMwNWQ5ZTBkMzc2YTg4MjVkMDYxMGVmYWM1NTZkODI5OTFhNTk1YjkifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/deleteAttempt.ts",
+          "version": "repo-file-v1:sha256:58efbc431abccd0d2fa3a3bfe2ff8f18b72d7b8a0f45eb3cd5264a18eebae31a"
+        }
+      ]
+    },
+    {
+      "id": "claim_4709147c7fce43c595e4e254e2d30afd",
+      "statement": "The attempt event kinds are a closed list (ATTEMPT_EVENT_KINDS) that the attempt_events kind check constraint must mirror, so an unknown kind is a client/server drift rather than stored data.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/migrations/0075_rejoin_approval.sql",
+          "version": "repo-file-v1:sha256:31759b51f6722df6d3c0feda9f48dfcb959e7c63fe3ec965cf7506634e1d5049"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts#L1002-L1093",
+          "version": "repo-lines-v1:sha256:5c39dbab232d68a66980bf33fa4680b13befa70111c9b47e45acc26c05ba6a66:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MWU2MmVhMTJkNzI2YmQ2Mjc3MjRkM2YwMTQ1NDM1Nzc5MGJkZDRiMmRkODM2MzI2YTljMDA0Y2Y1N2RhMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3NDBhY2VhY2MzOWY5MzY0YmNmZThiYjFhODk1ZTU0NmZkYTYyMDFjMDI5N2FiZjNhOWEyOGM2ZTlkNTY4Y2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2ZDI5MjFkYTU4NzZmNjIwM2NhNDk4NWI5OTFlOTY1MzU4N2NmMjU5NTE0ZTlmOTljNThiZGYwZWNiZjJkNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwM2NmODE0YzQ3MjNlODE3OWM4ZDU4YzBjN2MzMDFmM2ExZGQ0OTkwNWM1NWM2MDIyNjBlNWI1ZTA5MTc1YmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_82ba149fe3d34c92bfe07071f2fcda01",
+      "statement": "Clients may post only CLIENT_ATTEMPT_EVENT_KINDS, which excludes the staff-action kinds (teacher_hand_in, deadline_extended, passed_back, gradebook_sent, score_changed, feedback_shown, answer_restored, feedback_edited) and the server-written clock kinds (clock_gap, rejoin_requested, rejoin_approved); the events route rejects other kinds with a 400 invalid_body.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/events/route.ts",
+          "version": "repo-file-v1:sha256:fa6f264fa5571acf0304140d902a756001f39d148fd8ec4988836c1e4c0dd724"
+        },
+        {
+          "resource": "repo://design-tool/db/schema.ts#L1115-L1136",
+          "version": "repo-lines-v1:sha256:a3752639f87c0f7e8ee19b6a9211ef8012cdb33382ea0c1079572ced58e4a052:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkM2Y1MjYxNTgzMDM0Y2MxMDZhZmMyYjlmN2UxZjRlNTE1NzlhMmUxYTUzOTM2YmNlZjQ3MTdjOTVkN2I4OGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0M2RlYWMwZjgxZTM4YTRjMTg4ZGVlMmE1ZmE0OTc3ZTliZjJjNDEyMjhkOTI1Y2VlZDA0MTUyOGRlZDQwMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxZjI1NGZhMjMzMWExNmVjYzFhOTYyMTE5YWZiNzM0MDdhM2RkNjE4OTEyMDkyZGNmNDRmNzcwYzljODJmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhMWYxYjJmOGYzMWFmNDMyYmU5MWJhMjlhOTM4ODZkZGE2ZWEwOThiNWNlYWNkZWMyM2VlZjNkYzAxOTc1MTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fe785ca4b8e84633b8622046056579a0",
+      "statement": "The events route stores client detail in normalised form: client_error keeps only a kind and a truncated message, speech_preflight keeps only outcome and a non-ready step from closed lists, and other kinds keep their bag only when it is at most 4 KiB and holds no NUL character, otherwise the detail is replaced by a dropped marker.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/events/route.ts",
+          "version": "repo-file-v1:sha256:fa6f264fa5571acf0304140d902a756001f39d148fd8ec4988836c1e4c0dd724"
+        }
+      ]
+    },
+    {
+      "id": "claim_ea2af78d7c77424ba44fe85b4aed0ecd",
+      "statement": "Teachers read an attempt's event history through a staff-only GET on the events route, authorised with view access to the attempt; a teacher without access and an unknown attempt both receive the same 404, and the response is private and not cached.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/events/route.ts",
+          "version": "repo-file-v1:sha256:fa6f264fa5571acf0304140d902a756001f39d148fd8ec4988836c1e4c0dd724"
+        }
+      ]
+    },
+    {
+      "id": "claim_a3b957a4e18245bfa31ec944c23dec94",
+      "statement": "The per-student results page renders the attempt's events in time order as a 'Test session history' list built by buildTimeline, and shows 'Nothing to report' when the attempt has no events.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/results/%5BattemptId%5D/page.tsx#L1076-L1095",
+          "version": "repo-lines-v1:sha256:36153ca1c64a01b2da1319f2709a520c9065a71c5fd141ad78fa577b564934bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmMTczMTc0ZmViMmJiMTExMDRhZmIxYjQ3NjM1NDQ2OTgyZDVkMTZkY2RjOWFiNDQ0ODg0YjFhYzBjYjU1Y2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZWYwMWJjMDhkYmMzYjYzZTRlNzVlYTNkMjZhNWI5NDE4OTE4NzdlMjdhZDg5MTMyOWM4NDExZDdkOGRjNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2YTYzNzdmMmExODU4ZDllNzg2MDBjNzA5Yjc3YWI2OTQ0MTVkZDRiZjkyNDFmNjM3NTBkNmIxMzllNzNmNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/results/%5BattemptId%5D/page.tsx#L556-L566",
+          "version": "repo-lines-v1:sha256:a16daead894a9e4d9256fb2770343d3f846d0ae42919aa05ecbcb017b8602cad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNDhhODUxYTBhM2RjM2FlMmFkYTFjNGRjMWI1MDc2MzA5NDVlZGQ5OWRjNWUzMTAxOGU5OWNlZThhMjNlOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZWYwMWJjMDhkYmMzYjYzZTRlNzVlYTNkMjZhNWI5NDE4OTE4NzdlMjdhZDg5MTMyOWM4NDExZDdkOGRjNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlOWZjMGVjNjI5MGRmMDYwNzhhY2QxMTJhZmRjMTc3YzdiMDU4ZjliYmU0Y2RlNWNlNDlhMjgyYWMxNzE4OGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5NzhmM2NjMWQ3YWRjMTQzYzRjZmI2MmYxNDA5YjZkZTA0YWFmNGQ5NWE1MGYwZmY1MzM4NTAzZjEzNWUzNGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a018301b0e654c3ab39b98d7155c39e4",
+      "statement": "The sitting attendance rows carry each attempt's newest event as last_event and any active alert, which the Monitor shows beside the attempt's status and the sitting's state; the alert kinds are quit, emergency_exit, focus_loss, lockdown_failed, lockdown_interrupted and client_error, and focus_regained clears only focus_loss.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/db/schema.ts#L1149-L1156",
+          "version": "repo-lines-v1:sha256:0899246dd121396f94d56ba1689676af156a198bed085c2a943ca3dcef6de6e1:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTYwZTRiYTVmMjlkOTYzNTQ0YmZjOWFkZTU1MTFjYzZiZTJiZDA5NjFhZWYyYzYyYWI3N2QzYjU2YWMyMTI3MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmNkYzc2ZDEyZTUzMDRkMzA3OWVkYjVmODkwMDA3ZWEwNWYyMjZlNGQ5M2I2OTU2ODQ2MGNhZmFmODAwNzQ0YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDJiZTBkNDlmMGYzOTMxNmU2ZDhhNTU4YWZlY2IwY2VmMzk0NmY5YmYzMGE5ZjNkZTM4ZWRiMmIyOGU1ZjhhOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTI2ZTMyOWRjMTBiNTZlOWNjYjdkNzIxN2UxMTI2NmYyZTZiOGNkOTUyOTAwNGJlYTJkOTU1Y2M1YzRlZDM1OSJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/sittingAttendance.ts",
+          "version": "repo-file-v1:sha256:d7f3c26ca17f5a28c6a37eb604c255beccad66b315d317cd27c7303d4b1822bf"
+        }
+      ]
+    },
+    {
+      "id": "claim_73b50187b67c48cc99436ab7bd6c8773",
+      "statement": "buildTimeline is a pure function that sorts events by instant and merges each focus_loss with the next unpaired focus_regained into one line giving the gap; a loss with no later return says the student did not return before handing in, and a regain with no preceding loss reads as back in the test.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/reporting/timeline.ts",
+          "version": "repo-file-v1:sha256:bb5a2ff821fc3cdc2bce306bd66a602407b7dbe238c166baa0674f609e5bf919"
+        }
+      ]
+    },
+    {
+      "id": "claim_9abe279974f648debcd8d2dba5717e93",
+      "statement": "Timeline lines never print free text: a client_error line shows only its kind, and feedback_edited shows only its scope and action; deadline_extended and passed_back add the new deadline instant (with its date when it is not the event's day), and clock_gap distinguishes counted from uncounted offline time.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/reporting/timeline.ts",
+          "version": "repo-file-v1:sha256:bb5a2ff821fc3cdc2bce306bd66a602407b7dbe238c166baa0674f609e5bf919"
+        }
+      ]
+    },
+    {
+      "id": "claim_7009029d7bcd41ce9af0d69b1d6f5ab7",
+      "statement": "The attempt-events diagnostic reads its rows in a single READ ONLY transaction with a 30-second statement timeout, binds attempt ids and session codes as parameters, and reports any requested id or code that matched no attempt as not found.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/attemptEvents.ts",
+          "version": "repo-file-v1:sha256:be09f7a24c2e2092a45eba40561a044e44ba4ceddea29f312d3ace32e1d3177e"
+        },
+        {
+          "resource": "repo://design-tool/test/attempt-events.test.ts",
+          "version": "repo-file-v1:sha256:83dc76eb7f7742274db2690bd1696b37761f901112149201ca33ed8d89c1dbd0"
+        }
+      ]
+    },
+    {
+      "id": "claim_775089c6fdf6462caaff621a64e28b40",
+      "statement": "The attempt-events diagnostic summarises each attempt with whether lockdown_begin occurred, the count, total and longest of closed focus gaps, and a count per kind, and prints each timeline line with its exact UTC instant.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/attemptEvents.ts",
+          "version": "repo-file-v1:sha256:be09f7a24c2e2092a45eba40561a044e44ba4ceddea29f312d3ace32e1d3177e"
+        }
+      ]
+    },
+    {
+      "id": "claim_8a5f78d2db4c4dad95faa7b7348f96b4",
+      "statement": "The attempt-events diagnostic identifies attempts only by id and prints no name, student number, answer or client-error message; event detail is printed only for an allowlist of keys and value shapes (lockdown reason reduced to error domain and code, closed lists for via and client_error kind, pattern checks for os_version and model), and anything else prints as (not printed).",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/attemptEvents.ts",
+          "version": "repo-file-v1:sha256:be09f7a24c2e2092a45eba40561a044e44ba4ceddea29f312d3ace32e1d3177e"
+        },
+        {
+          "resource": "repo://design-tool/test/attempt-events.test.ts",
+          "version": "repo-file-v1:sha256:83dc76eb7f7742274db2690bd1696b37761f901112149201ca33ed8d89c1dbd0"
+        }
+      ]
+    },
+    {
+      "id": "claim_aaedfff6e0b04e849adc3b6064277230",
+      "statement": "The attempt-events script requires at least one --attempt UUID list or --session code list, normalises session codes to upper case, and exits with code 2 on an unknown argument, a missing value or a malformed id or code.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/scripts/attempt-events.ts",
+          "version": "repo-file-v1:sha256:5ba0bee314146ac6a9d3fa4223a52e41d744b5544e351245660c1d6e7b11581c"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-14T08:03:58.388Z"
   }
 }

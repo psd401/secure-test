@@ -1,3 +1,5 @@
 # Files
 
+- [CI and automation workflows](ci-and-automation.md) - Covers the three GitHub Actions workflows that automate the wiki update, Claude pull-request review and Dependabot auto-merge, including their triggers, permissions, concurrency and repository/actor guards, and the secrets they pass by name.
 - [Deployment and observability](deployment-and-observability.md) - How the design tool image is built and started (container entrypoint, boot-time migrations, health check, CDK and Fargate summary), and how it records request ids, structured logs, server error records, client error reports and feedback, including the rate limits on each.
+- [One-off operator tasks in the container](one-off-operator-tasks.md) - The container entrypoint's bundled one-off modes (migrate, corpus, seed-essays, roster-health, read-only diagnostics such as attempt-events, rubric-shape and payload-sizes, and seed-staging), how each runs as an ECS one-off task against Aurora, and the privacy and read-only rules for what they print.
