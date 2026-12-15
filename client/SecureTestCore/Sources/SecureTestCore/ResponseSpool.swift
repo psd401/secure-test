@@ -63,6 +63,9 @@ public actor ResponseSpool {
         // a fast typist is not waiting on a disk flush per keystroke — the
         // durability that matters here is "survives the app dying", which WAL
         // gives, not "survives power loss mid-fsync".
+        // Security scan F79: a DELETE zeroes the freed cells, so a cleared
+        // answer does not stay readable in the file's free pages.
+        try Self.exec(handle, "PRAGMA secure_delete=ON;")
         try Self.exec(handle, "PRAGMA journal_mode=WAL;")
         try Self.exec(handle, "PRAGMA synchronous=NORMAL;")
         try Self.exec(
@@ -242,6 +245,16 @@ public actor ResponseSpool {
         defer { sqlite3_finalize(statement) }
         bindText(statement, 1, attemptID)
         guard sqlite3_step(statement) == SQLITE_DONE else { throw lastError() }
+        truncateLog()
+    }
+
+    /// Security scan F79: `secure_delete` zeroes the main file's freed cells,
+    /// but the deleted rows' earlier versions can still sit in the WAL until a
+    /// checkpoint. Checkpoint and truncate it after a clear or purge. Best
+    /// effort: a busy database just keeps its log until the next one.
+    private func truncateLog() {
+        guard let db else { return }
+        _ = try? Self.exec(db, "PRAGMA wal_checkpoint(TRUNCATE);")
     }
 
     /// Client hygiene (2026-09-15, audit #17): drop another attempt's stale
@@ -285,7 +298,9 @@ public actor ResponseSpool {
         sqlite3_bind_double(statement, 1, cutoff)
         if let attemptID { bindText(statement, 2, attemptID) }
         guard sqlite3_step(statement) == SQLITE_DONE else { throw lastError() }
-        return Int(sqlite3_changes(db))
+        let deleted = Int(sqlite3_changes(db))
+        if deleted > 0 { truncateLog() }
+        return deleted
     }
 
     /// How old another attempt's unsent row has to be before the purge takes
