@@ -12,6 +12,7 @@ import {
   SERVER_ERROR_WINDOW_MS,
   createServerErrorThrottle,
   hashStack,
+  isClientAbort,
   recordServerError,
   requestIdFrom,
   resetServerErrorThrottle,
@@ -117,6 +118,29 @@ describe("recordServerError", () => {
     const line = JSON.parse(captured[0]!);
     expect(line.level).toBe("warn");
     expect(line.event).toBe("request_aborted");
+  });
+
+  test("a request body the client stopped sending is a warning and no row (2026-12-15)", async () => {
+    const captured: string[] = [];
+    const previous = setLogSink((l) => captured.push(l));
+    const rows: unknown[] = [];
+    try {
+      await recordServerError(
+        new Error("aborted"),
+        { path: "/api/attempts/x/events", method: "POST", headers: {} },
+        {},
+        { writeRow: async (row) => rows.push(row), resolveSub: async () => null },
+      );
+    } finally {
+      setLogSink(previous);
+    }
+    expect(rows).toHaveLength(0);
+    expect(JSON.parse(captured[0]!).event).toBe("request_aborted");
+  });
+
+  test("a message that only contains the word aborted is still an error", () => {
+    expect(isClientAbort(new Error("aborted"))).toBe(true);
+    expect(isClientAbort(new Error("import aborted: bad row"))).toBe(false);
   });
 
   test("a non-Error throw is described, never serialised", async () => {

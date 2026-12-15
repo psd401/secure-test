@@ -180,9 +180,14 @@ export function hashStack(stack: string | null | undefined): string | null {
  * closed early". Nothing failed on the server, so it is a warning line and no
  * row; otherwise every quick click-through trips the alarm and pages
  * whoever is on call.
+ *
+ * `^aborted$` (2026-12-15): Node's own error when a client hangs up while
+ * its request body is still being read — the student app quitting mid-way
+ * through posting an attempt event. Anchored: only that bare message, not
+ * any message that happens to contain the word.
  */
 const CLIENT_ABORT_RE =
-  /destination stream closed early|request aborted|ECONNRESET|socket hang up|premature close/i;
+  /destination stream closed early|request aborted|ECONNRESET|socket hang up|premature close|^aborted$/i;
 
 export function isClientAbort(error: unknown): boolean {
   return CLIENT_ABORT_RE.test(messageOf(error));
