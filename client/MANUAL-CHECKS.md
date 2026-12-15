@@ -3020,6 +3020,44 @@ hand-in suggests macOS holds a lock request while the secure session runs
 and applies it when the session ends; not established. The morning's
 finding below is therefore in doubt.
 
+**Student MacBook Neo, later the same afternoon: text tools and pop-ups**
+(the attempt passed back, rejoined; the Monitor's count read after each
+step). Prompted by the reported attempt: 8 departures, every one paired
+with a return (2 s to 2 min, seven of them within ten minutes while the
+student kept writing), and no other student of the nine in that sitting
+lost focus at the same times, so nothing pushed to every Mac.
+
+| Check | Expected | Result |
+|---|---|---|
+| **Look Up**: force click on a word; three-finger tap; Control-Command-D | No departure | ✅ 2026-12-15: nothing opened (Control-Command-D beeped); no departure |
+| **Writing Tools**: a word selected | No departure | ✅ 2026-12-15: no Writing Tools icon or panel; no departure |
+| **Emoji viewer**: fn-E; Control-Command-Space | No departure | ✅ 2026-12-15: fn-E typed "e"; Control-Command-Space beeped; no departure |
+| **Notification Center**: two fingers from the trackpad's right edge | No departure | ✅ 2026-12-15: nothing opened; no departure |
+| **View screen** from the Monitor | Notice only | ✅ 2026-12-15: the notice appeared; no departure |
+| **AirDrop** to the Neo from a staff device | — | Not run: the Neo was not offered as a target (AirDrop likely off by profile; not checked outside a session) |
+
+Nothing tried reproduces the reported attempt's departures. What took
+focus is still unknown.
+
+**Round 2, same Neo, ~14:53–15:00** (ideas from a second, independent
+review; new sitting, the attempt rejoined):
+
+| Check | Expected | Result |
+|---|---|---|
+| **Leave full screen** (green button), click the gray backdrop, click back into the test | No departure | ❌ 2026-12-15, twice: the window shrank onto the gray backdrop; clicking the gray did nothing visible; each time one clean, paired departure (11 s; then 26 s, from about the moment the window left full screen to the click back into it). Same shape as the reported attempt: one loss, one return, no extra "Back in the test" |
+| **Edit menu** by mouse | — | No menu bar or Edit menu appeared |
+| **Shift-Command-Q**; **Option-Command-F5** | No departure | ✅ no visible change; no departure |
+| **Four-finger swipe** left | No departure | ⚠️ the first time, macOS logged the user out at once: the server got "Quit the app" (`via: terminate`) and the session ended; after signing back in to macOS, SecureTest was at its own sign-in screen, and the rejoin needed no "Let back in" (by design: only working-time tests wait for one, `lib/api/rejoinApproval.ts`). Repeated swipes did not log out again; the tester suspects a district process that forced a fresh MFA sign-in at that moment, not the swipe |
+
+Finding: taking the window out of full screen is a student-driven,
+repeatable departure that lasts until the student clicks back into the
+window; it shows nothing else on screen. It fits all 17 of the reported
+student's departures that day (clean pairs, 0 s–2 min, saves resuming at
+the student's normal pace). Not proven to be what that student did. The one
+logout during the swipe row did not repeat; likely a district sign-in
+process, not the gesture. Either way a forced logout ends the session
+and is logged as a quit.
+
 Finding (morning; in doubt, see the afternoon table above): on a student Neo, the lock key or the lid sleeps the Mac and wakes
 it without a password, and the secure session survives; each produces a
 short "Left the test window" with a doubled "Back in the test". That
