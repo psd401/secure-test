@@ -286,7 +286,9 @@ function beforeABegin(events: Pick<AttendanceEvent, "kind" | "at">[], i: number)
     if (e.kind === "lockdown_begin") {
       return e.at.getTime() - events[i]!.at.getTime() <= JOIN_FLICKER_MS;
     }
-    if (e.kind === "focus_loss") return false;
+    // A loss before a session end is a departure; a flicker only happens
+    // when no end was posted before the next begin.
+    if (e.kind === "focus_loss" || SESSION_ENDS.has(e.kind)) return false;
   }
   return false;
 }

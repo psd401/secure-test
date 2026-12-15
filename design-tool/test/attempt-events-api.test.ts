@@ -571,6 +571,9 @@ describe("the Monitor's departure count (2026-12-15)", () => {
       departureCount(kinds("lockdown_begin", "focus_loss", "focus_regained", "focus_loss", "lockdown_begin")),
     ).toBe(1);
     expect(departureCount(kinds("lockdown_begin", "focus_loss", "focus_regained", 300, "lockdown_begin"))).toBe(1);
+    // A departure, then a quit and a quick restart: the end stops the
+    // lookahead, so the departure counts.
+    expect(departureCount(kinds("lockdown_begin", "focus_loss", "focus_regained", "quit", 15, "lockdown_begin"))).toBe(1);
   });
 });
 
