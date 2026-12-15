@@ -2566,3 +2566,16 @@ Scoring method. A warning, not a block: saving and publishing are unchanged.
 | 1018 | Add a 2-point level to that criterion | The note disappears without a reload | not run |
 | 1019 | Switch the method to Human (teacher scores), or Default | No note; switching back to AI or Hybrid brings it back | not run |
 | 1020 | Save and publish with the note showing | Both succeed; nothing is blocked | not run |
+
+## Monitor departure count (2026-12-15)
+
+A returned departure clears the row's red "Left the test window" alert, so a
+teacher who looked away saw nothing. The row now keeps a count. Real client
+session, a sitting with one demo student.
+
+| # | Check | Expected | Result |
+|---|---|---|---|
+| 1021 | Join; once the test is up, close the lid for 10 s and reopen | Red alert while away; after the return, an amber "Left the test window 1 time" stays on the row | not run |
+| 1022 | Do it twice more | "Left the test window 3 times" | not run |
+| 1023 | Hand in | The count stays on the handed-in row | not run |
+| 1024 | A student who joins and never leaves | No note (the join's own flicker is not counted) | not run |
