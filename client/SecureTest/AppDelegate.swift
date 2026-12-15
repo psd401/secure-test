@@ -77,6 +77,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // Focus events stop at hand-in (the flag), but the reporter stays for the
     // lockdown_end that follows and for a quit on the way out.
     private var eventReporter: AttemptEventReporter?
+    /// Hardening (2026-12-15): the open departure's start, and whether the
+    /// Mac slept or locked during it — sent with the return.
+    private var focusDeparture = FocusDeparture()
     /// On-demand peek (P2): lives exactly as long as the reporter — one per
     /// server-delivered attempt, polling while the attempt is on screen,
     /// stopped at hand-in. Deliberately NOT stopped when lockdown ends:
@@ -212,6 +215,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(macDidWake(_:)),
             name: NSWorkspace.didWakeNotification, object: nil
+        )
+        DistributedNotificationCenter.default().addObserver(
+            self, selector: #selector(screenDidLock(_:)),
+            name: Notification.Name("com.apple.screenIsLocked"), object: nil
         )
 
         let window = NSWindow(
@@ -949,7 +956,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     @objc private func appDidResignActive() {
         guard let reporter = eventReporter, !attemptHandedIn else { return }
         Self.log("app lost focus during an attempt")
+        focusDeparture.lost(at: Date())
         reporter.report(.focusLoss)
+    }
+
+    /// Hardening (2026-12-15): macOS still posts this inside a real session
+    /// (hand-run with a logger beside the app), so a return can say the
+    /// screen was locked.
+    @objc private func screenDidLock(_ note: Notification) {
+        focusDeparture.screenLocked()
     }
 
     @objc private func windowWasMiniaturized(_ note: Notification) {
@@ -961,7 +976,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     @objc private func appDidBecomeActive() {
         guard let reporter = eventReporter, !attemptHandedIn else { return }
         Self.log("app regained focus during an attempt")
-        reporter.report(.focusRegained)
+        reporter.report(.focusRegained, detail: focusDeparture.regained(at: Date()))
     }
 
     // MARK: lockdown (AAC-1 lifecycle; AAC-2a real session)
@@ -1157,6 +1172,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     @objc private func macWillSleep(_ note: Notification) {
         Self.log("mac going to sleep (lockdown \(lockdown?.isActive == true ? "active" : "idle"))")
         sleepWake.markSleep()
+        focusDeparture.willSleep()
     }
 
     @objc private func macDidWake(_ note: Notification) {

@@ -1,0 +1,64 @@
+import Foundation
+
+/// Hardening (2026-12-15): what the sign-in sheet may load.
+///
+/// The sheet runs before any secure session, and until this change it allowed
+/// every `https` page — Google's sign-in passes through several of its own
+/// domains, then ClassLink and its MFA, and that route changes under us. But a
+/// student could also follow Google's "Help", "Privacy" or "Terms" links to
+/// support pages, Google search and from there the open web, inside the testing
+/// app. Even when nothing is under test yet, that is the wrong message.
+///
+/// The rule separates what the STUDENT does from what the sign-in flow does:
+///   - a navigation the flow makes on its own (a redirect, a script) may go to
+///     any `https` page, so a new hop on Google's or ClassLink's side never
+///     strands a student mid-sign-in;
+///   - a link the student clicks, a form they submit, Back/Forward, or a new
+///     window may go only to a sign-in host, or stay on the page's own host
+///     (so an MFA page reached by redirect still works).
+/// Sub-frame loads are the page's own business and are not judged here.
+public enum SignInNavigationPolicy {
+    public enum Trigger: Equatable, Sendable {
+        /// The student clicked a link.
+        case link
+        /// The student submitted a form.
+        case form
+        /// Back or Forward.
+        case history
+        /// A page asked for a new window (loaded in the same sheet if allowed).
+        case newWindow
+        /// A redirect, a script, a reload: the flow, not the student.
+        case flow
+    }
+
+    public enum Decision: Equatable, Sendable {
+        case allow
+        /// Refused; `host` is what was asked for, for the log (no path, no query).
+        case refuse(host: String)
+    }
+
+    /// The hosts a student may click through to. A host matches itself or any
+    /// subdomain (`launchpad.classlink.com` matches `classlink.com`).
+    public static let signInHosts: [String] = [
+        "accounts.google.com",
+        "classlink.com",
+    ]
+
+    public static func decide(target: URL, trigger: Trigger, currentHost: String?) -> Decision {
+        let scheme = target.scheme?.lowercased() ?? ""
+        let host = target.host?.lowercased() ?? ""
+        if scheme == "about" { return .allow }
+        guard scheme == "https", !host.isEmpty else { return .refuse(host: host.isEmpty ? scheme : host) }
+        if trigger == .flow { return .allow }
+        if isSignInHost(host) { return .allow }
+        if trigger != .newWindow, let current = currentHost?.lowercased(), !current.isEmpty, current == host {
+            return .allow
+        }
+        return .refuse(host: host)
+    }
+
+    public static func isSignInHost(_ host: String) -> Bool {
+        let host = host.lowercased()
+        return signInHosts.contains { host == $0 || host.hasSuffix("." + $0) }
+    }
+}

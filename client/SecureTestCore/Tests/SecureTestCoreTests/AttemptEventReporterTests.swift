@@ -205,3 +205,12 @@ extension AttemptEventReporterTests {
         XCTAssertTrue(AttemptEventReporter.retriedKinds.contains(.speechPreflight))
     }
 }
+
+extension AttemptEventReporterTests {
+    /// Hardening (2026-12-15): the return is retried (it carries the
+    /// departure's length and cause); the loss is not.
+    func testFocusRegainedIsRetriedAndFocusLossIsNot() {
+        XCTAssertTrue(AttemptEventReporter.retriedKinds.contains(.focusRegained))
+        XCTAssertFalse(AttemptEventReporter.retriedKinds.contains(.focusLoss))
+    }
+}

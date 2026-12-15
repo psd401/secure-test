@@ -2961,3 +2961,20 @@ and two levels on a third, a single-point rubric, and a holistic rubric.
 | **Narrow window / zoom.** Shrink the window, or a student with the largest zoom | The table scrolls sideways inside its own box; the page itself does not scroll sideways | ✅ 2026-12-06, real Mac, SecureTest 2.0+, renderer v1796578387 (production) |
 | **Contrast sets.** A student with Yellow on Black, then Reverse Contrast | Borders, header shading and points text follow the contrast set; nothing is unreadable | ✅ 2026-12-06, real Mac, SecureTest 2.0+, renderer v1796578387 (production): Yellow on Black and Reverse Contrast |
 | **VoiceOver.** VO on (quit or hide Claude first — see the VoiceOver testing method); move through the table with VO's table navigation | VO announces a table; moving across a row reads the column header (level) with each cell, and moving down reads the criterion name | ✅ 2026-12-06, real Mac, SecureTest 2.0+, renderer v1796578387 (production), VoiceOver on the student Mac |
+
+## Hardening: sign-in sheet, departure cause, return retry (next client release, 2026-12-15)
+
+Server half first (the `focus_regained` detail and its timeline words ship
+on the server; an older server stores the detail but shows no cause).
+
+| Check | Expected | Result |
+|---|---|---|
+| **Student sign-in**, the full Google → ClassLink → MFA chain on a student Mac | Signs in as before | |
+| **Help / Privacy / Terms** on Google's sign-in page | Nothing opens; the sheet stays on the sign-in page. The log has `sign-in web view refused navigation to <host>` | |
+| **"Forgot email?" / "Try another way"** on Google's page | Works (stays on accounts.google.com) | |
+| **Choose an account / use another account** | Works | |
+| **Staff sign-in** (not a security-key account) | Works | |
+| **Lid closed 10 s** in a real session, reopened | The timeline line reads "Left the test window … (10 sec, Mac asleep)" | |
+| **Lock key tapped** in a real session (MacBook Neo) | If a departure is logged, it reads "… screen locked" or "… Mac asleep" | |
+| **Another departure with no sleep or lock** (if one can be produced) | No cause in brackets — just the time away | |
+| **Network off during a return, then on** | The return arrives on retry; the departure is not left open | |

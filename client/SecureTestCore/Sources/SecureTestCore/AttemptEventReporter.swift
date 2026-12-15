@@ -56,8 +56,8 @@ public final class AttemptEventReporter: @unchecked Sendable {
     /// retry INSIDE the same detached task — still fire-and-forget from the
     /// caller's side, still never awaited, but a server outage measured in
     /// seconds no longer erases lockdown_begin from the monitor's history
-    /// (the Aurora run lost one to a 10.7 DNS window). Focus noise and quit
-    /// stay single-shot: focus events are chatty and self-correcting, and a
+    /// (the Aurora run lost one to a 10.7 DNS window). A focus LOSS and quit
+    /// stay single-shot: a loss is chatty and its return describes it, and a
     /// quit's task dies with the process anyway.
     public static let retriedKinds: Set<AttemptEventKind> = [
         .lockdownBegin, .lockdownEnd, .lockdownFailed, .lockdownInterrupted,
@@ -76,6 +76,11 @@ public final class AttemptEventReporter: @unchecked Sendable {
         // STT: posted once, before begin(); the teacher's only sign that a
         // student's "Speak my answer" never appeared.
         .speechPreflight,
+        // Hardening (2026-12-15): the return ends a departure and carries its
+        // length and cause (`FocusDeparture`), so it is the one worth
+        // retrying. The loss stays single-shot: retried, it could land after
+        // its own return and break the pairing.
+        .focusRegained,
     ]
     private static let maxAttempts = 4
 
