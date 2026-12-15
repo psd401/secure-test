@@ -3084,3 +3084,6 @@ on the server; an older server stores the detail but shows no cause).
 | **Control-Command-F** during a real session | The window stays full screen; no departure | |
 | **After the session ends** (hand in or End secure session) | The green button works again; leaving full screen is allowed on the entry screen | |
 | **Plug in a display / dock** during a real session | Note what happens; if macOS takes the window out of full screen, the log shows "window left full screen during a secure session" and the app does not push it back | |
+| **End secure session, then quit at once** (real session): press End secure session, confirm, and within 2 s press Command-Q and confirm Quit | Once the session has ended the app quits; the test is never left on screen on an unlocked Mac | |
+| **Scalar-escaped title** (security scan F60): an assessment named with an Arabic number sign (U+0600) right before a `<` | The title shows as typed; no markup | |
+| **Shared-Mac residue** (F61, F78, F79): after a hand-in, look in the app container's Caches and the spool | No `Cache.db` response data for the test; the spool file has no copy of the handed-in answers | |
