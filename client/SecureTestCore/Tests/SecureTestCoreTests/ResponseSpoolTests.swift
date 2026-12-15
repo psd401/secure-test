@@ -135,6 +135,47 @@ final class ResponseSpoolFlushTests: XCTestCase {
         XCTAssertEqual(transport.sent[0].url?.path, "/api/attempts/at1/responses/i1")
     }
 
+    /// Security scan F61: a flush for the attempt on screen sends only that
+    /// attempt's rows. Another attempt's row (another student's, on a shared
+    /// Mac) is neither sent with this token nor dropped on a refusal.
+    func testAFlushScopedToAnAttemptLeavesOtherAttemptsAlone() async throws {
+        let spool = try ResponseSpool(path: path)
+        try await spool.enqueue(attemptID: "someone-else", itemID: "i1", responseJSON: pick)
+        try await spool.enqueue(attemptID: "mine", itemID: "i1", responseJSON: pick)
+
+        // A 404 would drop a row: only "mine" may be tried.
+        let transport = RecordingTransport(replies: [.init(status: 404, body: #"{"error":"not_found"}"#)])
+        let result = await spool.flush(using: client(transport), only: "mine")
+
+        XCTAssertEqual(transport.sent.map { $0.url?.path }, ["/api/attempts/mine/responses/i1"])
+        XCTAssertEqual(result.dropped, 1)
+        let left = try await spool.pending().map(\.attemptID)
+        XCTAssertEqual(left, ["someone-else"])
+    }
+
+    func testADeferredFlushScopedToAnAttemptLeavesOtherAttemptsAlone() async throws {
+        let spool = try ResponseSpool(path: path)
+        try await spool.enqueue(attemptID: "someone-else", itemID: "i1", responseJSON: pick)
+        try await spool.enqueue(attemptID: "mine", itemID: "i1", responseJSON: pick)
+        // Defer both: the server refuses with sitting_closed.
+        let closed = RecordingTransport(replies: [
+            .init(status: 409, body: #"{"error":"sitting_closed"}"#),
+        ])
+        _ = await spool.flush(using: client(closed), only: "someone-else")
+        let closed2 = RecordingTransport(replies: [
+            .init(status: 409, body: #"{"error":"sitting_closed"}"#),
+        ])
+        _ = await spool.flush(using: client(closed2), only: "mine")
+
+        let transport = RecordingTransport(replies: [.init(status: 200, body: "{}")])
+        let result = await spool.flushDeferred(using: client(transport), only: "mine")
+
+        XCTAssertEqual(transport.sent.map { $0.url?.path }, ["/api/attempts/mine/responses/i1"])
+        XCTAssertEqual(result.sent, 1)
+        let left = try await spool.pending(includeDeferred: true).map(\.attemptID)
+        XCTAssertEqual(left, ["someone-else"])
+    }
+
     func testTheResponseIsWrappedTheWayTheServerExpects() async throws {
         let spool = try ResponseSpool(path: path)
         try await spool.enqueue(attemptID: "at1", itemID: "i1", responseJSON: pick)

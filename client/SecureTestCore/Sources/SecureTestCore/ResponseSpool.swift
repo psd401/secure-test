@@ -363,8 +363,21 @@ public actor ResponseSpool {
     /// A refusal the server will never accept — a 4xx that is not 408/429 — is
     /// DROPPED rather than retried forever. A permanently-rejected entry at the
     /// head of the queue would otherwise block every answer behind it.
-    public func flush(using client: APIClient) async -> FlushResult {
-        await serialized { await $0.send((try? $0.pending()) ?? [], using: client, isRetry: false) }
+    ///
+    /// `only` (security scan F61): the attempt on screen. The spool is one file
+    /// for everyone who uses the macOS account, and the signed-in student's
+    /// token must not send — or, on a refusal, delete — another attempt's rows.
+    /// The app always passes it; `nil` (every row) is for tests. Other
+    /// attempts' rows wait until that attempt is open again, or the purge.
+    public func flush(using client: APIClient, only attemptID: String? = nil) async -> FlushResult {
+        await serialized {
+            await $0.send(Self.scoped((try? $0.pending()) ?? [], to: attemptID), using: client, isRetry: false)
+        }
+    }
+
+    private static func scoped(_ entries: [Entry], to attemptID: String?) -> [Entry] {
+        guard let attemptID else { return entries }
+        return entries.filter { $0.attemptID == attemptID }
     }
 
     /// The flush (or retry pass) currently running, if any.
@@ -403,8 +416,10 @@ public actor ResponseSpool {
     /// the clock ran out (`time_expired`) — is DROPPED, because the state the
     /// teacher captured is the one that counts. A row refused with
     /// `sitting_closed` a second time simply stays deferred.
-    public func flushDeferred(using client: APIClient) async -> FlushResult {
-        await serialized { await $0.send((try? $0.deferredEntries()) ?? [], using: client, isRetry: true) }
+    public func flushDeferred(using client: APIClient, only attemptID: String? = nil) async -> FlushResult {
+        await serialized {
+            await $0.send(Self.scoped((try? $0.deferredEntries()) ?? [], to: attemptID), using: client, isRetry: true)
+        }
     }
 
     private func send(_ queued: [Entry], using client: APIClient, isRetry: Bool) async -> FlushResult {

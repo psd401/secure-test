@@ -346,7 +346,7 @@ final class AssessmentViewController: NSObject, WKScriptMessageHandler, WKNaviga
         switch source {
         case .file(let url):
             loadHostPage(loadPage(from: url))
-        case .server(let client, let assessmentID, _):
+        case .server(let client, let assessmentID, let attemptID):
             loadHostPage(Self.noticePage("Loading your test…", detail: ""))
             Task { @MainActor [weak self] in
                 guard let self else { return }
@@ -359,7 +359,7 @@ final class AssessmentViewController: NSObject, WKScriptMessageHandler, WKNaviga
                     // the bundle carries the P-1 prefill: sent first, the
                     // restored field shows the student's own last words instead
                     // of the server's older copy.
-                    await self.flushDeferredResponses(using: client)
+                    await self.flushDeferredResponses(using: client, attemptID: attemptID)
                     guard !self.isRetired else {
                         self.log("deferred flush completed after the attempt screen went away — bundle not fetched")
                         return
@@ -1058,10 +1058,10 @@ final class AssessmentViewController: NSObject, WKScriptMessageHandler, WKNaviga
     /// v1.3.4 (D-5): the one retry pass, run before the bundle is fetched.
     /// Silent by design (D-7) — nothing is lost and the student is not waiting
     /// on it — so a failure here is a log line and never a reported error.
-    private func flushDeferredResponses(using client: APIClient) async {
+    private func flushDeferredResponses(using client: APIClient, attemptID: String) async {
         do {
             let spool = try await spoolForSession()
-            let result = await spool.flushDeferred(using: client)
+            let result = await spool.flushDeferred(using: client, only: attemptID)
             guard result.sent > 0 || result.dropped > 0 || result.deferred > 0 else { return }
             log(
                 "deferred spool: \(result.sent) sent, \(result.dropped) dropped, "
@@ -1158,7 +1158,7 @@ final class AssessmentViewController: NSObject, WKScriptMessageHandler, WKNaviga
                     return
                 }
                 let spool = try await self.spoolForSession()
-                let flushed = self.noteDropped(await spool.flush(using: client))
+                let flushed = self.noteDropped(await spool.flush(using: client, only: attemptID))
                 guard flushed.remaining == 0 else {
                     self.log("submit refused: \(flushed.remaining) answers still unsent")
                     AppDelegate.logError(
@@ -1328,7 +1328,7 @@ final class AssessmentViewController: NSObject, WKScriptMessageHandler, WKNaviga
                 guard let json = String(data: encoded, encoding: .utf8) else { return }
                 let spool = try await self.spoolForSession()
                 try await spool.enqueue(attemptID: attemptID, itemID: itemID, responseJSON: json)
-                _ = self.noteDropped(await spool.flush(using: client))
+                _ = self.noteDropped(await spool.flush(using: client, only: attemptID))
 
                 self.log("drawing saved for item \(itemID)")
                 self.reportDrawing(itemID: itemID, ok: true)
@@ -1389,7 +1389,7 @@ final class AssessmentViewController: NSObject, WKScriptMessageHandler, WKNaviga
                     itemID: message.itemID,
                     responseJSON: json,
                 )
-                let result = self.noteDropped(await spool.flush(using: client))
+                let result = self.noteDropped(await spool.flush(using: client, only: attemptID))
                 if result.remaining > 0 {
                     // Not an error the student should see: the answer is safe on
                     // disk and the next flush will carry it.
@@ -1431,7 +1431,7 @@ final class AssessmentViewController: NSObject, WKScriptMessageHandler, WKNaviga
             do {
                 let spool = try await self.spoolForSession()
                 try await spool.enqueueWithdrawal(attemptID: attemptID, itemID: itemID)
-                let result = self.noteDropped(await spool.flush(using: client))
+                let result = self.noteDropped(await spool.flush(using: client, only: attemptID))
                 if result.remaining > 0 {
                     // Not an error the student should see: the withdrawal is
                     // safe on disk and the next flush will carry it.
