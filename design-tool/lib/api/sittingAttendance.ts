@@ -238,7 +238,8 @@ export function activeAlert(events: AttendanceEvent[]): AttendanceEvent | null {
 /**
  * Departures from the test window once the secure session has begun. A
  * `focus_loss` before the first `lockdown_begin` is the join itself (the
- * window flickers while the session starts) and is not counted.
+ * window flickers while the session starts) and is not counted. `events` must
+ * be oldest first, as the attendance query returns them.
  */
 export function departureCount(events: Pick<AttendanceEvent, "kind">[]): number {
   let begun = false;
