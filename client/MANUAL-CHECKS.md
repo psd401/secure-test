@@ -2993,13 +2993,13 @@ profile, `<demo-student-A>`, server record only — no logger):
 
 Open items, each with its next step:
 - **Black screen, forced shutdown (❌):** repeat steps 29–32 on the student
-  Neo with the dock unplugged throughout; if it recurs, note the step and
+  MacBook Neo with the dock unplugged throughout; if it recurs, note the step and
   wait two minutes before forcing a shutdown.
 - **Control-Command-Q (⚠):** repeat and note whether the lock screen
   appeared inside the session; the next client's `focus_regained` cause
   ("lock") will also show it.
 - **Dock hides the test (⚠):** noted, not fixed (James, 2026-12-15).
-- **Which Neo action made which departure:** repeat one action at a time
+- **Which MacBook Neo action made which departure:** repeat one action at a time
   with the time noted; the next client reports the cause itself.
 
 **Student MacBook Neo, afternoon, one action at a time** (same Mac and
@@ -3014,7 +3014,7 @@ attempt; the teacher's Monitor read after each step, server record only):
 | **Display slept** from inactivity, then woken | — | 2026-12-15: the test was on screen at wake; no departure, no lock screen |
 | **Hand in** after the above | Session ends | 2026-12-15: a lock screen appeared right after the hand-in |
 
-Not one action took focus this afternoon, so the morning's Neo departures
+Not one action took focus this afternoon, so the morning's MacBook Neo departures
 are not explained by the lid or the lock key alone. The lock screen at the
 hand-in suggests macOS holds a lock request while the secure session runs
 and applies it when the session ends; not established. The morning's
@@ -3033,12 +3033,12 @@ lost focus at the same times.
 | **Emoji viewer**: fn-E; Control-Command-Space | No departure | ✅ 2026-12-15: fn-E typed "e"; Control-Command-Space beeped; no departure |
 | **Notification Center**: two fingers from the trackpad's right edge | No departure | ✅ 2026-12-15: nothing opened; no departure |
 | **View screen** from the Monitor | Notice only | ✅ 2026-12-15: the notice appeared; no departure |
-| **AirDrop** to the Neo from a staff device | — | Not run: the Neo was not offered as a target (AirDrop likely off by profile; not checked outside a session) |
+| **AirDrop** to the MacBook Neo from a staff device | — | Not run: the MacBook Neo was not offered as a target (AirDrop likely off by profile; not checked outside a session) |
 
 Nothing tried reproduces the reported attempt's departures. What took
 focus is still unknown.
 
-**Round 2, same Neo, ~14:53–15:00** (new sitting, the attempt rejoined):
+**Round 2, same MacBook Neo, ~14:53–15:00** (new sitting, the attempt rejoined):
 
 | Check | Expected | Result |
 |---|---|---|
@@ -3056,7 +3056,7 @@ logout during the swipe row did not repeat; likely a district sign-in
 process, not the gesture. Either way a forced logout ends the session
 and is logged as a quit.
 
-Finding (morning; in doubt, see the afternoon table above): on a student Neo, the lock key or the lid sleeps the Mac and wakes
+Finding (morning; in doubt, see the afternoon table above): on a student MacBook Neo, the lock key or the lid sleeps the Mac and wakes
 it without a password, and the secure session survives; each produces a
 short "Left the test window" with a doubled "Back in the test". That
 explains the student's 0–14 second departures without any other app taking
