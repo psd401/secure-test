@@ -21,19 +21,21 @@ import Foundation
 /// break the statement; they are escaped for the same reason.
 public enum JSONEmbedding {
     public static func escapeForScriptElement(_ json: String) -> String {
-        var out = ""
-        out.reserveCapacity(json.count)
-        for ch in json {
-            switch ch {
-            case "<": out += "\\u003c"
-            case ">": out += "\\u003e"
-            case "&": out += "\\u0026"
-            case "\u{2028}": out += "\\u2028"
-            case "\u{2029}": out += "\\u2029"
-            default: out.append(ch)
+        // Per Unicode scalar, not per Character: a Character is a grapheme
+        // cluster, and a combining or prepended scalar would make "<" part of a
+        // larger cluster that no longer equals "<" — and pass through.
+        var out = String.UnicodeScalarView()
+        for scalar in json.unicodeScalars {
+            switch scalar {
+            case "<": out.append(contentsOf: "\\u003c".unicodeScalars)
+            case ">": out.append(contentsOf: "\\u003e".unicodeScalars)
+            case "&": out.append(contentsOf: "\\u0026".unicodeScalars)
+            case "\u{2028}": out.append(contentsOf: "\\u2028".unicodeScalars)
+            case "\u{2029}": out.append(contentsOf: "\\u2029".unicodeScalars)
+            default: out.append(scalar)
             }
         }
-        return out
+        return String(out)
     }
 
     /// Encodes `value` and returns a string ready to interpolate into a

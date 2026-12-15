@@ -9,18 +9,19 @@ import Foundation
 /// them, where a raw `<` really would open a tag.
 public enum HTMLEscape {
     public static func text(_ input: String) -> String {
-        var out = ""
-        out.reserveCapacity(input.count)
-        for ch in input {
-            switch ch {
-            case "&": out += "&amp;"
-            case "<": out += "&lt;"
-            case ">": out += "&gt;"
-            case "\"": out += "&quot;"
-            case "'": out += "&#39;"
-            default: out.append(ch)
+        // Per Unicode scalar, not per Character (see `JSONEmbedding`): a
+        // grapheme cluster that contains "<" does not equal "<".
+        var out = String.UnicodeScalarView()
+        for scalar in input.unicodeScalars {
+            switch scalar {
+            case "&": out.append(contentsOf: "&amp;".unicodeScalars)
+            case "<": out.append(contentsOf: "&lt;".unicodeScalars)
+            case ">": out.append(contentsOf: "&gt;".unicodeScalars)
+            case "\"": out.append(contentsOf: "&quot;".unicodeScalars)
+            case "'": out.append(contentsOf: "&#39;".unicodeScalars)
+            default: out.append(scalar)
             }
         }
-        return out
+        return String(out)
     }
 }
