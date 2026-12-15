@@ -181,16 +181,26 @@ export function hashStack(stack: string | null | undefined): string | null {
  * row; otherwise every quick click-through trips the alarm and pages
  * whoever is on call.
  *
- * `^aborted$` (2026-12-15): Node's own error when a client hangs up while
- * its request body is still being read — the student app quitting mid-way
- * through posting an attempt event. Anchored: only that bare message, not
- * any message that happens to contain the word.
+ * Body read cut off (2026-12-15): when a client hangs up while its request
+ * body is still being read — the student app quitting mid-way through
+ * posting an attempt event — Node raises an Error with the message "aborted"
+ * and `code` "ECONNRESET" (checked on Node by a cut-off POST). Matched by BOTH,
+ * exactly: an "aborted" from anywhere else, or one thrown as a string, is
+ * still an error.
  */
 const CLIENT_ABORT_RE =
-  /destination stream closed early|request aborted|ECONNRESET|socket hang up|premature close|^aborted$/i;
+  /destination stream closed early|request aborted|ECONNRESET|socket hang up|premature close/i;
+
+function isBodyReadAbort(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    error.message === "aborted" &&
+    (error as { code?: unknown }).code === "ECONNRESET"
+  );
+}
 
 export function isClientAbort(error: unknown): boolean {
-  return CLIENT_ABORT_RE.test(messageOf(error));
+  return isBodyReadAbort(error) || CLIENT_ABORT_RE.test(messageOf(error));
 }
 
 function messageOf(error: unknown): string {

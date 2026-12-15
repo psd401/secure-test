@@ -126,7 +126,7 @@ describe("recordServerError", () => {
     const rows: unknown[] = [];
     try {
       await recordServerError(
-        new Error("aborted"),
+        Object.assign(new Error("aborted"), { code: "ECONNRESET" }),
         { path: "/api/attempts/x/events", method: "POST", headers: {} },
         {},
         { writeRow: async (row) => rows.push(row), resolveSub: async () => null },
@@ -138,9 +138,29 @@ describe("recordServerError", () => {
     expect(JSON.parse(captured[0]!).event).toBe("request_aborted");
   });
 
-  test("a message that only contains the word aborted is still an error", () => {
-    expect(isClientAbort(new Error("aborted"))).toBe(true);
+  test("only Node's body-read abort counts: the message AND the ECONNRESET code", () => {
+    const reset = (message: string) => Object.assign(new Error(message), { code: "ECONNRESET" });
+    expect(isClientAbort(reset("aborted"))).toBe(true);
+    expect(isClientAbort(new Error("aborted"))).toBe(false);
+    expect(isClientAbort("aborted")).toBe(false);
+    expect(isClientAbort(Object.assign(new Error("Aborted"), { code: "ECONNRESET" }))).toBe(false);
     expect(isClientAbort(new Error("import aborted: bad row"))).toBe(false);
+  });
+
+  test("an aborted error without the code still records a row", async () => {
+    const rows: unknown[] = [];
+    const previous = setLogSink(() => {});
+    try {
+      await recordServerError(
+        new Error("aborted"),
+        { path: "/api/attempts/x/events", method: "POST", headers: {} },
+        {},
+        { writeRow: async (row) => rows.push(row), resolveSub: async () => null },
+      );
+    } finally {
+      setLogSink(previous);
+    }
+    expect(rows).toHaveLength(1);
   });
 
   test("a non-Error throw is described, never serialised", async () => {
