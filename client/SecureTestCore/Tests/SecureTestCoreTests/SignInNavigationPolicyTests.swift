@@ -22,6 +22,9 @@ final class SignInNavigationPolicyTests: XCTestCase {
         XCTAssertEqual(decide("https://accounts.google.com/signin/v2/usernamerecovery", .link), .allow)
         XCTAssertEqual(decide("https://launchpad.classlink.com/district", .link), .allow)
         XCTAssertEqual(decide("https://classlink.com/", .form), .allow)
+        // A sign-in page's form may post to a verification host we did not
+        // list (MFA vendor, SAML hand-off): allowed, like the flow's redirects.
+        XCTAssertEqual(decide("https://verify.example-mfa.com/check", .form, from: "launchpad.classlink.com"), .allow)
         XCTAssertEqual(decide("https://launchpad.classlink.com/x", .newWindow), .allow)
     }
 

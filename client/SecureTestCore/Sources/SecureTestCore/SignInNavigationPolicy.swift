@@ -13,9 +13,14 @@ import Foundation
 ///   - a navigation the flow makes on its own (a redirect, a script) may go to
 ///     any `https` page, so a new hop on Google's or ClassLink's side never
 ///     strands a student mid-sign-in;
-///   - a link the student clicks, a form they submit, Back/Forward, or a new
-///     window may go only to a sign-in host, or stay on the page's own host
-///     (so an MFA page reached by redirect still works);
+///   - a form submission is treated the same way: sign-in pages hand off by
+///     form (a SAML response auto-posted to the next host, a password or MFA
+///     page posting to its verification service), WebKit cannot tell an
+///     auto-posted form from one the student sent, and refusing one to a host
+///     we did not list would leave the student unable to sign in;
+///   - a link the student clicks, Back/Forward, or a new window may go only
+///     to a sign-in host, or stay on the page's own host (so an MFA page
+///     reached by redirect still works);
 ///   - Google's own ways out of sign-in (`escapeHosts`: help, policies,
 ///     search, YouTube) are refused whatever started the navigation, since a
 ///     scripted link would otherwise pass as part of the flow.
@@ -27,13 +32,15 @@ import Foundation
 /// `.other` as the student's would refuse the flow's own hops to hosts we
 /// cannot list ahead of time — ClassLink's MFA, a new Google step — and leave
 /// students unable to sign in. So a scripted link to a host that is neither a
-/// sign-in host nor in `escapeHosts` still loads. Google's known exits are in
+/// sign-in host nor in `escapeHosts` still loads, and so does a form posted
+/// to one. Google's known exits are in
 /// `escapeHosts`; a refused or unexpected host is logged so the list can grow.
 public enum SignInNavigationPolicy {
     public enum Trigger: Equatable, Sendable {
         /// The student clicked a link.
         case link
-        /// The student submitted a form.
+        /// A form was submitted — by the student or by the page's script.
+        /// Allowed like `.flow` (see the type's doc comment).
         case form
         /// Back or Forward.
         case history
@@ -88,7 +95,7 @@ public enum SignInNavigationPolicy {
         if escapeHosts.contains(host) {
             return .refuse(host: host)
         }
-        if trigger == .flow { return .allow }
+        if trigger == .flow || trigger == .form { return .allow }
         if isSignInHost(host) { return .allow }
         if trigger != .newWindow, let current = currentHost?.lowercased(), !current.isEmpty, current == host {
             return .allow
