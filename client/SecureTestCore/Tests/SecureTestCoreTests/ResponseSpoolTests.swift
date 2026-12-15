@@ -153,6 +153,21 @@ final class ResponseSpoolFlushTests: XCTestCase {
         XCTAssertEqual(left, ["someone-else"])
     }
 
+    /// The hand-in gate reads `remaining`: another attempt's row, which this
+    /// flush may not send, must not count against the attempt on screen.
+    func testRemainingCountsOnlyTheScopedAttempt() async throws {
+        let spool = try ResponseSpool(path: path)
+        try await spool.enqueue(attemptID: "someone-else", itemID: "i1", responseJSON: pick)
+        try await spool.enqueue(attemptID: "mine", itemID: "i1", responseJSON: pick)
+
+        let transport = RecordingTransport(replies: [.init(status: 200, body: "{}")])
+        let result = await spool.flush(using: client(transport), only: "mine")
+
+        XCTAssertEqual(result, ResponseSpool.FlushResult(sent: 1, remaining: 0))
+        let all = try await spool.count()
+        XCTAssertEqual(all, 1, "the other attempt's row is still queued")
+    }
+
     func testADeferredFlushScopedToAnAttemptLeavesOtherAttemptsAlone() async throws {
         let spool = try ResponseSpool(path: path)
         try await spool.enqueue(attemptID: "someone-else", itemID: "i1", responseJSON: pick)

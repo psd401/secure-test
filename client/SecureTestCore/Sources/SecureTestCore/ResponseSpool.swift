@@ -391,7 +391,7 @@ public actor ResponseSpool {
     /// attempts' rows wait until that attempt is open again, or the purge.
     public func flush(using client: APIClient, only attemptID: String?) async -> FlushResult {
         await serialized {
-            await $0.send(Self.scoped((try? $0.pending()) ?? [], to: attemptID), using: client, isRetry: false)
+            await $0.send(Self.scoped((try? $0.pending()) ?? [], to: attemptID), using: client, isRetry: false, scope: attemptID)
         }
     }
 
@@ -438,11 +438,11 @@ public actor ResponseSpool {
     /// `sitting_closed` a second time simply stays deferred.
     public func flushDeferred(using client: APIClient, only attemptID: String?) async -> FlushResult {
         await serialized {
-            await $0.send(Self.scoped((try? $0.deferredEntries()) ?? [], to: attemptID), using: client, isRetry: true)
+            await $0.send(Self.scoped((try? $0.deferredEntries()) ?? [], to: attemptID), using: client, isRetry: true, scope: attemptID)
         }
     }
 
-    private func send(_ queued: [Entry], using client: APIClient, isRetry: Bool) async -> FlushResult {
+    private func send(_ queued: [Entry], using client: APIClient, isRetry: Bool, scope: String?) async -> FlushResult {
         var sent = 0
         var dropped = 0
         var deferred = 0
@@ -493,7 +493,9 @@ public actor ResponseSpool {
         }
         return FlushResult(
             sent: sent,
-            remaining: (try? count()) ?? 0,
+            // Counted in the same scope as the send: the hand-in gate reads
+            // this, and another attempt's row it may not send must not block it.
+            remaining: Self.scoped((try? pending()) ?? [], to: scope).count,
             dropped: dropped,
             sittingClosed: sittingClosed,
             deferred: deferred,
