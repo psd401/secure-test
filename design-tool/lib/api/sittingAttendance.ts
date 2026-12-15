@@ -235,31 +235,60 @@ export function activeAlert(events: AttendanceEvent[]): AttendanceEvent | null {
   return null;
 }
 
-/** Events after which no secure session is running until the next `lockdown_begin`. */
+/**
+ * Events after which no secure session is running until the next
+ * `lockdown_begin`: the client's own ends, and the staff and server events
+ * that close the attempt or the sitting under it.
+ */
 const SESSION_ENDS = new Set<string>([
   "lockdown_end",
   "lockdown_interrupted",
+  "lockdown_failed",
   "quit",
   "emergency_exit",
+  "teacher_hand_in",
+  "passed_back",
+  "sitting_closed",
 ]);
 
 /**
  * Departures from the test window while a secure session is running: a
- * `focus_loss` between a `lockdown_begin` and the next session end. An attempt
- * can span several sittings, so a loss outside a running session is not a
- * departure: a join's flicker comes just before its own `lockdown_begin`, and
- * quitting the app loses focus just after the `quit`. `events` must be oldest
- * first, as the attendance query returns them.
+ * `focus_loss` after a `lockdown_begin` and before the next session end. An
+ * attempt can span several sittings, so two kinds of loss are not departures:
+ *   - one outside a running session (quitting the app loses focus just after
+ *     the `quit`);
+ *   - a join's own flicker: a loss whose next loss-or-begin is a
+ *     `lockdown_begin` within `JOIN_FLICKER_MS` (4 s in every join seen on
+ *     2026-12-15). The client does not always post an end (a crash or a forced
+ *     restart posts nothing), so the running flag alone would count the next
+ *     join's flicker. A loss followed by a begin much later (a departure, then
+ *     a restart) still counts.
+ * `events` must be oldest first, as the attendance query returns them.
  */
-export function departureCount(events: Pick<AttendanceEvent, "kind">[]): number {
+export function departureCount(events: Pick<AttendanceEvent, "kind" | "at">[]): number {
   let running = false;
   let count = 0;
-  for (const e of events) {
+  events.forEach((e, i) => {
     if (e.kind === "lockdown_begin") running = true;
     else if (SESSION_ENDS.has(e.kind)) running = false;
-    else if (e.kind === "focus_loss" && running) count++;
-  }
+    else if (e.kind === "focus_loss" && running && !beforeABegin(events, i)) count++;
+  });
   return count;
+}
+
+/** How soon a join's `lockdown_begin` follows its flicker's `focus_loss`. */
+const JOIN_FLICKER_MS = 30_000;
+
+/** Is the loss at `i` a join's flicker: the next loss-or-begin is a `lockdown_begin` that soon after? */
+function beforeABegin(events: Pick<AttendanceEvent, "kind" | "at">[], i: number): boolean {
+  for (let j = i + 1; j < events.length; j++) {
+    const e = events[j]!;
+    if (e.kind === "lockdown_begin") {
+      return e.at.getTime() - events[i]!.at.getTime() <= JOIN_FLICKER_MS;
+    }
+    if (e.kind === "focus_loss") return false;
+  }
+  return false;
 }
 
 /**

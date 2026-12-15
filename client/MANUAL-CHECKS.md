@@ -3022,10 +3022,9 @@ finding below is therefore in doubt.
 
 **Student MacBook Neo, later the same afternoon: text tools and pop-ups**
 (the attempt passed back, rejoined; the Monitor's count read after each
-step). Prompted by the reported attempt: 8 departures, every one paired
-with a return (2 s to 2 min, seven of them within ten minutes while the
-student kept writing), and no other student of the nine in that sitting
-lost focus at the same times, so nothing pushed to every Mac.
+step). The reported attempt being matched: 8 departures, each paired with
+a return (2 s to 2 min); none of the other eight students in that sitting
+lost focus at the same times.
 
 | Check | Expected | Result |
 |---|---|---|
@@ -3039,15 +3038,14 @@ lost focus at the same times, so nothing pushed to every Mac.
 Nothing tried reproduces the reported attempt's departures. What took
 focus is still unknown.
 
-**Round 2, same Neo, ~14:53–15:00** (ideas from a second, independent
-review; new sitting, the attempt rejoined):
+**Round 2, same Neo, ~14:53–15:00** (new sitting, the attempt rejoined):
 
 | Check | Expected | Result |
 |---|---|---|
 | **Leave full screen** (green button), click the gray backdrop, click back into the test | No departure | ❌ 2026-12-15, twice: the window shrank onto the gray backdrop; clicking the gray did nothing visible; each time one clean, paired departure (11 s; then 26 s, from about the moment the window left full screen to the click back into it). Same shape as the reported attempt: one loss, one return, no extra "Back in the test" |
 | **Edit menu** by mouse | — | No menu bar or Edit menu appeared |
 | **Shift-Command-Q**; **Option-Command-F5** | No departure | ✅ no visible change; no departure |
-| **Four-finger swipe** left | No departure | ⚠️ the first time, macOS logged the user out at once: the server got "Quit the app" (`via: terminate`) and the session ended; after signing back in to macOS, SecureTest was at its own sign-in screen, and the rejoin needed no "Let back in" (by design: only working-time tests wait for one, `lib/api/rejoinApproval.ts`). Repeated swipes did not log out again; the tester suspects a district process that forced a fresh MFA sign-in at that moment, not the swipe |
+| **Four-finger swipe** left | No departure | ⚠️ the first time, macOS logged the user out at once: the server got "Quit the app" (`via: terminate`) and the session ended; after signing back in to macOS, SecureTest was at its own sign-in screen, and the rejoin needed no "Let back in" (by design: only working-time tests wait for one, `lib/api/rejoinApproval.ts`). Repeated swipes did not log out again; likely a district process forcing a fresh MFA sign-in, not the swipe |
 
 Finding: taking the window out of full screen is a student-driven,
 repeatable departure that lasts until the student clicks back into the
