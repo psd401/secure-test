@@ -3062,3 +3062,25 @@ short "Left the test window" with a doubled "Back in the test". That
 explains the student's 0–14 second departures without any other app taking
 focus. The staff Mac's district profile asks for the password 1 second
 after a lock (`askForPasswordDelay` = 1); the student profile was not read.
+
+## Hardening: sign-in sheet, departure cause, return retry (next client release, 2026-12-15)
+
+Server half first (the `focus_regained` detail and its timeline words ship
+on the server; an older server stores the detail but shows no cause).
+
+| Check | Expected | Result |
+|---|---|---|
+| **Student sign-in**, the full Google → ClassLink → MFA chain on a student Mac, with the district's real MFA step (it may post a form to, or open a popup on, its verification service) | Signs in as before; the log shows no "sign-in web view refused navigation" during the chain | |
+| **Help / Privacy / Terms** on Google's sign-in page | Nothing opens; the sheet stays on the sign-in page. The log has `sign-in web view refused navigation to <host>` | |
+| **Any other link on Google's or ClassLink's pages** that leads off them (e.g. a language picker, "Learn more") | Refused if it is an ordinary link; if one still opens, note its host here — scripted links to hosts outside the denylist are a known, accepted gap (see `SignInNavigationPolicy`) | |
+| **"Forgot email?" / "Try another way"** on Google's page | Works (stays on accounts.google.com) | |
+| **Choose an account / use another account** | Works | |
+| **Staff sign-in** (not a security-key account) | Works | |
+| **Lid closed 10 s** in a real session, reopened | The timeline line reads "Left the test window … (10 sec, Mac asleep)" | |
+| **Lock key tapped** in a real session (MacBook Neo) | If a departure is logged, it reads "… screen locked" or "… Mac asleep" | |
+| **Another departure with no sleep or lock** (if one can be produced) | No cause in brackets — just the time away | |
+| **Network off during a return, then on** | The return arrives on retry; the departure is not left open | |
+| **Green button** during a real session (move the pointer to the top edge) | The green button is greyed out; no "Exit Full Screen" | |
+| **Control-Command-F** during a real session | The window stays full screen; no departure | |
+| **After the session ends** (hand in or End secure session) | The green button works again; leaving full screen is allowed on the entry screen | |
+| **Plug in a display / dock** during a real session | Note what happens; if macOS takes the window out of full screen, the log shows "window left full screen during a secure session" and the app does not push it back | |

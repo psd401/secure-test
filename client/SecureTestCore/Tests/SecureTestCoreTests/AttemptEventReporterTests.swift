@@ -205,3 +205,60 @@ extension AttemptEventReporterTests {
         XCTAssertTrue(AttemptEventReporter.retriedKinds.contains(.speechPreflight))
     }
 }
+
+extension AttemptEventReporterTests {
+    /// Hardening (2026-12-15): the return is retried (it carries the
+    /// departure's length and cause); the loss is not.
+    func testFocusRegainedIsRetriedAndFocusLossIsNot() {
+        XCTAssertTrue(AttemptEventReporter.retriedKinds.contains(.focusRegained))
+        XCTAssertFalse(AttemptEventReporter.retriedKinds.contains(.focusLoss))
+    }
+
+    /// A return that fails twice is delivered on the third try — and a loss
+    /// reported meanwhile goes out after it, never before (the server pairs
+    /// by arrival order).
+    func testARetriedReturnStaysAheadOfALaterLoss() async {
+        let recorder = Recorder()
+        let failures = FailFirst(2, of: .focusRegained)
+        let reporter = AttemptEventReporter(
+            log: { recorder.log($0) },
+            retryDelay: { _ in 1_000_000 }
+        ) { kind, detail in
+            if failures.shouldFail(kind) { throw URLError(.timedOut) }
+            recorder.post(kind, detail)
+        }
+        let back = reporter.report(.focusRegained, detail: ["away_seconds": "4"])
+        let leftAgain = reporter.report(.focusLoss)
+        await back.value
+        await leftAgain.value
+        XCTAssertEqual(recorder.posts.map(\.0), [.focusRegained, .focusLoss])
+        XCTAssertEqual(failures.attempts, 3)
+    }
+
+    private final class FailFirst: @unchecked Sendable {
+        private let lock = NSLock()
+        private var left: Int
+        private var count = 0
+        private let kind: AttemptEventKind
+        init(_ n: Int, of kind: AttemptEventKind) {
+            left = n
+            self.kind = kind
+        }
+        var attempts: Int {
+            lock.lock()
+            defer { lock.unlock() }
+            return count
+        }
+        func shouldFail(_ k: AttemptEventKind) -> Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            guard k == kind else { return false }
+            count += 1
+            if left > 0 {
+                left -= 1
+                return true
+            }
+            return false
+        }
+    }
+}

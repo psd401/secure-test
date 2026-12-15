@@ -196,16 +196,46 @@ final class WebViewAuthPresenter: NSObject, WKNavigationDelegate, WKUIDelegate {
             decisionHandler(.cancel)
             return
         }
-        // No hostname allowlist: Google's flow legitimately traverses several
-        // of its domains and the set changes under us. Safety rests on PKCE +
-        // state/nonce in the package and on the discarded data store, not on
-        // where this view browses.
-        if scheme == "https" || scheme == "about" {
-            decisionHandler(.allow)
+        // The flow may redirect anywhere over https (except Google's own ways
+        // out); the student may only click through to a sign-in host
+        // (`SignInNavigationPolicy`), in any frame, so the sheet is no way
+        // onto the web. Safety of the sign-in itself still rests on PKCE +
+        // state/nonce and the discarded data store.
+        guard let url = navigationAction.request.url else {
+            decisionHandler(.cancel)
             return
         }
-        log("sign-in web view blocked navigation: \(scheme)")
-        decisionHandler(.cancel)
+        apply(
+            SignInNavigationPolicy.decide(
+                target: url,
+                trigger: SignInNavigationPolicy.trigger(navigationType: navigationAction.navigationType.rawValue),
+                currentHost: webView.url?.host
+            ),
+            decisionHandler
+        )
+    }
+
+    private func apply(
+        _ decision: SignInNavigationPolicy.Decision,
+        _ decisionHandler: (WKNavigationActionPolicy) -> Void
+    ) {
+        switch decision {
+        case .allow:
+            decisionHandler(.allow)
+        case .refuse(let host):
+            refused(host)
+            decisionHandler(.cancel)
+        }
+    }
+
+    /// The host only — never the path or query, which can carry an email.
+    private func refused(_ host: String) {
+        log("sign-in web view refused navigation to \(host)")
+        ClientErrorLog.shared?.record(
+            kind: "signin_navigation_refused",
+            message: "refused \(host)",
+            context: ["host": host]
+        )
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
@@ -237,16 +267,23 @@ final class WebViewAuthPresenter: NSObject, WKNavigationDelegate, WKUIDelegate {
 
     // MARK: WKUIDelegate
 
-    /// Never a second web view. A popup-shaped https request ("Forgot
-    /// email?"-style helpers) loads in the same view instead.
+    /// Never a second web view. A popup loads in the same view if
+    /// `SignInNavigationPolicy` allows it: a `target=_blank` link only to a
+    /// sign-in host, a popup the flow's script opened like the flow.
     func webView(
         _ webView: WKWebView,
         createWebViewWith configuration: WKWebViewConfiguration,
         for navigationAction: WKNavigationAction,
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
-        if navigationAction.request.url?.scheme == "https" {
-            webView.load(navigationAction.request)
+        if let url = navigationAction.request.url {
+            let trigger = SignInNavigationPolicy.popupTrigger(
+                navigationType: navigationAction.navigationType.rawValue
+            )
+            switch SignInNavigationPolicy.decide(target: url, trigger: trigger, currentHost: webView.url?.host) {
+            case .allow: webView.load(navigationAction.request)
+            case .refuse(let host): refused(host)
+            }
         }
         return nil
     }
