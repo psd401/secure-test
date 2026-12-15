@@ -400,6 +400,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private static func purgeStaleSpooledResponses(keeping attemptID: String?) {
         let path = AssessmentViewController.spoolPath()
         Task.detached(priority: .utility) {
+            // Security scan F78, upgrade: clients before 2.1.0 went through
+            // URLSession.shared, whose disk cache can still hold student-plane
+            // responses. This client keeps no cache, so emptying the shared
+            // one at every launch costs nothing.
+            URLCache.shared.removeAllCachedResponses()
             do {
                 let spool = try ResponseSpool(path: path)
                 let removed = try await spool.purge(keeping: attemptID)

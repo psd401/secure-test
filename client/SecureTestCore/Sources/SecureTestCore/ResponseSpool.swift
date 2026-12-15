@@ -89,6 +89,25 @@ public actor ResponseSpool {
                 "ALTER TABLE pending_responses ADD COLUMN \(Self.deferredColumn) INTEGER;"
             )
         }
+        // Security scan F79, upgrade: `secure_delete` covers deletes from now
+        // on, but a spool written by an earlier client can still hold deleted
+        // answers in its free pages. Rewrite it once (VACUUM keeps the live
+        // rows) and mark it, so later opens skip this.
+        if Self.userVersion(handle) < Self.scrubbedVersion {
+            try Self.exec(handle, "VACUUM;")
+            try Self.exec(handle, "PRAGMA wal_checkpoint(TRUNCATE);")
+            try Self.exec(handle, "PRAGMA user_version = \(Self.scrubbedVersion);")
+        }
+    }
+
+    /// `PRAGMA user_version` once the one-time scrub has run.
+    static let scrubbedVersion: Int32 = 1
+
+    private static func userVersion(_ handle: OpaquePointer) -> Int32 {
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(handle, "PRAGMA user_version;", -1, &statement, nil) == SQLITE_OK else { return 0 }
+        defer { sqlite3_finalize(statement) }
+        return sqlite3_step(statement) == SQLITE_ROW ? sqlite3_column_int(statement, 0) : 0
     }
 
     private static func hasDeferredColumn(_ handle: OpaquePointer) -> Bool {
@@ -367,9 +386,10 @@ public actor ResponseSpool {
     /// `only` (security scan F61): the attempt on screen. The spool is one file
     /// for everyone who uses the macOS account, and the signed-in student's
     /// token must not send — or, on a refusal, delete — another attempt's rows.
-    /// The app always passes it; `nil` (every row) is for tests. Other
+    /// Required, so no caller sends every row by default; `nil` (every row)
+    /// is for tests. Other
     /// attempts' rows wait until that attempt is open again, or the purge.
-    public func flush(using client: APIClient, only attemptID: String? = nil) async -> FlushResult {
+    public func flush(using client: APIClient, only attemptID: String?) async -> FlushResult {
         await serialized {
             await $0.send(Self.scoped((try? $0.pending()) ?? [], to: attemptID), using: client, isRetry: false)
         }
@@ -416,7 +436,7 @@ public actor ResponseSpool {
     /// the clock ran out (`time_expired`) — is DROPPED, because the state the
     /// teacher captured is the one that counts. A row refused with
     /// `sitting_closed` a second time simply stays deferred.
-    public func flushDeferred(using client: APIClient, only attemptID: String? = nil) async -> FlushResult {
+    public func flushDeferred(using client: APIClient, only attemptID: String?) async -> FlushResult {
         await serialized {
             await $0.send(Self.scoped((try? $0.deferredEntries()) ?? [], to: attemptID), using: client, isRetry: true)
         }
