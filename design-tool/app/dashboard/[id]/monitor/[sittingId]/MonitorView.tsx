@@ -84,6 +84,7 @@ import {
   earlierSessionNote,
   endedSessionBanner,
   speechToTextNote,
+  departuresNote,
   idleFor,
   pruneSelection,
   selectAllState,
@@ -757,6 +758,7 @@ function StudentRow({
   const earlier = r.status === "submitted_earlier";
   const earlierNote = earlierSessionNote(r);
   const speechNote = speechToTextNote(r);
+  const leftNote = departuresNote(r);
   return (
     <TableRow
       className={cn(
@@ -863,6 +865,9 @@ function StudentRow({
               answer". A note, not an alert — nothing to act on mid-test. */}
           {speechNote ? (
             <span className="text-xs text-muted-foreground">{speechNote}</span>
+          ) : null}
+          {leftNote ? (
+            <span className="text-xs text-warning-foreground">{leftNote}</span>
           ) : null}
           {/* `alertIsCurrent`, not `current`: a waiting rejoin also makes the
               row need attention (D2), and an old alert must not read as new. */}

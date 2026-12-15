@@ -151,6 +151,7 @@ async function attendance(sessionId: string) {
       last_activity_at: string | null;
       last_event: { kind: string; at: string } | null;
       speech_to_text_unavailable: boolean;
+      departures: number;
       alert: { kind: string; at: string } | null;
     }[];
   };
@@ -452,6 +453,33 @@ describe("the speech_preflight kind", () => {
     ).toBe(201);
     ada = await row();
     expect(ada.speech_to_text_unavailable).toBe(false);
+  });
+});
+
+describe("the Monitor's departure count (2026-12-15)", () => {
+  test("counts departures after the session began, and keeps them after the student returns", async () => {
+    const assessment = await seedAssessment();
+    const sitting = await createSitting(assessment.id);
+    const attempt = await seedAttempt(assessment.id, STUDENT.ps_id, { sessionId: sitting.id });
+    const row = async () =>
+      (await attendance(sitting.id)).rows.find((r) => r.ps_id === STUDENT.ps_id)!;
+    expect((await row()).departures).toBe(0);
+
+    for (const kind of [
+      "focus_loss", // the join's flicker, before the session began: not counted
+      "focus_regained",
+      "lockdown_begin",
+      "focus_loss",
+      "focus_regained",
+      "focus_loss",
+      "focus_regained",
+    ] as const) {
+      principal = studentPrincipal(STUDENT.email);
+      expect((await postEvent(attempt.id, { kind })).status).toBe(201);
+    }
+    const ada = await row();
+    expect(ada.departures).toBe(2);
+    expect(ada.alert).toBeNull();
   });
 });
 

@@ -131,6 +131,12 @@ export interface AttendanceRow {
    * (a student without the grant never sends one), and on a row with no
    * attempt of this sitting's. */
   speech_to_text_unavailable: boolean;
+  /** Departure count (2026-12-15): how many times the student left the test
+   * window after the secure session first began — see `departureCount`. A
+   * returned departure clears the red alert, so without this a teacher who
+   * looked away missed every one of them. 0 on a row with no attempt of this
+   * sitting's. */
+  departures: number;
 }
 
 export interface Attendance {
@@ -227,6 +233,21 @@ export function activeAlert(events: AttendanceEvent[]): AttendanceEvent | null {
     if (e.kind === "focus_loss" && !regained) return e;
   }
   return null;
+}
+
+/**
+ * Departures from the test window once the secure session has begun. A
+ * `focus_loss` before the first `lockdown_begin` is the join itself (the
+ * window flickers while the session starts) and is not counted.
+ */
+export function departureCount(events: Pick<AttendanceEvent, "kind">[]): number {
+  let begun = false;
+  let count = 0;
+  for (const e of events) {
+    if (e.kind === "lockdown_begin") begun = true;
+    else if (e.kind === "focus_loss" && begun) count++;
+  }
+  return count;
 }
 
 /**
@@ -502,6 +523,7 @@ export async function attendanceForSitting(
       working_time: hit ? workingOf(hit) : null,
       rejoin: hit ? rejoinOf(hit) : null,
       speech_to_text_unavailable: hit ? speechUnavailable.has(hit.attempt.id) : false,
+      departures: hit ? departureCount(eventsByAttempt.get(hit.attempt.id) ?? []) : 0,
     });
   }
   for (const [key, hit] of byKey) {
@@ -528,6 +550,7 @@ export async function attendanceForSitting(
       working_time: workingOf(hit),
       rejoin: rejoinOf(hit),
       speech_to_text_unavailable: speechUnavailable.has(hit.attempt.id),
+      departures: departureCount(eventsByAttempt.get(hit.attempt.id) ?? []),
     });
   }
   rows.sort((a, b) => a.name.localeCompare(b.name));
@@ -563,6 +586,7 @@ export async function attendanceForSitting(
         working_time: null,
         rejoin: null,
         speech_to_text_unavailable: false,
+        departures: 0,
       });
     }
   }
