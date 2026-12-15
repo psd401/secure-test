@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:6a073693b79ac98ad1ac8491fb22936b4d68967915e31d7d6cc667192db85102",
+  "claims": [
+    {
+      "id": "claim_f6239cb36ed64a91abae641ce50d171e",
+      "statement": "Every short-text field in the student client gets a 'Math keys' toggle and a role=toolbar pad built per item; the default pad has 22 keys in three rows (six structure keys, seven operators and comparisons, nine Greek letters).",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L2527-L2575",
+          "version": "repo-lines-v1:sha256:6a1bca80198ae73d2134f9bea9ab95ae4d9ec0701967143fbae1ba8a8f05a84f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzODJmMjUyNDAxMTJiNjExNGUzZDMxNTg4ZDU2ODAxNjA1Y2YxMWI2NWFlMDczZjk0OTk0YTNiYzBhOThmMzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhYWU4YTBjYTc2Zjk4ZjdiN2RjNzk4NDk1MWQ2M2U1N2RiM2M2NDU1NzljYTUxYmFkNmE1MzlkNjE0ZWRiYmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiYmU5NDFjNzU4MzRjNjcxY2EwNzNkNDFmZGI2OTUzYmI4YjhmNDBiZmRlMWJhNDdmZDg1OGU0NzM3OGMwYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkMzVhZWQ5OTFjYTc4NTY3ODY0N2Q5ZTNhMzE0ODQyY2M1MDYxY2JlOTcwZGYxZmIxMWE5ZDQ3YjI0OGQ5ZTAifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L2634-L2665",
+          "version": "repo-lines-v1:sha256:253bd554564468d731d959b452864765c50f97e4fea18fb989733b92bdba6b60:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYjcxOTZjNzYyY2Q3ZjhlZTg5NmY1ZGJmZGMyNjRkNjQ5ZTc2YzU4MzYwM2JiOGQ2YWQyNzRmNzlmMjBlOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1Y2RlZjgwODVhZTc0YWI2MzZkNjQ1OWY1YzZkNWZiZmIwZGIyNjRmMWIwZDc1YmFjNTE5YzliM2Y2NzE3YWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3MGNiYjA5MDZkODMzYWQ5YzQ2OWM0ZGNhMWFlOTM5N2Q5NWYwNWY3YTMwOTE5MGUwZDdlZDIxN2YyNzE0MTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0ZDJjOWMyMTlmNDI1OTA0MzE0OGIzNGZhN2RlN2UzMDQzMzliZWJiNTViZDRkZmMwOWJiZDEwNzQwMzJlYTEifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/RendererMathKeysTests.swift#L82-L107",
+          "version": "repo-lines-v1:sha256:07c4fd46f1893b1700d384a3944c90299b62d2936b178a63cbc467aef7f69079:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3N2FlNmMxN2M0NWNmMTk2MjA5NDFkYTYzODRiYjgwYTRkY2JiYzFkOGFhMjJkMDhiMDdiMDllZGM5NWUwZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhMTZhNGE4NzAwNDg5NDM4MGJhY2RmOWJiYzgxZjdiNWJiYjNmNmJjZGJmOWY4NjM2YjU5ZTFmZWY0YTgyN2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlY2E0ODEwMWU3YmY4YjY2NWM1NWZmMTgzMzc4MjhkODI3YmYzNjU1OTk5MjAzMzY2NGRlNWJmZGYyYjJhNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1MTBlZjc4NGE4YWY3OWFkMmU2ZjNkNGFhNDIzODUxMWYxYzdhOWI0MWRkYTYyZjQ3ZmM3ODFkMDRkNWI0MTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ba7e3703228a439b97d2b3cff6a3b8a7",
+      "statement": "The math keypad pad opens by default only when the stem contains a dollar sign and the test is not a four-function test; on a four-function test the pad uses a reduced six-key row (fraction, percent, minus, times, divide, decimal point) and starts closed even with a dollar sign in the stem.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L2578-L2600",
+          "version": "repo-lines-v1:sha256:0970aa981ad6946837ea20b73f54f844e103731e1dc1f2ca90846b0df0902bdd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0N2ZlNDJkNGE3OGNkYTJiOTc4YmM4ZjJkNjE4ZTgxNDI0OGQyMWM5M2JkOWY1MDY4MTMxZTdkMWRiYmRkYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0Y2I4NjI3NDZjOTk5YzM2ZDA2NTgxYjAwYmNlNmVmNjMyOTJlYTFlOGYzMzFlOTI4ZDNlYjZhODQ2ODQ3Y2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1NjUwZGRiNjMzN2FmZmU0OThkNTQyNDM2OGFiMWY5ZDJlZDUzODIyNDRkNDFjNTFmNjE5NjkwMjY1NWQ5NGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhNGM4ZTQwNzE1ZGFlODZjNTRmMzljNWVhY2FlMzE2YjFiMWFkODFlODg5MjdhNTE3NWZmYmMyNzM2NTcwNWMifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L2652-L2662",
+          "version": "repo-lines-v1:sha256:674684bcaeff43d33190d7da5401102a4163eda38686eb9b4585630d2a7fed4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmOGFlNmMyNjU4OTkyMGQxNzY2NjU1ZDZjMmVkZTg3NWNhM2FhZGMyYTgzMjI2MGI2MzVkZmU3NWE1NjM0ZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyNWY5ZWJlZDVlZjYyNTM2YTRkZDBjNzdmMzU3YmU2N2JjNjljNzJiYmI0MGRkZDY0NzkzODU2ODdjOGQyYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkOWIwMWFhYzlkZDZkNTY3NGFkNmY4ZGIyZGI1M2VkMWFlZTM1NWM1YTIyZjRmNzQ0YzU5ODRhMTcwNDQ1YWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2OGEwZDM5ODYxNmU3OWJlZWEzMGYxNzFjMTIyZWM1ZjUyMDEwNDgzYTc2NjRhNDhkNmZkMTc0MzhjMDUxYjkifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/RendererMathKeysTests.swift#L130-L149",
+          "version": "repo-lines-v1:sha256:68e4416f6c1e5b37c07bce564745db7e2781d3dfeddb73d01ad89ff2e4f98de0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNTU4OTU1ZDk0NTIzNzYwNDZkNWE3ODIyNGRhYTFjMGExNDA1NGU0ODQ4NDAyNzg2ZDAyMTZmNjIxZWRkNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiZGNkZTUxOGNkYTdiYWJhZjdhNTY3YWY5OGI0MmFiODVjZDgzYmM1ZDdiMzUxZGFmODE3YWQxYTU1NGY5MDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5NDdjN2M2NjBmZTBlM2FjYmI0MzMwZjg1ZmEyMGQ4OGNlZDMwOTE0OGYxYTYwZjUwMWIxMDA4NWE2ODI5MjEifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/RendererMathKeysTests.swift#L185-L192",
+          "version": "repo-lines-v1:sha256:39021e719799c0898882e46b40357b2f19756e76528f42df66c955748a3952e5:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2IyODZmMTNjZjc4ZWRmMTZkMzU0YTFlYmVjMmZjMzA2N2IwMWQ2N2QzZjFlZTBmODZkMjI3NDQ0NTVmNzg1OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDFiMGY3NTFjZjFiOTJiZDFlZjNjY2MyNjViYTU2YjBiYjIzMWMyNzgyNDc4MDRiNzk2MzNiNDU1ZDA0ZDMwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjU3NjE5N2Q0YTY5NWIwNzYwM2ViOWI2MGNjOTZjZWE3MDZjMGRjNzdkZTNjOWExZTFhNzk5MWY1MTlmNTQwZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3906338a39ea43059e603dc2500166c5",
+      "statement": "insertMath splices a key into the short-text field at the caret or around the current selection; with no selection a structure key inserts an empty structure with the caret in its first slot, a selection becomes the first slot of a fraction, exponent, subscript or root, and a symbol key inserts one character.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L2612-L2636",
+          "version": "repo-lines-v1:sha256:f83e849b4b3c5ad8629cabda8ffeffe5b1d10c8a9a15130bbcfd0d3166acfe3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5NDk2MWJmZGM1ODRjZDZmNTNlNDZmN2M5MTliYzNjNWVmZjIyNmFiZjI4NzYzY2I3ODU1ZmNjMzJiZTc1MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmZmRlM2Q3Mjc0OWJiMWNmOTBjMDhmZjk4NmQ4ZWJkYzIxZDUxNjQ2ZGYyOWM5NjI4MGZjODFhNDkyY2I5OGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhNDczNTgxYWU1ZWE1YTExNWYyM2Y2NWQyMDJjYWM0N2RhNDEyODEyOGMwNWVhYzE2ODEwZGEwNzQ0ZGNlZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkZjNmYmVmZDQ0ZDE3ZDk1YzBlYmJlMTM4YmU4ZDI5YTBhYjNiM2Q0YTgzNTM1MDRlOGRmZjVjNWMxYmQyMTMifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/RendererMathKeysTests.swift#L211-L296",
+          "version": "repo-lines-v1:sha256:92593bef585613811c61138f19e7e9c51f1de20fa523fc2a7d9e0450fda59192:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkYWU4MTFmYjhmNDlmZmQ2Zjc2NWQ5M2ZhZTIyMTIxNWY5N2EyMDg4YTE5MWIyZWU4MDNjMjZjMzIzM2M2YjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3ZmNhNTg1OTAzZTk0OTc0MmZmNjNhYjA3Y2NiMzUyYjQ5OTkwMTI4OTk1Y2M4ZjZhNjkwYWI1YzhhOTgyMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1MzEwMTdkMmVlZDg5NGY3ZWMxYzBlNjAyOGY2NTE5M2EyYzZjNWI2MzAyOTYxYTIwOGIyMTZiZmZjZmM1NGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhY2UzMzRkYjQyODUwMDE1MDFhNzVkOWJjOTlhYjU1MjNjNDU0NDQ3MWRmYTY0ZjIwODdmMTc2ZDM2ZmIyNDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5dfad8da97ec49f79d75985f23aadcb3",
+      "statement": "Each keypad press posts the full field value as a short_text response immediately after insertion, because a programmatic value change fires neither input nor change events; without this explicit post a student who pressed Next after a keypad edit would submit the older text.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L2720-L2745",
+          "version": "repo-lines-v1:sha256:f9e01c9881845a6904cc44ea0ff2b0284cd8a2bf04fbccacee1b5163504a16e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNjk1YTM0MmQwNTA2NWYxNDU1OGZkNDdmMGMyNzkxMjY4Zjc2MTRhZmM3ZjcxNGNlYTBlNDU2ODE3MTFlZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmNWYyMDQ5ODExMmJlZjJjOTNiNzVhMjEzMjBjMDg4YmUyMTNiOTQ2MjJhMWIzMGY2ZGYwZDdjNmNkYWYxYmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyMThjZDRiOGQ3YjM5MWFmZjEwNmQxNjVlNzNmOGZhYmViZDg0Y2RjODc5MzNjZTZkZWNkOWJiZDVjM2Y1MjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkOGQzNDc1MzExODgwOGMxYjMwOTFiMTJkMGQ4ZTdmNTVkNWMzYzY2MTk4OGFlYjRkZmZlODczMjM3YjllMGUifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/RendererMathKeysTests.swift#L306-L335",
+          "version": "repo-lines-v1:sha256:7c78efe7a46de361ac63dfd5c78bf191fe83260817d2b827193cdcc5d3218414:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3MDFjYTU0MzUxNTg1ZTA3ZWM5ZDgxMmQ2ZTgxNmJjYzhlZDA1NGY0YjNmNWYyN2IwMDNjZjk1MzRiZTBlYmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2Y5N2Y2ZmY5ODY1M2MwNGI0M2QxMWRlNjVhOGFkMDMzMWZiZGEzMDA4OGRhZGU5ZDBkMjQ1OTI5NzEwYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1YmQ1YjAwNDQ0YTg0ZThhM2JkOWUwMjRkMWEwMTI3ZDZhYWQxNzIzMjYxMGM4NWRhNjg1OTQwZGMwNTM1MTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxNDQ5YzE0OTY5NDMzMzBjZTQ4YTRlZDNmMTMxYTY2MmUwYjg1MWUyMDdjNGIzN2U1YTIzZjkxNjMwMTg5Y2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5b6f2bb23795492f9be80cf59001d1b6",
+      "statement": "The student's stored short_text response is the raw typed text; the keypad inserts only text into the field and adds no markup or key tokens to the posted payload, and the server never receives keypad state.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L2797-L2800",
+          "version": "repo-lines-v1:sha256:b546fa199a3effeee35ea8b2d1c16e95bbce58b1e6722413da6f4eb9eb5e5a4f:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGZmNTY1NWFhN2EzYzY4MDczNzljN2RiYjRiZGY5NzU5Yzg5ZWI3YjA0NjM0MmZjNTY5ZmEyZTZiZDEyNjgwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzIyMTdkNDZjNDFmYjYwOWRkYmRiNDUxMjA4MDU2YmVjODFlNDVmNWY3NjUyMGM5ZWU3NWI2YzY2ZGVhMzlhMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTg1MjM2YTQ3NTFlN2Y2YmMxMjUzYTlhMzAyZjhmNWJmYjdiZWYyMmJmNTE0ODMxYmFhMDFlMmJjZWRmOGIyMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzQ5YjgxZTI0ZTRkNDM0MzEyNGY3MTU2ZmI1YWUwODA4YjE0ODZmNDE3Y2E2ZDI4N2M5OTEyYThhMTA2MTQ3OCJ9"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/RendererFormulaInputTests.swift#L23-L38",
+          "version": "repo-lines-v1:sha256:e60cefc8489a69f4f0cc6aa7e4480d2e33600c5a71b7d36cc075d839ac33cb67:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNzU0M2ZkYmZiMWRiMDZmN2Y0ZWU2NWU2ZTJmOTAxZDZkM2RkZmU3NzhjYmUxYzUwNGU4Nzc1YTJiZmRkNmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2OTY3MGI1ODJkYTI4MThmMTdlOGY4OTZmNzY1MGMzMzc4YzM4MDg2Nzk5MDA3NzU5ZTliZDhhOTY5YzIzNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzYTEzMzczMjg3ODRlYWQ5NWE5NjEzNTE4OGJmMjgwM2ZhZmY3MjI5MWE2NDllZjg0MWU4YWU1YWNlYmIwNzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0OGY4NzhmOWU0ZmNhYTM1Njg0NTllZTg3ZmY3ZTRiYWEwZGE0OWMyYWQ0MjdhNDY1OGZkMzZjNTk5ODNiM2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b78b4ac04c474f46b8dc7cbe4f8332ff",
+      "statement": "The formula preview converts the typed text to TeX by removing every dollar sign, escaping percent, hash, ampersand and tilde, collapsing whitespace to escaped spaces and wrapping the result in \\mathrm; it renders with KaTeX in throwOnError mode, keeps the last good render when a half-typed expression fails, and shows a plain note instead of KaTeX error markup.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L2478-L2530",
+          "version": "repo-lines-v1:sha256:f5540592a0509c8ee4b219c003bb5a7143fdcb36c188edc353d6105784e2eddc:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiMjdmMmM2NGEyMDJiNjdlNjQ2ZjZhOTdhNmMyN2Q2ZGI2Y2ZiZGQ0MjIwODBlMTQ4YjZkMjc0NmMzZWE1ZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MDA1ZDU3MTA2YTM2MmViMDAwZGFmM2RhNDY3NGM4MmI1MThmZjVhMmUyZjY3ZWU4ZTc1N2EzMzNjMmFmNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxOWE4MThiOTc1ZDNjMTQ0MmQzNTZmMzQ0ZGRlZWRkNjg1NjFiMDAyOWMxZGU0MzFjMmEzZWRjYzhlMGViMmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxMzQxZDBjNTg4MmU5MWE2NmM2MGNiODYwMjBiMjQ3ZjBhZmMzMzZjZGY3NmMwYWUxOGJjZDIwYWM4ZmUxZDUifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/RendererFormulaInputTests.swift#L119-L167",
+          "version": "repo-lines-v1:sha256:56c5a563d5f50e5238ed609dd3c303bfac65008bf4701d5024fe1ceb903d1c64:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmYTQ5MGM4MTIzMzcxOTg0NzFkMmZkOTg2MTlkOTUyNGM0YTc2Zjk2NzRmYjRhMTVjMDI0NjY1NDE0NzJjODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxYzgxYzc2NTdhMTUzMTI1MzRkYjcxZDk3NTMyNzUyZTZkMmFjMWI5MGEyODZlZTg1MzkxMjZiNGYwNWFlNzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzNGQxZGRkMjUyM2JmYTdhNzJmMzg1ODJjMmY5N2Y5MTBmODRiODRiZWRhM2RhYzY0N2ViMWVkMTBjZTk4ZWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5a89231e85444bd989c893a9cd0fc389",
+      "statement": "Keypad pointer activation is kept from taking focus away from the short-text field (pointerdown is cancelled and a pointer click refocuses the field), while keyboard activation does not refocus; the pad is a single tab stop with a roving index and Home, End and arrow keys move within it.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L2723-L2745",
+          "version": "repo-lines-v1:sha256:d417c937c9aab8090739692072a0c4c0ac313561271c1d72fd44715c7cbabf88:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxNTdiZDI1MDM5ODZjMzk5ZGFkZGFjMTRhNzkyMzUwOTRjYWVhNGIxMDZiMjYzYzg0YjIwN2FmMTgzNzQzYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmNWYyMDQ5ODExMmJlZjJjOTNiNzVhMjEzMjBjMDg4YmUyMTNiOTQ2MjJhMWIzMGY2ZGYwZDdjNmNkYWYxYmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxNzFkZmQ5YTg3NWZkYWRjY2RhZDljYWRiZjc0NThiY2E5YTA2OTY4MjY1YzcwNmE2OGU0ZGIzMjI4Y2JkMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkOGQzNDc1MzExODgwOGMxYjMwOTFiMTJkMGQ4ZTdmNTVkNWMzYzY2MTk4OGFlYjRkZmZlODczMjM3YjllMGUifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L2776-L2790",
+          "version": "repo-lines-v1:sha256:9c90d3ec0634475747d6250753d03fccbfd2801d734c1b6926a92f55d869e623:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmNWY1ZTc0YzFjNjAwMDQyY2M2YjllMDA3ZDY4NjUyMDliNDI2OWQ1YzZiNjQzNGJlYjYyZGIzN2M5ZGMyZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NzUxZTEzNTJmODdhOGQyY2FhN2I2MGY0YTE3N2UxNDM1ZTkxNjgzYjBiOTI0ZjBlOWI0MTc0YzI0Y2Y5NDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1MDhjZTk5ZTE0YWI3YTA0N2YyMzI0ZTEwNDAxYjFiZDg5ZDUwNzZkNTMyY2RkMmVhZDFmMmYxNDlkZGVjMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlMDlmM2MyNGNkOGY5ZjA5YmE4NmQyMDU1ODFkYzdjMTljZTJkMzNhYmMxMGMxZjRlNDMxMDU2YjAzMjliZGIifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/RendererMathKeysTests.swift#L348-L424",
+          "version": "repo-lines-v1:sha256:c70bade633a18f5018cccf1911b35cf4868fc54f4dcc483e59dd12aff4bd2ac0:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkNjVmN2Q4ZGM5NmMzNzQ1MDRjODY5ZDc0NWVhZGI2YWFlN2U5OWNkZWJhN2I5MThkZDBlZDI5MjQzYTA3MmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2ZDE1NTAyZWQ0NGM0YThiZDY0YjljNGUxMjNjYTAyM2U5M2MxNjg5YzkzMjFkYjJiYjY1NDBiODg3NjljYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1MjAzNTZhNWQ0MzIxNDgzZGExZWEzNWI4MDI2ZDdhM2Q5OTcxN2YzNDk1ODdmMDQzNzA4MDcyNzEzOTMwYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5YzI2MWQ4ZDZiNWJlYmFhYTkwYzQ5YTU1ODA1N2YyNDZjZTkwNDFiNTk1MTIzZTQ3YmZkMWQ3YWFmZGEyNWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e764d3430a1d4c3994567c984bcf41b2",
+      "statement": "A keypad insertion is recorded as its own undo step after the text typed before it, so the student can undo a key press in the field's page undo history.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L2720-L2735",
+          "version": "repo-lines-v1:sha256:bd3aa25293f69172f6575dcfa4f331c8638ef2827c6ba06b9ae0430fdffe3c7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNjk1YTM0MmQwNTA2NWYxNDU1OGZkNDdmMGMyNzkxMjY4Zjc2MTRhZmM3ZjcxNGNlYTBlNDU2ODE3MTFlZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwNGViMDZjYjhhNjhkMGIzYzlhYzA0MzcyZjMwMzIxMDBlYjI1NTBiZTg2Yzc4ZTZkYzYzNDAxNjNjNWMyNDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyMThjZDRiOGQ3YjM5MWFmZjEwNmQxNjVlNzNmOGZhYmViZDg0Y2RjODc5MzNjZTZkZWNkOWJiZDVjM2Y1MjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiMDgyNzljNDhlYzM0NzQ4ZDJhYmM2OTIwMWVmNmFlNzUxNTViZjFlMzM4NmU4OWFjZDMwYWRhYTk4ZGRhMTIifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/RendererRichTextTests.swift#L1106-L1121",
+          "version": "repo-lines-v1:sha256:a0274a5fdc0d4dee254f9a3a1b96f9582e6d65934b7eb78239780a4f85e76964:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxOGI4Mzk5NjQzYjQyYjQ0YmRiZjFjMTYwMmE1ZmI2Nzc5N2FiY2UxZjlkZDc3ZWNmZTEyYWU1Mzg1M2JmNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmMzRhOTMwNWZmZWFlOGI0OTMwZmZlMmVkMzgxMTc3YjE5YzU5NDBkNTIwMmYxYWQ3OTdlM2VjZDQwNjQ4YWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwMDk4NTM2ZTdhMTY4NWRhMjVkZmY1Zjk3ODczZWI4MzQ3ZDMxYjc3NTkyZTFkYjAyZjU4ODkwZGI1YjBmMGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d36739798bfb448f93cafc9dcf5d59de",
+      "statement": "Speech reads keypad-inserted LaTeX as math through the response speech control, so structures typed with the keypad are announced as math rather than raw markup.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/RendererResponseSpeechTests.swift#L103-L115",
+          "version": "repo-lines-v1:sha256:11ec46443822556521648b433e5237030d5b57c422d84184934a9da34d117549:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjODg1Y2YxOTZmYTQ5NWJjZThjNjk0MzVjNDMzMTkyNTQyYjlmNTk2YTUyN2ZkZTE3YjIwOGE3OTk4NzJjMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwNTY2NzU3OWIyZWE3MDI5YzIwZjdmNGQ3YjZjY2M4NDYyNjYwNTFlMzQyY2EzNGZhMDY1ZTk2NjI4NWQ4ZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjZDRiZGY1ZDQ0YmQxZmNiZjkwNWIxMWYxODY2MGI3N2E5MDc4ZjQzNzk3YTdjMDQzNWZjNDZiM2MzNzk0ZTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_da1956bb577e4ca7a8cdcefbe50afb71",
+      "statement": "The design tool scores a short_text answer in a fixed ladder: a normalized plain comparison first, then numeric equivalence unless the item has exact_form, then a formula fold only when either side carries formula markup; each later step can only add a match.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts#L222-L237",
+          "version": "repo-lines-v1:sha256:6568686a9e1d7e03786f5383697a6cc925210835879aadf277e8e6cbf7cbb01c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhMjJjNjc3YjkyOGE0MDRhZDc2ZDgwYmY2NTcwMWEyNzA1NjRjYjcwOTQ4Njc2N2ZmNjQ5ZDJlOWVjYjYzYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3YTA5NThlMzk2NjcxZWVlNDZkYmU5MTU1YWJhYWI4MDhlODY5NjY3ODIxMGQzYTU4ZDUyYjM4ZDNjMDlkZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjNzU4ODQwODllYzAwNGY4M2NjM2Y2MDUyYThiMGFiYmVlMmM4NThhNjJmM2M2YzA5MGIzYjFkM2MyYzA3ZjAifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts#L27-L29",
+          "version": "repo-lines-v1:sha256:6fcd81aebf53a464e33aaec1a5e60537f371acb6c3fafbbb817cc41ec35804f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDc0Zjk5ZTE3OWJhMWU3OGE4NTlmYjgyZGM2OWI0NTdjYzkxODBkZGFhMTE1MjFhOTBjNjBiYjg0N2FjNjY3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmYyNmU1N2NkODc5ZmVmZmFhMjE3YzlkOWZlZTM2ZjJjZTc2MmJmYTU1ZjJkMTJkN2Y0MjUxZjA4NjUxMDc3MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzIwMDQ3YjEwNGIwZTc4ZjY0ZDc3MWM0MmFmMTk3OGE5NjZjNDUyMjg3NWFmNmRhMmMyNzEyNjllMGRlMDg4YyJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts#L52-L90",
+          "version": "repo-lines-v1:sha256:301e6ad95ae7840688c14de4176b5ad0f9d0d3374a80999b7d28c0d2ebd131ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlNDQyNWU5ZjcxNjlkMTY1MjBmNTgwNDU2NjVmZDBmNTBlYmI0Nzg5OWFhNTBjYjcyMmM0YzllYWM3YmM5NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiNWIxOTQyYjI1ZWViN2I3NjRkZjIwNGM0ZjNlYjhlOTJhNDA3ZjU5YzI1ODQzYzI1MzFhODUyZDgxMGViNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhOWZiZTBiZDUwMTEwZGE1NWY4ODBlZDk1MzEyMjJmMDgwMDlkOWRiOTU5NWU3ZTA3MTJlNmM1Y2Q1MjE1YzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlMWRkZGU0NWU2NDhlZGRkYzM3MGY4NDZiNjJiYmFjNTIzMmZiMDFlN2JjNWQzYWIwMWNiZjMyNGI2NmM5ZmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2c04b1e6c4a14c5a8f0911b8da5b4062",
+      "statement": "exact_form is a teacher-authored answer-key flag that the delivery layer strips from student bundles; when set, it disables only the numeric-equivalence step and leaves the formula fold active.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/api/deliveryItem.ts#L169-L170",
+          "version": "repo-lines-v1:sha256:018c1a60852f27843f3ecd92cab7b874fb9211f0bd8eaaecf0cae0cf5d646e67:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2MzYWQ5YWIwZjJlYjJkYzIyZTkwOGJlNWQwNTcyOTBkYjJiZTE5NDYwNDE3ODBmNWI1NDg0ZDEyYzhiNWJmNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMThhYTFmYmYxMjUyMjhhZDk0YTZhODFkY2E1MDRkMTRjY2ZmNWQzYmNmNjdmODYxZmU1ZWE4YjY1ZmFiZjNlYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWM5N2Q1ZmJmMDJjMGM0MjU3ZTM4N2I0ODJmOGFiMTJlMTBlN2EwY2Y2OGNjZTE2MmM2ZTlkYWVhMzEyMDg3OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjRiZjQzMjE2MmFkNGZiOGQ4NDJlNDVhZDcxMDEyZTFhNWY5MDIyYjBiZDZlMDU3ODllMzhmOGVhYzMzZmUwMyJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts#L72-L90",
+          "version": "repo-lines-v1:sha256:0516dcd3b3ba6ff6654d95262a33f3d711aa1b03c6e3006ef0ba45d849c2b4ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlZGJkYTJhMmFjNTY4NWI0MjQzNjQ2YzIwNWRmNzg5OTkxYWIwM2FkYjJkZDliM2YzOGI3MGJiYjZhNjk5YzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiNWIxOTQyYjI1ZWViN2I3NjRkZjIwNGM0ZjNlYjhlOTJhNDA3ZjU5YzI1ODQzYzI1MzFhODUyZDgxMGViNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzOGI4MGU5OTZlZmY5ZTliNjYzOTk2YTFjZjQ3ODQzZGU3OWYzOGNkZTQ2Yzg2ZTkzZDY1MWUxMTNkMTlhYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlMWRkZGU0NWU2NDhlZGRkYzM3MGY4NDZiNjJiYmFjNTIzMmZiMDFlN2JjNWQzYWIwMWNiZjMyNGI2NmM5ZmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7d41166b90c74093ab94378bfeb798a7",
+      "statement": "canonicalizeMath rewrites teacher and student notation toward the keypad's characters: LaTeX symbol commands and Unicode super- and subscripts become their characters, \\frac becomes A/B with parentheses around non-atom sides, \\sqrt becomes √, a lone x between digit groups becomes ×, the caret is kept, and parentheses are removed only beside a slash or root sign.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts#L354-L410",
+          "version": "repo-lines-v1:sha256:57677504a1ba24d2bc3c6d7fb1e3c5ca6a95e4a79a9da16421a58dd25076b01c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhYTgxMzZmMjcwNTE5NmQ0OWViMjM5YzlmYjM0YmY0NTVmYjIxNjNmODBkNjk0OTM4NDc4M2M2Y2QxNDg3ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkMDU4OWNkY2VmMDE3MDk2YWJlNWYwOTMwZjAyNjc5MTFjNDI5ZjY0NTQ3ZGUyMmMyNzJmMjUzZDM3MGJjMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0OTZkNTVjMjc2MGQ0NTFmNTlkMzVmZjVlNGU4NjVmYmFlNTNiZDA3OTBiYjk0ZDdkYTJiMDQ0ZTc5NWRmZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5Nzg2NmJmN2RkNWZjZjJhNWI4NzMxNzc3NmM0ZmM2ZjNiN2ZjNmIwZGE2MmQxODcxYjIyMjU5ODgxYjE5M2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e5f644f7de8d4e5186484bf0e3701698",
+      "statement": "Table cells score short-text keys through shortTextMatches with no options, so a cell always compares by value and has no exact_form opt-out, while a typed fill-in-the-blank blank passes its own exact_form flag through the same matcher.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts#L410-L412",
+          "version": "repo-lines-v1:sha256:aeb355c84543bdaccb69ab15ddeea226125f0ff125ee11e60df3a56b583d2692:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQwNTg5Y2RjZWYwMTcwOTZhYmU1ZjA5MzBmMDI2NzkxMWM0MjlmNjQ1NDdkZTIyYzI3MmYyNTNkMzcwYmMxZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDY3YzVhZDJkZTZlNGVjMmI3Y2ZhNmQ1YzBlNmU2MGVmYmY5NzA5OGFmMjI1ODYwZjI1YWMyNmI0MWExMDNkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjczM2M3M2ZmM2I5OTY4MjVlMmYxNGE3MDVkNDM2ZTIyNmZhMGM4MjFlNWVmYjg0OTMwY2E3NzAyN2JjZGQ2MSJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/auto.ts#L451-L456",
+          "version": "repo-lines-v1:sha256:3e9bb2cede91839e17b84721af26220ce2aeba4e1f3ee5f328e3953351ee9962:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWE5ODIzYTEzMDZhZjI4YjUwYjNkOWExMzM4MmRmODJhZjM4YmMwYTY1MzdmOGM5MGY3MTBmOTFiMmVlZmY4MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTRlNDE3MTRmMDYxNTc4MTE2ZTE0MTEyOWYwYmQwYWRkNzM0YWVjYTg0NmZkMWNhNGNjZjBlZmI4ZjIyMDM4MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzQyYjk1Y2M2MjJmMDhhMjQ2YTBiMzU1MWYzMGRhOWI3ZTlhODZjOWQ0OThhZTQ5OWRmNDMzNzIxNmYyZWFiZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzc5MjllOTFlMGY5OWMzZTgyNWRlNjliNDM1ZmI2NDg0ZDFiMGExZGYyZjQ2NTYxYWJmMWEyOWYwNDE4OGI4OCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_24b207bc801d42ae8bccfc493124a80e",
+      "statement": "Teacher-side views render each short_text answer via renderShortTextAnswer, which applies the same tex transform as the client preview, renders with KaTeX in throw mode, and falls back to escaped plain text when the TeX does not parse; the review queue route, per-student results page, work packet and scoring queue use it.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/review-queue/route.ts",
+          "version": "repo-file-v1:sha256:e88763cb7e54b7abb754239eae16fdbcc119909eff787741bad2cfd2c0dffce4"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/results/%5BattemptId%5D/page.tsx",
+          "version": "repo-file-v1:sha256:b7555a342e59f4565f57a53c590083947a9d82ebe9a23660004b819ecfac9ce6"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/results/work/page.tsx",
+          "version": "repo-file-v1:sha256:e22a6d6898e6a4fde696b0bfd5c0701f958a93dc24369fa9e3373324e090eaa0"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/scoring/ScoringQueue.tsx",
+          "version": "repo-file-v1:sha256:579efa056ee6119880622c307241ae1fd6bbbcdaa776865d91f2131be4169864"
+        },
+        {
+          "resource": "repo://design-tool/lib/reporting/shortTextView.ts#L1-L62",
+          "version": "repo-lines-v1:sha256:3ee2ff08fd609ad941b436e471cc9aab03fb8d18735fa7a06a345ef127c5592a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MjNiOWFhZDczNDY2ZGJhZTA2YTIzYjBkM2I1YjI1YTRjNjdjZGMwODUyZmFiYWMxYjQwNzhkMTIyNDM4YWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_81359cb5f8ac43299d0dc1c631eaeabb",
+      "statement": "The short-text math keypad does not share code with the graphing calculator keypad: the graphing keypad is a MathLive-driven component in packages/graphing that is compiled into the graphing bundle, while the short-text pad only inserts text into a plain input element.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L2612-L2636",
+          "version": "repo-lines-v1:sha256:f83e849b4b3c5ad8629cabda8ffeffe5b1d10c8a9a15130bbcfd0d3166acfe3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5NDk2MWJmZGM1ODRjZDZmNTNlNDZmN2M5MTliYzNjNWVmZjIyNmFiZjI4NzYzY2I3ODU1ZmNjMzJiZTc1MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmZmRlM2Q3Mjc0OWJiMWNmOTBjMDhmZjk4NmQ4ZWJkYzIxZDUxNjQ2ZGYyOWM5NjI4MGZjODFhNDkyY2I5OGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhNDczNTgxYWU1ZWE1YTExNWYyM2Y2NWQyMDJjYWM0N2RhNDEyODEyOGMwNWVhYzE2ODEwZGEwNzQ0ZGNlZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkZjNmYmVmZDQ0ZDE3ZDk1YzBlYmJlMTM4YmU4ZDI5YTBhYjNiM2Q0YTgzNTM1MDRlOGRmZjVjNWMxYmQyMTMifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/GeneratedGraphing.swift",
+          "version": "repo-file-v1:sha256:4cda7fb7d117d3a7eb63ce7011cbd60a365895af1835bd662b5bbff7915e67a5"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/keypad.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:b18395c81bfb0436e010d7807f018e8f5d21bfee3bed780d38277b005c87a6d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmY2QyODAxYTUwZDcxOTQyNDMxZjMxYTc0ZGEwMDg2M2JjMmJmNTU3MzhlZTM2MjMwMTJhZWM2Y2IzZmRmNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwMmQyYzBkNmRjNWU3NGQ5MmZhMTRiOTFkYmVhMjY0MDkwYmViMzVmZGI5MTg4ZDliMzQxMTgxZGNlOWY0Y2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2N2E1Y2Q3NjJmMWVmMmVhNGQxNWI1YmYzYmZkMjM1MTQxYjg5YTU0MGUwMDc1YTRmMThjZDI5MDU5NDYwZDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f56c705673a14379b5a6ac6d81292c3e",
+      "statement": "The keypad's dollar-sign gate for the hint and the open-by-default state is a plain presence test on the stem, which differs from the authored-text markup grammar in packages/markup, whose money rule opens math on a single dollar sign before a digit only when the run carries a backslash command, caret or underscore.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L2652-L2656",
+          "version": "repo-lines-v1:sha256:a1de6520d8cdde6cadafeae24049d13c4a1e9d795a5c8293605eca35d0ed2903:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Y4YWU2YzI2NTg5OTIwZDE3NjY2NTVkNmMyZWRlODc1Y2EzYWFkYzJhODMyMjYwYjYzNWRmZTc1YTU2MzRlNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZkMTRkNmYxZGEzZGMxNTVmMWE5NDkwNzY3Yzk3NWI2MjI5M2U4YzgxNDM2NmMyMDVhZDE2N2M0NmFiNDNhYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGQ5YjAxYWFjOWRkNmQ1Njc0YWQ2ZjhkYjJkYjUzZWQxYWVlMzU1YzVhMjJmNGY3NDRjNTk4NGExNzA0NDVhZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTc0ZTcwZjZkNGUwYzJiOWZkYWU5MWU5MmNkM2U2N2YzZTc2NWZmZTE2OTQ2ZjgxNTQ2ZDJkZmY1NWRlYzJlNSJ9"
+        },
+        {
+          "resource": "repo://packages/markup/src/grammar.ts#L1-L22",
+          "version": "repo-lines-v1:sha256:433fcf8392dd4a57869cd35bdc784a08acbd34b9365947d70007e01737e90667:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3ZmI4YTg0ZjU4YjczMjc4Y2MzY2MwMTA4NjhkZjRmMDEwOTQ0Mzk1MTk1ZGIxMjg4NmVkN2ZlNDlmYjJlMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZDkxZWQ2ZWZjNTU5NDFkYTk0YzQxYzhjNDg1ZDllNjM0YTVlZWI0MTlmYWEyMDc5MzZhM2MwZmFhMmNkYTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiMTYxMjFjMWU0NDM3ZWJkZDhjODQyZWFhOTgxYzhiNDllNTNlNzgyZjEwNDlhYWIyNTNhODFlNGZjOWEzYzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4d642387c6ff4322a8970bf39b450b1e",
+      "statement": "Scoring tests pin the notation and value rules: 1/2 matches 0.5, 50% does not match 0.5, H_{2}O matches H2O, and 10^4 does not match 104.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/test/scoring-auto.test.ts#L165-L171",
+          "version": "repo-lines-v1:sha256:60096d8d7ca1aa84124dc8d407a9df1e98f1dc58cd527dc6de4e0cb130d0d986:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzY1MjQzOTc1NGRmZWMyNWM1MDdiZWJmNjdlMDBmMDhiZjIyYjQyN2IwOTM4N2ExZTg3NzRjYTIyNjYwNWZlNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjBmZWQzNjc5NjljZmQyNzkyZDYzZTNiNTFhNjBmYTgzZjA4NzA5ZWI2ZTY3OWI4YjdhNGM3MWE1N2Q5YWJlYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTUyZjlmZjkzNDcxOTExODU4N2Q1NzNiNjJlZmRlMjc1MWFmYmIyODE3NGE0MTQwMjI2MmUxOWQ4YjMyODllMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmI3N2Y4NjQ4ZDhlYzk2NWQ4Y2NiZjRjMzg4ZTA1MDhkMGQ1NGMwMzc4ZWVjZjc2N2RlZWQzNWM2YzExNjE4NSJ9"
+        },
+        {
+          "resource": "repo://design-tool/test/scoring-math-fold.test.ts#L1-L60",
+          "version": "repo-lines-v1:sha256:bd34e500321f7512f6bf141ed1f54a022dc817ce45615783ff81cb1eb412648e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxNjNiYzhjN2Y4ZDA4NzdlMTNhMjBlYzQ0MmQ3NDliNTdlZDQwYjUyMTRmYTRmZDBhYjBiMWNmZWRjNjRmMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZDYwYmNmNDE4NjYyZGQ5Mzk5ZTE4ZDlkNmE0ODM0MWU0NjEyMmRiYzQ3ZjUyZjUyYmM4YmZmZTM3ZjZjYTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2MGI4YjgyY2Q3ZmE4ZGMwYTUyODg3Y2YyNTg2YjliYTY2MzY5MDI0MmFmNDEzYmY0NjMyMjY1MDliNDI2NTgifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/scoring-numeric-equivalence.test.ts#L1-L60",
+          "version": "repo-lines-v1:sha256:fe056e9372583449c70b525a3f5186558a7b1f1a59822c58c588be4dc82ece38:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzI0MmVjY2Y2OWM2YzVmNzM0MjVkYWY4YTYxZWViY2M0NWZkNzU1ODYxNjJjY2JjZWQ3NjQyZDMwODdkMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MzFjM2M2MmJkNWUzMDE1NTY3ZjU0NmUwMmJiM2E0NDA3OTBlM2FkZjlmNjBlODkyMjNjZGU4NGRmNjcxNDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExNTA2MWYwZTBkOGNhOWQ1MGFhMjU5ODhmOGVlZWMzMDRkNWE4NGQyYjcxMmVmMjhiZDU3MGY3MjM5MGY4MjUifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/scoring-numeric-equivalence.test.ts#L96-L97",
+          "version": "repo-lines-v1:sha256:3a8103ca677243d1a03aa66f6c30f8391b31461b8bf9e83915ea23953c5be803:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTc5MDUyNDU5NzA0OThiNTlmMmM0MjgzN2RkYmFiMjlkMzE3YWJmZDM4Mjc1ZjNkYTMxZjg1NWM3MmEzYjFhOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDk1ZTY2YjNmMDgyZmU4ZmFmYzQ0ZDJkYWRiZWM0OGJlMTEzMDI0ZGNmMDU2ZmYzZjUxZjVmMzc4MjBhM2JmMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzE5ZjZmYzA2ODM1MmMyMmY5NmI3OGY3ZDkxMjc2NmUzNTMyNmJmNTI4YmFjNDQ1MTZkODY2NDE5MjNmNzgzNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGMwZGMxMDlmNzFkZTc1MmU2ZDc0NDk3NDU3NjI3ZWQ2NzcwZmFhNDYwZTAxZTNlY2EzYjkyNTc4YzU2MDE3MyJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-14T08:03:58.388Z"
+  }
+}

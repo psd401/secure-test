@@ -2991,6 +2991,17 @@ profile, `<demo-student-A>`, server record only — no logger):
 |---|---|---|
 | **Lock key** tapped, then the trackpad at once / after 3 s / after 10 s; **lid** shut and reopened at once, after 5 s and after 20 s | One departure each, matching the student's short ones | ✅ 2026-12-15: departures of 2, 4, 4 and 14 seconds, each followed by an extra "Back in the test" line — the same pattern as the student's timeline. No password was asked for at any point, even after 20 s with the lid shut. Not every step produced its own departure, and the tester's step times were not matched one to one |
 
+Open items, each with its next step:
+- **Black screen, forced shutdown (❌):** repeat steps 29–32 on the student
+  Neo with the dock unplugged throughout; if it recurs, note the step and
+  wait two minutes before forcing a shutdown.
+- **Control-Command-Q (⚠):** repeat and note whether the lock screen
+  appeared inside the session; the next client's `focus_regained` cause
+  ("lock") will also show it.
+- **Dock hides the test (⚠):** noted, not fixed (James, 2026-12-15).
+- **Which Neo action made which departure:** repeat one action at a time
+  with the time noted; the next client reports the cause itself.
+
 Finding: on a student Neo, the lock key or the lid sleeps the Mac and wakes
 it without a password, and the secure session survives; each produces a
 short "Left the test window" with a doubled "Back in the test". That

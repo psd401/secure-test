@@ -12,6 +12,7 @@ import {
   practiceHasAttempt,
   practiceStatusLine,
   speechToTextNote,
+  departuresNote,
   statusLabel,
   studentState,
   type AttendanceRow,
@@ -362,5 +363,19 @@ describe("speechToTextNote", () => {
 
   test("the event kind has plain words for the monitor's label", () => {
     expect(eventLabel("speech_preflight")).toBe("Speech-to-text checked");
+  });
+});
+
+describe("departuresNote (2026-12-15)", () => {
+  test("counts departures on a joined row, singular and plural", () => {
+    expect(departuresNote({ status: "in_progress", departures: 1 })).toBe("Left the test window 1 time");
+    expect(departuresNote({ status: "submitted", departures: 9 })).toBe("Left the test window 9 times");
+  });
+
+  test("nothing for none, or on a row with no attempt of this sitting's", () => {
+    expect(departuresNote({ status: "in_progress", departures: 0 })).toBeNull();
+    expect(departuresNote({ status: "in_progress" })).toBeNull();
+    expect(departuresNote({ status: "not_joined", departures: 2 })).toBeNull();
+    expect(departuresNote({ status: "submitted_earlier", departures: 2 })).toBeNull();
   });
 });

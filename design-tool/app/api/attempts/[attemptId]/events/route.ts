@@ -116,13 +116,6 @@ function capDetail(
 }
 
 /**
- * Speech-to-text failure visibility (docs/speech-tools-design.md §Progress,
- * 2026-10-01): `speech_preflight` keeps `{ outcome, step? }` and nothing else,
- * each from its closed list. An outcome off the list is stored as
- * `unavailable` (the safe reading — the Monitor then shows the note) and an
- * unknown step is dropped; the rest of the bag never reaches a teacher.
- */
-/**
  * Hardening (2026-12-15): a return says how long the student was away and,
  * when the Mac slept or locked, which. Shown on the teacher's timeline, so
  * only those two keys survive, each checked; anything else is dropped. Null
@@ -142,6 +135,13 @@ function focusReturnDetail(
   return Object.keys(out).length > 0 ? out : null;
 }
 
+/**
+ * Speech-to-text failure visibility (docs/speech-tools-design.md §Progress,
+ * 2026-10-01): `speech_preflight` keeps `{ outcome, step? }` and nothing else,
+ * each from its closed list. An outcome off the list is stored as
+ * `unavailable` (the safe reading — the Monitor then shows the note) and an
+ * unknown step is dropped; the rest of the bag never reaches a teacher.
+ */
 function speechPreflightDetail(
   detail: Record<string, unknown> | undefined,
 ): Record<string, unknown> {

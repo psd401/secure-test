@@ -1,8 +1,8 @@
 ---
 type: Subsystem Reference
 title: Sittings, attempts and the student plane
-description: Teacher-created sittings with 6-character codes, student join and redeem, one attempt per student per assessment, delivery bundle fetch, answer writes, wall-clock and working-time deadlines, rejoin approval, Close session, peek, events, hand-in and pass back.
-tags: [sittings, attempts, student-plane, delivery, clocks, working-time]
+description: Teacher-created sittings with 6-character codes, student join and redeem, one attempt per student per assessment, delivery bundle fetch, answer writes, wall-clock and working-time deadlines, rejoin approval, Close session, peek, the attempt_events history with its teacher timeline and read-only diagnostic, hand-in and pass back.
+tags: [sittings, attempts, student-plane, delivery, clocks, working-time, attempt-events, timeline]
 openwiki:
   roles: [domain, workflow]
   change_kinds: [lifecycle, public-api]
@@ -58,7 +58,7 @@ openwiki:
     - cd design-tool && DATABASE_URL=postgres://$USER@localhost:5432/secure_test_design_tool_test bun test test/attempt-ingest-api.test.ts
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-14T08:03:58.388Z
 sources:
   - id: openwiki-source-3158f27726ddb6ef794da512
     resource: repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts
@@ -86,12 +86,18 @@ sources:
     resource: repo://design-tool/app/api/test-sessions/%5BsessionId%5D/hand-in-all/route.ts
   - id: openwiki-source-9e5bc86a4791a4055ad81a79
     resource: repo://design-tool/app/api/test-sessions/redeem/route.ts
+  - id: openwiki-source-36e7fd687a120138727ac782
+    resource: repo://design-tool/app/dashboard/%5Bid%5D/results/%5BattemptId%5D/page.tsx
   - id: openwiki-source-5e20aeb277f72c2eff2e441b
     resource: repo://design-tool/db/migrations/0074_working_time_clock.sql
+  - id: openwiki-source-ffd3459ef762591897145af5
+    resource: repo://design-tool/db/migrations/0075_rejoin_approval.sql
   - id: openwiki-source-8f31aca9dd6f315657e14763
     resource: repo://design-tool/db/schema.ts
   - id: openwiki-source-7a4b638dbf3049897629f68a
     resource: repo://design-tool/lib/api/attemptDeadline.ts
+  - id: openwiki-source-22f07f75131e32baf7918740
+    resource: repo://design-tool/lib/api/deleteAttempt.ts
   - id: openwiki-source-5ecddd902fe18b7b96942f8d
     resource: repo://design-tool/lib/api/extendAttempt.ts
   - id: openwiki-source-966c55a94898c62e459e1a64
@@ -108,9 +114,17 @@ sources:
     resource: repo://design-tool/lib/api/staffAttempt.ts
   - id: openwiki-source-600623a27a3dd152c264bc88
     resource: repo://design-tool/lib/api/workingClock.ts
+  - id: openwiki-source-4eb30e9b8c88295d6a27f513
+    resource: repo://design-tool/lib/observability/attemptEvents.ts
+  - id: openwiki-source-a05f56822659db2eba66fc2d
+    resource: repo://design-tool/lib/reporting/timeline.ts
+  - id: openwiki-source-66b6b5ce6b0a75ad04d4e391
+    resource: repo://design-tool/scripts/attempt-events.ts
+  - id: openwiki-source-c34234d845ce668053ed96b6
+    resource: repo://design-tool/test/attempt-events.test.ts
   - id: openwiki-source-08b98aea04a03412963e6400
     resource: repo://docs/working-time-clock-design.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:03:58.388Z" }
 ---
 
 # Sittings, attempts and the student plane
@@ -259,6 +273,49 @@ Teacher actions on a live sitting live under `app/api/test-sessions/[sessionId]/
 - `ALERT_EVENT_KINDS` (`quit`, `emergency_exit`, `focus_loss`, `lockdown_failed`, `lockdown_interrupted`, `client_error`) light "Needs attention"; `focus_regained` clears only `focus_loss`.
 - Attendance (`lib/api/sittingAttendance.ts`) resolves the sitting's expected students from the roster live and joins them to attempts. A joined student who left the scope stays visible. `submitted_earlier` (finding H-1) is an attendance status, not an attempt state: the student has no attempt on this sitting but has already handed the assessment in through an earlier sitting. The join route would return that submitted attempt rather than a fresh one, so the [teacher dashboard](teacher-dashboard.md) Monitor and the Test sessions attendance list show "Handed in (earlier session)" and count it apart from this sitting's own hand-ins (`counts.submitted_earlier`, built by `attendanceView.ts`). Tests: `attendance-view.test.ts` (describe "submitted_earlier (H-1)") and `sittings-attendance-api.test.ts`. Each row also carries `deadline_at` and `deadline_passed` (the Hand in button's condition), `working_time` (minutes used and left), `rejoin` (`asked` or `approved`) and `time_limit_removed`.
 - **Peek**: a teacher requests a screenshot (`POST attempts/[attemptId]/peek`, `peek_requests`); the client polls `GET .../peek/pending` every 5 seconds, shows the student a notice first, renders itself and uploads a JPEG to `POST .../peek/upload`. The teacher collects it from `GET .../peek/image`, which deletes the image on read (`app/api/attempts/[attemptId]/peek/*`). The same poll (`peek/pending/route.ts`) is the client's channel for sitting state: it returns `sitting: open | closed` (a closed sitting ends the secure session, see [lockdown](../client/lockdown-and-security.md#lifecycle-and-exit-guarantees)), and the attempt's deadline as `time_limit_ends_at` + `server_now` (EX-1), so an Extend time or pass back reaches a client that is already counting down. The same poll is the working-time clock's tick during a session (`tickWorkingClock` with `join: false`); a gap over the cap is not counted here. A removed time limit comes back as `time_limit_removed: true`. Windows in `lib/api/peek.ts`: 10 s rate limit per attempt, 30 s pending TTL, 60 s image TTL (delete-on-read, lazily swept), 2 MB base64 cap. The client renders its own view instead of capturing the window because system window capture returns a blank box inside an assessment session; the measured basis is in `docs/on-demand-peek-design.md`.
+
+## Attempt event history and the teacher timeline
+
+Every secure-session, focus, clock and staff-action fact about an attempt is kept as an append-only row in `attempt_events` (`db/schema.ts`). Each row has an `attempt_id` that cascades on delete, a `kind`, an `at` instant stamped by the server on insert, and an optional `detail` JSON bag. The application only inserts these rows; the client's clock is never trusted for ordering, which matters because a `focus_loss` is still an active alert until a later `focus_regained` clears it. When an attempt is deleted, its rows are first copied into `attempt_deletions` in the same transaction (`lib/api/deleteAttempt.ts`).
+
+`ATTEMPT_EVENT_KINDS` in `db/schema.ts` is the closed list of kinds, and a database check constraint on `kind` must carry the same list (the migrations that extend it are the `attempt_events_kind_check` replacements, most recently `0074_working_time_clock.sql` and `0075_rejoin_approval.sql`). The kinds fall into four groups:
+
+- **Secure session and focus:** `lockdown_begin`, `lockdown_end`, `lockdown_failed`, `lockdown_interrupted`, `focus_loss`, `focus_regained`, `quit`, `emergency_exit`, `sitting_closed`, `time_expired`, `speech_preflight`.
+- **In-attempt error:** `client_error`.
+- **Working-time clock:** `clock_gap`, `rejoin_requested`, `rejoin_approved`.
+- **Staff and server actions:** `teacher_hand_in`, `deadline_extended`, `passed_back`, `gradebook_sent`, `score_changed`, `feedback_shown`, `answer_restored`, `feedback_edited`.
+
+Clients may post only the subset `CLIENT_ATTEMPT_EVENT_KINDS`; the staff, clock and server-written kinds are refused at the events route. The route also normalises `detail` before it is stored. `client_error` keeps only a `kind` (up to 120 characters) and a truncated `message`. `speech_preflight` keeps only `outcome` and, when it is not `ready`, `step`, each from a closed list. Any other kind keeps its bag if it is at most 4 KiB and holds no NUL character. Otherwise the stored `detail` is replaced by `{ "dropped": "detail_too_large" }` or `{ "dropped": "detail_invalid" }`. The attempt ceilings and the post-hand-in grace are described under [events and the monitor](#events-and-the-monitor).
+
+### How teachers read the history
+
+- **Per-student results page.** `app/dashboard/[id]/results/[attemptId]/page.tsx` loads the attempt's rows in time order and renders them with `buildTimeline` under the heading "Test session history", beside the attempt's scores and safeguarding panel. An attempt with no events reads "Nothing to report". The Monitor is the live view: each attendance row carries the newest event as `last_event` and any active alert, next to the attempt's status and the sitting's open or closed state (`lib/api/sittingAttendance.ts`).
+- **Alerts.** `ALERT_EVENT_KINDS` (`quit`, `emergency_exit`, `focus_loss`, `lockdown_failed`, `lockdown_interrupted`, `client_error`) raise "Needs attention". `focus_regained` clears only `focus_loss`.
+- **Raw read.** `GET /api/attempts/[attemptId]/events` is staff-only and uses the same `view` authorisation as the results page. A teacher without access, or an unknown attempt, gets the same 404. The response is `private, no-store`.
+
+The timeline is pure: `buildTimeline` in `lib/reporting/timeline.ts` takes rows and returns lines, with no database or request context, so the print view can reuse it. Its rules:
+
+- Events are sorted by `at` first. A `focus_loss` pairs with the next unpaired `focus_regained` and becomes one line, "Left the test window … back … (gap)". A loss with no later return reads "did not return before handing in". A regain with no loss before it reads "Back in the test".
+- `deadline_extended` and `passed_back` add "new deadline" and the instant the deadline falls on. The date is included when it is not the event's own day. `deadline_extended` with `no_limit` reads "Time limit removed by teacher". A missing or invalid deadline adds nothing.
+- `clock_gap` reads "Offline N min — not counted as test time", or "counted as test time; add time if needed" when `counted` is `true`.
+- Free text never reaches a line. A `client_error` shows only "The app hit a problem: <kind>", and `feedback_edited` shows its scope and action, never the feedback text. Unknown kinds fall back to the Monitor's label.
+
+### Read-only attempt-events diagnostic
+
+`scripts/attempt-events.ts` is a read-only operator diagnostic for questions such as whether a secure session really ran and how often a student left the test window. It takes `--attempt <uuid>[,<uuid>…]` and/or `--session <code>[,<code>…]`, with at least one required. Session codes are trimmed and upper-cased. A malformed id or code, or an unknown argument, exits with code 2. The logic is `loadAttemptEvents` in `lib/observability/attemptEvents.ts`. It runs in one `READ ONLY` transaction with `statement_timeout` set to 30 seconds, binds ids and codes as parameters, and reports any requested id or code that matched nothing as "not found".
+
+For each attempt the output gives the id, session code, status, start and submit instants, a summary, and then the timeline lines with exact UTC instants. The summary says whether `lockdown_begin` occurred ("secure session began" or "NO lockdown_begin"), the number, total and longest focus gaps, and a count per kind.
+
+Privacy rules are strict. The diagnostic prints no name, student number, SSID, answer or client-error message, and identifies attempts by id only. Detail is printed only for an allowlist of keys and shapes (`DETAIL_KEYS`):
+
+- `lockdown_failed` prints `reason`, `os_version` and `model`; `lockdown_interrupted` prints `reason`. A reason is reduced to its system error domain and numeric code, and anything else prints as "(not printed)".
+- `clock_gap` prints `seconds` and `counted`.
+- `quit`, `emergency_exit` and `sitting_closed` print `via`, from a closed list.
+- `client_error` prints its `kind` only when it is on the closed list of app error kinds.
+
+Any other key, or a value that does not match its check, prints as "(not printed)". The test suite asserts that sentinel names, SSIDs and messages never appear in the output. For how the diagnostic is run as a one-off task and where its output goes, see [one-off operator tasks](../operations/one-off-operator-tasks.md).
+
+Focused tests: `test/attempt-events.test.ts` covers the diagnostic's session-code handling, summary, detail allowlist, selection of attempts and the read-only transaction. It needs the `_test` database. `test/attempt-events-api.test.ts` covers the write rules, and `test/reporting-timeline.test.ts` covers the timeline's pairing and wording.
 
 ## Drawing uploads
 

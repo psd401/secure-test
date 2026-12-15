@@ -1,0 +1,420 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:c2404d7ba09677b6b38d55fa9b43d0a1af1b7825c4806302328ccef605a1d494",
+  "claims": [
+    {
+      "id": "claim_e0952bbca8504b378ea45617ccb49fcc",
+      "statement": "The macOS client is split into a headless SwiftPM package, SecureTestCore (macOS 14, library product), which holds the decision logic, and a thin AppKit app target, SecureTest, that owns the window, WKWebView, lockdown session adapter and sign-in sheet.",
+      "evidence": [
+        {
+          "resource": "repo://client/README.md#L1-L30",
+          "version": "repo-lines-v1:sha256:cf3193434a9668bd7445d8512ccc6260ac35035759fe5a9995da780cfb5e79b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0Y2UwNzE5ZGEwYTdlNDc4MjcwZjk5ZDU1OTBhMWQ1ZGM0MDc5MDU3NjQ4MTFhNWI0OGVjMmUxNjIwODk5MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1YWNlNTE3MTVmODViYmRmNmJiNGE3YThkMzZmZmYyNzc2OTE4ODdjOWU1YmNhOTIzMmQyZjIzZjhjNThiYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwZmMwNGFiOTgwOWJlZDg2NTM3ZDA2ODE4MjE5NWM3YTU0NTllNGNiNjVmZWIwMDFlNTVhZjhjM2NkZjUzNWQifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Package.swift#L1-L41",
+          "version": "repo-lines-v1:sha256:95ef91252f763a60fae133d45f54255a0174cd53dab46da72aa6b2dcd144f646:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwNzA3ZmFkOTdkNjRhN2VjMGJiOTg5OWY4ZGUzYTRmMzM3ZDY2NTA5MjJjOWMwNjJhMWMwZjVhZjI4NmIzODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7e96dac507d746fba0db77f725963138",
+      "statement": "Only RealLockdownSession.swift in the app target imports AutomaticAssessmentConfiguration and adapts a real AEAssessmentSession to the Core AssessmentLockdown.Session protocol; the app's entitlements file carries only the AAC key, with the sandbox keys merged in at signing.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/RealLockdownSession.swift#L1-L104",
+          "version": "repo-lines-v1:sha256:2a47e22ed1eccf8e67c9aeee10e4da4be1234ce8cf0bea6db03feffa71af92b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2MTYzY2ZlZjFhYWFkOTE0MTkzNDlmZjJjNjgyNWFiN2RiZjYzYTRkMDhlYjM0YmJjYjE3MDFjNTYzMzc2ZTk2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://client/SecureTest/SecureTest.entitlements#L1-L17",
+          "version": "repo-lines-v1:sha256:880fa4861ef9618342ffd4826e426b884da652c2d54359550aa66b05d1802fec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlYjY0MWRjY2YxMDYwY2Y4MjgzMTc3OGFiMDRiMjcwYjk3YjI0NzgwZDA4OTVkNWIwMGQ0ZWIyMTdmYzhhMWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyMDJiZGQ3YWZiZjkxNWM0Y2YwZTliNTBlZGU5NTcxZDdkYzJkY2JlZGY4ZjU0NjdiMmVmZDg3OTNiYmNkYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e5d0662504904f819a9d86163d11e25d",
+      "statement": "AppDelegate.makeLockdown chooses the lockdown session backing on every begin(), in this order: a Debug-only SECURE_TEST_SIMULATE_LOCKDOWN override gives SimulatedLockdownSession; a binary that passes RealLockdownSession.binaryHasEntitlement gets RealLockdownSession; otherwise a Debug build gets a cooperative simulated session and a Release build gets RefusedLockdownSession.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AppDelegate.swift#L975-L1031",
+          "version": "repo-lines-v1:sha256:c924b9e6cb3a4766e4dd6375ed44f1aa0e038c73577db45c9936e7ac76f3796e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxNjE3YjZkNTdiMzVlZTk2YzgxNDJiMGU0YWQxZjExM2RlZTE5OTU3ZGYwODNlYmExNzRkMDEyMzg3ODhhMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwNzU5MjgwZWNjYTI0ODMxODU4NDZlNjE4YjVjMDZkNDAwZjY4YTYxYWM0ZmY2MTFmZDY5OWQ1YzI2ZmI5NzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjY2IzMWI1OWFjN2IwMzAwMzYzZDZkZWM0ODQ2ZDY5ZmZlNjNiOWM3YzYwZmYxMDcwMGFkZThlN2YyNWE3Y2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjMmE0YjIzMmQzMzQwYmYwODdhZWY4N2Q3ODQ4ODI0YTc2MDdiMGQ2ZjkzM2U4YTg4M2IxM2NjOGNhZmZhYzAifQ"
+        },
+        {
+          "resource": "repo://client/SecureTest/RealLockdownSession.swift#L27-L41",
+          "version": "repo-lines-v1:sha256:0f0641764101af24302f5d789c64803f85c596cea9e761f066dd4ec302095c27:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwN2VlM2Q0MGUyMWU3NGFhNzdlMGEyOTdjNDlmYWJjNGVhMDczZWE5YjliMjVmZmVlOTM0NzEyMmMzMWJiMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MGQwMTQ3NWYxYWU2OGY5OTgzMzE0ZTRiY2E1ZWU5MTU2ZDc4MzdmY2E1M2I3N2RhODQ1MTczOGM0MTFmYzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxOTM2NjdkNGY0ZmJjODUyY2ZjNzM5ZWYwNzg2ZmZiOTZjZGZlMmQ2Mzk4MmQzZjgzNTVjMzhlMWI3ZWRkZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzZTBjYjZhNWU3N2FjZjYxYzhkYmM5ZDVjMWRiNzgxMTQ4MzZhMTc2MTczY2NkMDI3YjY5NGQ3NDQ2MzlkMTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8525fcf21ef9438b81919c7ce72ba7bc",
+      "statement": "RefusedLockdownSession reports failedToBegin synchronously and ends nothing, so a Release build without the AAC entitlement never opens the page-load gate and never draws the test on an unlocked Mac.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AppDelegate.swift#L1011-L1027",
+          "version": "repo-lines-v1:sha256:a87e2be556863e5597d4418b771a260f03c6b0913f4015464117cd43320edf81:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzN2IyMWQzMTM1OGE3YTJlNDkzZjlmOGUxZjk2NGNlNzRhZTNiYjZkN2JiNDI5MzBiMjJlZmQwZjE3YWQ5MDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmMzNhNjY1OThkMjNlOTU3YTg3ZmRlYWU5ZDRhYzgyYmExZWViY2JkMTQ2NmYyMzdlNzAwYTFhNDliZDI0NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2NjdmNDViZTJhNjM3ZjA1NTY3OTVjYzc0NjNkMDU3Mjg3ZjBmNTBiZmVmZDMxNTY5YTcyNzI4ZjBjZGM2YWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlNjkwMDVkYTc1OGYxYWE4NzU1ZGY4ZDE3YjcxZDNkNWUxMjFiOGZjMDJjZmRhZWUwMTU1ZjM1NWQ4N2QyZTQifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentLockdown.swift#L500-L522",
+          "version": "repo-lines-v1:sha256:895a7f7ea86bb42fd1afd1257b593a94d93db0695e5f7d58c521fb64fc2a389d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxNTVmYTI2N2JmYjUyMGNhZWYyNDNkYjliY2VjZTA5Y2YzYjljNTYwZjUwMTc0ODNmY2U4ZjZiYTg1MDBmNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxNDA4MGQzOTUyNTU5MWRlMGMyMDdhOGU4MzFlZjg5MjVhMmU5ODM5YTUzZjFmNTZkMGY5YzQ4ZDdhNGE3YWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a94a16820acf44248dbb2ab64bc9b5a7",
+      "statement": "For a server-delivered attempt the lockdown begins when the delivery bundle arrives, and the page is built only after the lockdown reaches .active, via a PageLoadGate; a transition back to .idle refuses the gate. The offline --bundle path starts no lockdown and opens no gate.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AppDelegate.swift#L1095-L1145",
+          "version": "repo-lines-v1:sha256:c3561f30d216a424fef75939043df9cef36f3ccf817ee91f551c68d86eb8ed29:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzOTdhNmI4ZDFkZDNiNmQzODVlYzE2NDQxNGZhNjQxMWY4OGVhMTQ0MTU2OGQ0YzI0ZjA3NTA3NWU5NzVmMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4MGI5NjhiNjU1NzFkMzI1NzgzMzM2ZGU0Y2MwYmVlZGRjYWE0MGM3NTBhMGUxOTc3MTY2YzA4YjdhNmZlYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzOWM2NDNmZTQ3N2ViODJhODM2YmVlYWZjOGI0Y2EzNDQ3NTc0YzIxMjIxYmUxMjk4NGMxYTkxOTAxNjU1ZmEifQ"
+        },
+        {
+          "resource": "repo://client/SecureTest/AppDelegate.swift#L618-L650",
+          "version": "repo-lines-v1:sha256:63c3b626341449f3226cb921edb73ea3a1e190e68fd35d46f0ea7be61f69b365:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMGU4MDIzYjA2NTE0MzVhZjY1MDFhYTVkZGYxMDNiMmVkZDRmMmZmNzhjMzJkOGY0ZTc1ZTU0N2RiOTc4ZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZDZmZWY4MGI0YTA0ZDM1ZDZlZWY0NDQwZjhkMDk3OTgxOGIwZWZhY2U0YWFhY2ExMWMwYjA2NjFkYmM5MjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwMTkyZDc1MDM0NWZmMWU0MjU1OGYxZThkYmEwNjhiM2RmNTU5YjNlZTNhZWUyYWM1OWFjMDJjODA1MmM4ZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxN2FiOTI1YmEzNmIxOTBmM2E5MWI2MmQ5NTBmZjZjZDRkODA1ZTY1OTQ0MTg2ZTRjNDNmOTk3YzE3OTE3YzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8ac2e392d7cd432aa78c340dc36441fc",
+      "statement": "LockedDownWebView is a WKWebView subclass that unregisters dragged types, swallows rightMouseDown, returns no Services requestor, empties the context menu and returns no Touch Bar, so drag-in, context menus and Services cannot place content or data egress affordances on the answer surface.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/LockedDownWebView.swift#L1-L82",
+          "version": "repo-lines-v1:sha256:cd4ca355de07f7ff9406ea35ad5a60a031a97aff6969bcbbdbd69cc15bdb5699:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjMzYyZGQ0NjUwMDgyZDM0N2RhMTFjMmRlYzc0MjBjNDJjNmMwZDEzMzYwNTAzYjg4OGZjOTgxZmU3Njk3ZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_822e8b25a42748b18f5e13ad7ad53ba5",
+      "statement": "AssessmentViewController configures its web view with a non-persistent website data store, javaScriptCanOpenWindowsAutomatically disabled and inline predictions enabled, and attaches eight named WKScriptMessage channels (response, upload, submit, home, withdraw, timer, tts, stt) as the only page-to-host route.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift#L17-L47",
+          "version": "repo-lines-v1:sha256:204a3a36309b3b0c4f6b9623b032dc85f380b03d364e49316bd4a301d7f8ad2d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNTdjY2Q4ZDJkNDg3NzJjNTJkNDFhMjZjMjc2M2Y5ZjcyMjFhNDk4YzJkNjFhYjdjYmMxNTliYWVkY2ViMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxNzg2OTg5ZjZjNjk1NjI3MjZmMDRiMjcwOGNmNWY5ZmQxODFkZDk0YTk1MDExZmZmNzdkNDg4NjcwYTlmOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1OWVlZjRjNjJiZjAxYjE1ZTcxYTE3NjI3MjliYTE5YjE0YmM3YzJlZGVkMzllMzQ2MzllMGMwOGIxZmFkNTkifQ"
+        },
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift#L266-L300",
+          "version": "repo-lines-v1:sha256:2371db3a5631ec2e9353bc1753cd39d8c576ff3a6b67681e4ea0a177af834428:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzNmZmNzdhZmVlNmQwZWQzY2E3M2ZjODQ1NDBhZDhjNjU5NGVkMGM1OWZjMWE4NDI3OGMxNGVmYzU5MzEzYzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxMTU5MWNkZjEyNTEyMmIwNDg4MThiMDE0ZDE4ZmJhY2NhZmMzMzg5MWM2ZjljZDY2NTg0NWU1MGI1YmFhYTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2Y2E1OTQzOGVjOGIxNzZiODA0NjY0YjJmYmUwMDhlYTBhZTkwMTYwNGI1YWE5Mzk3NDQ4Mjk2NzFlNTczZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwMTM5YWVkMTEwMGM0MjFlNDJkMzMzZGQwMGZkOGI4ZjY2NTAzODc3MjYyNmVkYjI5ZjkyNTY4M2Q5ZGRiNWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_59376f79aceb44dca48aaa471aee1716",
+      "statement": "Host pages are loaded only through loadHostPage with baseURL nil (a no-origin document), and the navigation delegate allows a navigation only while a host load is pending and its scheme is about or empty; all other navigations are cancelled and logged as blocked.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift#L1558-L1580",
+          "version": "repo-lines-v1:sha256:70dbe5de282237119d8df084c83dfdeaf050ea72fc0cee4a6a5497943256ac38:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyYWM5OTcwMDQzZjMyMDY1ZDU3YTNmNTVlN2YwYTQ5ZjA4ZDY0Yjc3YWRlNjhlMTA3MTNkOTkzYWQ0MTY2ZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MjFmZmYzYzIxOGZmNGU0YmQ1OWE3YTA2OWFjYWI0N2IwNjczNjk2MmNiNjgyYTFmMWU5NWRlMjRkYTdiMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0MTE4MzM1YzM4MmM5M2I1MTY1ZjVjNGQ4NmJmMzczYmUyMjA1MTRkYmQ2YmYxZWEwMjgzMmVhMTMwOTNhMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyMGU1MGJlNzhhYWVjYzQ2NGNhOWZhMjdhNTQwNWRhNTBkMzcxZjQ5NGFlYzY5YWJjOGI3MGVjM2YxYTA5ODIifQ"
+        },
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift#L570-L580",
+          "version": "repo-lines-v1:sha256:2a4762d93af85e509285d1d08d8267e9a610afbdbdecc20412e5fc4a7b526402:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3ZmRhYzE5MjRjNWZhMTVmZjMzMTM0ZDYyMzZmNjg2YzNkNjRmMWI2MTAwMTBlYTAzZGVmNTQ1ODY5M2NkMWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjZDI5NGY1MzExN2Q5NjBjNTI1YWNlZDk1ZmVjNzEzYmQzZjY0YTFiNDdlOTg3Y2JjY2VlNDMzYmFiNzE1YjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5ZDYxNDgxMmZkNmU5N2I2OWUwYmRiMDM2NTRlZGJiZTllODUxN2Y2NzNkZjJmNDQ1ZTg4OWM5OTEzODQ3MjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_30d7b1a770894773abfc43860bd52c0a",
+      "statement": "The assessment page's Content-Security-Policy is default-src 'none' with inline style and script allowed and only data: fonts and images, so the page cannot make network requests itself; uploads and answers leave only through the host's named message handlers.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/PageShell.swift#L175-L180",
+          "version": "repo-lines-v1:sha256:ec533164e544f3b670d9062991e98ea422f299af7df50d9ad36ad1ff722754eb:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjdmM2IxZGM3MjdjNjQ0ODVkZmMzZDc4MDk5NTgxNDRiN2U4ZDM4Y2E3NjNhODYxNzNlNGEzMzVkODUyY2VjNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDIxNGQwYjg3YzRjOTI3MjM5NjI3MjJkZDc1NTU0YmJiYzJkNmQzODk4MzEyNDdjODk3ZGYyOTg1Yjg4NmQzNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2IyZWYwNzNmZDczYzQ0YTk5ZGMzMWRhMzM2YjQwNjY4OWVjOTE1MjEwYTk2NDBjMzg2M2EyZTdkM2FjNmU2OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODNkYTg0ZTQ4MTIzM2I2MzI1ZGVjNGVjOTk2Yzg1NDEwMzkyZjFlYWVlYWE1YmYzMDg3OWEyY2VjMDYwN2UzZCJ9"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/PageShell.swift#L26-L36",
+          "version": "repo-lines-v1:sha256:af3198148fc03590afff5d8f7744b16d9c6851657ac4c06059120c238a9c1044:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlYWViNzI3ZWY1ZTAxZGM5NTJiYmRiYWZlOTUyYTdmZjI4NTU4MjIwNzlkZmJhN2VjY2MyZWYwOGNjNWQ5NjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwM2JlZWQ4NTgwNTE2OTk0MTFiZWM3ZjEzYjdiOWE4MDc3MzBiNWU4MjkwODNlNzBjNTIzZjNjYjIzZWQxMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0MTgzYzQ1NWM2MGRhZDZjZTg3ZGZjMzI4ZWQ0ODYyM2Q4ZTRmMTFhODVhYjNhMzRhMjc0MWVkMDc5ZTE1MmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViMWIyYjQ2ZWM5NjRkM2E3MTliNTRkNDJhMDYyMjkxZTcyODc2OGMzMDUyMDFmY2FhOGI1YjU3ZDYwOTk0NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3ecc30d0bbc94bf9a21434571bcf1458",
+      "statement": "Sign-in runs in WebViewAuthPresenter, a plain WKWebView (not LockedDownWebView) with a non-persistent data store, on the entry screen outside any lockdown session.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/WebViewAuthPresenter.swift#L66-L100",
+          "version": "repo-lines-v1:sha256:cc97f9a9216ea0b61e5b957a185d61a16296b72f8ae4fb0318a4c938334d55af:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlZGE4ZGVlNGZhYjgyMWJjZDYzZWFkZTdhZGJkZTNlMjlkNTdkMzc5YjViZWFlN2FmNDExYzQzOWE1MmJiYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5YTJjYmI0YmY0MDMyNGU4ZjMzNTc5MGE1MTRiYjQwZGVjMDhkZTQ2MjE5NGMyMjBlNzAxZjExNzI2ZmNhMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlZjZjOWJlMTljMGZmZTRkMjIxMzRmMmM4MjA3N2Q2MTFmMjQ3MzVlOGY5YTdjZjY5MjY5YjhlMThhZTExOTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2209aaae05734802bc30cf643842cb5d",
+      "statement": "SimulatedLockdownSession models the lifecycle without any AEAssessmentSession: cooperative, refusesToBegin, hangsOnEnd, interruptsAfterBegin, and slowToBegin (didBegin two seconds late, where an end() issued before didBegin is dropped as the real framework drops it); SECURE_TEST_SIMULATE_LOCKDOWN selects the behaviour.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentLockdown.swift#L405-L500",
+          "version": "repo-lines-v1:sha256:3f925048f1578a38f9922a2476affdb29bc0310605b4df3763aecc306df8674f:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxN2E1Y2RmMmYyM2FiNTRkNTMyOGI4MjlhYjdiMjJkY2NkNDJkYWJjOThlZDlkNTFhNjU3ZjQ4MTkwZDAwMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxNTVmYTI2N2JmYjUyMGNhZWYyNDNkYjliY2VjZTA5Y2YzYjljNTYwZjUwMTc0ODNmY2U4ZjZiYTg1MDBmNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmNzhhNmQwMmIwZTgzNmQ1YTIxN2JiMzQ0Nzg3NGYzYjU4Mzk1ZTg4YWJlMTUwZWQ5MzgxYmFiODdlOTZlMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyYzliNTNhMDZkYWM3N2I1OTA1NTUxYzllNTNmNjFmMWNhN2Y4OWQ0YjY4YjExZmExMjdmYTk3NWU4OTc0YjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_55a2b252cd4e46e2b4696751fd957a92",
+      "statement": "The session JWT is held only in memory: AppDelegate uses InMemoryTokenStore, so each launch starts signed out and requires a fresh Google sign-in.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AppDelegate.swift#L50-L54",
+          "version": "repo-lines-v1:sha256:f7222ad0a5515a07a421f853902311d1f7045937a781f6d70587b1bfd656da64:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDdhZmE3YmE0MGZhNjI3MDE1MGEyY2Y5ZjQ1MGI5MTdiNzZmYWMyZGJhODQ3YWU5MmJjYmM2YWMzZTIwMDMyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmRlYzhmZGVkMWYzYjhjNGY2YzNhNjBhNjVjNzQ2M2RmN2VjMjg4NjVmNzUzYmZkYzFhOGQ4NGNkMDg4NzE2MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTdlN2VjOWI0ZjBkMzU5NzQ5YWQ0M2RiZGI2YzU2OTljZDJmZTY4YWM1NzMyZmVkMDMyN2NmMTQzNTUzMGI1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzJhMDI3MGE2ZjQ1ODUxZTYxZWZjODgyOTA5YzRlMzE4NjIyMTAzZTdmNjdjNGRlYTYyZTVhMTg4YjQyNmM1MyJ9"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/APIClient.swift#L36-L60",
+          "version": "repo-lines-v1:sha256:c42948f8e8baa20fc829c454459fc4a66d5160fdf5926818276a91f6be7dc837:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4ZDMzODk5NzNjMTQ2MTUxMGYxZTgyY2FkZjdiMTA5NjUyMDk4MjZjZmU5ZWQzZmU2YjdjMWM3YmNiMjZmYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzNzM5NGQxNTgzM2ZmZGY0ODRhY2Q5MGZlOTliZDUyOTJjNjNhOTgxYjdlZjEwYjU0ZDU5ODQ2MjcwN2JhMjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxMzE5NTU2MmEyYWEwZDI1NmI0YzNlOTNiNjk5ZjJlYjEyMTg5MjRiZmI2MTdjZjdlMzIxNTVlMGM2MTk0N2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjOGMyNmI2MWI3MGZiYzhkMTBkZTE5ZmI0ZGYzOTYxNzBhMDk2YWU1ZTAwNWYzZjVkNWExMmUzOWNlMzA2ZjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1fd02fe820b34f25944ebe544ccaa974",
+      "statement": "Sign-in trades a Google id_token at POST /api/auth/exchange, the one request sent without a bearer token, and stores the returned session token in the token store so later calls carry it.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/APIClient.swift#L234-L256",
+          "version": "repo-lines-v1:sha256:b908aaf8214ad143469aa0827926cf880f506efbd11a1a70e415ca25deb64384:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2ZTcxZjc4MjQ1NWZkMGEzNzY5MzhiN2UwZjU4YjZmOTI3OTg5ZTQ2ZjUwNmFkN2U3MTI5NmRiMWY2MDY3YzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5NWExZWE5MTcyNGJjYjBhN2YwMGFmYWM4MDc0ZDgzODExNzM2YTBjZmRkOWJkNzBiZjcxMzgwODZkNDczNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkNGI4NzFhOWRiY2ViNjBiNTUwNzkzNDRlMDFkM2EwZDg2NDM1YzIxYWFmMmM1MDc5ZmMxYWEzMzg2MjAwZjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_43e577b6c6aa478da5c05e1c4612bd8a",
+      "statement": "The X-SecureTest-Version header is sent only when the APIClient was constructed with a clientVersion; the app passes AppVersion.marketing, so the server's upgrade check sees the version on every request from the app.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AppDelegate.swift#L536-L545",
+          "version": "repo-lines-v1:sha256:62c739549064eb1fc1c05a5c40de3b4cd32861fd1326dc39ee44e913d0f54d9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1ZDUzOWMwMGZjNzUzZDczNjIxNWVlNjNhZTcxOTI3YWExOWYwMDFhODEzYTUxODYyNTliZDNiNTYyMmE2NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyYjZkYjgyZGE0YjA5NmNhNjhiOGQxZDYxZDRjMmFmNzE3NjFkNzgyYTYwZGJmNjkzM2U5ODU4YjgzMWYzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhYTkwNmU1OGQ4NDgzYWJhOWE4Njc2ZWZkOWU2MTJjNDFmMzFkZGI1NDU1MTY0OGZmYTY2YzYxMmM0ZGZjZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiZmVhY2ZhODIyN2FhYzQ4ODVkYzk2N2M4ZTA1MDgwNTRjZjJkZWFmNDFmOTU1YTdkZmM4Zjc4ODliOWVlNTMifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/APIClient.swift#L206-L232",
+          "version": "repo-lines-v1:sha256:b0e29f7d8d297a0cf209cfa89dd4219fc46ab5072cfb22e14dad18b35ead59c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyMzNjZDJmOWQyMTAwYzI4ZWNkNDU2NjRlMjNkZTY1Y2RlZDM1YjcxYmQyZDQ4ODJmZjQzMmI4MmE3NTgxMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzNzNhNGM1NGE5NDVjOGY2N2M4MTg2ZjcxYmZkMjZmZTRhMGI5YTRiOTE3ZmIwY2Q2Y2ZmMjFmNjU3OTEwOGUifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/APIClient.swift#L586-L596",
+          "version": "repo-lines-v1:sha256:2d23bb9818472a0243f1f4ebb2a23918e48b3c7235ed20861145fa4bcd7c1abf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyZTJjNTZiZTEyOGFmY2VjZTk1ZGU0ZTJlMTAyYmI2MjE0NWMwNjdlOGRhMWQyOTU4YzljY2ViNzk1Yzc3YTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkODIwYzQyZjZlYmU1ZGQwZWI3ZjQ5YzQ4YjM4NjVmZmRiM2ZlMjUyNWY3YjdkMTI2YjA3YjIyN2RkYjUzMGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3NDFiNGNkNmIwZTcxNDhlZWNmZTlmMzFhNjBlZGI3ZDdkMzNmMDYxYjZmNGM0MWRkYzcyMjQwMDNhOTRjYTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0e37109e6a134e7db8520cc97c92abc6",
+      "statement": "The student client calls the server's student-plane endpoints: /api/test-sessions/redeem, /api/me/sittings, /api/attempts, /api/assessments/:id/delivery, /api/attempts/:id/responses/:itemId (PUT and DELETE), /api/attempts/:id/submit, /api/attempts/:id/events, /api/client-errors, /api/attempts/:id/peek/pending and the upload-slot routes.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/APIClient.swift#L288-L480",
+          "version": "repo-lines-v1:sha256:8df8c87e3d0b2d53195dbc852f1ad5a80fa2878242dbcd2aab09922e500da142:eyJzZWxlY3RlZExpbmVDb3VudCI6MTkzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3MTYwOTQ5NWQ0MzRiNzZjZmMwM2E4NTk5ZDIyMmIyZTRiNDczMTExYzA4OTcyNTQ0OTgyZjJmMDYyNTRlNGRjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzNTgwZGIyY2NlMDRiZmU0OGZhM2M4ZDRlMmY1YWIyZmZiN2IzZmYwOGQyNWJmZmRkN2QxZjFiNWM1MWU0NjJiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5ZTE3OGEyNWU0Zjg3ODZlOTU5YzUxMWQ5ZTBlMzk2MjVlZmVlMjM2OWRhYzQyOTE3Mjc3ZjFmMzAxYjJmODJhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyZmIwMWZjZjE1MDc3NjczNGI4MDExNGI0MjMwNThmZjE5YTZkYTFjNGMyMzk0YzFmOTI4MDU1OTU2NzAzZmQ0In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_46bd2588b3754516a4d988845b9a96e7",
+      "statement": "Each answer is written to the local SQLite spool before it is sent; ResponseSpool keys rows by (attempt, item) with latest-write-wins, and a withdrawal is stored as a NULL payload that is sent as a DELETE.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/ResponseSpool.swift#L135-L176",
+          "version": "repo-lines-v1:sha256:a4ae5c933a0ab6f31be0f82a322ef44578fbd2272c8fe4639dd68548c2ba5cf8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5YTE1Mzc0NGNmZjk2NWVlNDQzOTM1ZmZkNGIyODY3M2JiNDlhYTI1NDA2NTc4NmMwN2RiZDlhNTMyODRlZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiOWVjNGFkNmYzYjBlNjk0NmUzYTgyZjM3YzJlZWFhNGM3ZjEzNmNiN2U1MTdhZDI0NDMwMTE4Y2MxODhiMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0ODc3YTBhMzEyNDdiNjYyYTllYTU1MWIxYzkwNzA4YWYwNjMzYWVhMjU3MTA3ODVmZTMxYTdhYjVjYjA3NTYifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/ResponseSpool.swift#L381-L397",
+          "version": "repo-lines-v1:sha256:6e38d5eea956cf1e6407855ca4257ced787a3bab5713a5df6c6c39884368ea27:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmNDBiNGE0NTVmMjJkNGIzMzEwNTg2OGMyYzhkNDgxY2I3OTQ2MzExZDFmM2U2N2U0MDViMWQ3NDhkZDhkYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyY2I5MjhmZmJjOGQ4NTIwNzRkNzI5ZjE1ODFiNzVhOTJhMTA0YmZkZGYwYTgxZGY2OTc1NjMyMjEyOTdhYWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkOTBjODAzMGYwYmQ3NDgyNDgyODMyMjAyZTc1NDY0MTM2ZDc2ZWY0NTgwZWY5ZTQ1NWI0NTM1ZjE1YWUxN2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cddc7aaa47554848ba0deb1b8256a25b",
+      "statement": "Spool flushes are serialized: each flush waits for the previous one and reads the queue only at its turn, and a flush stops at the first failure that is not a permanent 4xx; a permanent 4xx other than 408 and 429 is dropped and does not block the queue.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/ResponseSpool.swift#L347-L360",
+          "version": "repo-lines-v1:sha256:2cdba7be77faa57d7b0232bce178383fa05c6e66b82efe5e4330ece393cbecd6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0NDkzM2JlYmY3OGIxOGFkNjc4Mjk0MzM1NjdjYzk4MWNlYjdiM2FlOGIyZTRlNjA5NjRlOWYwNDQ4MjJmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmZjA1ZmI0OGM4MTk4NjMyYzZiNTc1YTdjZjRkZDJhNGFkOTVhZmJlZjVmMGIzNTVkNTNhMzQ5MmNhZTVmNjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2OTgyNmY1NTI2MTFkMmNjNTM3YjdlNzhkZTZlNDg5NGI4YTVhZTBlZjdjMmYyMGM5MmEzYjNmM2JhYmM4NDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhYzBhODcxNWQ1MjgyMjY5ZDdhMmZjZGE4NjBjODM0OTg1ZTBiMGNiY2ZmMjU5MmI4NTFhMDVkZjI0NmM4ZjQifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/ResponseSpool.swift#L393-L460",
+          "version": "repo-lines-v1:sha256:e92e55cbaae828ff2c1afb65e5439d5543642802b2ec227329093ad83d678024:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkMTFjZTIzYmRlOGFhYWE0MTdlMTY4ZDhjMjY2MDNkZDk3YjE0NGY3NWM5NWZhNTYwMDM2NjljN2RmOWVlOTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlYjgzMDFiZTgyMDJhNDg5NzdiNzNmMTU2MzkxMjcyNjU4Yzk1YjQ3MjBlMzg4N2Y0OWI2YjA3MjYzNTQ5MjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxOTE2MTEzNmQ1MDcwZDA5NGM3OWYwYTExNDA3YTAxZDM4MGJiZDAyNWM2M2Y5YjNiMzA4ZTllZTY1YjYxNjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_116e512ea8e24f65afcaf68cb5cc0f6b",
+      "statement": "A sent spool row is deleted only if its payload is unchanged (removeIfUnchanged matches payload IS ?), so an answer the student edited while the earlier version was on the wire remains queued.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/ResponseSpool.swift#L205-L228",
+          "version": "repo-lines-v1:sha256:3c430df09784bbfbf4a0ce7af93d2293f10916386be6bc24382557616eba589c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2OTgyNTE3OTI0ZmU4ZDNlMTU2NjcxMTViMWY1YTIwMThlMGQ1NWNlNWEwMDFiMWUyZDVlMzFiOGIyNDEyMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyNGVjNGJhNGIyMjczMzk0YWFjZjgzMWU1ZTUzMjIwZDgwNDk4Mzk2NGYwMmVlYjVlYzhlZmEzMjRkMjVmYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiMGY2MzVmNjYxNWMzNzY2NzUwMzhkNmZjN2YwODNhNjQ2MTU3ODg2Nzg2ZDc1NmFlODA4ODRmOWMxNTgxMjgifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/ResponseSpoolMidSendTests.swift",
+          "version": "repo-file-v1:sha256:7617d7cca8be54a5506bdabb8d8ce42111229ca0068f03a2ee684b9997f6ccf4"
+        }
+      ]
+    },
+    {
+      "id": "claim_13a21ba0070e49219ac65e1a6e01870f",
+      "statement": "A refusal with sitting_closed holds the row (deferred_at set) instead of deleting it; the normal flush skips deferred rows, and flushDeferred retries them after the next join, dropping rows the server refuses for good.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/ResponseSpool.swift#L181-L200",
+          "version": "repo-lines-v1:sha256:1f3c46feb81a8009ccdc63e43681896dc941c938f63e71d2caf493d43bc3d463:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4NjNiNDk2OTY0YWRjYTI1MzJjNDkzY2Y5Y2RlMThhZThlMzRhNGI4MjExOTk1ZjNmOGUwNTI3ZTc2MDE4OTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlZmFiYzZjODEzMTllZDVmYjBjZjM5OTdmYTFiODM1NWRkOWJiNDJlNTk3ZmYzMDRlZTljZDdkNmRlMzA2NGMifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/ResponseSpool.swift#L381-L440",
+          "version": "repo-lines-v1:sha256:df864ddeda675db49a705035025a3e074e86ae6ce5a5260a1366c03d456ef11a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxNWE1NmM0MDc1OTJkMTNmZDc1ZjQ5ZWE2ODEyZTBiODU1MzkzM2FiMjA0Y2UxYjZjYTQxNTFlYzVjNmRiYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyY2I5MjhmZmJjOGQ4NTIwNzRkNzI5ZjE1ODFiNzVhOTJhMTA0YmZkZGYwYTgxZGY2OTc1NjMyMjEyOTdhYWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExMWU2NDMxYjIyMTY3ZTAxNGIzMDUyZmI3MTYzY2MxY2M4OWYzMzEzZjk0NDQyMzRiZmU0MWUzZmYyZGM1NDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bee243fab6704a8091a4b8e822465798",
+      "statement": "Hand-in is gated: submit is refused while drawing uploads are in flight or while the spool flush leaves unsent rows, and only after the server accepts the submit does the host clear that attempt's spool rows.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift#L1140-L1185",
+          "version": "repo-lines-v1:sha256:29e068ba8a273136800ce6bafbd1e149884cee16ecb0290f8c8c0f8bcd43a32f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlN2JjZDM2ZWY1M2I0NDUyM2U2NWU5OGQxOTQ0OTkzZTBmZjE3NDZmNTUzNmMxYTUxMTc0NmYzZTAxZTc1NmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjMjIzZDM3ZjM5NWRkOGYzN2RhZjU5NmI0YzE0ZTE4NGI2MDY1YjhhOGNjNTgyM2FhZTQ0OTc5ZDkzZmU1OTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxMTEyMGEzODkwODBiOWI3NWYxZDczYmQwNDUzZjJmYzM4MDAyNmE1NzM2Mjk4MjQyNGNhMGMwMTcyMmI4NjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5ZGRlMzQyZDE5ZGY1MGVlMWMwM2JjN2ZlOWJiYzU1NzY1MzI5MTM2MGYxODQ2Yjk5ZmRmMWYxN2I1M2EwMWIifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/ResponseSpool.swift#L236-L247",
+          "version": "repo-lines-v1:sha256:f25ba8e6173f487a79fbf976e3c62b1c77f9a27fe283214df9ae49a2702f7ad9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiOWU1MzVkYzNjNmE4MDI5NmUxNDM2YWU5NjRiNjlhOWJhMzJhODU1NThkNmQyYmU3MDQxNTI4MTAyMDc2YmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZTZmYjFjOWQwOTFmN2MwNGNiMzg4NDM4NGNlZDlkZDNiMTcxMzkwOWQwMzlmOTFlYmY2ZTMzZjdhMWM3OTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1Mjg1ODAxZjIxZDkwNWQ5ZTUzNmJhYTU5MTcwYWZmODhlNWIyM2VmNjQyYTA1Mzc2ZTM2ZjJjZjYyZTgxN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3ODE4MDNhYTkxZjFiYmJkZjEwZmM0MzcxYTZjNDczM2MwZTRkNDkwN2NhODYwYzk0MjdjMTY5OTliYzQxOGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_780859e63b144bb68ca10ae0107f2e49",
+      "statement": "Spool rows of other attempts are purged at launch and on return to the entry screen only when older than 24 hours; the attempt on screen is never purged.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AppDelegate.swift#L170-L174",
+          "version": "repo-lines-v1:sha256:4f7a495b8acab6889c48215b4e907b94a05a5f9035b7b142ce057def289f5573:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTUxZTUxOTM2MmY3MWE0OWQ3MjVmNDU4NGJkMjhlMGJhNDNjMWZmMWFjNjc4OWQyYjgzZmRiMzczNzFmZTM4MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjllNDhkYmUwMmNmNThmOGI5ZGI3MmMyZGZjOGM5NzZhMTkzNzgzMDIzYWNiNTRmNzU2MWU1ZTRiNzU5NWJjYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODc1ODU2NzhhNjg3Y2Y4Y2EwODUzYjIyMTA2ZDVjOTZkYzY1MDQ3NzhmODU4MTFiYjFjZjUxZjJiNzJhMmI3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWVkNGEyNWIwNmUyOWE2YjE4ODEzODQxNGQ1MzIzOWE4MTVmYmE1YjZlMTM2YzFjYjk3MWQyZDE1NmQ5Yzk3YSJ9"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/ResponseSpool.swift#L262-L297",
+          "version": "repo-lines-v1:sha256:76fe02a903849752ca88baed9cf0d880929683ee58c1068185bca084837533de:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5OWFlMWQyZmJlZmE0Zjk2MmZmOWM0ZjA1NGE2ZGNkNjFlNzY4YThkNGNkM2NkZTIzNzU0YjhkMGM5ODY0OGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmNWFjNDljOWMzOGNlNjg4MjM2NmFlOTg0MWExODhkNDQ5ZGE1ZjM2ZTI2NDE0YjMyZWJlMDhlZDdiZTE5ZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4MjU5ZTNjNGU4ZDIzMDU3NTBkOGNlNDM2NDRiZjFkMzYyMTgzOTAwMTIwZTI5MTI5N2U1NWQ1ODA3MzBjYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3YjkyNjgzM2UzZDIzYzRlMDkzMmI1MjNmNzkyOTBlODliYTU3MDE0ODZmYzRmN2M1ZTRiZjI0NWQxNDU5OWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_99103984646b480598991ed32c7a0616",
+      "statement": "Answer PUT and DELETE requests use a 20-second timeout (APIClient.answerWriteTimeout) so a stalled write cannot hold hand-in for the default timeout.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/APIClient.swift#L335-L366",
+          "version": "repo-lines-v1:sha256:6fe93a0591e26d9ab29cb49fa921c0b23f4ab5e9da4f79ab6dad2dc7dd6d38bf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2ZjlkY2UwYWIyOWE3M2E2NzA5NmRiOTgwZTk0MDk0YjAyZTIyN2VkNzFhYjdmYTllZjc5YTMwYzVkYzY4NmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0MmZmMTExYjI0YzE2YmE0MTVjODU1ZGM3NTg4ZDYyZTA1OTVlNDUwMTVkY2RlZmJlNDY4ZTZmM2U1YTYwMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxMTQxZjk4OGZhZjJmMDg0OGMwYWE3ODE4NDBkMGQxYzAwZDQ5OGUyNjBjOWE0NGFjYjhiODg0OTFlNDU1YTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_74e09272313f4c988f091ae443e8e64d",
+      "statement": "The offline bundle path decodes the file before rendering, keeps the original JSON text for the page, refuses non-UTF-8 or undecodable bundles, and is refused while a server attempt is on screen; it sends no events and writes no answers.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift#L587-L625",
+          "version": "repo-lines-v1:sha256:9958680126b496055468d708a58f3150a50695814e2ffa07a06284e66953768a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1YzBjNzZhN2M1ODVkOWY0MTkwMWJiNGE4OGRjNjExZTQyYWQ1NmE5NzliZWQwZWVkZTZjMTc3MGM2NmNiZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNWFmZWZkNGRiM2VkYzA0OTM1NzgyZjU0NmJmZmMyZmJiZDkwYTRkNDExZmI1NzE1YzBmMjkwY2RjYTRjZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4ZWM0YmIxOWE4MThjZDdkNDY0ZjdhMmM3NmMyNDBiNmI5MTZhMjJmZGEwNGM1ZWUzM2Y5NzdhZDdkOGZlYTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxNjQ5MmQzNDcyNWI1MTllNjYzOTkzNzNiNmEzYmYyMTE3YmNmMmE2YzUyZDA4YjczZTBiMjgyOWQzOGM2NzcifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/OfflineBundle.swift#L1-L77",
+          "version": "repo-lines-v1:sha256:924575295a18820c9ee1a9e33e5c3feb2f0779a5a762c527ab4a9bedaa7c269b:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkYTliNzVmNjRiMTA2ZWI1NDRkZTIwMWY1OTkxMjJkNzVhYmM0ODNjNWIxNTZiYmE2YzA1YzBmOTU2ZGJjM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_838002c266c64d73a7f80d15b8a42bd0",
+      "statement": "Typed text is autosaved after 5 seconds of idle time and no later than 30 seconds after the first unsaved keystroke, and flushAllText saves dirty unfocused fields before teardown.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L1118-L1125",
+          "version": "repo-lines-v1:sha256:dbfd2982d78884d6893d3aeb8bd83a557128504eb927afad8c20b3a5983d5d84:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWVlODFmODhlZjY0ZjgwYzE0NjkzYjliMzNjZjVhYzcyMzIyYjQ4YWU5OGNhYmJiYTM0MzY4ZDI4ZWNiMzQ1ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjZjNGViZjJlYWU4NTM0OGZlN2U4YjQ4ZmIyOWY4MzRiODQxMmM4MWYwNTAxNTZiOTg5ZDY0NzJiODAzODdlMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWJmYjQ4YjVjYzk4ZjBhZjc2YWE2MzA2NDNkMzMyZGI2ZmM5ODQ3ZGM1N2MyYTY2NGI1MDk3MzJiNmFkYTRkZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjU2M2JmNGM0MjdiNmY5NTMzYzZiMGJmMTMxNGE4NjRiNWU5NzQzZTM0MmU1NWM1ODEyMDVmMTU3NTIyMTNkNSJ9"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L1128-L1135",
+          "version": "repo-lines-v1:sha256:d6da75a644a8a53377143cf0ef4a8ccd525c0525c57748964621025105632c33:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ0OWI4ZGM0NDk3ZGNiMWViMzg0NDYzOGM0NGU0MjZlYWEwODM0ZGQ0ZjBhZjczZDhhZWUzNDAyNTk1YzE2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzE0MjM2MjBkMjZmYmQyNGYzZmE5YzUyM2FiNDU1NGI1ZDM2MWU1YjU0YjBiZTQ4YzQxYzdjYzlmNWM2N2VlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDAxZDg0MDY2Yzk3YTYxOTA1MDMxYWY1ODc2N2FkODViZjVmYjdiMjhlY2Y5ZjNjNDYwOWQyNTY1YWZhYzBkZCJ9"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L1194-L1205",
+          "version": "repo-lines-v1:sha256:4725faa5a8d776ea6b18302647a5c47cce770b476931898dea4f57ac9f8aa83d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MDA1ZDU3MTA2YTM2MmViMDAwZGFmM2RhNDY3NGM4MmI1MThmZjVhMmUyZjY3ZWU4ZTc1N2EzMzNjMmFmNjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1Y2RlZjgwODVhZTc0YWI2MzZkNjQ1OWY1YzZkNWZiZmIwZGIyNjRmMWIwZDc1YmFjNTE5YzliM2Y2NzE3YWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzYjdjOWNhMjUzMmMxNzZiNjU5Y2I4ZmQwOTc1YjMwZTY0ZDllNjM4OTg3YzEwMzM2MTU0Y2FmMzNjYjYzNzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjOTk1NTZiNTFlYTIwMzY2ZWJhZWNhM2QwOWNlYjEzYzg2MDZjMjAxM2RmYzNhYzcyZGQwZWYyN2NmMTdlN2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b9bc4148c75b423ebd67f01094c2e3a9",
+      "statement": "The Clear answer button on single- and multiple-choice items is disabled until a choice is checked, and pressing it unchecks the choices and posts a withdraw message to the host.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift#L30-L35",
+          "version": "repo-lines-v1:sha256:14bff44c42394fa938029d9dab732cc727abdf05b8d974af7ed79a3ca6e0573a:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZhMDIzYWIwYjAwNDRkY2E3NmJjNDVkMzRiNDdlNzQ0ZjM2ZDk3OGQ1ZDMyOTc2ZGQwOWU5MjI1OWY0OThhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2NiNWE3NDY4OTY2MjNlMzc4MGMyZTIyYWM4ODA2ZWJjZjQ2MGNjNTZiYzk2ODNkOTA2Y2EwZGFiM2E4OGVkNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWEyODZhYjJmOWFjYTdjZjA3ZTE1MGY2ZWQxOTUxZjJkNDVmNWM5MTE1YmZkYWE5NjBmODVhNmM1YjIwZGIyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODBiNDViZDkyZjIwNzRiNDJkODAyMmRlOWNkY2RlMTk5MTY0NGY5M2FjM2ZlN2FlMzI1Yjk0N2M4Mzc0OTY5YyJ9"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L2356-L2372",
+          "version": "repo-lines-v1:sha256:eaad079b12bb3f2a178ab4472320053e38aa0737fe8431f24060f7ac158891be:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxNDIyNTE1MzY2NTM2MzFjZjAxYWMyNmUxODBlZGQyMTUwM2RlYzQ2YmMyMTJmMWZmMDNlMzBmMmFlYzhkNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1NjUwODQxNjIxYzVmN2M2Zjk4OTllYTFlZWM2NjNjNDlhMmQ2NTc3ZjNlNzE3ZTIwOWRkNTUwZjI5NGY2ZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlYjlhMDhmYTU2NTdkZWE2MTliODIwYjU0ODc5MmM5YWY1MjAwYWMxZmJkNWJiNzU1NzUyM2ZlY2EzYTdkZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3MGUyYzgyZTQzZTc4MjE2YjBiZGYwZGM4NTAzMjg1ZGJiMWZkMDJlNDEwNzI2YzZlYjlkZWE5YmQ0MjUyOWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9a23afa481f74cd482cc5e372e34ecb9",
+      "statement": "Keyboard reach is set in page code: reachByKeyboard gives buttons, selects and checkboxes an explicit tabindex, including controls added later through a mutation observer, because WebKit omits them from Tab order while macOS Keyboard navigation is off.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L1017-L1040",
+          "version": "repo-lines-v1:sha256:f4070053c6d917016fab7f8e79460d4a145af4e65f9704dfd554d782f9f4da82:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0N2QyNDVlMDhhOTc1YjE1MGE4MWVmMWY0YjEyNGZjYjMzOTkwZWNjOTgzN2VjOWM2M2M4OTRmMDMzNzFkZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjM2UyZmFhMTQyNzY2ODlkMmVjYmFiZTZlOTdkZDg0MzQ0NTkzYmVlYzk2ZWU1YTg0Zjg3Y2U4NGU1ZjQ5NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4YjYxOTg4MGNkNTIxYWNjZTVjMjlhZGMyMDM3NDk0NDVlZjQzMjMxNDVlYzBiN2JmYTdjYzhiYThmMWRjNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkZjUwODZlNzNlYmFmODVlMzE4NTY3ZDYyMDlkYWNjNWNlYWMwMWE5ZGYxYTExNzg1MmQxYWYyNWQ3Zjk3ZGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b06fcb2d1355440fa2a621af87a65c28",
+      "statement": "Magnification of the assessment page is clamped to 1x through 3x and each zoom step multiplies by 1.25, so zoom changes by the same proportion at every level.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/ZoomLevel.swift#L1-L43",
+          "version": "repo-lines-v1:sha256:5f5d42162d1f1fdb17a552b415777a5480cacfdca6da59c12946b3442f32ffe1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkYTliNzVmNjRiMTA2ZWI1NDRkZTIwMWY1OTkxMjJkNzVhYmM0ODNjNWIxNTZiYmE2YzA1YzBmOTU2ZGJjM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_560100a0b5314d73a61f6b26fa448ce0",
+      "statement": "Vendored KaTeX macros and font files are generated by client/scripts/vendor-katex.mjs and vendor-fonts.mjs, and the Swift package ships their checked-in outputs, so the package never runs Bun and generated files must be regenerated rather than edited.",
+      "evidence": [
+        {
+          "resource": "repo://client/scripts/vendor-fonts.mjs#L88-L97",
+          "version": "repo-lines-v1:sha256:afa8eb11814811fe85ec11af56174e05ebdcd219526f701dafba21e15663cc82:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1NTY3NDFhYTA2MDZmY2VhZmIwZWNjMjJkMDg5Yjc0MjZiOGY4ODk0NGQ5ZDFjNTJjYjYwYjMxNmVjZjc4MzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyYTQ2ZGQxNTI2Y2FiMjBiMjJkZWFmZjFlNjY1MGY3NDVmODBiOWRiMWNkNmQ5ZGRkMDRmMDdjZWZlYmVlMzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjN2U5ZjI5OWEzNzAyMDg2OWM3MWIwYjM5NTNjMDM3NzBlOGFkYWRlMzk4Y2Y0ZDc4N2UwMGRhMzNlODQyZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmMWIwNzM5OTgwZmRhNDZhMGEwNDI2YjQ4ZDU5MmUxMmRhY2IwM2EwY2M0NzliNjM1ZDg0YjAyM2ZmNzUyODkifQ"
+        },
+        {
+          "resource": "repo://client/scripts/vendor-katex.mjs#L55-L65",
+          "version": "repo-lines-v1:sha256:bbaf193570807a6a3f35a2b134ae79bd0d3110518d78d0bca6a38804969eead6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMzUwMDVhNDQ0YmM5ODJkMGQzODRlMjZmZGRiODVjMzZlZjhkNzNhYzNjNWY4N2M1NjUxZjVjOWYwYzlkMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4OTMyNDgwYTRlODYwOGRhYjRjZWQ0YzQwOWE3ZGZmYWRhNmU4M2FmNTY0ZjdkZWJiMWU0NmVlMTc0MTAzMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a028597d06447948c3d4b5c93348876",
+      "statement": "The Debug/Release gating type BuildPosture is referenced throughout AppDelegate and AssessmentViewController but has no definition in the checked-out client sources, so the posture rules documented for the development knobs, offline path and lockdown fallback cannot be verified from the source tree alone.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AppDelegate.swift#L1011-L1016",
+          "version": "repo-lines-v1:sha256:2df5b23e6d1fd15dd143891c474732953585937f7dbfa0a7590e2edc496f6fb3:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTM3YjIxZDMxMzU4YTdhMmU0OTNmOWY4ZTFmOTY0Y2U3NGFlM2JiNmQ3YmI0MjkzMGIyMmVmZDBmMTdhZDkwNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdlNjg2ZDk1M2Q4YzZlMDQxYmJlOTczOWZkZDljNjExOGM5YjJjMjMyMTk0YTFmMDU4ZjU1YTAwZWVkODFiMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTY2N2Y0NWJlMmE2MzdmMDU1Njc5NWNjNzQ2M2QwNTcyODdmMGY1MGJmZWZkMzE1NjlhNzI3MjhmMGNkYzZhYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDYxYTIyZWNjMTU5NGU2OWI4MThhNWIwNzU2MmU1NmExMTYzOGRlYWY5MGU2OWFmYzNmZWYzMjk3OGZmZGZlNyJ9"
+        },
+        {
+          "resource": "repo://client/SecureTest/AppDelegate.swift#L1813-L1816",
+          "version": "repo-lines-v1:sha256:b70bea0ccf8c8f0c96779a705f049c1c4127b9ada77ff8584680dfeb5275cfd8:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDg2YmMwNGY2YWQxMDZhMWU2MjYzMTQwNDg4ZjkxYTJiZGE4YjY1MGU4MDAyZjJjOGE2MDczZDI1MDcxNDRhOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjMyMzg5ZTZmZDAxYWExZWFiNGZhNzI1MjEyOTQxYWEwMDJkOTIxNWVjOWE0YjRjMTFhNDE1NzNlNGZiYmM4MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTNlNWZiOTQ3M2U0NjIzM2YxOWU3ZGE4Y2UxNzcyZTJiYWM1NDRmMTI2ZDk3ZGY0YWI5YzA4NjMzM2E4ODEzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTViZmI3ZjFiYzJhMjdlYTcwMDM2NmFkYTU1ZjRiYWQxZjQyMmI1MWMzNTMxMTFiYmM3NzhkZjNhMTBkYWQxNSJ9"
+        },
+        {
+          "resource": "repo://client/SecureTest/AppDelegate.swift#L280-L295",
+          "version": "repo-lines-v1:sha256:b8d55ad75f96327d64d852e393618cbc20e292da654cb17e085c77104a9ec4af:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZjgwNDlhNWM3OTI1NzNlOWI4N2JmZWZlN2Q1N2I0OTBjYTBkMTNhNDg0OTdhZjk2ZDNkYjI0YTI2ZmRkNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhOGNmNjg4NGJjZmYzYTcxMTIyNGQ5ODMwZmJjZTVkZjJiZGUyZmIwMjE4OTQ1NGNjMjNjZWY3YTdiYjliZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjOGEwNDYyNzZhZjZlYjdmZDZiOThjMjM2MjZmM2ZlNzg5NzVlMDI5NmMyYTIwYWMxNjMzMjcxOWM5NDA0ZmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5601a14c6e9f4cb3a49342226c34de79",
+      "statement": "In a Release build the managed preference for the server URL and Google client id outranks the launch argument and environment, while in Debug the order is reversed.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/ClientConfiguration.swift#L176-L198",
+          "version": "repo-lines-v1:sha256:e940a94e66171a026239576ef2dc6e2e00304cdf491a5d5ddf999bcba9b8a154:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjZTQ2MTUwNjlkZWZkNmY2YmMzMTI5MWFiZTY5N2NjNDMwMDk5NzBkMDk0YjY1YjEyMzQ0YjEwMGU2OWQyMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkYWQ4NjY0MzQ2YTU2OTA0YjAwOTE3NDJhNzE1Yjc5YjlmMDY0NTk2NjYyZjJmZWYwNDFkMGIzYmY0NjI0ZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5ZDI5NDgyMDU0MmVkNDUyOTFiZThmMTg5NDFhMDY3MWE4MjYwMWQ5ZWE3MjcyNDZhNzI4YjhlY2ZmZTA3ZDYifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/ClientConfiguration.swift#L40-L56",
+          "version": "repo-lines-v1:sha256:2a98d6782813e163f4c73d46c95f531819216cc6c5615a5346a07ac17b358a4c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyOTViMzg0NThkYjA2NjU4MzhkMmYxZDkyYTJlYWNjZDQwMzRlOGQzNWYwNWE0MTM4NzRjYzU3ODY0Yjc1MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkNTMwMGU5YTAwODlmZDg2ODJmZTYxYTJhMzllZDliYTlmZTNmMWViNTgzMDFjNzcyZDIwMjVlZjFkM2U2ZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5MzU0NWU5NDYwMjE3MDMxYjRmZWM2M2U2NGU1YjU3MjcxNWFlMjlkODZkZWE4MDVjN2RhMGQxYWViNTI2MDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1ZGFjZmE2OTQ2NWIyMmNmODA3ZDNlY2RkZjBkN2U4YzlkMmMxNTQ4ZjgyZTAyMzllMzg4ODhhNzk0ZTFmM2EifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c44c33c0b28e42f38ccce18b07ef5342",
+      "statement": "AppVersion reads the marketing version and the stamped build commit from Bundle.main, with unknown fallbacks, because the package cannot read an app bundle.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AppVersion.swift#L1-L27",
+          "version": "repo-lines-v1:sha256:d446ca6807e9564d43eceb5ba88129f329864406818ae5c0ddab1b78b1f5961b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkYTliNzVmNjRiMTA2ZWI1NDRkZTIwMWY1OTkxMjJkNzVhYmM0ODNjNWIxNTZiYmE2YzA1YzBmOTU2ZGJjM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-14T08:03:58.388Z"
+  }
+}

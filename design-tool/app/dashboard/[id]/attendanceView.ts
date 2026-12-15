@@ -63,6 +63,8 @@ export interface AttendanceRow {
   /** Speech-to-text failure visibility (2026-10-01): the attempt's newest
    * speech-to-text pre-flight did not come back ready. Absent = false. */
   speech_to_text_unavailable?: boolean;
+  /** Departure count (2026-12-15): see lib/api/sittingAttendance.ts. Absent = 0. */
+  departures?: number;
 }
 
 export interface AttendancePayload {
@@ -145,6 +147,21 @@ export function speechToTextNote(
 ): string | null {
   if (r.status === "not_joined" || r.status === "submitted_earlier") return null;
   return r.speech_to_text_unavailable ? SPEECH_TO_TEXT_UNAVAILABLE_NOTE : null;
+}
+
+/**
+ * The Monitor row's departure count (2026-12-15), or null: "Left the test
+ * window 3 times". It stays after the student returns — the red alert does
+ * not — so a teacher who looked away still sees it. Joined rows of THIS
+ * sitting only.
+ */
+export function departuresNote(
+  r: Pick<AttendanceRow, "status"> & Partial<Pick<AttendanceRow, "departures">>,
+): string | null {
+  if (r.status === "not_joined" || r.status === "submitted_earlier") return null;
+  const n = r.departures ?? 0;
+  if (n <= 0) return null;
+  return `Left the test window ${n} ${n === 1 ? "time" : "times"}`;
 }
 
 /** Slice 91: teacher-facing words for a client event kind. Unknown kinds

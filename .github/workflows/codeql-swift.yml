@@ -9,6 +9,11 @@ name: CodeQL Swift
 # language analyzes, so a run may still include poc-* code.
 
 # No push trigger (org standard 06 §4); main's baseline is the weekly run.
+# Docs-only skip (standard 06, Runner minutes): this is not a required check,
+# so the skip is a trigger filter. The Swift-only list below already leaves out
+# a docs-only change; "!**/*.md" also drops Markdown inside an .xcodeproj and
+# is the pattern the org janitor looks for. Negations go last: GitHub applies
+# paths patterns in order.
 on:
   pull_request:
     paths:
@@ -16,6 +21,7 @@ on:
       - "**/Package.resolved"
       - "**/*.xcodeproj/**"
       - "!poc-*/**"
+      - "!**/*.md"
   schedule:
     - cron: "0 10 * * 1"
   workflow_dispatch:
