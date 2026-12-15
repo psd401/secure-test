@@ -45,4 +45,21 @@ final class SignInNavigationPolicyTests: XCTestCase {
         XCTAssertEqual(decide("http://example.org/", .flow), .refuse(host: "example.org"))
         XCTAssertEqual(decide("file:///etc/passwd", .flow), .refuse(host: "file"))
     }
+
+    func testGooglesWaysOutAreRefusedEvenAsPartOfTheFlow() {
+        XCTAssertEqual(decide("https://support.google.com/accounts", .flow), .refuse(host: "support.google.com"))
+        XCTAssertEqual(decide("https://www.google.com/search?q=x", .flow), .refuse(host: "www.google.com"))
+        XCTAssertEqual(decide("https://www.youtube.com/", .flow), .refuse(host: "www.youtube.com"))
+        // ...but Google's sign-in hops on youtube.com are not ways out.
+        XCTAssertEqual(decide("https://accounts.youtube.com/accounts/SetSID", .flow), .allow)
+    }
+
+    func testNavigationTypesMapToTriggers() {
+        XCTAssertEqual(SignInNavigationPolicy.trigger(navigationType: 0), .link)
+        XCTAssertEqual(SignInNavigationPolicy.trigger(navigationType: 1), .form)
+        XCTAssertEqual(SignInNavigationPolicy.trigger(navigationType: 4), .form)
+        XCTAssertEqual(SignInNavigationPolicy.trigger(navigationType: 2), .history)
+        XCTAssertEqual(SignInNavigationPolicy.trigger(navigationType: 3), .flow)
+        XCTAssertEqual(SignInNavigationPolicy.trigger(navigationType: -1), .flow)
+    }
 }

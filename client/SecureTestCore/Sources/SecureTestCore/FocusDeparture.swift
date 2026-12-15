@@ -1,6 +1,6 @@
 import Foundation
 
-/// Hardening (2026-12-15): what the `focus_regained` event says about the
+/// What the `focus_regained` event says about the
 /// departure it ends.
 ///
 /// A student's timeline showed departures nobody could explain; hand-runs then
@@ -19,25 +19,32 @@ public struct FocusDeparture: Sendable {
         case lock
     }
 
+    /// A sleep or lock this soon BEFORE the loss still counts as its cause:
+    /// the notifications and the loss of focus are not ordered by macOS.
+    public static let leadIn: TimeInterval = 3
+
     private var lostAt: Date?
     private var slept = false
     private var locked = false
+    private var lastSleep: Date?
+    private var lastLock: Date?
 
     public init() {}
 
     public mutating func lost(at date: Date) {
         lostAt = date
-        slept = false
-        locked = false
+        slept = lastSleep.map { date.timeIntervalSince($0) <= Self.leadIn } ?? false
+        locked = lastLock.map { date.timeIntervalSince($0) <= Self.leadIn } ?? false
     }
 
-    /// The Mac is going to sleep. Counted only while a departure is open:
-    /// sleep normally arrives just after the loss it causes.
-    public mutating func willSleep() {
+    /// The Mac is going to sleep.
+    public mutating func willSleep(at date: Date = Date()) {
+        lastSleep = date
         if lostAt != nil { slept = true }
     }
 
-    public mutating func screenLocked() {
+    public mutating func screenLocked(at date: Date = Date()) {
+        lastLock = date
         if lostAt != nil { locked = true }
     }
 
@@ -45,7 +52,13 @@ public struct FocusDeparture: Sendable {
     /// loss was seen (a return with nothing to describe).
     public mutating func regained(at date: Date) -> [String: String]? {
         guard let start = lostAt else { return nil }
-        defer { self = FocusDeparture() }
+        defer {
+            lostAt = nil
+            slept = false
+            locked = false
+            lastSleep = nil
+            lastLock = nil
+        }
         var detail = ["away_seconds": String(max(0, Int((date.timeIntervalSince(start)).rounded())))]
         if slept {
             detail["cause"] = Cause.sleep.rawValue

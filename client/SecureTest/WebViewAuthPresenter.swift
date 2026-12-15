@@ -196,16 +196,11 @@ final class WebViewAuthPresenter: NSObject, WKNavigationDelegate, WKUIDelegate {
             decisionHandler(.cancel)
             return
         }
-        // Sub-frames are the page's own business: scheme only, as before.
-        guard navigationAction.targetFrame?.isMainFrame ?? true else {
-            decisionHandler(scheme == "https" || scheme == "about" ? .allow : .cancel)
-            return
-        }
-        // Hardening (2026-12-15): the flow may redirect anywhere over https,
-        // but the student may only click through to a sign-in host
-        // (`SignInNavigationPolicy`), so the sheet is no way onto the web.
-        // Safety of the sign-in itself still rests on PKCE + state/nonce and
-        // the discarded data store.
+        // The flow may redirect anywhere over https (except Google's own ways
+        // out); the student may only click through to a sign-in host
+        // (`SignInNavigationPolicy`), in any frame, so the sheet is no way
+        // onto the web. Safety of the sign-in itself still rests on PKCE +
+        // state/nonce and the discarded data store.
         guard let url = navigationAction.request.url else {
             decisionHandler(.cancel)
             return
@@ -213,20 +208,11 @@ final class WebViewAuthPresenter: NSObject, WKNavigationDelegate, WKUIDelegate {
         apply(
             SignInNavigationPolicy.decide(
                 target: url,
-                trigger: Self.trigger(for: navigationAction.navigationType),
+                trigger: SignInNavigationPolicy.trigger(navigationType: navigationAction.navigationType.rawValue),
                 currentHost: webView.url?.host
             ),
             decisionHandler
         )
-    }
-
-    private static func trigger(for type: WKNavigationType) -> SignInNavigationPolicy.Trigger {
-        switch type {
-        case .linkActivated: return .link
-        case .formSubmitted, .formResubmitted: return .form
-        case .backForward: return .history
-        default: return .flow
-        }
     }
 
     private func apply(

@@ -77,8 +77,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // Focus events stop at hand-in (the flag), but the reporter stays for the
     // lockdown_end that follows and for a quit on the way out.
     private var eventReporter: AttemptEventReporter?
-    /// Hardening (2026-12-15): the open departure's start, and whether the
-    /// Mac slept or locked during it — sent with the return.
+    /// The open departure's start, and whether the Mac slept or locked
+    /// during it — sent with the return.
     private var focusDeparture = FocusDeparture()
     /// On-demand peek (P2): lives exactly as long as the reporter — one per
     /// server-delivered attempt, polling while the attempt is on screen,
@@ -960,9 +960,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         reporter.report(.focusLoss)
     }
 
-    /// Hardening (2026-12-15): macOS still posts this inside a real session
-    /// (hand-run with a logger beside the app), so a return can say the
-    /// screen was locked.
+    /// macOS still posts this inside a real session (hand-run with a logger
+    /// beside the app, 2026-12-15), so a return can say the screen was locked.
     @objc private func screenDidLock(_ note: Notification) {
         focusDeparture.screenLocked()
     }

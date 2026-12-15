@@ -1,6 +1,6 @@
 import Foundation
 
-/// Hardening (2026-12-15): what the sign-in sheet may load.
+/// What the sign-in sheet may load.
 ///
 /// The sheet runs before any secure session, and until this change it allowed
 /// every `https` page — Google's sign-in passes through several of its own
@@ -15,8 +15,11 @@ import Foundation
 ///     strands a student mid-sign-in;
 ///   - a link the student clicks, a form they submit, Back/Forward, or a new
 ///     window may go only to a sign-in host, or stay on the page's own host
-///     (so an MFA page reached by redirect still works).
-/// Sub-frame loads are the page's own business and are not judged here.
+///     (so an MFA page reached by redirect still works);
+///   - Google's own ways out of sign-in (`escapeHosts`: help, policies,
+///     search, YouTube) are refused whatever started the navigation, since a
+///     scripted link would otherwise pass as part of the flow.
+/// The same rules apply in every frame.
 public enum SignInNavigationPolicy {
     public enum Trigger: Equatable, Sendable {
         /// The student clicked a link.
@@ -44,11 +47,38 @@ public enum SignInNavigationPolicy {
         "classlink.com",
     ]
 
+    /// Google pages a sign-in never needs, refused even as a redirect. Exact
+    /// hosts only: `accounts.youtube.com` is part of Google's sign-in.
+    public static let escapeHosts: [String] = [
+        "support.google.com",
+        "policies.google.com",
+        "www.google.com",
+        "google.com",
+        "www.youtube.com",
+        "youtube.com",
+        "m.youtube.com",
+    ]
+
+    /// `WKNavigationType`'s raw values, mapped without importing WebKit:
+    /// 0 link, 1 form, 2 back/forward, 4 form resubmitted; reload (3) and
+    /// other (-1, redirects and scripts) are the flow.
+    public static func trigger(navigationType raw: Int) -> Trigger {
+        switch raw {
+        case 0: return .link
+        case 1, 4: return .form
+        case 2: return .history
+        default: return .flow
+        }
+    }
+
     public static func decide(target: URL, trigger: Trigger, currentHost: String?) -> Decision {
         let scheme = target.scheme?.lowercased() ?? ""
         let host = target.host?.lowercased() ?? ""
         if scheme == "about" { return .allow }
         guard scheme == "https", !host.isEmpty else { return .refuse(host: host.isEmpty ? scheme : host) }
+        if escapeHosts.contains(host) {
+            return .refuse(host: host)
+        }
         if trigger == .flow { return .allow }
         if isSignInHost(host) { return .allow }
         if trigger != .newWindow, let current = currentHost?.lowercased(), !current.isEmpty, current == host {

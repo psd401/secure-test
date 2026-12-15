@@ -76,10 +76,11 @@ public final class AttemptEventReporter: @unchecked Sendable {
         // STT: posted once, before begin(); the teacher's only sign that a
         // student's "Speak my answer" never appeared.
         .speechPreflight,
-        // Hardening (2026-12-15): the return ends a departure and carries its
-        // length and cause (`FocusDeparture`), so it is the one worth
-        // retrying. The loss stays single-shot: retried, it could land after
-        // its own return and break the pairing.
+        // The return ends a departure and carries its length and cause
+        // (`FocusDeparture`), so it is the one worth retrying. Focus events
+        // are sent in order (`orderedKinds`), so a retried return cannot land
+        // after a later loss; the loss stays single-shot because its return
+        // rebuilds it.
         .focusRegained,
     ]
     private static let maxAttempts = 4
@@ -127,7 +128,7 @@ public final class AttemptEventReporter: @unchecked Sendable {
         let log = self.log
         let retryDelay = self.retryDelay
         let attempts = Self.retriedKinds.contains(kind) ? Self.maxAttempts : 1
-        return Task {
+        let send: @Sendable () async -> Void = {
             for attempt in 1...attempts {
                 do {
                     try await post(kind, detail)
@@ -156,7 +157,25 @@ public final class AttemptEventReporter: @unchecked Sendable {
                 }
             }
         }
+        guard Self.orderedKinds.contains(kind) else { return Task { await send() } }
+        // The server pairs a departure with its return by arrival order, so
+        // focus events go out one at a time, in the order they happened: a
+        // loss waits for an earlier return still being retried.
+        focusLock.lock()
+        defer { focusLock.unlock() }
+        let previous = focusTail
+        let task = Task {
+            await previous?.value
+            await send()
+        }
+        focusTail = task
+        return task
     }
+
+    /// Sent strictly in order (see `report`).
+    public static let orderedKinds: Set<AttemptEventKind> = [.focusLoss, .focusRegained]
+    private let focusLock = NSLock()
+    private var focusTail: Task<Void, Never>?
 
     /// The lockdown lifecycle in wire terms, so the app target wires
     /// `onSessionEvent` straight through without owning the mapping.

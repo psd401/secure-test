@@ -37,4 +37,14 @@ final class FocusDepartureTests: XCTestCase {
         XCTAssertEqual(d.regained(at: t0.addingTimeInterval(21)), ["away_seconds": "1"])
         XCTAssertNil(d.regained(at: t0.addingTimeInterval(22)))
     }
+
+    func testALockOrSleepJustBeforeTheLossStillCounts() {
+        var d = FocusDeparture()
+        d.screenLocked(at: t0)
+        d.lost(at: t0.addingTimeInterval(1))
+        XCTAssertEqual(d.regained(at: t0.addingTimeInterval(5)), ["away_seconds": "4", "cause": "lock"])
+        d.willSleep(at: t0.addingTimeInterval(10))
+        d.lost(at: t0.addingTimeInterval(20)) // ten seconds later: not this departure's cause
+        XCTAssertEqual(d.regained(at: t0.addingTimeInterval(21)), ["away_seconds": "1"])
+    }
 }
