@@ -3002,7 +3002,25 @@ Open items, each with its next step:
 - **Which Neo action made which departure:** repeat one action at a time
   with the time noted; the next client reports the cause itself.
 
-Finding: on a student Neo, the lock key or the lid sleeps the Mac and wakes
+**Student MacBook Neo, afternoon, one action at a time** (same Mac and
+profile, `<demo-student-A>`, a new sitting that resumed the morning's
+attempt; the teacher's Monitor read after each step, server record only):
+
+| Check | Expected | Result |
+|---|---|---|
+| **Lid** shut 10 s, reopened | One departure | ❌ 2026-12-15 ~14:05: the test was on screen at once; no departure |
+| **Lid** shut 30 s, reopened | One departure | ❌ 2026-12-15: no departure |
+| **Lock key** pressed once | One departure | ❌ 2026-12-15: nothing visible changed; no departure |
+| **Display slept** from inactivity, then woken | — | 2026-12-15: the test was on screen at wake; no departure, no lock screen |
+| **Hand in** after the above | Session ends | 2026-12-15: a lock screen appeared right after the hand-in |
+
+Not one action took focus this afternoon, so the morning's Neo departures
+are not explained by the lid or the lock key alone. The lock screen at the
+hand-in suggests macOS holds a lock request while the secure session runs
+and applies it when the session ends; not established. The morning's
+finding below is therefore in doubt.
+
+Finding (morning; in doubt, see the afternoon table above): on a student Neo, the lock key or the lid sleeps the Mac and wakes
 it without a password, and the secure session survives; each produces a
 short "Left the test window" with a doubled "Back in the test". That
 explains the student's 0–14 second departures without any other app taking

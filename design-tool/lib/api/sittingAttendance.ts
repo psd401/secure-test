@@ -235,18 +235,29 @@ export function activeAlert(events: AttendanceEvent[]): AttendanceEvent | null {
   return null;
 }
 
+/** Events after which no secure session is running until the next `lockdown_begin`. */
+const SESSION_ENDS = new Set<string>([
+  "lockdown_end",
+  "lockdown_interrupted",
+  "quit",
+  "emergency_exit",
+]);
+
 /**
- * Departures from the test window once the secure session has begun. A
- * `focus_loss` before the first `lockdown_begin` is the join itself (the
- * window flickers while the session starts) and is not counted. `events` must
- * be oldest first, as the attendance query returns them.
+ * Departures from the test window while a secure session is running: a
+ * `focus_loss` between a `lockdown_begin` and the next session end. An attempt
+ * can span several sittings, so a loss outside a running session is not a
+ * departure: a join's flicker comes just before its own `lockdown_begin`, and
+ * quitting the app loses focus just after the `quit`. `events` must be oldest
+ * first, as the attendance query returns them.
  */
 export function departureCount(events: Pick<AttendanceEvent, "kind">[]): number {
-  let begun = false;
+  let running = false;
   let count = 0;
   for (const e of events) {
-    if (e.kind === "lockdown_begin") begun = true;
-    else if (e.kind === "focus_loss" && begun) count++;
+    if (e.kind === "lockdown_begin") running = true;
+    else if (SESSION_ENDS.has(e.kind)) running = false;
+    else if (e.kind === "focus_loss" && running) count++;
   }
   return count;
 }

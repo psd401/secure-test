@@ -13,6 +13,7 @@ import {
   test_sessions,
 } from "../db/schema";
 import { SESSION_COOKIE_NAME } from "../lib/auth/session";
+import { departureCount } from "../lib/api/sittingAttendance";
 import * as headersMod from "next/headers";
 import * as sessionMod from "../lib/auth/session";
 import {
@@ -515,6 +516,37 @@ describe("the Monitor's departure count (2026-12-15)", () => {
     const ada = await row();
     expect(ada.departures).toBe(2);
     expect(ada.alert).toBeNull();
+  });
+
+  // Hand-check row 1024 (2026-12-15): an attempt resumed in a later sitting
+  // read 9 at its join. The production sequence, kinds only: six departures
+  // inside a running session, three losses outside one.
+  test("counts only losses while a secure session is running, across sittings", () => {
+    const kinds = [
+      "lockdown_begin", // sitting 1
+      "focus_loss", "focus_regained", // departure 1
+      "lockdown_begin", // the client re-began after a forced restart
+      "focus_loss", "focus_regained", // departure 2
+      "emergency_exit", "lockdown_end",
+      "focus_loss", // rejoin flicker, before its own lockdown_begin
+      "lockdown_begin", "focus_regained",
+      "focus_loss", "focus_regained", // departures 3-6
+      "focus_loss", "focus_regained",
+      "focus_loss", "focus_regained",
+      "focus_loss", "focus_regained",
+      "quit",
+      "focus_loss", // quitting the app, just after the quit
+      "focus_loss", // sitting 2's join flicker
+      "lockdown_begin",
+    ].map((kind) => ({ kind }) as Parameters<typeof departureCount>[0][number]);
+    expect(departureCount(kinds)).toBe(6);
+  });
+
+  test("a session ended by the system stops the count too; no session, no count", () => {
+    const k = (...kinds: string[]) =>
+      kinds.map((kind) => ({ kind }) as Parameters<typeof departureCount>[0][number]);
+    expect(departureCount(k("lockdown_begin", "lockdown_interrupted", "focus_loss"))).toBe(0);
+    expect(departureCount(k("focus_loss", "focus_regained", "focus_loss"))).toBe(0);
   });
 });
 
