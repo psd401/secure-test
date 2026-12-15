@@ -13,6 +13,7 @@ import {
   test_sessions,
 } from "../db/schema";
 import { SESSION_COOKIE_NAME } from "../lib/auth/session";
+import { departureCount } from "../lib/api/sittingAttendance";
 import * as headersMod from "next/headers";
 import * as sessionMod from "../lib/auth/session";
 import {
@@ -515,6 +516,64 @@ describe("the Monitor's departure count (2026-12-15)", () => {
     const ada = await row();
     expect(ada.departures).toBe(2);
     expect(ada.alert).toBeNull();
+  });
+
+  // Hand-check row 1024 (2026-12-15): an attempt resumed in a later sitting
+  // read 9 at its join. A hand-written approximation of that attempt's event
+  // kinds: six departures inside a running session, three losses that are not.
+  // Events 2 s apart, except where a number gives the seconds to wait first.
+  const kinds = (...list: (string | number)[]) => {
+    const out: Parameters<typeof departureCount>[0] = [];
+    let t = 0;
+    for (const x of list) {
+      if (typeof x === "number") t += x * 1000;
+      else out.push({ kind: x as Parameters<typeof departureCount>[0][number]["kind"], at: new Date((t += 2000)) });
+    }
+    return out;
+  };
+
+  test("counts only losses while a secure session is running, across sittings", () => {
+    const events = kinds(
+      "lockdown_begin", // sitting 1
+      "focus_loss", "focus_regained", // departure 1 (a black screen)
+      600, "lockdown_begin", // the client re-began after a forced restart, 10 min on
+      "focus_loss", "focus_regained", // departure 2
+      "emergency_exit", "lockdown_end",
+      "focus_loss", // rejoin flicker, before its own lockdown_begin
+      "lockdown_begin", "focus_regained",
+      "focus_loss", "focus_regained", // departures 3-6
+      "focus_loss", "focus_regained",
+      "focus_loss", "focus_regained",
+      "focus_loss", "focus_regained",
+      "quit",
+      "focus_loss", // quitting the app, just after the quit
+      "focus_loss", // sitting 2's join flicker
+      "lockdown_begin",
+    );
+    expect(departureCount(events)).toBe(6);
+  });
+
+  test("a session ended by the system or by staff stops the count; no session, no count", () => {
+    expect(departureCount(kinds("lockdown_begin", "lockdown_interrupted", "focus_loss"))).toBe(0);
+    expect(departureCount(kinds("lockdown_begin", "teacher_hand_in", "focus_loss"))).toBe(0);
+    expect(departureCount(kinds("lockdown_begin", "sitting_closed", "focus_loss"))).toBe(0);
+    expect(departureCount(kinds("focus_loss", "focus_regained", "focus_loss"))).toBe(0);
+  });
+
+  test("a begin with no end, then the next join's flicker: the flicker is not counted", () => {
+    // A crash or forced restart posts no end; the next join flickers before
+    // its own lockdown_begin, with or without the return in between.
+    expect(departureCount(kinds("lockdown_begin", "focus_loss", "lockdown_begin", "focus_regained"))).toBe(0);
+    expect(departureCount(kinds("lockdown_begin", "focus_loss", "focus_regained", "lockdown_begin"))).toBe(0);
+    // A real departure before it still counts, and so does one followed by
+    // a restart minutes later.
+    expect(
+      departureCount(kinds("lockdown_begin", "focus_loss", "focus_regained", "focus_loss", "lockdown_begin")),
+    ).toBe(1);
+    expect(departureCount(kinds("lockdown_begin", "focus_loss", "focus_regained", 300, "lockdown_begin"))).toBe(1);
+    // A departure, then a quit and a quick restart: the end stops the
+    // lookahead, so the departure counts.
+    expect(departureCount(kinds("lockdown_begin", "focus_loss", "focus_regained", "quit", 15, "lockdown_begin"))).toBe(1);
   });
 });
 
