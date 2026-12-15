@@ -221,7 +221,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             name: Notification.Name("com.apple.screenIsLocked"), object: nil
         )
 
-        let window = NSWindow(
+        let window = TestWindow(
             contentRect: NSRect(x: 0, y: 0, width: 980, height: 700),
             // MIN-1 (2026-10-01 pilot report): no `.miniaturizable`. Under a
             // real AAC session the Dock is gone, so a minimized window has no
@@ -234,6 +234,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // Field report 2026-10-08 (6.3): the close button asks first during a
         // test, like Cmd-Q — `windowShouldClose` below.
         window.delegate = self
+        // While a secure session runs the window stays in full screen
+        // (`FullScreenHold`; hand-run 2026-12-15).
+        window.sessionActive = { [weak self] in self?.lockdown?.isActive == true }
         // Batch 4 slice D: the window's own ground is Pacific, so the frame
         // the student sees while a bundle loads, between screens, and after
         // "End secure session" is district colour rather than system grey
@@ -274,8 +277,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// zero-to-one transition, never one-to-zero. The AAC session is what
     /// actually locks the Mac (`RealLockdownSession` / the watchdog / the
     /// exit paths above) — this only removes the windowed chrome and the
-    /// stray-click-to-Finder surface between attempts; exiting full screen
-    /// (green button, Esc-equivalent gesture) is never blocked by the app.
+    /// stray-click-to-Finder surface between attempts. Leaving full screen is
+    /// refused only while a secure session runs (`FullScreenHold`,
+    /// `TestWindow`).
     /// `SECURE_TEST_NO_FULLSCREEN=1` skips this entirely, for `--bundle` /
     /// dev runs where a full-screen relaunch loop is just friction
     /// (documented in `client/README.md`).
@@ -1183,6 +1187,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         switch state {
         case .idle:
             endSessionItem?.isEnabled = false
+            window?.standardWindowButton(.zoomButton)?.isEnabled = true
             lockdownAccessory?.removeFromParent()
             lockdownAccessory = nil
             lockdownStatusLabel = nil
@@ -1217,6 +1222,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             // begin() transition has finished resizing the window by now).
             if state == .active { openPageLoadGate(endOwedOnBegin: endOwedOnBegin) }
             endSessionItem?.isEnabled = true
+            // `FullScreenHold`: no green button while a session runs; the
+            // window refuses the toggle itself too (`TestWindow`).
+            window?.standardWindowButton(.zoomButton)?.isEnabled = false
             installLockdownAccessoryIfNeeded()
             lockdownStatusLabel?.stringValue =
                 state == .starting ? "secure session starting…" : "secure session active"
@@ -1562,6 +1570,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// quit arrives the window is gone and no sheet can attach. Ask here,
     /// while the window still exists; on Quit the confirmed terminate passes
     /// `applicationShouldTerminate` without a second dialog.
+    /// `FullScreenHold`: the app refuses to leave full screen during a
+    /// session, so an exit here came from macOS itself (a display change).
+    /// Logged only — pushing the window back could fight the system.
+    func windowDidExitFullScreen(_ notification: Notification) {
+        guard lockdown?.isActive == true else { return }
+        Self.log("window left full screen during a secure session (not app-initiated)")
+    }
+
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         guard sender === window, !quitConfirmed, needsExitConfirm() else { return true }
         confirmExit(.quit) { [weak self] in
