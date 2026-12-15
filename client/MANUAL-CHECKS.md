@@ -2961,3 +2961,50 @@ and two levels on a third, a single-point rubric, and a holistic rubric.
 | **Narrow window / zoom.** Shrink the window, or a student with the largest zoom | The table scrolls sideways inside its own box; the page itself does not scroll sideways | ✅ 2026-12-06, real Mac, SecureTest 2.0+, renderer v1796578387 (production) |
 | **Contrast sets.** A student with Yellow on Black, then Reverse Contrast | Borders, header shading and points text follow the contrast set; nothing is unreadable | ✅ 2026-12-06, real Mac, SecureTest 2.0+, renderer v1796578387 (production): Yellow on Black and Reverse Contrast |
 | **VoiceOver.** VO on (quit or hide Claude first — see the VoiceOver testing method); move through the table with VO's table navigation | VO announces a table; moving across a row reads the column header (level) with each cell, and moving down reads the criterion name | ✅ 2026-12-06, real Mac, SecureTest 2.0+, renderer v1796578387 (production), VoiceOver on the student Mac |
+
+## What takes focus in a real session (2026-12-15)
+
+A student's timeline showed nine "Left the test window" departures in one
+sitting, some of 0–6 seconds, without the secure session ending. These rows
+find out what causes one. Real AAC session, shipped client 2.0.4, a staff
+MacBook Air (M4, macOS 26.7.3) signed in as `<demo-student-A>` (production,
+a practice-style one-section sitting). A logger beside the app recorded the
+front app, sleep, wake and screen lock; during the session it saw no front
+app at all ("none"), but did see sleep and lock. Before each step the
+tester typed its number into the essay.
+
+| Check | Expected | Result |
+|---|---|---|
+| **F1–F12**, then the same with fn held | No departure | ✅ 2026-12-15, two runs: no departure |
+| **fn/globe** tapped, then twice; **Command-Space** held (Siri) | No departure | ✅ 2026-12-15, two runs: no departure |
+| **Three-finger swipe** up and sideways; **Command-Option-Escape** | No departure | ✅ 2026-12-15, two runs: no departure |
+| **Control-Command-Q** (lock screen), unlock after a minute | A departure for the time locked | ⚠️ 2026-12-15: no departure in either run; whether the lock took effect inside the session was not noted |
+| **Touch ID key**, tapped once | No departure | ✅ 2026-12-15: nothing visible changed, no departure |
+| **Lid closed** a minute, reopened, unlocked | One departure for the time closed | ✅ 2026-12-15: Mac slept and locked at 10:10:38, the login window came to the front, SecureTest returned at unlock — one departure, 10:10:38–10:12:04, matched to the second |
+| **Dock plugged in** mid-session, unplugged after 20 s | The test stays visible | ⚠️ 2026-12-15: on plugging in, the laptop screen showed only the app's gray background and the external monitor nothing — the test was invisible until the dock was unplugged, when it came back at once. No departure. Noted, not fixed (James) |
+| **First run, around step 30** | — | ❌ 2026-12-15 ~9:52: the screen went black with the cursor still moving; re-plugging the dock did not bring it back; a forced shutdown was needed. The server logged one departure, 9:54:48–9:56:25, and no session end. Not reproduced in the second run; cause unknown |
+
+**Student MacBook Neo, same day** (shipped client, district student
+profile, `<demo-student-A>`, server record only — no logger):
+
+| Check | Expected | Result |
+|---|---|---|
+| **Lock key** tapped, then the trackpad at once / after 3 s / after 10 s; **lid** shut and reopened at once, after 5 s and after 20 s | One departure each, matching the student's short ones | ✅ 2026-12-15: departures of 2, 4, 4 and 14 seconds, each followed by an extra "Back in the test" line — the same pattern as the student's timeline. No password was asked for at any point, even after 20 s with the lid shut. Not every step produced its own departure, and the tester's step times were not matched one to one |
+
+Open items, each with its next step:
+- **Black screen, forced shutdown (❌):** repeat steps 29–32 on the student
+  Neo with the dock unplugged throughout; if it recurs, note the step and
+  wait two minutes before forcing a shutdown.
+- **Control-Command-Q (⚠):** repeat and note whether the lock screen
+  appeared inside the session; the next client's `focus_regained` cause
+  ("lock") will also show it.
+- **Dock hides the test (⚠):** noted, not fixed (James, 2026-12-15).
+- **Which Neo action made which departure:** repeat one action at a time
+  with the time noted; the next client reports the cause itself.
+
+Finding: on a student Neo, the lock key or the lid sleeps the Mac and wakes
+it without a password, and the secure session survives; each produces a
+short "Left the test window" with a doubled "Back in the test". That
+explains the student's 0–14 second departures without any other app taking
+focus. The staff Mac's district profile asks for the password 1 second
+after a lock (`askForPasswordDelay` = 1); the student profile was not read.

@@ -8,10 +8,18 @@
 // Never a name, student number, answer or client-error message: attempts are
 // printed by id only, and event detail is printed by known key and checked
 // value (DETAIL_KEYS). The one-off task's stdout lands in CloudWatch.
-import { asc, inArray, or, sql } from "drizzle-orm";
+import { asc, eq, inArray, or, sql } from "drizzle-orm";
 import type { getDb } from "@/db/client";
-import { attempt_events, attempts, test_sessions } from "@/db/schema";
-import { buildTimeline, durationLabel, type TimelineEvent } from "@/lib/reporting/timeline";
+import {
+  attempt_events,
+  attempts,
+  items,
+  response_revisions,
+  responses,
+  test_sessions,
+} from "@/db/schema";
+import { answerLength, HISTORY_ITEM_TYPES } from "@/lib/api/answerHistory";
+import { buildTimeline, durationLabel, focusReturns, type TimelineEvent } from "@/lib/reporting/timeline";
 
 type Db = ReturnType<typeof getDb>;
 
@@ -62,6 +70,10 @@ const DETAIL_KEYS: Record<string, Record<string, DetailCheck>> = {
     seconds: (v) => (typeof v === "number" ? v : UNPRINTED),
     counted: (v) => (typeof v === "boolean" ? v : UNPRINTED),
   },
+  focus_regained: {
+    away_seconds: (v) => (typeof v === "number" ? v : UNPRINTED),
+    cause: oneOf("sleep", "lock"),
+  },
   quit: { via },
   emergency_exit: { via },
   sitting_closed: { via },
@@ -109,6 +121,18 @@ export interface AttemptEventsAttempt {
   started_at: string;
   submitted_at: string | null;
   events: TimelineEvent[];
+  /** Filled only when asked for (`saves: true`). */
+  saves: AttemptSave[];
+}
+
+/** One save of a text answer that can still be dated: when, and how long it was. */
+export interface AttemptSave {
+  at: string;
+  /** The item's 1-based place in the assessment. */
+  question: number;
+  chars: number;
+  /** The answer as it stands now, rather than a kept earlier version. */
+  final: boolean;
 }
 
 export interface AttemptEventsReport {
@@ -123,17 +147,17 @@ export interface AttemptEventsReport {
  */
 export async function loadAttemptEvents(
   db: Db,
-  opts: { attemptIds: string[]; sessionCodes: string[] },
+  opts: { attemptIds: string[]; sessionCodes: string[]; saves?: boolean },
 ): Promise<AttemptEventsReport> {
   const attemptIds = [...new Set(opts.attemptIds)];
   const codes = [...new Set(opts.sessionCodes)];
-  const { attemptRows, eventRows } = await db.transaction(async (tx) => {
+  const { attemptRows, eventRows, saveRows } = await db.transaction(async (tx) => {
     await tx.execute(sql`set transaction read only`);
     await tx.execute(sql.raw(`set local statement_timeout = '${ATTEMPT_EVENTS_STATEMENT_TIMEOUT}'`));
     const filters = [];
     if (attemptIds.length > 0) filters.push(inArray(attempts.id, attemptIds));
     if (codes.length > 0) filters.push(inArray(test_sessions.code, codes));
-    if (filters.length === 0) return { attemptRows: [], eventRows: [] };
+    if (filters.length === 0) return { attemptRows: [], eventRows: [], saveRows: [] };
     const attemptRows = await tx
       .select({
         attempt_id: attempts.id,
@@ -160,7 +184,43 @@ export async function loadAttemptEvents(
             .from(attempt_events)
             .where(inArray(attempt_events.attempt_id, ids))
             .orderBy(asc(attempt_events.at));
-    return { attemptRows, eventRows };
+    if (!opts.saves || ids.length === 0) return { attemptRows, eventRows, saveRows: [] };
+    // The answers are read only to measure them; no text leaves this function.
+    const kept = await tx
+      .select({
+        attempt_id: response_revisions.attempt_id,
+        at: response_revisions.saved_at,
+        response: response_revisions.response,
+        position: items.position,
+        type: items.type,
+      })
+      .from(response_revisions)
+      .innerJoin(items, eq(items.id, response_revisions.item_id))
+      .where(inArray(response_revisions.attempt_id, ids));
+    const latest = await tx
+      .select({
+        attempt_id: responses.attempt_id,
+        at: responses.updated_at,
+        response: responses.response,
+        position: items.position,
+        type: items.type,
+      })
+      .from(responses)
+      .innerJoin(items, eq(items.id, responses.item_id))
+      .where(inArray(responses.attempt_id, ids));
+    const saveRows = [
+      ...kept.map((r) => ({ ...r, final: false })),
+      ...latest.map((r) => ({ ...r, final: true })),
+    ]
+      .filter((r) => HISTORY_ITEM_TYPES.has(r.type))
+      .map((r) => ({
+        attempt_id: r.attempt_id,
+        at: r.at.toISOString(),
+        question: r.position + 1,
+        chars: answerLength(r.response),
+        final: r.final,
+      }));
+    return { attemptRows, eventRows, saveRows };
   });
 
   const byAttempt = new Map<string, AttemptEventsAttempt>();
@@ -172,11 +232,13 @@ export async function loadAttemptEvents(
       started_at: r.started_at.toISOString(),
       submitted_at: r.submitted_at?.toISOString() ?? null,
       events: [],
+      saves: [],
     });
   }
   for (const e of eventRows) {
     byAttempt.get(e.attempt_id)?.events.push({ at: e.at.toISOString(), kind: e.kind, detail: e.detail });
   }
+  for (const { attempt_id, ...save } of saveRows) byAttempt.get(attempt_id)?.saves.push(save);
   const foundIds = new Set(attemptRows.map((r) => r.attempt_id));
   const foundCodes = new Set(attemptRows.map((r) => r.session_code));
   return {
@@ -202,20 +264,61 @@ function printableEvent(event: TimelineEvent): TimelineEvent {
   return { ...event, detail: { kind: errorKind(event.detail?.kind) } };
 }
 
+interface FocusGap {
+  start: number;
+  /** Null when no return was logged (`focusReturns`). */
+  end: number | null;
+}
+
+function focusGaps(events: TimelineEvent[]): FocusGap[] {
+  const sorted = [...events].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  return [...focusReturns(sorted)].map(([loss, regain]) => ({
+    start: Date.parse(sorted[loss]!.at),
+    end: regain === null ? null : Date.parse(sorted[regain]!.at),
+  }));
+}
+
+/** A save this long after a return is no longer described by that return. */
+export const AFTER_RETURN_MS = 120_000;
+
+/** Where a save falls against the departures: inside one, just after one, or "". */
+function saveNote(at: number, gaps: FocusGap[]): string {
+  const within = gaps.find((g) => g.end !== null && at >= g.start && at <= g.end);
+  if (within) return `  ** ${durationLabel(at - within.start)} into a departure`;
+  const last = gaps.filter((g) => g.start <= at).at(-1);
+  if (!last) return "";
+  if (last.end === null) return `  ${durationLabel(at - last.start)} after leaving (no return logged)`;
+  return at - last.end <= AFTER_RETURN_MS ? `  ${durationLabel(at - last.end)} after a return` : "";
+}
+
+/**
+ * The kept saves of each answer against the departures. A save can land a few
+ * seconds into a departure because autosave runs behind the typing; one well
+ * inside it means typing still reached the page. Text that arrives in a block
+ * just after a return is the case worth reading.
+ */
+export function saveLines(saves: AttemptSave[], events: TimelineEvent[]): string[] {
+  const gaps = focusGaps(events);
+  const lastChars = new Map<number, number>();
+  return [...saves]
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+    .map((s) => {
+      const change = s.chars - (lastChars.get(s.question) ?? 0);
+      lastChars.set(s.question, s.chars);
+      return (
+        `  save ${s.at}  Q${s.question} ${s.chars} chars (${change >= 0 ? "+" : ""}${change})` +
+        `${s.final ? " latest" : ""}${saveNote(Date.parse(s.at), gaps)}`
+      );
+    });
+}
+
 /** Counts per kind, the focus gaps' total and longest, and whether lockdown began. */
 export function attemptSummary(events: TimelineEvent[]): string {
   const counts = new Map<string, number>();
   for (const e of events) counts.set(e.kind, (counts.get(e.kind) ?? 0) + 1);
-  const gaps: number[] = [];
-  const sorted = [...events].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
-  let lossAt: number | null = null;
-  for (const e of sorted) {
-    if (e.kind === "focus_loss" && lossAt === null) lossAt = Date.parse(e.at);
-    if (e.kind === "focus_regained" && lossAt !== null) {
-      gaps.push(Date.parse(e.at) - lossAt);
-      lossAt = null;
-    }
-  }
+  const all = focusGaps(events);
+  const gaps = all.flatMap((g) => (g.end === null ? [] : [g.end - g.start]));
+  const open = all.length - gaps.length;
   const kinds = [...counts.entries()]
     .sort((a, b) => a[0].localeCompare(b[0]))
     .map(([k, n]) => `${k}=${n}`)
@@ -224,8 +327,9 @@ export function attemptSummary(events: TimelineEvent[]): string {
     gaps.length === 0
       ? "no closed focus gaps"
       : `${gaps.length} focus ${gaps.length === 1 ? "gap" : "gaps"}, total ${durationLabel(gaps.reduce((s, g) => s + g, 0))}, longest ${durationLabel(Math.max(...gaps))}`;
+  const openText = open === 0 ? "" : `, ${open} with no return logged`;
   const lockdown = counts.has("lockdown_begin") ? "secure session began" : "NO lockdown_begin";
-  return `${lockdown}; ${gapText}; ${kinds || "no events"}`;
+  return `${lockdown}; ${gapText}${openText}; ${kinds || "no events"}`;
 }
 
 export function formatAttemptEvents(report: AttemptEventsReport): string {
@@ -250,6 +354,7 @@ export function formatAttemptEvents(report: AttemptEventsReport): string {
       const event = byInstant.get(`${line.at}|${line.kind}`)?.shift();
       out.push(`  ${line.at}  ${line.text}${event ? detailSuffix(event) : ""}`);
     }
+    out.push(...saveLines(a.saves, a.events));
   }
   return out.join("\n");
 }

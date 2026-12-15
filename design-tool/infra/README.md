@@ -654,6 +654,11 @@ scripts/oneoff-aurora.sh attempt-events --attempt <uuid>
 scripts/oneoff-aurora.sh attempt-events --session <code>,<code>
 ```
 
+`--saves` adds one line per kept version of each text answer — when it was
+saved, how long it was, the change in length, and whether that fell inside a
+departure or within two minutes of a return. Versions are kept at most about
+once a minute and for 30 days after hand-in, so it is not every save.
+
 The attempt id is the last segment of a results URL
 (`/dashboard/<assessment>/results/<attempt>`). Read-only (a READ ONLY
 transaction). Attempts appear by id only — no name, student number, answer

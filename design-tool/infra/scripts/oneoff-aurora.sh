@@ -26,7 +26,7 @@
 #   oneoff-aurora.sh payload-sizes   # read-only; stored-size aggregates only
 #   oneoff-aurora.sh rubric-shape --response <uuid>[,<uuid>…]  # read-only
 #   oneoff-aurora.sh rubric-shape --all-or-nothing  # read-only
-#   oneoff-aurora.sh attempt-events --attempt <uuid>[,…] --session <code>[,…]  # read-only
+#   oneoff-aurora.sh attempt-events --attempt <uuid>[,…] --session <code>[,…] [--saves]  # read-only
 #   STACK=SecureTestDesignToolStaging oneoff-aurora.sh seed-staging \
 #       --teacher <staff email> --student <demo student email>=<number>
 #       # STAGING only (README "Staging"); refuses on production

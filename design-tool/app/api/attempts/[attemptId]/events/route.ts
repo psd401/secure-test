@@ -78,6 +78,7 @@ function normaliseDetail(
   detail: Record<string, unknown> | undefined,
 ): Record<string, unknown> | null {
   if (kind === "speech_preflight") return speechPreflightDetail(detail);
+  if (kind === "focus_regained") return focusReturnDetail(detail);
   if (kind !== "client_error") return capDetail(detail);
   // F29 (2026-12-01): Postgres refuses a NUL in jsonb; stripped, not refused.
   const errorKind =
@@ -112,6 +113,26 @@ function capDetail(
     return { dropped: "detail_too_large" };
   }
   return detail;
+}
+
+/**
+ * Hardening (2026-12-15): a return says how long the student was away and,
+ * when the Mac slept or locked, which. Shown on the teacher's timeline, so
+ * only those two keys survive, each checked; anything else is dropped. Null
+ * when neither is readable (an older client sends no detail).
+ */
+export const FOCUS_RETURN_CAUSES = ["sleep", "lock"] as const;
+const MAX_AWAY_SECONDS = 24 * 60 * 60;
+
+function focusReturnDetail(
+  detail: Record<string, unknown> | undefined,
+): Record<string, unknown> | null {
+  const raw = detail?.away_seconds;
+  const seconds = typeof raw === "string" && /^\d{1,6}$/.test(raw) ? Number(raw) : typeof raw === "number" ? raw : NaN;
+  const out: Record<string, unknown> = {};
+  if (Number.isInteger(seconds) && seconds >= 0 && seconds <= MAX_AWAY_SECONDS) out.away_seconds = seconds;
+  if ((FOCUS_RETURN_CAUSES as readonly unknown[]).includes(detail?.cause)) out.cause = detail!.cause;
+  return Object.keys(out).length > 0 ? out : null;
 }
 
 /**

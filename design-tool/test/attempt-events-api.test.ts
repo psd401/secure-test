@@ -1,7 +1,7 @@
 // Slice 91: client-reported attempt events — the route, and how they fold
 // into the attendance payload the Sittings tab and monitor poll.
 import { afterAll, afterEach, beforeAll, describe, expect, mock, test } from "bun:test";
-import { eq, sql } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { closeDb, getDb } from "../db/client";
 import {
   CLIENT_ATTEMPT_EVENT_KINDS,
@@ -453,6 +453,41 @@ describe("the speech_preflight kind", () => {
     ).toBe(201);
     ada = await row();
     expect(ada.speech_to_text_unavailable).toBe(false);
+  });
+});
+
+describe("focus_regained detail (2026-12-15)", () => {
+  /** A name-shaped value a client might send where a code belongs. */
+  const PROBE = "PROBE-SENTINEL";
+  test("keeps a checked time away and cause, drops everything else", async () => {
+    const assessment = await seedAssessment();
+    const sitting = await createSitting(assessment.id);
+    const attempt = await seedAttempt(assessment.id, STUDENT.ps_id, { sessionId: sitting.id });
+    const stored = async (detail: Record<string, unknown>) => {
+      principal = studentPrincipal(STUDENT.email);
+      expect((await postEvent(attempt.id, { kind: "focus_regained", detail })).status).toBe(201);
+      const [row] = await getDb()
+        .select({ detail: attempt_events.detail })
+        .from(attempt_events)
+        .where(eq(attempt_events.attempt_id, attempt.id))
+        .orderBy(desc(attempt_events.at))
+        .limit(1);
+      return row!.detail;
+    };
+    expect(await stored({ away_seconds: "58", cause: "sleep", note: "typed text" })).toEqual({
+      away_seconds: 58,
+      cause: "sleep",
+    });
+    expect(await stored({ away_seconds: PROBE, cause: PROBE })).toBeNull();
+    expect(await stored({ away_seconds: "999999999" })).toBeNull();
+    expect(await stored({ cause: "lock" })).toEqual({ cause: "lock" });
+    // The bounds: 0 and 86400 are kept; one past, a negative and a fraction are not.
+    expect(await stored({ away_seconds: "0" })).toEqual({ away_seconds: 0 });
+    expect(await stored({ away_seconds: 86400 })).toEqual({ away_seconds: 86400 });
+    expect(await stored({ away_seconds: 86401 })).toBeNull();
+    expect(await stored({ away_seconds: -1 })).toBeNull();
+    expect(await stored({ away_seconds: 1.5 })).toBeNull();
+    expect(await stored({ away_seconds: "1.5" })).toBeNull();
   });
 });
 
