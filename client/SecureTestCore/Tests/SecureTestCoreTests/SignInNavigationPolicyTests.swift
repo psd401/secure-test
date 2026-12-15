@@ -61,6 +61,12 @@ final class SignInNavigationPolicyTests: XCTestCase {
         XCTAssertEqual(SignInNavigationPolicy.trigger(navigationType: 0), .link)
         XCTAssertEqual(SignInNavigationPolicy.trigger(navigationType: 1), .form)
         XCTAssertEqual(SignInNavigationPolicy.trigger(navigationType: 4), .form)
+        // Popups: a clicked target=_blank link is the student's; a script's is the flow's.
+        XCTAssertEqual(SignInNavigationPolicy.popupTrigger(navigationType: 0), .newWindow)
+        XCTAssertEqual(SignInNavigationPolicy.popupTrigger(navigationType: -1), .flow)
+        XCTAssertEqual(decide("https://verify.example-mfa.com/", SignInNavigationPolicy.popupTrigger(navigationType: -1)), .allow)
+        XCTAssertEqual(decide("https://verify.example-mfa.com/", SignInNavigationPolicy.popupTrigger(navigationType: 0)), .refuse(host: "verify.example-mfa.com"))
+        XCTAssertEqual(decide("https://support.google.com/", SignInNavigationPolicy.popupTrigger(navigationType: -1)), .refuse(host: "support.google.com"))
         XCTAssertEqual(SignInNavigationPolicy.trigger(navigationType: 2), .history)
         XCTAssertEqual(SignInNavigationPolicy.trigger(navigationType: 3), .flow)
         XCTAssertEqual(SignInNavigationPolicy.trigger(navigationType: -1), .flow)

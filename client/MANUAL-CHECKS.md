@@ -3016,7 +3016,7 @@ on the server; an older server stores the detail but shows no cause).
 
 | Check | Expected | Result |
 |---|---|---|
-| **Student sign-in**, the full Google → ClassLink → MFA chain on a student Mac, with the district's real MFA step (it posts a form to its verification service) | Signs in as before; the log shows no "sign-in web view refused navigation" during the chain | |
+| **Student sign-in**, the full Google → ClassLink → MFA chain on a student Mac, with the district's real MFA step (it may post a form to, or open a popup on, its verification service) | Signs in as before; the log shows no "sign-in web view refused navigation" during the chain | |
 | **Help / Privacy / Terms** on Google's sign-in page | Nothing opens; the sheet stays on the sign-in page. The log has `sign-in web view refused navigation to <host>` | |
 | **Any other link on Google's or ClassLink's pages** that leads off them (e.g. a language picker, "Learn more") | Refused if it is an ordinary link; if one still opens, note its host here — scripted links to hosts outside the denylist are a known, accepted gap (see `SignInNavigationPolicy`) | |
 | **"Forgot email?" / "Try another way"** on Google's page | Works (stays on accounts.google.com) | |

@@ -267,9 +267,9 @@ final class WebViewAuthPresenter: NSObject, WKNavigationDelegate, WKUIDelegate {
 
     // MARK: WKUIDelegate
 
-    /// Never a second web view. A popup-shaped request to a sign-in host
-    /// ("Forgot email?"-style helpers) loads in the same view instead; one
-    /// anywhere else is refused (`SignInNavigationPolicy`).
+    /// Never a second web view. A popup loads in the same view if
+    /// `SignInNavigationPolicy` allows it: a `target=_blank` link only to a
+    /// sign-in host, a popup the flow's script opened like the flow.
     func webView(
         _ webView: WKWebView,
         createWebViewWith configuration: WKWebViewConfiguration,
@@ -277,7 +277,10 @@ final class WebViewAuthPresenter: NSObject, WKNavigationDelegate, WKUIDelegate {
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
         if let url = navigationAction.request.url {
-            switch SignInNavigationPolicy.decide(target: url, trigger: .newWindow, currentHost: webView.url?.host) {
+            let trigger = SignInNavigationPolicy.popupTrigger(
+                navigationType: navigationAction.navigationType.rawValue
+            )
+            switch SignInNavigationPolicy.decide(target: url, trigger: trigger, currentHost: webView.url?.host) {
             case .allow: webView.load(navigationAction.request)
             case .refuse(let host): refused(host)
             }

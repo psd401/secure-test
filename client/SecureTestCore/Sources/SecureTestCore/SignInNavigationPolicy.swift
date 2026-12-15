@@ -75,6 +75,14 @@ public enum SignInNavigationPolicy {
         "m.youtube.com",
     ]
 
+    /// A request for a new window: a link the student clicked with
+    /// `target=_blank` (0) is the student's, `.newWindow`; one the page's
+    /// script opened is mapped like any other navigation (`trigger`), so a
+    /// flow's own popup is `.flow`.
+    public static func popupTrigger(navigationType raw: Int) -> Trigger {
+        raw == 0 ? .newWindow : trigger(navigationType: raw)
+    }
+
     /// `WKNavigationType`'s raw values, mapped without importing WebKit:
     /// 0 link, 1 form, 2 back/forward, 4 form resubmitted; reload (3) and
     /// other (-1, redirects and scripts) are the flow.
