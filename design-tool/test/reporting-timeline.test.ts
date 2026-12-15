@@ -8,6 +8,41 @@ import { buildTimeline, durationLabel, speechPreflightText } from "../lib/report
 const at = (hhmmss: string) => `2026-09-07T${hhmmss}Z`;
 
 describe("buildTimeline — focus pairing", () => {
+  test("a return that names its cause says so on the departure's line", () => {
+    const [line] = buildTimeline([
+      { kind: "focus_loss", at: at("21:22:00") },
+      { kind: "focus_regained", at: at("21:22:58"), detail: { away_seconds: 58, cause: "sleep" } },
+    ]);
+    expect(line!.text).toContain("(58 sec, Mac asleep)");
+    const [locked] = buildTimeline([
+      { kind: "focus_loss", at: at("21:22:00") },
+      { kind: "focus_regained", at: at("21:22:04"), detail: { cause: "lock" } },
+    ]);
+    expect(locked!.text).toContain("(4 sec, screen locked)");
+  });
+
+  test("a return whose departure was lost still says how long, and why", () => {
+    const [line] = buildTimeline([
+      { kind: "focus_regained", at: at("21:23:00"), detail: { away_seconds: 58, cause: "lock" } },
+    ]);
+    expect(line!.text).toMatch(/^Back in the test .* \(away 58 sec, screen locked\)$/);
+  });
+
+  test("a lost return never borrows a later departure's, and later gaps stay right", () => {
+    const lines = buildTimeline([
+      { kind: "focus_loss", at: at("21:08:00") }, // its return was lost
+      { kind: "focus_loss", at: at("21:11:00") },
+      { kind: "focus_regained", at: at("21:11:20") },
+      { kind: "focus_loss", at: at("21:21:00") },
+      { kind: "focus_regained", at: at("21:21:05") },
+    ]);
+    expect(lines.map((l) => l.text)).toEqual([
+      expect.stringContaining("return time not recorded"),
+      expect.stringContaining("(20 sec)"),
+      expect.stringContaining("(5 sec)"),
+    ]);
+  });
+
   test("a loss and the regain after it are one line with the gap", () => {
     const lines = buildTimeline([
       { kind: "focus_loss", at: at("21:14:00") },

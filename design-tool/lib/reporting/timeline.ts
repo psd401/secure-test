@@ -9,7 +9,11 @@
 //     the gap spelled out. A teacher reading a column of "Left the test
 //     window" / "Back in the test" pairs has to do that arithmetic by hand.
 //   - a focus_loss with no regain after it says so explicitly rather than
-//     trailing off — "did not return before handing in" is the finding.
+//     trailing off — "did not return before handing in" is the finding. If
+//     the student left AGAIN before any return was logged, the return's own
+//     event was lost, and the line says that instead of borrowing the next
+//     departure's return (2026-12-10: one lost event turned a short gap into
+//     a 10-minute one and shifted every gap after it).
 //
 // Times are the district's (America/Los_Angeles, via lib/ui/format), the
 // same clock every other teacher-facing date on this app is rendered in.
@@ -171,6 +175,12 @@ function finiteNumber(value: unknown): number | null {
 }
 
 function lineSuffix(event: TimelineEvent): string {
+  if (event.kind === "focus_regained") {
+    // A return whose departure never arrived still says how long it was.
+    const away = event.detail?.away_seconds;
+    if (typeof away !== "number" || !(away >= 0)) return "";
+    return ` (away ${durationLabel(away * 1000)}${causeSuffix(event.detail)})`;
+  }
   if (event.kind === "score_changed") {
     // Change a final score (docs/change-score-design.md): "· 2 → 3 of 4". The
     // timeline's inputs carry no item numbering (events only), so the question
@@ -207,6 +217,38 @@ function lineSuffix(event: TimelineEvent): string {
 }
 
 /**
+ * Hardening (2026-12-15): what the client said took it away, from the return's
+ * detail — ", Mac asleep" / ", screen locked", or "" when it did not say (an
+ * older client, or another app or window took focus).
+ */
+export function causeSuffix(detail: Record<string, unknown> | null | undefined): string {
+  if (detail?.cause === "sleep") return ", Mac asleep";
+  if (detail?.cause === "lock") return ", screen locked";
+  return "";
+}
+
+/**
+ * Which `focus_regained` ended each `focus_loss`: the index of every loss in
+ * `sorted` (oldest first) mapped to its return's index, or null when none was
+ * logged. A return belongs to the loss only when no other loss comes between
+ * them: events can be lost on the way, so a later return may be another's.
+ */
+export function focusReturns(sorted: readonly TimelineEvent[]): Map<number, number | null> {
+  const returns = new Map<number, number | null>();
+  let open: number | null = null;
+  sorted.forEach((event, i) => {
+    if (event.kind === "focus_loss") {
+      returns.set(i, null);
+      open = i;
+    } else if (event.kind === "focus_regained" && open !== null) {
+      returns.set(open, i);
+      open = null;
+    }
+  });
+  return returns;
+}
+
+/**
  * Order-independent: events are sorted by `at` before pairing, so a caller
  * that hands over rows in any order still gets a chronological timeline.
  */
@@ -216,6 +258,7 @@ export function buildTimeline(events: TimelineEvent[]): TimelineLine[] {
   );
   const lines: TimelineLine[] = [];
   const consumed = new Set<number>();
+  const returns = focusReturns(sorted);
 
   for (let i = 0; i < sorted.length; i++) {
     if (consumed.has(i)) continue;
@@ -228,32 +271,27 @@ export function buildTimeline(events: TimelineEvent[]): TimelineLine[] {
       });
       continue;
     }
-    // Pair with the NEXT focus_regained, and only that one — a second loss
-    // before it would have claimed its own regain on an earlier pass, so the
-    // first unconsumed regain after this loss is the right partner.
-    let regainAt: string | null = null;
-    for (let j = i + 1; j < sorted.length; j++) {
-      if (consumed.has(j)) continue;
-      if (sorted[j]!.kind !== "focus_regained") continue;
-      regainAt = sorted[j]!.at;
-      consumed.add(j);
-      break;
-    }
-    if (regainAt === null) {
+    const regain = returns.get(i) ?? null;
+    if (regain === null) {
+      const leftAgain = sorted.slice(i + 1).some((e) => e.kind === "focus_loss");
       lines.push({
         at: event.at,
         kind: event.kind,
-        text: `Left the test window ${formatTime(event.at)} · did not return before handing in`,
+        text:
+          `Left the test window ${formatTime(event.at)} · ` +
+          (leftAgain ? "return time not recorded" : "did not return before handing in"),
       });
       continue;
     }
+    consumed.add(regain);
+    const regainAt = sorted[regain]!.at;
     const gap = new Date(regainAt).getTime() - new Date(event.at).getTime();
     lines.push({
       at: event.at,
       kind: event.kind,
       text:
         `Left the test window ${formatTime(event.at)} · back ${formatTime(regainAt)}` +
-        ` (${durationLabel(gap)})`,
+        ` (${durationLabel(gap)}${causeSuffix(sorted[regain]!.detail)})`,
     });
   }
 

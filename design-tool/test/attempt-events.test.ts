@@ -5,13 +5,23 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
 import { sql } from "drizzle-orm";
 import { closeDb, getDb } from "../db/client";
-import { assessments, attempt_events, attempts, students, test_sessions } from "../db/schema";
+import {
+  assessments,
+  attempt_events,
+  attempts,
+  items,
+  response_revisions,
+  responses,
+  students,
+  test_sessions,
+} from "../db/schema";
 import {
   attemptSummary,
   detailSuffix,
   formatAttemptEvents,
   loadAttemptEvents,
   normalizeSessionCode,
+  saveLines,
 } from "../lib/observability/attemptEvents";
 
 const expectTestDb = () => {
@@ -54,9 +64,36 @@ describe("attemptSummary", () => {
 
   test("an attempt with no lockdown_begin says so plainly", () => {
     expect(attemptSummary([{ at: at(0), kind: "focus_loss" }])).toBe(
-      "NO lockdown_begin; no closed focus gaps; focus_loss=1",
+      "NO lockdown_begin; no closed focus gaps, 1 with no return logged; focus_loss=1",
     );
     expect(attemptSummary([])).toBe("NO lockdown_begin; no closed focus gaps; no events");
+  });
+});
+
+describe("saveLines", () => {
+  const events = [
+    { at: at(10), kind: "focus_loss" },
+    { at: at(40), kind: "focus_regained" },
+  ];
+  const save = (s: number, chars: number, final = false) => ({ at: at(s), question: 1, chars, final });
+
+  test("says which saves fall in a departure or after a return, with the change in length", () => {
+    expect(saveLines([save(45, 400, true), save(5, 100), save(30, 120)], events)).toEqual([
+      `  save ${at(5)}  Q1 100 chars (+100)`,
+      `  save ${at(30)}  Q1 120 chars (+20)  ** 20 sec into a departure`,
+      `  save ${at(45)}  Q1 400 chars (+280) latest  5 sec after a return`,
+    ]);
+  });
+
+  test("a departure with no return logged is not treated as lasting until a save", () => {
+    const [line] = saveLines([save(50, 10)], [{ at: at(10), kind: "focus_loss" }]);
+    expect(line).toContain("40 sec after leaving (no return logged)");
+    expect(line).not.toContain("**");
+  });
+
+  test("a save long after a return carries no note", () => {
+    const [line] = saveLines([save(40 + 121, 10)], events);
+    expect(line).toBe(`  save ${at(161)}  Q1 10 chars (+10)`);
   });
 });
 
@@ -101,6 +138,7 @@ describe("a one-word name in a detail value", () => {
           started_at: at(0),
           submitted_at: null,
           events: [{ at: at(0), kind, detail }],
+          saves: [],
         },
       ],
     });
@@ -219,6 +257,29 @@ describe("loadAttemptEvents", () => {
     expect(text).toContain('{"via":"terminate"}');
     expect(text).toContain('{"via":"(not printed)"}');
     for (const secret of [NAME, SSID, MESSAGE]) expect(text).not.toContain(secret);
+  });
+
+  test("saves are read only when asked for, as times and lengths, never text", async () => {
+    const { inS1 } = await seed();
+    const db = getDb();
+    const [item] = await db
+      .insert(items)
+      .values({ assessment_id: inS1.assessment_id, position: 0, type: "essay", stem: "Stem", config: {} })
+      .returning();
+    await db.insert(response_revisions).values({
+      attempt_id: inS1.id, item_id: item!.id, reason: "interval",
+      response: { type: "essay", text: MESSAGE }, saved_at: new Date(at(20)), captured_at: new Date(at(80)),
+    });
+    await db.insert(responses).values({
+      attempt_id: inS1.id, item_id: item!.id,
+      response: { type: "essay", text: MESSAGE + MESSAGE }, updated_at: new Date(at(50)),
+    });
+    const ask = { attemptIds: [inS1.id], sessionCodes: [] };
+    expect(formatAttemptEvents(await loadAttemptEvents(db, ask))).not.toContain("save ");
+    const text = formatAttemptEvents(await loadAttemptEvents(db, { ...ask, saves: true }));
+    expect(text).toContain(`save ${at(20)}  Q1 ${MESSAGE.length} chars (+${MESSAGE.length})  ** 10 sec into a departure`);
+    expect(text).toContain(`save ${at(50)}  Q1 ${MESSAGE.length * 2} chars (+${MESSAGE.length}) latest  10 sec after a return`);
+    expect(text).not.toContain(MESSAGE);
   });
 
   test("nothing asked, nothing read", async () => {

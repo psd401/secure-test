@@ -7,6 +7,8 @@
 // named): status, start and hand-in instants, a summary (did the secure
 // session begin, how many focus gaps and how long), then the teacher's
 // timeline lines with exact UTC instants (lib/observability/attemptEvents.ts).
+// `--saves` adds when each kept text answer was saved, its length, and
+// whether that fell in or just after a departure.
 // Prints no name, student number, answer or client-error message (stdout
 // lands in CloudWatch).
 //
@@ -15,14 +17,19 @@ import { closeDb, getDb } from "../db/client";
 import { formatAttemptEvents, loadAttemptEvents, normalizeSessionCode } from "../lib/observability/attemptEvents";
 import { isUuid } from "../lib/observability/rubricShape";
 
-const USAGE = "usage: attempt-events [--attempt <uuid>[,<uuid>…]] [--session <code>[,<code>…]]  (at least one)";
+const USAGE = "usage: attempt-events [--attempt <uuid>[,<uuid>…]] [--session <code>[,<code>…]] [--saves]  (an attempt or a session)";
 
 const argv = process.argv.slice(2);
 const attemptIds: string[] = [];
 const sessionCodes: string[] = [];
+let saves = false;
 const bad: string[] = [];
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i]!;
+  if (a === "--saves") {
+    saves = true;
+    continue;
+  }
   const flag = a.split("=")[0];
   if (flag !== "--attempt" && flag !== "--session") {
     console.error(`attempt-events: unexpected argument ${JSON.stringify(a)}\n${USAGE}`);
@@ -51,7 +58,7 @@ if (bad.length > 0 || attemptIds.length + sessionCodes.length === 0) {
 }
 
 try {
-  console.log(formatAttemptEvents(await loadAttemptEvents(getDb(), { attemptIds, sessionCodes })));
+  console.log(formatAttemptEvents(await loadAttemptEvents(getDb(), { attemptIds, sessionCodes, saves })));
 } finally {
   await closeDb();
 }

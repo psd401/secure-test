@@ -20,6 +20,15 @@ import Foundation
 ///     search, YouTube) are refused whatever started the navigation, since a
 ///     scripted link would otherwise pass as part of the flow.
 /// The same rules apply in every frame.
+///
+/// Known gap, accepted: WebKit reports a redirect and a link a page wires up
+/// with script (`onclick`, `location.href`) the same way (`.other`), and its
+/// public API cannot tell whether the student started one. Treating every
+/// `.other` as the student's would refuse the flow's own hops to hosts we
+/// cannot list ahead of time — ClassLink's MFA, a new Google step — and leave
+/// students unable to sign in. So a scripted link to a host that is neither a
+/// sign-in host nor in `escapeHosts` still loads. Google's known exits are in
+/// `escapeHosts`; a refused or unexpected host is logged so the list can grow.
 public enum SignInNavigationPolicy {
     public enum Trigger: Equatable, Sendable {
         /// The student clicked a link.
