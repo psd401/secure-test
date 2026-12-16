@@ -195,6 +195,25 @@ line: `SECURE_TEST_SIMULATE_LOCKDOWN= SECURE_TEST_SERVER=<origin> bun
 
 ## Released
 
+- **v2.1.0 — 2026-12-15** (pkg built from `8207abfa037d`, the #345 merge on
+  `main`; `gh release create` tagged `main` at publish time, `21253448`,
+  one README-only commit (#343) later — no client difference). Minor
+  version: the sign-in sheet stays on Google/ClassLink sign-in hosts and a
+  refused link leaves the student on the page (#338, #344, #345); the test
+  window stays full screen during a secure session; departures carry time
+  away and a sleep/lock cause, returns sent in order and retried (#338);
+  security-scan group 9 (#342: F31, F33, F60, F61, F78, F79). psd-sign 0.6.1:
+  pre-flight clean (HEAD = `origin/main`; 2.1.0 > v2.0.4), archive-only
+  Developer ID + hardened runtime (no re-sign), entitlements =
+  `expected-entitlements.txt`, profile embedded (expires 2044-08-30),
+  `PSDBuildCommit` = HEAD. App and pkg notarized (Accepted) and stapled;
+  `latest` resolves to v2.1.0. Hand-run on production from `~/Applications`
+  on a staff MacBook Air as `<demo-student-A>` (MANUAL-CHECKS, hardening
+  section): the first RC (`b2c19b75`) found that a refused sign-in link
+  ended sign-in; fixed and rebuilt, re-checked. Known: the dock can hide the
+  test; no "ended by the student" event when End is followed at once by a
+  quit.
+
 - **v2.0.4 — 2026-11-30** (built from `a8b976439fca`, the #276 merge on
   `main`; tag on that commit via `--target <full sha>`, since `main` moved
   on before release): the rejoin wait (#260, "Your teacher needs to let you
