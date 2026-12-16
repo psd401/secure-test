@@ -224,6 +224,7 @@ final class WebViewAuthPresenter: NSObject, WKNavigationDelegate, WKUIDelegate {
             decisionHandler(.allow)
         case .refuse(let host):
             refused(host)
+            refusedSinceLastLoad = true
             decisionHandler(.cancel)
         }
     }
@@ -238,7 +239,22 @@ final class WebViewAuthPresenter: NSObject, WKNavigationDelegate, WKUIDelegate {
         )
     }
 
+    /// Set when this sheet refuses a navigation; WebKit then reports the
+    /// cancelled load as a provisional failure, which must not end sign-in.
+    private var refusedSinceLastLoad = false
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        refusedSinceLastLoad = false
+    }
+
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        // A refusal leaves the student on the page they were on (hand-check
+        // 2026-12-15): the load it cancelled is not a failed sign-in.
+        if refusedSinceLastLoad {
+            refusedSinceLastLoad = false
+            log("sign-in web view: refused load ended (\((error as NSError).domain) \((error as NSError).code)) — staying on the page")
+            return
+        }
         guard !Self.isCancelledNavigation(error) else { return }
         finish(.failure(error))
     }
@@ -257,8 +273,9 @@ final class WebViewAuthPresenter: NSObject, WKNavigationDelegate, WKUIDelegate {
     /// the sheet stays up and the superseding navigation carries on. No
     /// retry logic — the superseding navigation IS the retry.
     private static func isCancelledNavigation(_ error: Error) -> Bool {
-        (error as NSError).domain == NSURLErrorDomain
-            && (error as NSError).code == NSURLErrorCancelled
+        SignInNavigationPolicy.isBenignLoadError(
+            domain: (error as NSError).domain, code: (error as NSError).code
+        )
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
