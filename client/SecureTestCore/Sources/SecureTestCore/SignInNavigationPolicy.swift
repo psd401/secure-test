@@ -113,11 +113,10 @@ public enum SignInNavigationPolicy {
 
     /// A page-load error that is not a failed sign-in, so the sheet stays up:
     /// `NSURLErrorCancelled` (-999), a navigation superseded by another; and
-    /// WebKit's "frame load interrupted by policy change" (102), reported when
-    /// a load is cancelled by a policy decision — this sheet's refusals
-    /// (hand-check 2026-12-15: a refused Privacy or Terms link ended sign-in
-    /// with "Could not sign in") or any other policy cancel, neither of which
-    /// is a failed sign-in.
+    /// WebKit's "frame load interrupted by policy change" (102), which WebKit
+    /// reports when a policy decision cancels a load — in this sheet, its own
+    /// refusals (hand-check 2026-12-15: a refused Privacy or Terms link ended
+    /// sign-in with "Could not sign in").
     public static func isBenignLoadError(domain: String, code: Int) -> Bool {
         (domain == NSURLErrorDomain && code == NSURLErrorCancelled)
             || (domain == "WebKitErrorDomain" && code == 102)

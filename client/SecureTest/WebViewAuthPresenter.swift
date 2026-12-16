@@ -35,11 +35,6 @@ final class WebViewAuthPresenter: NSObject, WKNavigationDelegate, WKUIDelegate {
     private var sheetWindow: NSWindow?
     private var webView: WKWebView?
     private var callbackScheme = ""
-    /// Set when this sheet refuses a navigation; WebKit then reports the
-    /// cancelled load as a provisional failure, which must not end sign-in.
-    /// Cleared by the next allowed navigation or finished load, so a later
-    /// real failure still ends sign-in with its message.
-    private var refusedSinceLastLoad = false
 
     private enum PresenterError: Error {
         case webContentProcessTerminated
@@ -226,11 +221,9 @@ final class WebViewAuthPresenter: NSObject, WKNavigationDelegate, WKUIDelegate {
     ) {
         switch decision {
         case .allow:
-            refusedSinceLastLoad = false
             decisionHandler(.allow)
         case .refuse(let host):
             refused(host)
-            refusedSinceLastLoad = true
             decisionHandler(.cancel)
         }
     }
@@ -245,19 +238,14 @@ final class WebViewAuthPresenter: NSObject, WKNavigationDelegate, WKUIDelegate {
         )
     }
 
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        refusedSinceLastLoad = false
-    }
-
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        // A refusal leaves the student on the page they were on (hand-check
-        // 2026-12-15): the load it cancelled is not a failed sign-in.
-        if refusedSinceLastLoad {
-            refusedSinceLastLoad = false
-            log("sign-in web view: refused load ended (\((error as NSError).domain) \((error as NSError).code)) — staying on the page")
+        // A refused load (WebKit 102) or a superseded one (-999) leaves the
+        // student on the page (hand-check 2026-12-15); anything else ends
+        // sign-in with its message.
+        guard !Self.isCancelledNavigation(error) else {
+            log("sign-in web view: load ended (\((error as NSError).domain) \((error as NSError).code)) — staying on the page")
             return
         }
-        guard !Self.isCancelledNavigation(error) else { return }
         finish(.failure(error))
     }
 
