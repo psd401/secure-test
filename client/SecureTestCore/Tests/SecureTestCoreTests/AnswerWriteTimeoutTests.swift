@@ -47,7 +47,7 @@ final class AnswerWriteTimeoutTests: XCTestCase {
         let spool = try ResponseSpool(path: path)
         try await spool.enqueue(attemptID: "at1", itemID: "i1", responseJSON: #"{"type":"short_text","text":"a"}"#)
 
-        let result = await spool.flush(using: client(TimingOutTransport()))
+        let result = await spool.flush(using: client(TimingOutTransport()), only: nil)
 
         XCTAssertEqual(result.sent, 0)
         XCTAssertEqual(result.remaining, 1, "a timed-out write must stay spooled for the next flush")

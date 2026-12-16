@@ -188,7 +188,8 @@ public final class AssessmentLockdown {
     /// identical to a hang until the last second.
     private var halfGraceTimer: LockdownTimer?
     private var remaining: TimeInterval = 0
-    private var teardownCompletion: (() -> Void)?
+    /// Every caller waiting for the session to be gone, oldest first.
+    private var teardownCompletions: [() -> Void] = []
     /// Finding 8.3: an end was requested while `.starting`; the physical
     /// `end()` is owed as soon as `didBegin` arrives.
     private var endDeferred = false
@@ -272,8 +273,15 @@ public final class AssessmentLockdown {
             completion()
             return
         }
-        guard teardownCompletion == nil else { return }
-        teardownCompletion = completion
+        // Security scan F31: a second caller while a teardown is already in
+        // flight (an emergency end, then a confirmed quit before DID END) waits
+        // for the same confirmation. Dropping it lost the quit: the app
+        // neither quit nor went home once the session was gone.
+        teardownCompletions.append(completion)
+        guard teardownCompletions.count == 1 else {
+            onLog?("teardown already in flight — this caller waits for the same confirmation")
+            return
+        }
         onLog?("tearing down with lockdown active — ending it and waiting for confirmation")
 
         let halfGrace = timings.grace / 2
@@ -297,9 +305,9 @@ public final class AssessmentLockdown {
         backstop = nil
         halfGraceTimer?.cancel()
         halfGraceTimer = nil
-        let completion = teardownCompletion
-        teardownCompletion = nil
-        completion?()
+        let completions = teardownCompletions
+        teardownCompletions = []
+        for completion in completions { completion() }
     }
 
     // MARK: Watchdog

@@ -63,6 +63,9 @@ public actor ResponseSpool {
         // a fast typist is not waiting on a disk flush per keystroke — the
         // durability that matters here is "survives the app dying", which WAL
         // gives, not "survives power loss mid-fsync".
+        // Security scan F79: a DELETE zeroes the freed cells, so a cleared
+        // answer does not stay readable in the file's free pages.
+        try Self.exec(handle, "PRAGMA secure_delete=ON;")
         try Self.exec(handle, "PRAGMA journal_mode=WAL;")
         try Self.exec(handle, "PRAGMA synchronous=NORMAL;")
         try Self.exec(
@@ -86,6 +89,25 @@ public actor ResponseSpool {
                 "ALTER TABLE pending_responses ADD COLUMN \(Self.deferredColumn) INTEGER;"
             )
         }
+        // Security scan F79, upgrade: `secure_delete` covers deletes from now
+        // on, but a spool written by an earlier client can still hold deleted
+        // answers in its free pages. Rewrite it once (VACUUM keeps the live
+        // rows) and mark it, so later opens skip this.
+        if Self.userVersion(handle) < Self.scrubbedVersion {
+            try Self.exec(handle, "VACUUM;")
+            try Self.exec(handle, "PRAGMA wal_checkpoint(TRUNCATE);")
+            try Self.exec(handle, "PRAGMA user_version = \(Self.scrubbedVersion);")
+        }
+    }
+
+    /// `PRAGMA user_version` once the one-time scrub has run.
+    static let scrubbedVersion: Int32 = 1
+
+    private static func userVersion(_ handle: OpaquePointer) -> Int32 {
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(handle, "PRAGMA user_version;", -1, &statement, nil) == SQLITE_OK else { return 0 }
+        defer { sqlite3_finalize(statement) }
+        return sqlite3_step(statement) == SQLITE_ROW ? sqlite3_column_int(statement, 0) : 0
     }
 
     private static func hasDeferredColumn(_ handle: OpaquePointer) -> Bool {
@@ -242,6 +264,16 @@ public actor ResponseSpool {
         defer { sqlite3_finalize(statement) }
         bindText(statement, 1, attemptID)
         guard sqlite3_step(statement) == SQLITE_DONE else { throw lastError() }
+        truncateLog()
+    }
+
+    /// Security scan F79: `secure_delete` zeroes the main file's freed cells,
+    /// but the deleted rows' earlier versions can still sit in the WAL until a
+    /// checkpoint. Checkpoint and truncate it after a clear or purge. Best
+    /// effort: a busy database just keeps its log until the next one.
+    private func truncateLog() {
+        guard let db else { return }
+        _ = try? Self.exec(db, "PRAGMA wal_checkpoint(TRUNCATE);")
     }
 
     /// Client hygiene (2026-09-15, audit #17): drop another attempt's stale
@@ -285,7 +317,9 @@ public actor ResponseSpool {
         sqlite3_bind_double(statement, 1, cutoff)
         if let attemptID { bindText(statement, 2, attemptID) }
         guard sqlite3_step(statement) == SQLITE_DONE else { throw lastError() }
-        return Int(sqlite3_changes(db))
+        let deleted = Int(sqlite3_changes(db))
+        if deleted > 0 { truncateLog() }
+        return deleted
     }
 
     /// How old another attempt's unsent row has to be before the purge takes
@@ -348,8 +382,22 @@ public actor ResponseSpool {
     /// A refusal the server will never accept — a 4xx that is not 408/429 — is
     /// DROPPED rather than retried forever. A permanently-rejected entry at the
     /// head of the queue would otherwise block every answer behind it.
-    public func flush(using client: APIClient) async -> FlushResult {
-        await serialized { await $0.send((try? $0.pending()) ?? [], using: client, isRetry: false) }
+    ///
+    /// `only` (security scan F61): the attempt on screen. The spool is one file
+    /// for everyone who uses the macOS account, and the signed-in student's
+    /// token must not send — or, on a refusal, delete — another attempt's rows.
+    /// Required, so no caller sends every row by default; `nil` (every row)
+    /// is for tests. Other
+    /// attempts' rows wait until that attempt is open again, or the purge.
+    public func flush(using client: APIClient, only attemptID: String?) async -> FlushResult {
+        await serialized {
+            await $0.send(Self.scoped((try? $0.pending()) ?? [], to: attemptID), using: client, isRetry: false, scope: attemptID)
+        }
+    }
+
+    private static func scoped(_ entries: [Entry], to attemptID: String?) -> [Entry] {
+        guard let attemptID else { return entries }
+        return entries.filter { $0.attemptID == attemptID }
     }
 
     /// The flush (or retry pass) currently running, if any.
@@ -388,11 +436,13 @@ public actor ResponseSpool {
     /// the clock ran out (`time_expired`) — is DROPPED, because the state the
     /// teacher captured is the one that counts. A row refused with
     /// `sitting_closed` a second time simply stays deferred.
-    public func flushDeferred(using client: APIClient) async -> FlushResult {
-        await serialized { await $0.send((try? $0.deferredEntries()) ?? [], using: client, isRetry: true) }
+    public func flushDeferred(using client: APIClient, only attemptID: String?) async -> FlushResult {
+        await serialized {
+            await $0.send(Self.scoped((try? $0.deferredEntries()) ?? [], to: attemptID), using: client, isRetry: true, scope: attemptID)
+        }
     }
 
-    private func send(_ queued: [Entry], using client: APIClient, isRetry: Bool) async -> FlushResult {
+    private func send(_ queued: [Entry], using client: APIClient, isRetry: Bool, scope: String?) async -> FlushResult {
         var sent = 0
         var dropped = 0
         var deferred = 0
@@ -443,7 +493,9 @@ public actor ResponseSpool {
         }
         return FlushResult(
             sent: sent,
-            remaining: (try? count()) ?? 0,
+            // Counted in the same scope as the send: the hand-in gate reads
+            // this, and another attempt's row it may not send must not block it.
+            remaining: Self.scoped((try? pending()) ?? [], to: scope).count,
             dropped: dropped,
             sittingClosed: sittingClosed,
             deferred: deferred,

@@ -128,18 +128,74 @@ final class ResponseSpoolFlushTests: XCTestCase {
         let transport = RecordingTransport(replies: [
             .init(status: 200, body: "{}"), .init(status: 200, body: "{}"),
         ])
-        let result = await spool.flush(using: client(transport))
+        let result = await spool.flush(using: client(transport), only: nil)
 
         XCTAssertEqual(result, ResponseSpool.FlushResult(sent: 2, remaining: 0))
         XCTAssertEqual(transport.sent.map(\.httpMethod), ["PUT", "PUT"])
         XCTAssertEqual(transport.sent[0].url?.path, "/api/attempts/at1/responses/i1")
     }
 
+    /// Security scan F61: a flush for the attempt on screen sends only that
+    /// attempt's rows. Another attempt's row (another student's, on a shared
+    /// Mac) is neither sent with this token nor dropped on a refusal.
+    func testAFlushScopedToAnAttemptLeavesOtherAttemptsAlone() async throws {
+        let spool = try ResponseSpool(path: path)
+        try await spool.enqueue(attemptID: "someone-else", itemID: "i1", responseJSON: pick)
+        try await spool.enqueue(attemptID: "mine", itemID: "i1", responseJSON: pick)
+
+        // A 404 would drop a row: only "mine" may be tried.
+        let transport = RecordingTransport(replies: [.init(status: 404, body: #"{"error":"not_found"}"#)])
+        let result = await spool.flush(using: client(transport), only: "mine")
+
+        XCTAssertEqual(transport.sent.map { $0.url?.path }, ["/api/attempts/mine/responses/i1"])
+        XCTAssertEqual(result.dropped, 1)
+        let left = try await spool.pending().map(\.attemptID)
+        XCTAssertEqual(left, ["someone-else"])
+    }
+
+    /// The hand-in gate reads `remaining`: another attempt's row, which this
+    /// flush may not send, must not count against the attempt on screen.
+    func testRemainingCountsOnlyTheScopedAttempt() async throws {
+        let spool = try ResponseSpool(path: path)
+        try await spool.enqueue(attemptID: "someone-else", itemID: "i1", responseJSON: pick)
+        try await spool.enqueue(attemptID: "mine", itemID: "i1", responseJSON: pick)
+
+        let transport = RecordingTransport(replies: [.init(status: 200, body: "{}")])
+        let result = await spool.flush(using: client(transport), only: "mine")
+
+        XCTAssertEqual(result, ResponseSpool.FlushResult(sent: 1, remaining: 0))
+        let all = try await spool.count()
+        XCTAssertEqual(all, 1, "the other attempt's row is still queued")
+    }
+
+    func testADeferredFlushScopedToAnAttemptLeavesOtherAttemptsAlone() async throws {
+        let spool = try ResponseSpool(path: path)
+        try await spool.enqueue(attemptID: "someone-else", itemID: "i1", responseJSON: pick)
+        try await spool.enqueue(attemptID: "mine", itemID: "i1", responseJSON: pick)
+        // Defer both: the server refuses with sitting_closed.
+        let closed = RecordingTransport(replies: [
+            .init(status: 409, body: #"{"error":"sitting_closed"}"#),
+        ])
+        _ = await spool.flush(using: client(closed), only: "someone-else")
+        let closed2 = RecordingTransport(replies: [
+            .init(status: 409, body: #"{"error":"sitting_closed"}"#),
+        ])
+        _ = await spool.flush(using: client(closed2), only: "mine")
+
+        let transport = RecordingTransport(replies: [.init(status: 200, body: "{}")])
+        let result = await spool.flushDeferred(using: client(transport), only: "mine")
+
+        XCTAssertEqual(transport.sent.map { $0.url?.path }, ["/api/attempts/mine/responses/i1"])
+        XCTAssertEqual(result.sent, 1)
+        let left = try await spool.pending(includeDeferred: true).map(\.attemptID)
+        XCTAssertEqual(left, ["someone-else"])
+    }
+
     func testTheResponseIsWrappedTheWayTheServerExpects() async throws {
         let spool = try ResponseSpool(path: path)
         try await spool.enqueue(attemptID: "at1", itemID: "i1", responseJSON: pick)
         let transport = RecordingTransport(status: 200, body: "{}")
-        _ = await spool.flush(using: client(transport))
+        _ = await spool.flush(using: client(transport), only: nil)
 
         let body = String(data: transport.sent[0].httpBody ?? Data(), encoding: .utf8)
         XCTAssertEqual(body, #"{"response":{"type":"multiple_choice_single","choice_id":"c1"}}"#)
@@ -149,7 +205,7 @@ final class ResponseSpoolFlushTests: XCTestCase {
         let spool = try ResponseSpool(path: path)
         try await spool.enqueueWithdrawal(attemptID: "at1", itemID: "i1")
         let transport = RecordingTransport(status: 200, body: "{}")
-        let result = await spool.flush(using: client(transport))
+        let result = await spool.flush(using: client(transport), only: nil)
 
         XCTAssertEqual(transport.sent[0].httpMethod, "DELETE")
         XCTAssertNil(transport.sent[0].httpBody)
@@ -163,7 +219,7 @@ final class ResponseSpoolFlushTests: XCTestCase {
         try await spool.enqueue(attemptID: "at1", itemID: "i1", responseJSON: pick)
 
         let transport = RecordingTransport(status: 503, body: "{}")
-        let result = await spool.flush(using: client(transport))
+        let result = await spool.flush(using: client(transport), only: nil)
 
         XCTAssertEqual(result, ResponseSpool.FlushResult(sent: 0, remaining: 1))
         let remaining = try await spool.count()
@@ -180,7 +236,7 @@ final class ResponseSpoolFlushTests: XCTestCase {
         let transport = RecordingTransport(replies: [
             .init(status: 503, body: "{}"), .init(status: 200, body: "{}"),
         ])
-        let result = await spool.flush(using: client(transport))
+        let result = await spool.flush(using: client(transport), only: nil)
 
         XCTAssertEqual(result.sent, 0)
         XCTAssertEqual(transport.sent.count, 1, "must not have tried the second")
@@ -199,7 +255,7 @@ final class ResponseSpoolFlushTests: XCTestCase {
             .init(status: 400, body: #"{"error":"response_type_mismatch"}"#),
             .init(status: 200, body: "{}"),
         ])
-        let result = await spool.flush(using: client(transport))
+        let result = await spool.flush(using: client(transport), only: nil)
 
         XCTAssertEqual(result.sent, 1, "the second entry still went")
         XCTAssertEqual(result.remaining, 0, "the rejected one was not left to block the queue")
@@ -219,7 +275,7 @@ final class ResponseSpoolFlushTests: XCTestCase {
             .init(status: 409, body: #"{"ok":false,"error":"attempt_submitted"}"#),
             .init(status: 400, body: #"{"ok":false,"error":"response_type_mismatch"}"#),
         ])
-        let result = await spool.flush(using: client(transport))
+        let result = await spool.flush(using: client(transport), only: nil)
 
         XCTAssertEqual(result.dropped, 2)
         XCTAssertEqual(result.droppedAfterHandIn, 1)
@@ -240,7 +296,7 @@ final class ResponseSpoolFlushTests: XCTestCase {
             .init(status: 409, body: #"{"ok":false,"error":"sitting_closed"}"#),
             .init(status: 409, body: #"{"ok":false,"error":"sitting_closed"}"#),
         ])
-        let result = await spool.flush(using: client(transport))
+        let result = await spool.flush(using: client(transport), only: nil)
 
         XCTAssertEqual(transport.sent.count, 2, "a held row must not stop the queue behind it")
         XCTAssertEqual(result.deferred, 2)
@@ -259,7 +315,7 @@ final class ResponseSpoolFlushTests: XCTestCase {
         try await spool.enqueue(attemptID: "at1", itemID: "i1", responseJSON: pick)
         _ = await spool.flush(using: client(RecordingTransport(
             status: 409, body: #"{"ok":false,"error":"sitting_closed"}"#
-        )))
+        )), only: nil)
 
         let normal = try await spool.pending()
         XCTAssertTrue(normal.isEmpty)
@@ -273,11 +329,11 @@ final class ResponseSpoolFlushTests: XCTestCase {
         try await spool.enqueue(attemptID: "at1", itemID: "i1", responseJSON: pick)
         _ = await spool.flush(using: client(RecordingTransport(
             status: 409, body: #"{"ok":false,"error":"sitting_closed"}"#
-        )))
+        )), only: nil)
 
         try await spool.enqueue(attemptID: "at1", itemID: "i2", responseJSON: pick)
         let transport = RecordingTransport(status: 200, body: "{}")
-        let result = await spool.flush(using: client(transport))
+        let result = await spool.flush(using: client(transport), only: nil)
 
         XCTAssertEqual(result.sent, 1)
         XCTAssertEqual(transport.sent.count, 1, "only the new row was tried")
@@ -293,7 +349,7 @@ final class ResponseSpoolFlushTests: XCTestCase {
         try await spool.enqueue(attemptID: "at1", itemID: "i1", responseJSON: pick)
         _ = await spool.flush(using: client(RecordingTransport(
             status: 409, body: #"{"ok":false,"error":"sitting_closed"}"#
-        )))
+        )), only: nil)
 
         let second = #"{"type":"multiple_choice_single","choice_id":"c2"}"#
         try await spool.enqueue(attemptID: "at1", itemID: "i1", responseJSON: second)
@@ -301,7 +357,7 @@ final class ResponseSpoolFlushTests: XCTestCase {
         XCTAssertEqual(held, 0, "the newer write cleared the hold")
 
         let transport = RecordingTransport(status: 200, body: "{}")
-        let result = await spool.flush(using: client(transport))
+        let result = await spool.flush(using: client(transport), only: nil)
         XCTAssertEqual(result.sent, 1)
         let body = String(data: transport.sent[0].httpBody ?? Data(), encoding: .utf8)
         XCTAssertEqual(body, #"{"response":{"type":"multiple_choice_single","choice_id":"c2"}}"#)
@@ -313,7 +369,7 @@ final class ResponseSpoolFlushTests: XCTestCase {
         try await spool.enqueue(attemptID: "at1", itemID: "i1", responseJSON: pick)
         _ = await spool.flush(using: client(RecordingTransport(
             status: 409, body: #"{"ok":false,"error":"sitting_closed"}"#
-        )))
+        )), only: nil)
 
         try await spool.enqueueWithdrawal(attemptID: "at1", itemID: "i1")
 
@@ -330,10 +386,10 @@ final class ResponseSpoolFlushTests: XCTestCase {
         try await spool.enqueue(attemptID: "at1", itemID: "i1", responseJSON: pick)
         _ = await spool.flush(using: client(RecordingTransport(
             status: 409, body: #"{"ok":false,"error":"sitting_closed"}"#
-        )))
+        )), only: nil)
 
         let transport = RecordingTransport(status: 200, body: "{}")
-        let result = await spool.flushDeferred(using: client(transport))
+        let result = await spool.flushDeferred(using: client(transport), only: nil)
 
         XCTAssertEqual(result.sent, 1)
         XCTAssertEqual(transport.sent[0].url?.path, "/api/attempts/at1/responses/i1")
@@ -350,11 +406,11 @@ final class ResponseSpoolFlushTests: XCTestCase {
         try await spool.enqueue(attemptID: "at1", itemID: "i1", responseJSON: pick)
         _ = await spool.flush(using: client(RecordingTransport(
             status: 409, body: #"{"ok":false,"error":"sitting_closed"}"#
-        )))
+        )), only: nil)
         try await spool.enqueue(attemptID: "at1", itemID: "i2", responseJSON: pick)
 
         let transport = RecordingTransport(status: 200, body: "{}")
-        let result = await spool.flushDeferred(using: client(transport))
+        let result = await spool.flushDeferred(using: client(transport), only: nil)
 
         XCTAssertEqual(result.sent, 1)
         XCTAssertEqual(transport.sent.count, 1)
@@ -370,11 +426,11 @@ final class ResponseSpoolFlushTests: XCTestCase {
         try await spool.enqueue(attemptID: "at1", itemID: "i1", responseJSON: pick)
         _ = await spool.flush(using: client(RecordingTransport(
             status: 409, body: #"{"ok":false,"error":"sitting_closed"}"#
-        )))
+        )), only: nil)
 
         let result = await spool.flushDeferred(using: client(RecordingTransport(
             status: 409, body: #"{"ok":false,"error":"attempt_submitted"}"#
-        )))
+        )), only: nil)
 
         XCTAssertEqual(result.dropped, 1)
         XCTAssertEqual(result.deferred, 0)
@@ -391,11 +447,11 @@ final class ResponseSpoolFlushTests: XCTestCase {
         try await spool.enqueue(attemptID: "at1", itemID: "i1", responseJSON: pick)
         _ = await spool.flush(using: client(RecordingTransport(
             status: 409, body: #"{"ok":false,"error":"sitting_closed"}"#
-        )))
+        )), only: nil)
 
         let result = await spool.flushDeferred(using: client(RecordingTransport(
             status: 409, body: #"{"ok":false,"error":"sitting_closed"}"#
-        )))
+        )), only: nil)
 
         XCTAssertEqual(result.deferred, 1)
         XCTAssertEqual(result.dropped, 0)
@@ -411,7 +467,7 @@ final class ResponseSpoolFlushTests: XCTestCase {
         try await spool.enqueue(attemptID: "yesterday", itemID: "i1", responseJSON: pick)
         _ = await spool.flush(using: client(RecordingTransport(
             status: 409, body: #"{"ok":false,"error":"sitting_closed"}"#
-        )))
+        )), only: nil)
 
         let removed = try await spool.purge(
             keeping: "current",
@@ -429,7 +485,7 @@ final class ResponseSpoolFlushTests: XCTestCase {
         try await spool.enqueue(attemptID: "earlier-today", itemID: "i1", responseJSON: pick)
         _ = await spool.flush(using: client(RecordingTransport(
             status: 409, body: #"{"ok":false,"error":"sitting_closed"}"#
-        )))
+        )), only: nil)
 
         let removed = try await spool.purge(
             keeping: "current",
@@ -492,7 +548,7 @@ final class ResponseSpoolFlushTests: XCTestCase {
         let transport = RecordingTransport(replies: [
             .init(status: 409, body: #"{"ok":false,"error":"attempt_submitted"}"#),
         ])
-        let result = await spool.flush(using: client(transport))
+        let result = await spool.flush(using: client(transport), only: nil)
 
         XCTAssertEqual(result.dropped, 1)
         XCTAssertFalse(result.sittingClosed)
@@ -524,7 +580,7 @@ final class ResponseSpoolFlushTests: XCTestCase {
 
             let spool = try ResponseSpool(path: spoolPath)
             try await spool.enqueue(attemptID: "at1", itemID: "i1", responseJSON: pick)
-            let result = await spool.flush(using: client(RecordingTransport(status: status, body: "{}")))
+            let result = await spool.flush(using: client(RecordingTransport(status: status, body: "{}")), only: nil)
             // The server explicitly asked for a retry, so the answer is kept.
             XCTAssertEqual(result.remaining, 1, "status \(status) must be retried")
             XCTAssertEqual(result.dropped, 0)
@@ -593,7 +649,7 @@ final class ResponseSpoolClearTests: XCTestCase {
             transport: transport,
             tokens: InMemoryTokenStore(token: "tok"),
         )
-        _ = await spool.flush(using: client)
+        _ = await spool.flush(using: client, only: nil)
 
         let survived = try await spool.count()
         XCTAssertEqual(survived, 1, "a failed flush must never clear the queue")

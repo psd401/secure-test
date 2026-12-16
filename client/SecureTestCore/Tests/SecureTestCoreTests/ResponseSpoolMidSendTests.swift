@@ -43,7 +43,7 @@ final class ResponseSpoolMidSendTests: XCTestCase {
         let api = client(transport)
         try await spool.enqueue(attemptID: "at1", itemID: "i1", responseJSON: first)
 
-        let flush = Task { await spool.flush(using: api) }
+        let flush = Task { await spool.flush(using: api, only: nil) }
         await transport.waitForRequests(1)
         try await spool.enqueue(attemptID: "at1", itemID: "i1", responseJSON: second)
         transport.releaseFirst()
@@ -61,10 +61,10 @@ final class ResponseSpoolMidSendTests: XCTestCase {
         let api = client(transport)
         try await spool.enqueue(attemptID: "at1", itemID: "i1", responseJSON: first)
 
-        let flushA = Task { await spool.flush(using: api) }
+        let flushA = Task { await spool.flush(using: api, only: nil) }
         await transport.waitForRequests(1)
         try await spool.enqueue(attemptID: "at1", itemID: "i1", responseJSON: second)
-        let flushB = Task { await spool.flush(using: api) }
+        let flushB = Task { await spool.flush(using: api, only: nil) }
         // Unserialized, flush B sends the newer answer while A is still held,
         // and the wait ends as soon as it arrives. Serialized, B cannot send
         // until A finishes, so this wait always runs the full 0.5 s — on

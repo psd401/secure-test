@@ -13,11 +13,22 @@ public protocol HTTPTransport: Sendable {
 }
 
 public struct URLSessionTransport: HTTPTransport {
-    private let session: URLSession
+    let session: URLSession
 
-    public init(session: URLSession = .shared) {
+    public init(session: URLSession = URLSessionTransport.noStoreSession) {
         self.session = session
     }
+
+    /// Security scan F78: student-plane responses (a delivery bundle carries
+    /// saved answers and accommodations) must not outlive the process in a
+    /// disk cache on a shared Mac. An ephemeral session with no URL cache keeps
+    /// nothing on disk; requests carry a bearer token, not cookies.
+    public static let noStoreSession: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return URLSession(configuration: configuration)
+    }()
 
     public func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let (data, response) = try await session.data(for: request)
