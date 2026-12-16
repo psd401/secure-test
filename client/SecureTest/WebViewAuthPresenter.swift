@@ -35,6 +35,11 @@ final class WebViewAuthPresenter: NSObject, WKNavigationDelegate, WKUIDelegate {
     private var sheetWindow: NSWindow?
     private var webView: WKWebView?
     private var callbackScheme = ""
+    /// Set when this sheet refuses a navigation; WebKit then reports the
+    /// cancelled load as a provisional failure, which must not end sign-in.
+    /// Cleared by the next allowed navigation or finished load, so a later
+    /// real failure still ends sign-in with its message.
+    private var refusedSinceLastLoad = false
 
     private enum PresenterError: Error {
         case webContentProcessTerminated
@@ -221,6 +226,7 @@ final class WebViewAuthPresenter: NSObject, WKNavigationDelegate, WKUIDelegate {
     ) {
         switch decision {
         case .allow:
+            refusedSinceLastLoad = false
             decisionHandler(.allow)
         case .refuse(let host):
             refused(host)
@@ -238,10 +244,6 @@ final class WebViewAuthPresenter: NSObject, WKNavigationDelegate, WKUIDelegate {
             context: ["host": host]
         )
     }
-
-    /// Set when this sheet refuses a navigation; WebKit then reports the
-    /// cancelled load as a provisional failure, which must not end sign-in.
-    private var refusedSinceLastLoad = false
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         refusedSinceLastLoad = false
