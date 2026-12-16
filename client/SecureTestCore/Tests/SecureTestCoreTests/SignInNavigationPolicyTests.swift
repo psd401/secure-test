@@ -71,4 +71,12 @@ final class SignInNavigationPolicyTests: XCTestCase {
         XCTAssertEqual(SignInNavigationPolicy.trigger(navigationType: 3), .flow)
         XCTAssertEqual(SignInNavigationPolicy.trigger(navigationType: -1), .flow)
     }
+
+    /// Hand-check 2026-12-15: a refused link must not end sign-in.
+    func testRefusedAndSupersededLoadsAreNotFailures() {
+        XCTAssertTrue(SignInNavigationPolicy.isBenignLoadError(domain: NSURLErrorDomain, code: NSURLErrorCancelled))
+        XCTAssertTrue(SignInNavigationPolicy.isBenignLoadError(domain: "WebKitErrorDomain", code: 102))
+        XCTAssertFalse(SignInNavigationPolicy.isBenignLoadError(domain: NSURLErrorDomain, code: NSURLErrorNotConnectedToInternet))
+        XCTAssertFalse(SignInNavigationPolicy.isBenignLoadError(domain: "WebKitErrorDomain", code: 101))
+    }
 }
