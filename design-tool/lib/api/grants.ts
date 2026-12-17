@@ -202,6 +202,28 @@ export async function listGrantsFor(
     .orderBy(desc(access_grants.created_at));
 }
 
+/**
+ * One spelling per scope. `scope_id` is text, so an assessment id typed in
+ * capitals would otherwise be stored as a grant that gives access but that
+ * nothing here lists or revokes (security scan F74).
+ */
+function canonicalScopeId(scope_kind: AccessGrantScope, scope_id: string): string {
+  if (scope_kind === "assessment") return scope_id.toLowerCase();
+  if (scope_kind === "teacher") return normalizeEmail(scope_id) ?? scope_id;
+  return scope_id;
+}
+
+/** Matches a scope however an older row spelled it. */
+export function onScope(scope_kind: AccessGrantScope, scope_id: string) {
+  const id = canonicalScopeId(scope_kind, scope_id);
+  return and(
+    eq(access_grants.scope_kind, scope_kind),
+    scope_kind === "assessment"
+      ? sql`lower(${access_grants.scope_id}) = ${id}`
+      : eq(access_grants.scope_id, id),
+  );
+}
+
 /** The grants ON one scope — what the Share dialog lists for an assessment. */
 export async function listGrantsOnScope(
   db: Db,
@@ -211,13 +233,7 @@ export async function listGrantsOnScope(
   return db
     .select()
     .from(access_grants)
-    .where(
-      and(
-        eq(access_grants.scope_kind, scope_kind),
-        eq(access_grants.scope_id, scope_id),
-        isNull(access_grants.revoked_at),
-      ),
-    )
+    .where(and(onScope(scope_kind, scope_id), isNull(access_grants.revoked_at)))
     .orderBy(desc(access_grants.created_at));
 }
 
@@ -384,10 +400,7 @@ export async function createGrant(
       .values({
         grantee_email: grantee,
         scope_kind: input.scope_kind,
-        scope_id:
-          input.scope_kind === "teacher"
-            ? (normalizeEmail(input.scope_id) ?? input.scope_id)
-            : input.scope_id,
+        scope_id: canonicalScopeId(input.scope_kind, input.scope_id),
         level: input.level,
         ends_at: input.ends_at ?? null,
         note: input.note ?? null,
@@ -422,8 +435,7 @@ export async function revokeGrant(
       and(
         eq(access_grants.id, grantId),
         isNull(access_grants.revoked_at),
-        scope ? eq(access_grants.scope_kind, scope.scope_kind) : undefined,
-        scope ? eq(access_grants.scope_id, scope.scope_id) : undefined,
+        scope ? onScope(scope.scope_kind, scope.scope_id) : undefined,
       ),
     )
     .returning();

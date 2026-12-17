@@ -17,9 +17,9 @@ import {
   mock,
   test,
 } from "bun:test";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { closeDb, getDb } from "../db/client";
-import { access_grants, assessments } from "../db/schema";
+import { access_grants, assessments, item_sets, items } from "../db/schema";
 import { SESSION_COOKIE_NAME } from "../lib/auth/session";
 import * as headersMod from "next/headers";
 import * as sessionMod from "../lib/auth/session";
@@ -424,5 +424,111 @@ describe("/api/grants is the admin surface", () => {
     expect(
       (await assessmentGet(new Request("http://localhost/x"), ctx({ id: UUID }))).status,
     ).toBe(401);
+  });
+});
+
+describe("one spelling per assessment id (scan F74)", () => {
+  test("a grant made through a capitalised id is listed and revocable like any other", async () => {
+    const a = await makeAssessment();
+    asUser(OWNER);
+    const { POST, GET } = await assessmentGrantsRoute();
+    const made = await POST(
+      post("http://localhost/x", { grantee_email: CO_EMAIL, level: "edit" }),
+      ctx({ id: a.id.toUpperCase() }),
+    );
+    expect(made.status).toBe(201);
+    const { grant } = (await made.json()) as { grant: { id: string; scope_id: string } };
+    expect(grant.scope_id).toBe(a.id);
+    // Not a second live grant beside the first.
+    const twin = await POST(
+      post("http://localhost/x", { grantee_email: CO_EMAIL, level: "view" }),
+      ctx({ id: a.id }),
+    );
+    expect(twin.status).toBe(409);
+    const listed = (await (await GET(new Request("http://localhost/x"), ctx({ id: a.id }))).json()) as {
+      grants: { id: string }[];
+    };
+    expect(listed.grants.map((g) => g.id)).toEqual([grant.id]);
+  });
+
+  test("a capitalised row stored before the fix is listed, revocable, and revoked on delete", async () => {
+    const a = await makeAssessment();
+    const old = async (grantee_email: string) => {
+      const [row] = await getDb()
+        .insert(access_grants)
+        .values({
+          grantee_email,
+          scope_kind: "assessment",
+          scope_id: a.id.toUpperCase(),
+          level: "edit",
+          granted_by_sub: "someone",
+          granted_by_email: "someone@psd401.net",
+        })
+        .returning();
+      return row!;
+    };
+    const first = await old(CO_EMAIL);
+    await old(OTHER.email);
+    asUser(OWNER);
+    const { GET } = await assessmentGrantsRoute();
+    const listed = (await (await GET(new Request("http://localhost/x"), ctx({ id: a.id }))).json()) as {
+      grants: unknown[];
+    };
+    expect(listed.grants).toHaveLength(2);
+    const { DELETE: revoke } = await assessmentGrantRoute();
+    const gone = await revoke(
+      new Request("http://localhost/x", { method: "DELETE" }),
+      ctx({ id: a.id, grantId: first.id }),
+    );
+    expect(gone.status).toBe(200);
+
+    const { DELETE } = await import("../app/api/assessments/[id]/route");
+    const deleted = await DELETE(new Request("http://localhost/x", { method: "DELETE" }), ctx({ id: a.id }));
+    expect(deleted.status).toBe(204);
+    const rows = await getDb().select().from(access_grants);
+    expect(rows.every((r) => r.revoked_at !== null)).toBe(true);
+  });
+});
+
+describe("an item set's source question stays with one owner (scan F73)", () => {
+  async function fixture() {
+    const mine = await makeAssessment(OTHER);
+    const theirs = await makeAssessment(OWNER);
+    const db = getDb();
+    const [set] = await db.insert(item_sets).values({ assessment_id: mine.id, stimulus_text: "Your outline:" }).returning();
+    const [question] = await db
+      .insert(items)
+      .values({ assessment_id: theirs.id, position: 1, type: "essay", stem: "The other teacher's question" })
+      .returning();
+    // OTHER may edit OWNER's assessment — and still may not link to it.
+    await db.insert(access_grants).values({
+      grantee_email: OTHER.email,
+      scope_kind: "assessment",
+      scope_id: theirs.id,
+      level: "edit",
+      granted_by_sub: OWNER.sub,
+      granted_by_email: OWNER.email,
+    });
+    return { mine, set: set!, question: question! };
+  }
+
+  test("a co-teacher can't link their own test to a colleague's question", async () => {
+    const { mine, set, question } = await fixture();
+    asUser(OTHER);
+    const { PATCH } = await import("../app/api/assessments/[id]/item-sets/[setId]/route");
+    const res = await PATCH(
+      post("http://localhost/x", { source_item_id: question.id }),
+      ctx({ id: mine.id, setId: set.id }),
+    );
+    expect(res.status).toBe(404);
+    expect(((await res.json()) as { error: string }).error).toBe("source_not_found");
+  });
+
+  test("a link stored before the fix shows nothing of the other teacher's test", async () => {
+    const { mine, set, question } = await fixture();
+    await getDb().update(item_sets).set({ source_item_id: question.id }).where(eq(item_sets.id, set.id));
+    const { loadItemSetsInOrder } = await import("../lib/api/itemSets");
+    const [read] = await loadItemSetsInOrder(mine.id);
+    expect(read!.source).toBeNull();
   });
 });
