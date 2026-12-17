@@ -343,6 +343,11 @@ describe("the practice principal on the student routes (D-3)", () => {
 });
 
 describe("a co-teacher whose grant ends mid-practice (scan F68)", () => {
+  // No foreign key ties a grant to its assessment, so the file's truncate leaves it.
+  afterEach(async () => {
+    await getDb().delete(access_grants).where(eq(access_grants.granted_by_sub, OWNER));
+  });
+
   test("the list, delivery, answers and a rejoin all close, though the sitting is still open", async () => {
     await seedAssessment();
     const db = getDb();
@@ -377,7 +382,6 @@ describe("a co-teacher whose grant ends mid-practice (scan F68)", () => {
     expect((await answer(attempt.id)).ok).toBe(false);
     expect((await join(sitting.id)).ok).toBe(false);
     expect((await list()).sittings).toHaveLength(0);
-    await db.delete(access_grants).where(eq(access_grants.id, grant!.id));
   });
 });
 

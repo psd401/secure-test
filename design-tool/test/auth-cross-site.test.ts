@@ -2,6 +2,7 @@
 // teacher in (F55) or out (F69), or put its own words on the sign-in page
 // (F70).
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { SignJWT, exportJWK, generateKeyPair, type KeyLike } from "jose";
 import { GET as callback } from "../app/api/auth/callback/route";
 import { POST as exchange } from "../app/api/auth/exchange/route";
@@ -135,6 +136,16 @@ describe("F70: the sign-in page shows only codes we know", () => {
       });
     },
   );
+
+  test("every code the callback sends has its own sentence", () => {
+    const source = readFileSync(new URL("../app/api/auth/callback/route.ts", import.meta.url), "utf8");
+    const calls = [...source.matchAll(/loginErrorRedirect\(([^;]*)\);/g)].map((m) => m[1]!);
+    const codes = new Set(calls.flatMap((call) => [...call.matchAll(/"([a-z_]+)"/g)].map((m) => m[1]!)));
+    codes.delete("no_sub"); // compared against in one of the calls, not sent
+    expect(codes.size).toBeGreaterThan(8);
+    const unknown = authErrorCopy("not-a-code-of-ours").message;
+    expect([...codes].filter((code) => authErrorCopy(code).message === unknown)).toEqual([]);
+  });
 
   test("the callback passes on no text from the link", async () => {
     const landed = async (error: string) => {
