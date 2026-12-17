@@ -71,12 +71,23 @@ export interface TideImportLimits {
   maxInflatedBytes: number;
   /** Populated data rows below the header. */
   maxRows: number;
+  /** XML tags in all the parts together, opening and closing. ExcelJS builds
+   * an object or more per element, so this is what its memory follows. */
+  maxTags?: number;
 }
 
 export const DEFAULT_TIDE_LIMITS: TideImportLimits = {
-  maxInflatedBytes: 64 * 1024 * 1024,
-  maxRows: 200_000,
+  // Security scan group 8b. 15,000 rows in TIDE's four-column layout unpack
+  // to about 3 MB. The old 64 MB and
+  // 200,000 rows let ExcelJS take more memory than the task has.
+  maxInflatedBytes: 16 * 1024 * 1024,
+  maxRows: 50_000,
+  maxTags: 1_500_000,
 };
+
+/** Rows the pre-check allows past maxRows: a header, and the blank rows Excel
+ * keeps for their formatting. The walk after the load counts exactly. */
+const SPARE_ROWS = 1000;
 
 const ZIP_EOCD_SIG = 0x06054b50;
 const ZIP_CDIR_SIG = 0x02014b50;
@@ -95,8 +106,21 @@ const ZIP_DEFLATED = 8;
  * prepended to the archive). The caller refuses `null` too: an archive the
  * budget cannot walk is never handed to ExcelJS, which may read what this
  * cannot (PR #96 re-review). Peak memory is one entry, at most `limit`.
+ *
+ * ExcelJS's zip reader (JSZip) does not stop at the count the end record
+ * gives, moves every offset when the directory ends short of that record, and
+ * switches to a second directory when any field says ZIP64. So the archive
+ * must be exactly what this walks: one directory, of the stated count and
+ * size, ending at the end record, which ends the file. Every ordinary zip
+ * writer produces that.
+ *
+ * `onEntry` gets each entry's bytes once they are within the budget.
  */
-export function inflatedSizeWithin(buf: Buffer, limit: number): number | null {
+export function inflatedSizeWithin(
+  buf: Buffer,
+  limit: number,
+  onEntry?: (data: Uint8Array) => void,
+): number | null {
   // End-of-central-directory record: 22 bytes plus a comment of up to 65535.
   const minEocd = 22;
   if (buf.length < minEocd) return null;
@@ -109,13 +133,22 @@ export function inflatedSizeWithin(buf: Buffer, limit: number): number | null {
     }
   }
   if (eocd === -1) return null;
+  const disk = buf.readUInt16LE(eocd + 4);
+  const cdirDisk = buf.readUInt16LE(eocd + 6);
+  const entriesHere = buf.readUInt16LE(eocd + 8);
   const entries = buf.readUInt16LE(eocd + 10);
   const cdirSize = buf.readUInt32LE(eocd + 12);
   const cdirOffset = buf.readUInt32LE(eocd + 16);
-  if (entries === 0xffff || cdirSize === ZIP64_SIZE || cdirOffset === ZIP64_SIZE) {
+  if (
+    [disk, cdirDisk, entriesHere, entries].includes(0xffff) ||
+    cdirSize === ZIP64_SIZE ||
+    cdirOffset === ZIP64_SIZE
+  ) {
     return Infinity;
   }
-  if (cdirOffset + cdirSize > buf.length) return null;
+  if (disk !== 0 || cdirDisk !== 0 || entriesHere !== entries) return null;
+  if (cdirOffset + cdirSize !== eocd) return null;
+  if (eocd + minEocd + buf.readUInt16LE(eocd + 20) !== buf.length) return null;
   let total = 0;
   let p = cdirOffset;
   for (let n = 0; n < entries; n++) {
@@ -131,13 +164,13 @@ export function inflatedSizeWithin(buf: Buffer, limit: number): number | null {
       localOffset + 30 + buf.readUInt16LE(localOffset + 26) + buf.readUInt16LE(localOffset + 28);
     if (dataStart + compressed > buf.length) return null;
     const remaining = limit - total;
+    let data: Uint8Array = buf.subarray(dataStart, dataStart + compressed);
     if (method === ZIP_STORED) {
       total += compressed;
     } else if (method === ZIP_DEFLATED) {
       try {
-        total += inflateRawSync(buf.subarray(dataStart, dataStart + compressed), {
-          maxOutputLength: Math.max(1, remaining + 1),
-        }).length;
+        data = inflateRawSync(data, { maxOutputLength: Math.max(1, remaining + 1) });
+        total += data.length;
       } catch (err) {
         // Node and Bun both throw a RangeError when the budget is hit; any
         // other inflate error is a corrupt entry for ExcelJS to report.
@@ -148,16 +181,38 @@ export function inflatedSizeWithin(buf: Buffer, limit: number): number | null {
       return null;
     }
     if (total > limit) return Infinity;
+    onEntry?.(data);
     p += 46 + buf.readUInt16LE(p + 28) + buf.readUInt16LE(p + 30) + buf.readUInt16LE(p + 32);
   }
-  return total;
+  return p === eocd ? total : null;
+}
+
+/** The tags in one part, and how many open a sheet row. */
+function countMarkup(data: Uint8Array): { tags: number; rows: number } {
+  let tags = 0;
+  let rows = 0;
+  for (let i = data.indexOf(0x3c); i !== -1; i = data.indexOf(0x3c, i + 1)) {
+    tags++;
+    // "<row", then the end of the name
+    if (data[i + 1] === 0x72 && data[i + 2] === 0x6f && data[i + 3] === 0x77) {
+      const after = data[i + 4];
+      if (after === undefined || after <= 0x20 || after === 0x2f || after === 0x3e) rows++;
+    }
+  }
+  return { tags, rows };
 }
 
 export async function parseTideXlsx(
   buf: Buffer,
   limits: TideImportLimits = DEFAULT_TIDE_LIMITS,
 ): Promise<ParsedRow[]> {
-  const inflated = inflatedSizeWithin(buf, limits.maxInflatedBytes);
+  let tags = 0;
+  let mostRows = 0;
+  const inflated = inflatedSizeWithin(buf, limits.maxInflatedBytes, (data) => {
+    const found = countMarkup(data);
+    tags += found.tags;
+    mostRows = Math.max(mostRows, found.rows);
+  });
   // Fail closed: honest TIDE exports are plain zips the walker reads end to
   // end, so `null` costs nothing on real input.
   if (inflated === null) {
@@ -171,6 +226,11 @@ export async function parseTideXlsx(
       "xlsx_too_large",
       `the workbook unpacks past the limit of ${limits.maxInflatedBytes} bytes`,
     );
+  }
+  // Counted before ExcelJS builds the whole workbook in memory.
+  if (mostRows > limits.maxRows + SPARE_ROWS) throw tooManyRows(limits.maxRows);
+  if (tags > (limits.maxTags ?? DEFAULT_TIDE_LIMITS.maxTags!)) {
+    throw new TideImportError("xlsx_too_large", "the workbook holds more cells than the import can read");
   }
   const wb = new ExcelJS.Workbook();
   try {
@@ -240,10 +300,7 @@ export async function parseTideXlsx(
     if (r <= headerRowIdx) return;
     seen++;
     if (seen > limits.maxRows) {
-      throw new TideImportError(
-        "too_many_rows",
-        `more than ${limits.maxRows} data rows; a TIDE Student Settings export is far smaller`,
-      );
+      throw tooManyRows(limits.maxRows);
     }
     const ssid = stringify(row.getCell(ssidCol).value);
     const subject = stringify(row.getCell(subjectCol).value);
@@ -258,6 +315,13 @@ export async function parseTideXlsx(
     out.push({ ssid, subject, tool, value });
   });
   return out;
+}
+
+function tooManyRows(maxRows: number): TideImportError {
+  return new TideImportError(
+    "too_many_rows",
+    `more than ${maxRows} data rows; a TIDE Student Settings export is far smaller`,
+  );
 }
 
 function stringify(v: ExcelJS.CellValue): string {

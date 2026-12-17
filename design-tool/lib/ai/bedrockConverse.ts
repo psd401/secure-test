@@ -195,6 +195,9 @@ export async function converseTextWithMeta(opts: {
    * carries none.
    */
   timeoutMs?: number;
+  /** Ends the call when it aborts, rejecting with the signal's own reason:
+   * the person it was for has gone. */
+  signal?: AbortSignal;
 }): Promise<{ text: string; stopReason: string | undefined }> {
   const content: ContentBlock[] = [];
   if (opts.document) {
@@ -211,6 +214,10 @@ export async function converseTextWithMeta(opts: {
   }
   content.push({ text: opts.userText });
   const startedAt = performance.now();
+  const signals = [
+    ...(opts.timeoutMs ? [AbortSignal.timeout(opts.timeoutMs)] : []),
+    ...(opts.signal ? [opts.signal] : []),
+  ];
   let response: ConverseCommandOutput;
   try {
     response = await bedrockClient().send(
@@ -223,9 +230,10 @@ export async function converseTextWithMeta(opts: {
           ? { additionalModelRequestFields: { output_config: { effort: opts.effort } } }
           : {}),
       }),
-      opts.timeoutMs ? { abortSignal: AbortSignal.timeout(opts.timeoutMs) } : undefined,
+      signals.length > 0 ? { abortSignal: AbortSignal.any(signals) } : undefined,
     );
   } catch (err) {
+    if (opts.signal?.aborted) throw opts.signal.reason;
     const name = (err as { name?: unknown })?.name;
     if (opts.timeoutMs && (name === "TimeoutError" || name === "AbortError")) {
       throw new Error(`${opts.errPrefix}_timeout: no reply within ${opts.timeoutMs} ms`);

@@ -1,10 +1,10 @@
 import {
   createIsomorphicCanvasFactory,
   extractImages,
-  getDocumentProxy,
   getResolvedPDFJS,
   renderPageAsImage,
 } from "unpdf";
+import { MAX_PAGE_RENDER_PIXELS, openPdf, yieldToServer, type PdfDocument } from "./openPdf";
 import { encodePng } from "./png";
 import { anchorsFromLines, contentBounds, type PageSize, type QuestionAnchor } from "./regions";
 
@@ -122,6 +122,13 @@ const MAX_CAPTION_CHARS = 200;
  * would cost the teacher the import for no gain (a page that dense is
  * artwork, not a chart). */
 export const MAX_PATHS_PER_PAGE = 4000;
+/** The same for a whole document, in path pairs (a page's paths squared):
+ * about ten pages at MAX_PATHS_PER_PAGE, or 100 pages of 1,200 paths. Past
+ * it, later pages keep their text and pictures but lose drawn charts. */
+export const MAX_PATH_PAIRS = 150_000_000;
+/** Pixels of embedded pictures one import turns into PNGs. Past it a figure
+ * keeps its place but has no picture (`omitted: "budget"`). */
+export const MAX_FIGURE_PIXELS_TOTAL = 200_000_000;
 
 /** What `renderPageAsImage` and the crop need; injectable so a test can hand
  * in one that throws (the guard must never cost the teacher the import). */
@@ -536,6 +543,8 @@ export interface FigureLimits {
   /** Slice 5: how `@napi-rs/canvas` is loaded. Left out in production (the
    * real package); a test passes one that throws to prove the guard. */
   canvasImport?: CanvasImport;
+  /** Stops the walk between two pages; it rejects with the signal's reason. */
+  signal?: AbortSignal;
 }
 export const DEFAULT_FIGURE_LIMITS: FigureLimits = {
   maxFigureBytes: MAX_FIGURE_BYTES,
@@ -546,18 +555,24 @@ export const DEFAULT_FIGURE_LIMITS: FigureLimits = {
 type CanvasModule = Awaited<ReturnType<CanvasImport>>;
 type PageImage = Awaited<ReturnType<CanvasModule["loadImage"]>>;
 
+/** The scale a page is drawn at: VECTOR_RENDER_SCALE, or less for a page so
+ * large that it would pass MAX_PAGE_RENDER_PIXELS. Exported for tests. */
+export function pageRenderScale(width: number, height: number): number {
+  return Math.min(VECTOR_RENDER_SCALE, Math.sqrt(MAX_PAGE_RENDER_PIXELS / (width * height)));
+}
+
 /**
  * Slice 5: cut one cluster out of the rendered page. The box is page-space
- * points; the rendered image is VECTOR_RENDER_SCALE times that, and
+ * points; the rendered image is `s` (pageRenderScale) times that, and
  * VECTOR_CROP_PAD_PT of margin is kept so a chart's outermost stroke is not
  * clipped. Returns null when the crop is empty or the canvas throws.
  */
 function cropFromPage(
   canvas: CanvasModule,
   image: PageImage,
+  s: number,
   box: Box,
 ): { png: Buffer; width: number; height: number } | null {
-  const s = VECTOR_RENDER_SCALE;
   const pad = VECTOR_CROP_PAD_PT;
   const x0 = Math.max(0, Math.round((box[0] - pad) * s));
   const y0 = Math.max(0, Math.round((box[1] - pad) * s));
@@ -614,6 +629,21 @@ export async function extractPdfLayout(
   bytes: Uint8Array,
   limits: FigureLimits = DEFAULT_FIGURE_LIMITS,
 ): Promise<PdfLayout> {
+  const opened: PdfDocument[] = [];
+  try {
+    return await walkLayout(bytes, limits, opened);
+  } finally {
+    for (const doc of opened) await doc.destroy();
+  }
+}
+
+/** extractPdfLayout's work; each document it opens is added to `opened`,
+ * which the caller destroys. */
+async function walkLayout(
+  bytes: Uint8Array,
+  limits: FigureLimits,
+  opened: PdfDocument[],
+): Promise<PdfLayout> {
   const pdfjs = (await getResolvedPDFJS()) as { OPS: Record<string, number> };
   const OPS = pdfjs.OPS;
   // Slice 5: which `constructPath` painting operators actually put ink on the
@@ -636,13 +666,15 @@ export async function extractPdfLayout(
   const FILL_ONLY_OPS = new Set(
     ["fill", "eoFill"].map((name) => OPS[name]).filter((id): id is number => typeof id === "number"),
   );
-  // pdfjs transfers the buffer it is handed (see extractText.ts) — copy.
-  const doc = await getDocumentProxy(bytes.slice());
+  const doc = await openPdf(bytes, {}, limits.signal);
+  opened.push(doc);
   const figures: PdfFigure[] = [];
   const pageTexts: string[] = [];
   const pages: PageSize[] = [];
   const anchors: QuestionAnchor[] = [];
   let totalBytes = 0;
+  let pixelsRead = 0;
+  let pathPairs = 0;
   let n = 0;
 
   // Slice 5: the canvas is loaded once, lazily, and only for a page that has
@@ -672,17 +704,18 @@ export async function extractPdfLayout(
   // not available in this environment" — for any scratch canvas (transparency
   // groups, soft masks, patterns), so a map page lost its figures (beta
   // report 2026-10-08).
-  type RenderDoc = Awaited<ReturnType<typeof getDocumentProxy>>;
-  let renderDoc: RenderDoc | null = null;
-  const loadRenderDoc = async (): Promise<RenderDoc> => {
+  let renderDoc: PdfDocument | null = null;
+  const loadRenderDoc = async (): Promise<PdfDocument> => {
     if (!renderDoc) {
       const CanvasFactory = await createIsomorphicCanvasFactory(canvasImport);
-      renderDoc = await getDocumentProxy(bytes.slice(), { CanvasFactory });
+      renderDoc = await openPdf(bytes, { CanvasFactory }, limits.signal);
+      opened.push(renderDoc);
     }
     return renderDoc;
   };
 
   for (let p = 1; p <= doc.numPages; p++) {
+    limits.signal?.throwIfAborted();
     const page = await doc.getPage(p);
     const viewport = page.getViewport({ scale: 1 });
     const base = viewport.transform as M;
@@ -815,7 +848,10 @@ export async function extractPdfLayout(
     if (pathBoxes.length > 0 && !canvasFailed) {
       if (pathBoxes.length > MAX_PATHS_PER_PAGE) {
         console.warn(`pdf-import: page ${p} has ${pathBoxes.length} painted paths; vector figures skipped`);
+      } else if (pathPairs + pathBoxes.length ** 2 > MAX_PATH_PAIRS) {
+        console.warn(`pdf-import: the document has too many painted paths; vector figures skipped on page ${p}`);
       } else {
+        pathPairs += pathBoxes.length ** 2;
         clusters = clusterPathBoxes(pathBoxes).filter(
           (c) =>
             c.paths >= MIN_CLUSTER_PATHS &&
@@ -828,14 +864,14 @@ export async function extractPdfLayout(
     }
     // The page is rendered once, only when it has a cluster to crop out of it.
     let pageImage: PageImage | null = null;
+    const renderScale = pageRenderScale(viewport.width, viewport.height);
     if (clusters.length > 0) {
       const cv = await loadCanvas();
       if (cv) {
         try {
-          const rendered = await renderPageAsImage(await loadRenderDoc(), p, {
-            canvasImport,
-            scale: VECTOR_RENDER_SCALE,
-          });
+          const drawn = await loadRenderDoc();
+          const rendered = await renderPageAsImage(drawn, p, { canvasImport, scale: renderScale });
+          (await drawn.getPage(p)).cleanup();
           pageImage = await cv.loadImage(Buffer.from(rendered));
         } catch (err) {
           console.warn(
@@ -857,6 +893,8 @@ export async function extractPdfLayout(
       }
     }
     const byKey = new Map(images.map((im) => [String(im.key), im]));
+    /** A picture painted several times on the page is encoded once. */
+    const encoded = new Map<string, { png: Buffer | null; width: number; height: number }>();
     // Slice 5: raster paints and vector clusters are numbered together, in
     // document order (page, then top-to-bottom).
     const pending: ({ kind: "raster"; box: Box; paint: Paint } | { kind: "vector"; box: Box })[] = [
@@ -883,11 +921,20 @@ export async function extractPdfLayout(
         source: entry.kind,
       };
       let png: Buffer | null = null;
-      if (entry.kind === "raster") {
+      let overPixels = false;
+      const seen = entry.kind === "raster" ? encoded.get(entry.paint.name) : undefined;
+      if (seen) {
+        png = seen.png;
+        fig.width_px = seen.width;
+        fig.height_px = seen.height;
+      } else if (entry.kind === "raster") {
         const im = byKey.get(entry.paint.name);
         fig.width_px = im?.width ?? 0;
         fig.height_px = im?.height ?? 0;
-        if (im && im.data && (im.channels === 1 || im.channels === 2 || im.channels === 3 || im.channels === 4)) {
+        const pixels = fig.width_px * fig.height_px;
+        overPixels = pixelsRead + pixels > MAX_FIGURE_PIXELS_TOTAL;
+        if (!overPixels) pixelsRead += pixels;
+        if (!overPixels && im && im.data && (im.channels === 1 || im.channels === 2 || im.channels === 3 || im.channels === 4)) {
           try {
             png = encodePng(im.width, im.height, im.channels, im.data);
           } catch {
@@ -903,7 +950,7 @@ export async function extractPdfLayout(
         }
         if (caption) fig.caption = caption;
         figureBoxes.push(entry.box);
-        const crop = cropFromPage(canvas!, pageImage!, cropBoxWithLabels(entry.box, labelRuns));
+        const crop = cropFromPage(canvas!, pageImage!, renderScale, cropBoxWithLabels(entry.box, labelRuns));
         if (crop) {
           png = crop.png;
           fig.width_px = crop.width;
@@ -919,7 +966,11 @@ export async function extractPdfLayout(
           fig.height_px = small.height;
         }
       }
-      if (!png) fig.omitted = "no_pixels";
+      if (entry.kind === "raster" && !overPixels) {
+        encoded.set(entry.paint.name, { png, width: fig.width_px, height: fig.height_px });
+      }
+      if (overPixels) fig.omitted = "budget";
+      else if (!png) fig.omitted = "no_pixels";
       else if (png.length > limits.maxFigureBytes) fig.omitted = "too_large";
       else if (totalBytes + png.length > limits.maxTotalBytes) fig.omitted = "budget";
       else {
@@ -965,9 +1016,11 @@ export async function extractPdfLayout(
       figures.filter((f) => f.page === p).map((f) => ({ top: f.bbox[1], bottom: f.bbox[3] })),
     );
     if (bounds) Object.assign(pages[pages.length - 1]!, bounds);
+    // Frees the page's pictures and drawing operators before the next one.
+    page.cleanup();
+    await yieldToServer();
   }
 
-  await (renderDoc as RenderDoc | null)?.destroy();
   return { pageCount: doc.numPages, textWithMarkers: pageTexts.join("\n\n"), figures, pages, anchors };
 }
 
@@ -992,24 +1045,30 @@ export function pageImagesWanted(scanned: boolean, env: Record<string, string | 
 /**
  * Every page as a PNG near PAGE_IMAGE_PIXELS, or null when the document has
  * more than `maxPages` pages or a page cannot be rendered — the caller then
- * extracts from the text alone, as before. Never throws.
+ * extracts from the text alone, as before. Never throws; null too when
+ * `signal` aborts part way.
  */
 export async function renderPagesForModel(
   bytes: Uint8Array,
   maxPages: number = PAGE_IMAGE_MAX_PAGES,
+  signal?: AbortSignal,
 ): Promise<Uint8Array<ArrayBuffer>[] | null> {
   const canvasImport = defaultCanvasImport;
-  let doc: Awaited<ReturnType<typeof getDocumentProxy>> | null = null;
+  let doc: PdfDocument | null = null;
   try {
     const CanvasFactory = await createIsomorphicCanvasFactory(canvasImport);
-    doc = await getDocumentProxy(bytes.slice(), { CanvasFactory });
+    doc = await openPdf(bytes, { CanvasFactory }, signal);
     if (doc.numPages > maxPages) return null;
     const pages: Uint8Array<ArrayBuffer>[] = [];
     for (let p = 1; p <= doc.numPages; p++) {
-      const vp = (await doc.getPage(p)).getViewport({ scale: 1 });
+      if (signal?.aborted) return null;
+      const page = await doc.getPage(p);
+      const vp = page.getViewport({ scale: 1 });
       const scale = Math.sqrt(PAGE_IMAGE_PIXELS / (vp.width * vp.height));
       const png = await renderPageAsImage(doc, p, { canvasImport, scale });
       pages.push(new Uint8Array(png));
+      page.cleanup();
+      await yieldToServer();
     }
     return pages;
   } catch (err) {

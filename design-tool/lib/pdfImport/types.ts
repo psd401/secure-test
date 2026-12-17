@@ -8,9 +8,12 @@ import { z } from "zod";
 // written by extraction: candidates are proposals the teacher reviews and
 // edits before adding (propose-then-edit, like AI item gen).
 
+/** Document text one import sends to the model. */
+export const MAX_EXTRACT_TEXT_CHARS = 500_000;
+
 export const PdfExtractRequest = z
   .object({
-    text: z.string().max(500_000),
+    text: z.string().max(MAX_EXTRACT_TEXT_CHARS),
     page_count: z.number().int().positive(),
     // Scanned path (slice 44, ADR 0015): no usable text layer, so the raw
     // PDF bytes ride along and the provider reads the pages directly via a
@@ -45,6 +48,7 @@ export interface PdfExtractResult {
 export interface PdfExtractorProvider {
   /** Stable identifier for logging/telemetry. */
   readonly id: string;
-  /** `ownerSub` (docs/rubric-upload-design.md D-7): the ai_usage log field. */
-  extract(req: PdfExtractRequest, ownerSub?: string): Promise<PdfExtractResult>;
+  /** `ownerSub` (docs/rubric-upload-design.md D-7): the ai_usage log field.
+   * `signal` ends the call early; it rejects with the signal's reason. */
+  extract(req: PdfExtractRequest, ownerSub?: string, signal?: AbortSignal): Promise<PdfExtractResult>;
 }

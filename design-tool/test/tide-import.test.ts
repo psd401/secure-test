@@ -8,8 +8,11 @@ import {
   describe,
   expect,
   mock,
+  spyOn,
   test,
 } from "bun:test";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { closeDb, getDb } from "../db/client";
 import { students, student_accommodations } from "../db/schema";
@@ -17,6 +20,7 @@ import { SESSION_COOKIE_NAME } from "../lib/auth/session";
 import * as headersMod from "next/headers";
 import * as sessionMod from "../lib/auth/session";
 import { buildTideXlsxBuffer, type TideFixtureRow } from "./fixtures/build-tide-fixture";
+import { buildZip } from "./helpers/docx";
 import { tideValueForCode } from "../lib/accommodations/tideCatalog";
 import { pendingTideDiffs } from "../lib/accommodations/pendingDiffs";
 import type { ImportTideResult } from "../lib/api/students";
@@ -815,6 +819,105 @@ describe("TIDE import ceilings (SEC-08)", () => {
 
     // The untouched workbook still parses.
     expect(await parseTideXlsx(good, { maxInflatedBytes: 1 << 30, maxRows: 1000 })).toHaveLength(3);
+  });
+
+  // Security scan group 8b: three archives ExcelJS's zip reader opens as a
+  // different file from the one the budget measured. Each hides a 5 MB part.
+  describe("an archive with a second reading is refused", () => {
+    const EOCD = Buffer.from([0x50, 0x4b, 5, 6]);
+    const HIDDEN = "0".repeat(5_000_000);
+    /** A zip as its local part, its directory and its end record. */
+    const parts = (files: Record<string, string>) => {
+      const zip = Buffer.from(buildZip(files));
+      const end = zip.lastIndexOf(EOCD);
+      const dir = zip.readUInt32LE(end + 16);
+      return { local: zip.subarray(0, dir), dir: Buffer.from(zip.subarray(dir, end)), end: Buffer.from(zip.subarray(end)) };
+    };
+
+    test("an end record that counts fewer entries than the directory has", async () => {
+      const { inflatedSizeWithin } = await import("../lib/api/importTide");
+      const { local, dir, end } = parts({ "a.xml": "hi", "b.xml": HIDDEN });
+      expect(inflatedSizeWithin(Buffer.concat([local, dir, end]), 1 << 30)).toBe(5_000_002);
+      for (const [here, all] of [[1, 1], [0, 0], [2, 1], [1, 2]] as const) {
+        end.writeUInt16LE(here, 8);
+        end.writeUInt16LE(all, 10);
+        expect(inflatedSizeWithin(Buffer.concat([local, dir, end]), 1 << 30)).toBeNull();
+      }
+    });
+
+    test("a directory that does not end at the end record", async () => {
+      const { inflatedSizeWithin } = await import("../lib/api/importTide");
+      const shown = parts({ "a.xml": "hi" });
+      const hidden = parts({ "b.xml": HIDDEN });
+      const pad = Buffer.alloc(8000);
+      shown.dir.writeUInt32LE(pad.length, 42);
+      const shownAt = pad.length + shown.local.length;
+      const hiddenAt = shownAt + shown.dir.length;
+      hidden.dir.writeUInt32LE(hiddenAt - (shown.dir.length + hidden.local.length), 42);
+      shown.end.writeUInt32LE(hidden.dir.length, 12);
+      shown.end.writeUInt32LE(shownAt, 16);
+      const file = Buffer.concat([pad, shown.local, shown.dir, hidden.local, hidden.dir, shown.end]);
+      expect(inflatedSizeWithin(file, 1 << 30)).toBeNull();
+    });
+
+    test("any ZIP64 marker in the end record, another disk, or bytes after it", async () => {
+      const { inflatedSizeWithin } = await import("../lib/api/importTide");
+      const good = Buffer.from(await buildTideXlsxBuffer(THREE));
+      const end = good.lastIndexOf(EOCD);
+      for (const field of [4, 6, 8, 10]) {
+        const zip64 = Buffer.from(good);
+        zip64.writeUInt16LE(0xffff, end + field);
+        expect(inflatedSizeWithin(zip64, 1 << 30)).toBe(Infinity);
+      }
+      for (const field of [4, 6]) {
+        const split = Buffer.from(good);
+        split.writeUInt16LE(1, end + field);
+        expect(inflatedSizeWithin(split, 1 << 30)).toBeNull();
+      }
+      expect(inflatedSizeWithin(Buffer.concat([good, Buffer.alloc(4)]), 1 << 30)).toBeNull();
+      // A stated comment is part of the record, so it is fine.
+      const commented = Buffer.concat([good, Buffer.from("note")]);
+      commented.writeUInt16LE(4, end + 20);
+      expect(inflatedSizeWithin(commented, 1 << 30)).toBe(inflatedSizeWithin(good, 1 << 30));
+    });
+  });
+
+  test("the repo's two sample TIDE workbooks, saved by Excel, pass the archive check", async () => {
+    const { DEFAULT_TIDE_LIMITS, inflatedSizeWithin } = await import("../lib/api/importTide");
+    for (const name of ["AccommodationData.xlsx", "StudentSettings.xlsx"]) {
+      const file = readFileSync(path.join(import.meta.dir, "..", "..", "docs", name));
+      const size = inflatedSizeWithin(file, DEFAULT_TIDE_LIMITS.maxInflatedBytes);
+      expect(size).not.toBeNull();
+      expect(Number.isFinite(size)).toBe(true);
+    }
+  });
+
+  test("rows and cells are counted before ExcelJS loads the workbook", async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const { parseTideXlsx } = await import("../lib/api/importTide");
+    const buf = await buildTideXlsxBuffer(
+      Array.from({ length: 1100 }, (_, i) => ({ ...THREE[0]!, ssid: String(1_000_000_000 + i) })),
+    );
+    const load = spyOn(Object.getPrototypeOf(new ExcelJS.Workbook().xlsx), "load");
+    try {
+      const code = async (limits: { maxRows: number; maxTags?: number }) =>
+        ((await parseTideXlsx(buf, { maxInflatedBytes: 1 << 30, ...limits }).catch((e) => e)) as { code?: string }).code;
+      expect(await code({ maxRows: 50 })).toBe("too_many_rows");
+      expect(await code({ maxRows: 5000, maxTags: 1000 })).toBe("xlsx_too_large");
+      expect(load).not.toHaveBeenCalled();
+      expect(await parseTideXlsx(buf, { maxInflatedBytes: 1 << 30, maxRows: 1100 })).toHaveLength(1100);
+      expect(load).toHaveBeenCalledTimes(1);
+    } finally {
+      load.mockRestore();
+    }
+  });
+
+  test("the default limits take a district-size export", async () => {
+    const { parseTideXlsx } = await import("../lib/api/importTide");
+    const buf = await buildTideXlsxBuffer(
+      Array.from({ length: 20_000 }, (_, i) => ({ ...THREE[0]!, ssid: String(1_000_000_000 + i) })),
+    );
+    expect(await parseTideXlsx(buf)).toHaveLength(20_000);
   });
 
   test("more populated rows than the ceiling is refused; at the ceiling parses", async () => {

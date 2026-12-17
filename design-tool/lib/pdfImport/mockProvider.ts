@@ -152,7 +152,11 @@ function parseSegment(kind: string, bodyWithChanges: string): unknown | null {
 export const mockPdfExtractor: PdfExtractorProvider = {
   id: "mock",
 
-  async extract(req: PdfExtractRequest): Promise<PdfExtractResult> {
+  async extract(
+    req: PdfExtractRequest,
+    _ownerSub?: string,
+    signal?: AbortSignal,
+  ): Promise<PdfExtractResult> {
     // Failure steering for route tests (same idea as "BLOCKME.pdf" for the
     // guardrail): a marker in the text makes the mock fail the way the real
     // provider does, so the route's error mapping is covered without module
@@ -165,6 +169,13 @@ export const mockPdfExtractor: PdfExtractorProvider = {
     }
     if (req.text.includes("THROW_INVALID_JSON")) {
       throw new PdfExtractError("invalid_json", "mock: model did not return valid JSON");
+    }
+    if (req.text.includes("THROW_TIMEOUT")) {
+      throw new Error("bedrock_timeout: no reply within 600000 ms");
+    }
+    // A call that never answers: only the signal ends it.
+    if (req.text.includes("HANG_PROVIDER")) {
+      await new Promise((_, reject) => signal?.addEventListener("abort", () => reject(signal.reason)));
     }
     if (req.text.includes("THROW_PROVIDER")) {
       throw new Error("mock_api_error_503: simulated provider outage");

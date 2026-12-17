@@ -2,6 +2,15 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/db/client";
 import { extractPdfText, looksScanned } from "@/lib/pdfImport/extractText";
 import {
+  IMPORT_AI_TIMEOUT_MS,
+  ImportReadTimeoutError,
+  startReading,
+  takeImportPlace,
+  type Reading,
+} from "@/lib/pdfImport/importGate";
+import { MAX_PDF_PAGES, PdfTooManyPagesError, PdfTooMuchTextError } from "@/lib/pdfImport/openPdf";
+import {
+  DEFAULT_FIGURE_LIMITS,
   extractPdfLayout,
   pageImagesWanted,
   renderPagesForModel,
@@ -34,6 +43,7 @@ import { PdfExtractRequest, type PdfExtractResult } from "@/lib/pdfImport/types"
 import { runGuarded, type GuardedOutcome } from "@/lib/safeguarding/guard";
 import { requireDraft } from "@/lib/api/requireDraft";
 import { requireStaff } from "@/lib/api/requireSession";
+import type { SessionPayload } from "@/lib/auth/session";
 import { UUID_RE } from "@/lib/uuid";
 import { authorizeAssessment } from "@/lib/api/access";
 import { MAX_UPLOAD_BYTES, allowedUploadFor } from "@/lib/ai/documentUpload";
@@ -105,6 +115,19 @@ function extractionFailure(err: unknown, noun = "PDF") {
     );
   }
   console.error("pdf-import: extraction failed", err);
+  if (err instanceof Error && err.message.startsWith("bedrock_timeout")) {
+    return outcome(
+      {
+        ok: false,
+        error: "pdf_extract_timeout",
+        hint:
+          `The AI extractor took more than ${IMPORT_AI_TIMEOUT_MS / 60_000} minutes on this ${noun}, so the ` +
+          "import stopped. Try again; if it repeats, split the document.",
+        detail: err.message,
+      },
+      { status: 504 },
+    );
+  }
   return outcome(
     {
       ok: false,
@@ -152,6 +175,40 @@ export async function POST(req: Request, ctx: RouteContext) {
   const draftGuard = requireDraft(assessment);
   if (draftGuard) return draftGuard;
 
+  // Scan group 8b: a place is taken before the upload is read, and given
+  // back when the import ends, however it ends.
+  const place = takeImportPlace(auth.session.sub);
+  if (!place.ok) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "import_busy",
+        hint:
+          place.reason === "yours"
+            ? "You already have imports running. Wait for one to finish, then try again."
+            : "Many documents are being imported right now. Try again in a minute.",
+      },
+      { status: 429, headers: { "retry-after": "60" } },
+    );
+  }
+  let streaming = false;
+  try {
+    const res = await importUpload(req, auth.session, place.release);
+    streaming = (res.headers.get("content-type") ?? "").includes(NDJSON_CONTENT_TYPE);
+    return res;
+  } finally {
+    // A streamed import goes on after this returns and gives its place back.
+    if (!streaming) place.release();
+  }
+}
+
+/** The upload read and checked, then the import itself. */
+async function importUpload(
+  req: Request,
+  session: SessionPayload,
+  release: () => void,
+): Promise<Response> {
+  const db = getDb();
   let file: File;
   try {
     // SEC-08: capped while it is read, not after (readFormDataWithin).
@@ -186,7 +243,7 @@ export async function POST(req: Request, ctx: RouteContext) {
   // Flag off, a .docx falls through to the PDF reader and is refused as
   // before.
   const word =
-    allowedUploadFor(file)?.ext === "docx" && (await isNewAuthoringEnabled(db, auth.session));
+    allowedUploadFor(file)?.ext === "docx" && (await isNewAuthoringEnabled(db, session));
   // The cap every other document upload has (rubric, batch generation).
   if (word && file.size > MAX_UPLOAD_BYTES) {
     return NextResponse.json(
@@ -207,12 +264,12 @@ export async function POST(req: Request, ctx: RouteContext) {
   // `Accept: application/x-ndjson` (the import panel) gets each step as it
   // happens and then the same body, and any other request gets the one JSON
   // body it always did.
-  const job: ImportJob = { bytes, word, fileName: file.name, ownerSub: auth.session.sub };
+  const job = { bytes, word, fileName: file.name, ownerSub: session.sub };
   if (!wantsImportStream(req.headers.get("accept"))) {
-    const result = await runImport(job, () => {});
+    const result = await runImport({ ...job, signal: req.signal }, () => {});
     return NextResponse.json(result.body, { status: result.status });
   }
-  return streamImport(job);
+  return streamImport(job, req.signal, release);
 }
 
 interface ImportJob {
@@ -220,6 +277,9 @@ interface ImportJob {
   word: boolean;
   fileName: string;
   ownerSub: string;
+  /** Aborts when the teacher leaves: an import writes nothing, so there is
+   * nothing to finish for. */
+  signal: AbortSignal;
 }
 
 /** A finished import: the status and body the JSON form answers with. */
@@ -243,7 +303,14 @@ function step(
 }
 
 /** The streamed form: one NDJSON line per step, then the result or error. */
-function streamImport(job: ImportJob): Response {
+function streamImport(
+  upload: Omit<ImportJob, "signal">,
+  requestSignal: AbortSignal,
+  release: () => void,
+): Response {
+  // Either can be the one that says the teacher closed the page.
+  const closed = new AbortController();
+  const job: ImportJob = { ...upload, signal: AbortSignal.any([requestSignal, closed.signal]) };
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -253,8 +320,9 @@ function streamImport(job: ImportJob): Response {
         try {
           controller.enqueue(encoder.encode(encodeImportEvent(event)));
         } catch {
-          // The teacher closed the page; the import finishes unheard.
+          // The teacher closed the page.
           open = false;
+          closed.abort();
         }
       };
       try {
@@ -265,6 +333,10 @@ function streamImport(job: ImportJob): Response {
             : { type: "error", status: result.status, ...result.body },
         );
       } catch (err) {
+        if (job.signal.aborted) {
+          console.info("pdf-import: stopped, the page was closed");
+          return;
+        }
         console.error("pdf-import: import failed", err);
         send({
           type: "error",
@@ -274,6 +346,7 @@ function streamImport(job: ImportJob): Response {
           hint: "The import stopped unexpectedly. Try again in a minute.",
         });
       } finally {
+        release();
         if (open) {
           open = false;
           try {
@@ -283,6 +356,9 @@ function streamImport(job: ImportJob): Response {
           }
         }
       }
+    },
+    cancel() {
+      closed.abort();
     },
   });
   return new Response(stream, {
@@ -301,10 +377,41 @@ async function runImport(
   job: ImportJob,
   emit: (event: ImportStepEvent) => void,
 ): Promise<Outcome> {
-  const { bytes, word, fileName, ownerSub } = job;
+  emit(step("read", "active"));
+  // One document is read at a time; the AI step is not part of the turn.
+  const reading = await startReading(job.signal);
+  try {
+    return await importDocument(job, emit, reading);
+  } catch (err) {
+    if (!(err instanceof ImportReadTimeoutError)) throw err;
+    console.warn("pdf-import: the document took too long to read");
+    return outcome(
+      {
+        ok: false,
+        error: "import_read_timeout",
+        hint: "This document took too long to read. Split it into smaller parts and import each part.",
+      },
+      { status: 422 },
+    );
+  } finally {
+    reading.end();
+  }
+}
+
+/** Whether a reading step failed because the import was stopped, rather than
+ * because of the document. */
+function stopped(err: unknown, signal: AbortSignal): boolean {
+  return signal.aborted || err instanceof ImportReadTimeoutError;
+}
+
+async function importDocument(
+  job: ImportJob,
+  emit: (event: ImportStepEvent) => void,
+  reading: Reading,
+): Promise<Outcome> {
+  const { bytes, word, fileName, ownerSub, signal } = job;
   let wordDoc: WordDocument | null = null;
   let extracted;
-  emit(step("read", "active"));
   if (word) {
     try {
       wordDoc = readDocx(bytes);
@@ -336,8 +443,32 @@ async function runImport(
     extracted = { text: wordDoc.text, pageCount: 1 };
   } else {
     try {
-      extracted = await extractPdfText(bytes);
-    } catch {
+      extracted = await reading.read((s) => extractPdfText(bytes, s));
+    } catch (err) {
+      if (stopped(err, signal)) throw err;
+      if (err instanceof PdfTooManyPagesError) {
+        return outcome(
+          {
+            ok: false,
+            error: "pdf_too_many_pages",
+            limit: MAX_PDF_PAGES,
+            hint:
+              `This PDF has ${err.pageCount.toLocaleString("en-US")} pages. One import reads up to ` +
+              `${MAX_PDF_PAGES} (${MAX_OCR_PAGES} for a scan). Split the document or import in parts.`,
+          },
+          { status: 422 },
+        );
+      }
+      if (err instanceof PdfTooMuchTextError) {
+        return outcome(
+          {
+            ok: false,
+            error: "text_too_large_or_empty",
+            hint: "This PDF has more text than one import can read. Split the document or import in parts.",
+          },
+          { status: 400 },
+        );
+      }
       return outcome(
         { ok: false, error: "pdf_parse_failed" },
         { status: 400 },
@@ -396,12 +527,13 @@ async function runImport(
   } else if (!scanned) {
     emit(step("figures", "active"));
     try {
-      const layout = await extractPdfLayout(bytes);
+      const layout = await reading.read((s) => extractPdfLayout(bytes, { ...DEFAULT_FIGURE_LIMITS, signal: s }));
       figures = layout.figures;
       pages = layout.pages;
       anchors = layout.anchors;
       if (layout.textWithMarkers.trim().length > 0) modelText = layout.textWithMarkers;
     } catch (err) {
+      if (stopped(err, signal)) throw err;
       // A figure walk that fails must not cost the teacher the import:
       // fall back to the flat text, no figures.
       console.warn("pdf-import: figure extraction failed", err instanceof Error ? err.message : err);
@@ -412,7 +544,11 @@ async function runImport(
   // On by default since slice 3c (James, 2026-10-25); PDF_IMPORT_PAGE_IMAGES=0
   // turns it off. A document over the page cap, or one that will not
   // render, goes as text alone.
-  const pageImages = !word && pageImagesWanted(scanned) ? await renderPagesForModel(bytes) : null;
+  const pageImages =
+    !word && pageImagesWanted(scanned)
+      ? await reading.read((s) => renderPagesForModel(bytes, undefined, s))
+      : null;
+  reading.end();
   // A Word document's pictures are not imported and a scan has no figures
   // to walk, so for those the step does not apply.
   emit(
@@ -461,7 +597,7 @@ async function runImport(
     inputMode: "record",
     // A1: the model's part ends here; the output screen runs next.
     run: async () => {
-      const r = await provider.extract(reqBody.data, ownerSub);
+      const r = await provider.extract(reqBody.data, ownerSub, signal);
       emit(step("ai", "done", { proposed: r.candidates.length }));
       emit(step("safety", "active"));
       return r;
@@ -474,6 +610,7 @@ async function runImport(
     outputText: (r) => proposalScreenText([r.candidates, r.proposed_sets ?? []]),
     });
   } catch (err) {
+    signal.throwIfAborted();
     return extractionFailure(err, noun);
   }
   if (!guarded.ok) {

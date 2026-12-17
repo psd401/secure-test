@@ -1,6 +1,7 @@
 // Slice 42: PDF import route, driven by REAL text-layer extraction (unpdf)
 // via minimal generated PDFs. No module mocking of the extractor — that
 // leaks across files in bun — so the route runs its true extraction path.
+import { MAX_PDF_PAGES } from "../lib/pdfImport/openPdf";
 import { afterAll, afterEach, beforeAll, describe, expect, mock, spyOn, test } from "bun:test";
 import { eq, sql } from "drizzle-orm";
 import { closeDb, getDb } from "../db/client";
@@ -571,6 +572,17 @@ describe("POST items/import-pdf", () => {
     expect(body.limit).toBe(MAX_OCR_PAGES);
   });
 
+  test("a PDF over the page limit, text or scan → 422 with the count and both limits", async () => {
+    const id = await createAssessment("Very long");
+    const res = await postPdf(id, makeEmptyPagesPdf(MAX_PDF_PAGES + 1));
+    expect(res.status).toBe(422);
+    const body = (await res.json()) as { error: string; limit: number; hint: string };
+    expect(body.error).toBe("pdf_too_many_pages");
+    expect(body.limit).toBe(MAX_PDF_PAGES);
+    expect(body.hint).toContain(`has ${MAX_PDF_PAGES + 1} pages`);
+    expect(body.hint).toContain(`(${MAX_OCR_PAGES} for a scan)`);
+  });
+
   test("scanned PDF over the OCR byte cap → 413 pdf_too_large_for_ocr", async () => {
     const id = await createAssessment("Fat scan");
     const res = await postPdf(id, makeEmptyPagesPdf(1, MAX_OCR_BYTES));
@@ -1013,6 +1025,54 @@ describe("POST items/import-pdf: streamed progress (A1)", () => {
     expect(last.status).toBe(422);
     expect(last.error).toBe("blocked_by_guardrail");
     expect(last.stage).toBe("output");
+  });
+
+  // Security scan group 8b, slice 3.
+  test("a third import at once is refused; closing a page stops its import and frees the place", async () => {
+    const id = await createAssessment("At once");
+    const hanging = () => postStreamed(id, makeTextPdf([`HANG_PROVIDER${PAD}`]));
+    const open = [await hanging(), await hanging()];
+    // Both have reached the AI step, so neither is holding the reading turn.
+    const readers = open.map((res) => res.body!.getReader());
+    for (const reader of readers) {
+      let seen = "";
+      while (!seen.includes('"ai"')) seen += new TextDecoder().decode((await reader.read()).value);
+    }
+    for (const refused of [await hanging(), await postPdf(id, makeTextPdf(NUMBERED))]) {
+      expect(refused.status).toBe(429);
+      expect(refused.headers.get("retry-after")).toBe("60");
+      const body = (await refused.json()) as { error: string; hint: string };
+      expect(body.error).toBe("import_busy");
+      expect(body.hint).toContain("already have imports running");
+    }
+    await readers[0]!.cancel();
+    // Refused until the closed import has let go, then taken.
+    let after = await postPdf(id, makeTextPdf(NUMBERED));
+    while (after.status === 429) {
+      await new Promise((r) => setTimeout(r, 5));
+      after = await postPdf(id, makeTextPdf(NUMBERED));
+    }
+    expect(after.status).toBe(200);
+    await readers[1]!.cancel();
+  });
+
+  test("a refused, failed or finished import gives its place back", async () => {
+    const id = await createAssessment("Places");
+    for (let i = 0; i < 3; i++) {
+      expect((await postPdf(id, new TextEncoder().encode("not a pdf"))).status).toBe(400);
+      expect((await postPdf(id, makeTextPdf([`THROW_PROVIDER${PAD}`]))).status).toBe(502);
+      await readEvents(await postStreamed(id, makeTextPdf([`THROW_PROVIDER${PAD}`])));
+      await readEvents(await postStreamed(id, makeTextPdf(NUMBERED)));
+    }
+  });
+
+  test("an AI step past its time limit says so", async () => {
+    const id = await createAssessment("Slow");
+    const res = await postPdf(id, makeTextPdf([`THROW_TIMEOUT${PAD}`]));
+    expect(res.status).toBe(504);
+    const body = (await res.json()) as { error: string; hint: string };
+    expect(body.error).toBe("pdf_extract_timeout");
+    expect(body.hint).toContain("more than 10 minutes");
   });
 
   test("checks before the import starts still answer as plain JSON", async () => {
