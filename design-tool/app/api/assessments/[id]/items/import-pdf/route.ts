@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/db/client";
 import { extractPdfText, looksScanned } from "@/lib/pdfImport/extractText";
-import { IMPORT_AI_TIMEOUT_MS, takeImportPlace, takeReadingTurn } from "@/lib/pdfImport/importGate";
+import {
+  IMPORT_AI_TIMEOUT_MS,
+  ImportReadTimeoutError,
+  startReading,
+  takeImportPlace,
+  type Reading,
+} from "@/lib/pdfImport/importGate";
 import { MAX_PDF_PAGES, PdfTooManyPagesError, PdfTooMuchTextError } from "@/lib/pdfImport/openPdf";
 import {
   DEFAULT_FIGURE_LIMITS,
@@ -373,18 +379,35 @@ async function runImport(
 ): Promise<Outcome> {
   emit(step("read", "active"));
   // One document is read at a time; the AI step is not part of the turn.
-  const endTurn = await takeReadingTurn(job.signal);
+  const reading = await startReading(job.signal);
   try {
-    return await importDocument(job, emit, endTurn);
+    return await importDocument(job, emit, reading);
+  } catch (err) {
+    if (!(err instanceof ImportReadTimeoutError)) throw err;
+    console.warn("pdf-import: the document took too long to read");
+    return outcome(
+      {
+        ok: false,
+        error: "import_read_timeout",
+        hint: "This document took too long to read. Split it into smaller parts and import each part.",
+      },
+      { status: 422 },
+    );
   } finally {
-    endTurn();
+    reading.end();
   }
+}
+
+/** Whether a reading step failed because the import was stopped, rather than
+ * because of the document. */
+function stopped(err: unknown, signal: AbortSignal): boolean {
+  return signal.aborted || err instanceof ImportReadTimeoutError;
 }
 
 async function importDocument(
   job: ImportJob,
   emit: (event: ImportStepEvent) => void,
-  endTurn: () => void,
+  reading: Reading,
 ): Promise<Outcome> {
   const { bytes, word, fileName, ownerSub, signal } = job;
   let wordDoc: WordDocument | null = null;
@@ -420,9 +443,9 @@ async function importDocument(
     extracted = { text: wordDoc.text, pageCount: 1 };
   } else {
     try {
-      extracted = await extractPdfText(bytes, signal);
+      extracted = await reading.read((s) => extractPdfText(bytes, s));
     } catch (err) {
-      signal.throwIfAborted();
+      if (stopped(err, signal)) throw err;
       if (err instanceof PdfTooManyPagesError) {
         return outcome(
           {
@@ -504,13 +527,13 @@ async function importDocument(
   } else if (!scanned) {
     emit(step("figures", "active"));
     try {
-      const layout = await extractPdfLayout(bytes, { ...DEFAULT_FIGURE_LIMITS, signal });
+      const layout = await reading.read((s) => extractPdfLayout(bytes, { ...DEFAULT_FIGURE_LIMITS, signal: s }));
       figures = layout.figures;
       pages = layout.pages;
       anchors = layout.anchors;
       if (layout.textWithMarkers.trim().length > 0) modelText = layout.textWithMarkers;
     } catch (err) {
-      signal.throwIfAborted();
+      if (stopped(err, signal)) throw err;
       // A figure walk that fails must not cost the teacher the import:
       // fall back to the flat text, no figures.
       console.warn("pdf-import: figure extraction failed", err instanceof Error ? err.message : err);
@@ -521,9 +544,11 @@ async function importDocument(
   // On by default since slice 3c (James, 2026-10-25); PDF_IMPORT_PAGE_IMAGES=0
   // turns it off. A document over the page cap, or one that will not
   // render, goes as text alone.
-  const pageImages = !word && pageImagesWanted(scanned) ? await renderPagesForModel(bytes, undefined, signal) : null;
-  signal.throwIfAborted();
-  endTurn();
+  const pageImages =
+    !word && pageImagesWanted(scanned)
+      ? await reading.read((s) => renderPagesForModel(bytes, undefined, s))
+      : null;
+  reading.end();
   // A Word document's pictures are not imported and a scan has no figures
   // to walk, so for those the step does not apply.
   emit(

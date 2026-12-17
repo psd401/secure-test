@@ -11,6 +11,8 @@ import {
   spyOn,
   test,
 } from "bun:test";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { closeDb, getDb } from "../db/client";
 import { students, student_accommodations } from "../db/schema";
@@ -878,6 +880,16 @@ describe("TIDE import ceilings (SEC-08)", () => {
       commented.writeUInt16LE(4, end + 20);
       expect(inflatedSizeWithin(commented, 1 << 30)).toBe(inflatedSizeWithin(good, 1 << 30));
     });
+  });
+
+  test("the repo's two sample TIDE workbooks, saved by Excel, pass the archive check", async () => {
+    const { DEFAULT_TIDE_LIMITS, inflatedSizeWithin } = await import("../lib/api/importTide");
+    for (const name of ["AccommodationData.xlsx", "StudentSettings.xlsx"]) {
+      const file = readFileSync(path.join(import.meta.dir, "..", "..", "docs", name));
+      const size = inflatedSizeWithin(file, DEFAULT_TIDE_LIMITS.maxInflatedBytes);
+      expect(size).not.toBeNull();
+      expect(Number.isFinite(size)).toBe(true);
+    }
   });
 
   test("rows and cells are counted before ExcelJS loads the workbook", async () => {

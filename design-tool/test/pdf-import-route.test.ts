@@ -1046,10 +1046,14 @@ describe("POST items/import-pdf: streamed progress (A1)", () => {
       expect(body.hint).toContain("already have imports running");
     }
     await readers[0]!.cancel();
-    await new Promise((r) => setTimeout(r, 20));
-    expect((await postPdf(id, makeTextPdf(NUMBERED))).status).toBe(200);
+    // Refused until the closed import has let go, then taken.
+    let after = await postPdf(id, makeTextPdf(NUMBERED));
+    while (after.status === 429) {
+      await new Promise((r) => setTimeout(r, 5));
+      after = await postPdf(id, makeTextPdf(NUMBERED));
+    }
+    expect(after.status).toBe(200);
     await readers[1]!.cancel();
-    await new Promise((r) => setTimeout(r, 20));
   });
 
   test("a refused, failed or finished import gives its place back", async () => {

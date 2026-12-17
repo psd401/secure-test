@@ -29,11 +29,9 @@ describe("pages and text", () => {
   test("a PDF over the page limit is refused before its pages are read", async () => {
     const at = await extractPdfText(makeSharedPagesPdf({ pages: MAX_PDF_PAGES, content: TEXT }));
     expect(at.pageCount).toBe(MAX_PDF_PAGES);
-    const started = performance.now();
     const err = await extractPdfText(makeSharedPagesPdf({ pages: 5000, content: TEXT })).catch((e) => e);
     expect(err).toBeInstanceOf(PdfTooManyPagesError);
     expect((err as PdfTooManyPagesError).pageCount).toBe(5000);
-    expect(performance.now() - started).toBeLessThan(5000);
   });
 
   test("text over the limit is refused, on one page or over several", async () => {

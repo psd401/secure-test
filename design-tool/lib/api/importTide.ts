@@ -77,8 +77,8 @@ export interface TideImportLimits {
 }
 
 export const DEFAULT_TIDE_LIMITS: TideImportLimits = {
-  // Security scan group 8b (limits approved by James, 2026-12-17). 15,000
-  // rows in TIDE's four-column layout unpack to about 3 MB. The old 64 MB and
+  // Security scan group 8b. 15,000 rows in TIDE's four-column layout unpack
+  // to about 3 MB. The old 64 MB and
   // 200,000 rows let ExcelJS take more memory than the task has.
   maxInflatedBytes: 16 * 1024 * 1024,
   maxRows: 50_000,

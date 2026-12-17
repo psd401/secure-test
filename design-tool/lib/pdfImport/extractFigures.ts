@@ -666,7 +666,7 @@ async function walkLayout(
   const FILL_ONLY_OPS = new Set(
     ["fill", "eoFill"].map((name) => OPS[name]).filter((id): id is number => typeof id === "number"),
   );
-  const doc = await openPdf(bytes);
+  const doc = await openPdf(bytes, {}, limits.signal);
   opened.push(doc);
   const figures: PdfFigure[] = [];
   const pageTexts: string[] = [];
@@ -708,7 +708,7 @@ async function walkLayout(
   const loadRenderDoc = async (): Promise<PdfDocument> => {
     if (!renderDoc) {
       const CanvasFactory = await createIsomorphicCanvasFactory(canvasImport);
-      renderDoc = await openPdf(bytes, { CanvasFactory });
+      renderDoc = await openPdf(bytes, { CanvasFactory }, limits.signal);
       opened.push(renderDoc);
     }
     return renderDoc;
@@ -1057,7 +1057,7 @@ export async function renderPagesForModel(
   let doc: PdfDocument | null = null;
   try {
     const CanvasFactory = await createIsomorphicCanvasFactory(canvasImport);
-    doc = await openPdf(bytes, { CanvasFactory });
+    doc = await openPdf(bytes, { CanvasFactory }, signal);
     if (doc.numPages > maxPages) return null;
     const pages: Uint8Array<ArrayBuffer>[] = [];
     for (let p = 1; p <= doc.numPages; p++) {

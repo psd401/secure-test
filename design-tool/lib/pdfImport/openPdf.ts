@@ -1,7 +1,6 @@
 import { getDocumentProxy } from "unpdf";
 
-// Security scan group 8b (limits approved by James, 2026-12-17): what an
-// uploaded PDF may make the server hold or draw. The file's size says little
+// Security scan group 8b: what an uploaded PDF may make the server hold or draw. The file's size says little
 // about either: a blank 6,000 × 6,000 picture is 100 KB in the file and over
 // 100 MB once decoded, and thousands of pages can share one page's content.
 
@@ -29,12 +28,21 @@ export type PdfDocument = Awaited<ReturnType<typeof getDocumentProxy>>;
 
 /** Every PDF the server opens goes through here, so each one has the picture
  * limit. pdf.js TRANSFERS the buffer it is handed (the caller's array would be
- * left empty), so it gets a copy. */
-export function openPdf(
+ * left empty), so it gets a copy. When `signal` aborts the document is closed,
+ * which stops pdf.js part way through a page. */
+export async function openPdf(
   bytes: Uint8Array,
   options: Parameters<typeof getDocumentProxy>[1] = {},
+  signal?: AbortSignal,
 ): Promise<PdfDocument> {
-  return getDocumentProxy(bytes.slice(), { maxImageSize: MAX_PDF_IMAGE_PIXELS, ...options });
+  const doc = await getDocumentProxy(bytes.slice(), { maxImageSize: MAX_PDF_IMAGE_PIXELS, ...options });
+  const close = () => void doc.destroy().catch(() => {});
+  if (signal?.aborted) {
+    close();
+    throw signal.reason;
+  }
+  signal?.addEventListener("abort", close, { once: true });
+  return doc;
 }
 
 /** Lets other requests run between two pages of a long document. */

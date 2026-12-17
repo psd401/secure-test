@@ -4,6 +4,8 @@ import { afterEach, describe, expect, test } from "bun:test";
 import {
   MAX_IMPORTS,
   MAX_IMPORTS_PER_TEACHER,
+  ImportReadTimeoutError,
+  startReading,
   takeImportPlace,
   takeReadingTurn,
 } from "../lib/pdfImport/importGate";
@@ -76,6 +78,55 @@ describe("the reading turn", () => {
     endA();
     (await c)();
     // And the line is clear afterwards.
+    (await takeReadingTurn(never))();
+  });
+});
+
+describe("the reading clock", () => {
+  const never = new AbortController().signal;
+  /** A pdf.js text reader that stalls part way through a page. */
+  const stalled = () => new ReadableStream({}).getReader().read();
+
+  test("a read that never settles is given up on, and the next import gets its turn", async () => {
+    const stuck = await startReading(never, 20);
+    const next = startReading(never, 5000);
+    await expect(stuck.read(stalled)).rejects.toBeInstanceOf(ImportReadTimeoutError);
+    // Later steps of the same import do not start.
+    let started = false;
+    await expect(stuck.read(async () => void (started = true))).rejects.toBeInstanceOf(ImportReadTimeoutError);
+    expect(started).toBe(false);
+    stuck.end();
+    const reading = await next;
+    expect(await reading.read(async () => "text")).toBe("text");
+    reading.end();
+  });
+
+  test("closing the page ends a stalled read at once, and the step hears of it", async () => {
+    const leaving = new AbortController();
+    const reading = await startReading(leaving.signal, 60_000);
+    let heard: unknown;
+    const read = reading.read((signal) => {
+      signal.addEventListener("abort", () => (heard = signal.reason));
+      return stalled();
+    });
+    leaving.abort(new Error("page closed"));
+    await expect(read).rejects.toThrow("page closed");
+    expect(heard).toEqual(new Error("page closed"));
+    reading.end();
+  });
+
+  test("the clock starts with the turn, not in the line, and stops at the end", async () => {
+    const first = await startReading(never, 5000);
+    const waiting = startReading(never, 50);
+    await new Promise((r) => setTimeout(r, 80));
+    first.end();
+    const second = await waiting;
+    expect(await second.read(async () => 1)).toBe(1);
+    second.end();
+  });
+
+  test("someone already gone does not take a free turn", async () => {
+    await expect(takeReadingTurn(AbortSignal.abort(new Error("gone")))).rejects.toThrow("gone");
     (await takeReadingTurn(never))();
   });
 });
