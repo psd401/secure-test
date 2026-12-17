@@ -4,7 +4,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { assessments, items } from "@/db/schema";
 import { itemConfigForWrite } from "@/lib/api/items";
-import { parseItemsCsv } from "@/lib/api/importItemsCsv";
+import { MAX_CSV_ITEMS, parseItemsCsv } from "@/lib/api/importItemsCsv";
 import { requireDraft } from "@/lib/api/requireDraft";
 import { requireStaff } from "@/lib/api/requireSession";
 import { UUID_RE } from "@/lib/uuid";
@@ -58,6 +58,19 @@ export async function POST(req: Request, ctx: RouteContext) {
     return NextResponse.json(
       { ok: false, error: "header_error", detail: parse.headerError },
       { status: 400 },
+    );
+  }
+
+  if (parse.tooManyRows) {
+    const limit = MAX_CSV_ITEMS.toLocaleString("en-US");
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "too_many_rows",
+        limit: MAX_CSV_ITEMS,
+        detail: `This file has more than ${limit} questions. Split it into smaller files.`,
+      },
+      { status: 413 },
     );
   }
 

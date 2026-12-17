@@ -13,7 +13,12 @@ export interface CsvRecord {
 }
 
 export function parseCsvRecords(text: string): CsvRecord[] {
-  const rows: CsvRecord[] = [];
+  return [...csvRecords(text)];
+}
+
+/** One record at a time, so a caller with a row limit can stop at it instead
+ * of holding every record of a very long file. */
+export function* csvRecords(text: string): Generator<CsvRecord> {
   let row: string[] = [];
   let field = "";
   let inQuotes = false;
@@ -26,11 +31,12 @@ export function parseCsvRecords(text: string): CsvRecord[] {
     row.push(field);
     field = "";
   };
-  const endRow = () => {
+  const endRow = (): CsvRecord => {
     endField();
-    rows.push({ cells: row, line: rowStartLine });
+    const record = { cells: row, line: rowStartLine };
     row = [];
     rowStartLine = line;
+    return record;
   };
 
   while (i < n) {
@@ -84,13 +90,13 @@ export function parseCsvRecords(text: string): CsvRecord[] {
       if (text[i + 1] === "\n") i++;
       i++;
       line++;
-      endRow();
+      yield endRow();
       continue;
     }
     if (c === "\n") {
       i++;
       line++;
-      endRow();
+      yield endRow();
       continue;
     }
     field += c;
@@ -99,9 +105,8 @@ export function parseCsvRecords(text: string): CsvRecord[] {
   // Flush the final field/row unless the input ended exactly on a newline
   // (field empty AND row empty means the last endRow already ran).
   if (field.length > 0 || row.length > 0) {
-    endRow();
+    yield endRow();
   }
-  return rows;
 }
 
 export function parseCsv(text: string): string[][] {

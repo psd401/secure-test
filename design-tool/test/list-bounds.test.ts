@@ -14,6 +14,7 @@ import {
   MAX_ITEM_LIST,
   boundedRecord,
 } from "@secure-test/schema";
+import { GenerateItemsRequest } from "../lib/ai/types";
 import { CreateItemBody } from "../lib/api/items";
 
 const ROOT = path.join(import.meta.dir, "..");
@@ -65,10 +66,10 @@ function recordsIn(src: string): Array<{ line: number; args: string }> {
   return out;
 }
 
-/** Every `z.array(...)` with the method chain that follows its closing paren. */
+/** Every `z.array(...)` (either spelling, like recordsIn) with the method chain that follows its closing paren. */
 function arraysIn(src: string): Array<{ line: number; chain: string }> {
   const out: Array<{ line: number; chain: string }> = [];
-  const re = /z\.array\(/g;
+  const re = /\bz\s*\.\s*array\(/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(src))) {
     let i = m.index + m[0].length;
@@ -137,6 +138,8 @@ describe("every request-reachable list and record schema is bounded", () => {
   test("the scanner sees a chain that spans lines and nested parens", () => {
     const found = arraysIn(`const a = z.array(z.object({ b: z.string().max(3) }))\n  .max(5)\n  .min(1);\nconst c = z.array(z.string());`);
     expect(found.map((a) => a.chain)).toEqual([".max.min", ""]);
+    // Scan group 8a: `z` and `.array(` on two lines used to go unseen.
+    expect(arraysIn(`const d = z\n  .array(z.string())\n  .min(1);`).map((a) => a.chain)).toEqual([".min"]);
   });
 });
 
@@ -167,6 +170,26 @@ describe("a bound turns a huge bad list into one issue", () => {
       expect(r.error.issues.length).toBeLessThanOrEqual(2);
       expect(r.error.issues.some((i) => i.code === "too_big")).toBe(true);
     }
+  });
+
+  test("standards tags past MAX_ITEM_LIST, on an item and in an AI request", () => {
+    const standards = new Array(BAD).fill(1);
+    const item = CreateItemBody.safeParse({ type: "essay", stem: "Q", standards });
+    const request = GenerateItemsRequest.safeParse({
+      assessment_id: "11111111-1111-4111-8111-111111111111",
+      count: 1,
+      target: { standards },
+    });
+    for (const r of [item, request]) {
+      expect(r.success).toBe(false);
+      if (!r.success) {
+        expect(r.error.issues.length).toBeLessThanOrEqual(2);
+        expect(r.error.issues.some((i) => i.code === "too_big")).toBe(true);
+      }
+    }
+    // Repeats still do not count toward the ten.
+    const repeated = CreateItemBody.safeParse({ type: "essay", stem: "Q", standards: new Array(30).fill("wa2026:X") });
+    expect(repeated.success).toBe(true);
   });
 
   test("a bundle's items past MAX_ASSESSMENT_LIST", () => {

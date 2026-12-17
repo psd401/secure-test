@@ -1,4 +1,5 @@
-import { parseCsvRecords } from "./csvParse";
+import { MAX_ASSESSMENT_LIST, MAX_ITEM_LIST } from "@secure-test/schema";
+import { csvRecords, type CsvRecord } from "./csvParse";
 import { CreateItemBody } from "./items";
 
 // Slice 41: template-driven CSV item import. One row per question; parse +
@@ -23,6 +24,9 @@ import { CreateItemBody } from "./items";
 //   rubric_json     essay only, optional: a JSON Rubric object (validated
 //                   against RubricSchema via CreateItemBody)
 
+/** Questions one file may hold: as many as an assessment file (ItemBundle). */
+export const MAX_CSV_ITEMS = MAX_ASSESSMENT_LIST;
+
 export const ITEM_CSV_COLUMNS = [
   "type",
   "stem",
@@ -44,21 +48,33 @@ export type ItemCsvRow = {
 
 export type ItemsCsvParse = {
   headerError?: string;
+  /** The file has more than MAX_CSV_ITEMS questions; none was checked. */
+  tooManyRows?: true;
   rows: ItemCsvRow[];
   validCount: number;
   invalidCount: number;
 };
 
+/** A cell's "|"-joined parts, blanks dropped. It stops one past the most a
+ * question may have, which CreateItemBody then refuses. */
+function cellParts(cell: string): string[] {
+  const parts: string[] = [];
+  for (let from = 0; from <= cell.length && parts.length <= MAX_ITEM_LIST; ) {
+    const bar = cell.indexOf("|", from);
+    const end = bar < 0 ? cell.length : bar;
+    const part = cell.slice(from, end).trim();
+    if (part) parts.push(part);
+    from = end + 1;
+  }
+  return parts;
+}
+
 function parseChoices(cell: string): { id: string; text: string }[] {
-  return cell
-    .split("|")
-    .map((p) => p.trim())
-    .filter((p) => p.length > 0)
-    .map((pair) => {
-      const idx = pair.indexOf(":");
-      if (idx < 0) return { id: pair, text: "" };
-      return { id: pair.slice(0, idx).trim(), text: pair.slice(idx + 1).trim() };
-    });
+  return cellParts(cell).map((pair) => {
+    const idx = pair.indexOf(":");
+    if (idx < 0) return { id: pair, text: "" };
+    return { id: pair.slice(0, idx).trim(), text: pair.slice(idx + 1).trim() };
+  });
 }
 
 // Build the candidate object for one row, shaped for CreateItemBody. Any
@@ -79,7 +95,7 @@ function buildCandidate(
     const correct = get("correct");
     base.correct_choice_ids =
       type === "multiple_choice_multi"
-        ? correct.split("|").map((s) => s.trim()).filter((s) => s.length > 0)
+        ? cellParts(correct)
         : correct
           ? [correct.trim()]
           : [];
@@ -123,12 +139,12 @@ function buildCandidate(
 export function parseItemsCsv(text: string): ItemsCsvParse {
   // Review fix (2026-08-14): records carry their physical source line —
   // quoted cells may contain newlines, so a record index is not a line.
-  const records = parseCsvRecords(text);
-  const grid = records.map((rec) => rec.cells);
-  if (grid.length === 0) {
+  const records = csvRecords(text);
+  const first = records.next();
+  if (first.done) {
     return { headerError: "empty file", rows: [], validCount: 0, invalidCount: 0 };
   }
-  const header = grid[0]!.map((h) => h.trim().toLowerCase());
+  const header = first.value.cells.map((h) => h.trim().toLowerCase());
   if (!header.includes("type") || !header.includes("stem")) {
     return {
       headerError: `header must include at least "type" and "stem"; got: ${header.join(", ")}`,
@@ -139,15 +155,24 @@ export function parseItemsCsv(text: string): ItemsCsvParse {
   }
   const colIndex = new Map(header.map((h, i) => [h, i]));
 
+  // Counted before any row is checked: a row that fails keeps its messages,
+  // so a very long file of bad rows would use a lot of memory.
+  const questions: CsvRecord[] = [];
+  for (const record of records) {
+    // Skip fully blank lines (trailing separators, editor artifacts).
+    if (record.cells.every((c) => c.trim() === "")) continue;
+    if (questions.length === MAX_CSV_ITEMS) {
+      return { tooManyRows: true, rows: [], validCount: 0, invalidCount: 0 };
+    }
+    questions.push(record);
+  }
+
   const rows: ItemCsvRow[] = [];
   let validCount = 0;
   let invalidCount = 0;
 
-  for (let r = 1; r < grid.length; r++) {
-    const cells = grid[r]!;
-    // Skip fully blank lines (trailing separators, editor artifacts).
-    if (cells.every((c) => c.trim() === "")) continue;
-
+  // `line` is the record's physical 1-based source line.
+  for (const { cells, line } of questions) {
     const raw: Record<string, string> = {};
     for (const col of ITEM_CSV_COLUMNS) {
       const idx = colIndex.get(col);
@@ -155,7 +180,6 @@ export function parseItemsCsv(text: string): ItemsCsvParse {
     }
     const get = (col: string) => raw[col] ?? "";
 
-    const line = records[r]!.line; // physical 1-based source line
     const { candidate, error } = buildCandidate(get);
     if (error) {
       rows.push({ line, raw, errors: [error] });

@@ -37,8 +37,11 @@ export type Choice = z.infer<typeof ChoiceShape>;
 // pick is `scheme:code`, and a code this catalog does not know (another
 // version, another state) is kept as typed. On PATCH, omitted = preserve the
 // stored tags; an array (even empty) replaces them.
+// The first bound is only there so a huge list is refused before each element
+// is checked (packages/schema limits.ts); the ten-tag limit is the second.
 export const StandardsField = z
   .array(z.string())
+  .max(MAX_ITEM_LIST)
   .transform(normalizeStandards)
   .pipe(
     z
