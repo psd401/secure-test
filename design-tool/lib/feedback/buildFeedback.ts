@@ -13,6 +13,7 @@
 
 import type { ItemConfig, ItemRow, ItemType } from "@/db/schema";
 import { effectiveScoringMethod } from "@/lib/api/items";
+import { replaceAssetMarkdown } from "@/lib/items/extractAssetRefs";
 import { isUnscoredItem, itemMaxPoints } from "@/lib/scoring/results";
 import { fillBlankAnswer, filledBlankAnswerText } from "@/lib/items/fillBlankAnswer";
 import { describeObject, type GraphObject } from "@secure-test/graphing/server";
@@ -108,10 +109,8 @@ export function retryFeedbackSettings(shown: unknown, live: FeedbackSettings): F
 // Text rendering. Plain text the client renders with the test's KaTeX rules:
 // no HTML, no asset ids. An image ref becomes its alt text, or "[image]".
 
-const ASSET_REF_RE = /!\[([^\]]*)\]\(asset:[^)]*\)/g;
-
 export function plainText(text: string): string {
-  return text.replace(ASSET_REF_RE, (_m, alt: string) => (alt.trim() ? alt.trim() : "[image]"));
+  return replaceAssetMarkdown(text, (alt) => alt.trim() || "[image]");
 }
 
 type Choice = { id: string; text: string };

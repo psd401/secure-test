@@ -37,6 +37,41 @@ export function findAssetImages(text: string): AssetImage[] {
   return out;
 }
 
+const ASSET_TARGET_RE = /\]\(asset:/gi;
+
+/**
+ * Every `![alt](asset:…)` in `text` replaced by `replace(alt)`, whatever
+ * follows `asset:` up to the closing `)`. With `links`, `[text](asset:…)` too.
+ * Reads as /!\[([^\]]*)\]\(asset:[^)]*\)/gi would, but from the `](asset:`
+ * backwards like findAssetImages: that pattern looked ahead from every `![`,
+ * so its time grew with the square of the text's length.
+ */
+export function replaceAssetMarkdown(
+  text: string,
+  replace: (alt: string) => string,
+  { links = false }: { links?: boolean } = {},
+): string {
+  let out = "";
+  let done = 0; // copied to `out` so far
+  let from = 0; // where the next match may start
+  for (const target of text.matchAll(ASSET_TARGET_RE)) {
+    const close = target.index;
+    if (close < from) continue; // inside the match before it
+    const before = text.slice(from, close);
+    const alt = before.slice(before.lastIndexOf("]") + 1);
+    const altStart = close - alt.length;
+    const open = alt.indexOf(links ? "[" : "![");
+    from = close + 1;
+    if (open === -1) continue;
+    const end = text.indexOf(")", close + target[0].length);
+    if (end === -1) break;
+    const bang = links && open > 0 && alt[open - 1] === "!" ? 1 : 0;
+    out += text.slice(done, altStart + open - bang) + replace(alt.slice(open + (links ? 1 : 2)));
+    done = from = end + 1;
+  }
+  return out + text.slice(done);
+}
+
 export function extractAssetRefs(text: string): string[] {
   if (typeof text !== "string" || text.length === 0) return [];
   return findAssetImages(text).map((image) => image.id.toLowerCase());
@@ -75,8 +110,7 @@ export function stripAssetImages(text: string): string {
   // the loop ends.
   let current = text;
   for (;;) {
-    const next = current
-      .replace(/!?\[[^\]]*\]\(asset:[^)]*\)/gi, "")
+    const next = replaceAssetMarkdown(current, () => "", { links: true })
       .replace(new RegExp(ASSET_REF_ONE_RE.source, "gi"), "");
     if (next === current) return next;
     current = next;
