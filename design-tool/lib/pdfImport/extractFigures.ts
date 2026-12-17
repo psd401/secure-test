@@ -543,6 +543,8 @@ export interface FigureLimits {
   /** Slice 5: how `@napi-rs/canvas` is loaded. Left out in production (the
    * real package); a test passes one that throws to prove the guard. */
   canvasImport?: CanvasImport;
+  /** Stops the walk between two pages; it rejects with the signal's reason. */
+  signal?: AbortSignal;
 }
 export const DEFAULT_FIGURE_LIMITS: FigureLimits = {
   maxFigureBytes: MAX_FIGURE_BYTES,
@@ -713,6 +715,7 @@ async function walkLayout(
   };
 
   for (let p = 1; p <= doc.numPages; p++) {
+    limits.signal?.throwIfAborted();
     const page = await doc.getPage(p);
     const viewport = page.getViewport({ scale: 1 });
     const base = viewport.transform as M;
@@ -1042,11 +1045,13 @@ export function pageImagesWanted(scanned: boolean, env: Record<string, string | 
 /**
  * Every page as a PNG near PAGE_IMAGE_PIXELS, or null when the document has
  * more than `maxPages` pages or a page cannot be rendered — the caller then
- * extracts from the text alone, as before. Never throws.
+ * extracts from the text alone, as before. Never throws; null too when
+ * `signal` aborts part way.
  */
 export async function renderPagesForModel(
   bytes: Uint8Array,
   maxPages: number = PAGE_IMAGE_MAX_PAGES,
+  signal?: AbortSignal,
 ): Promise<Uint8Array<ArrayBuffer>[] | null> {
   const canvasImport = defaultCanvasImport;
   let doc: PdfDocument | null = null;
@@ -1056,6 +1061,7 @@ export async function renderPagesForModel(
     if (doc.numPages > maxPages) return null;
     const pages: Uint8Array<ArrayBuffer>[] = [];
     for (let p = 1; p <= doc.numPages; p++) {
+      if (signal?.aborted) return null;
       const page = await doc.getPage(p);
       const vp = page.getViewport({ scale: 1 });
       const scale = Math.sqrt(PAGE_IMAGE_PIXELS / (vp.width * vp.height));

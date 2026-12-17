@@ -48,6 +48,7 @@ export interface PdfExtractResult {
 export interface PdfExtractorProvider {
   /** Stable identifier for logging/telemetry. */
   readonly id: string;
-  /** `ownerSub` (docs/rubric-upload-design.md D-7): the ai_usage log field. */
-  extract(req: PdfExtractRequest, ownerSub?: string): Promise<PdfExtractResult>;
+  /** `ownerSub` (docs/rubric-upload-design.md D-7): the ai_usage log field.
+   * `signal` ends the call early; it rejects with the signal's reason. */
+  extract(req: PdfExtractRequest, ownerSub?: string, signal?: AbortSignal): Promise<PdfExtractResult>;
 }

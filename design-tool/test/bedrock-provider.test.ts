@@ -861,11 +861,11 @@ describe("ai_usage log line (docs/rubric-upload-design.md D-7)", () => {
     expect(Object.prototype.hasOwnProperty.call(line!, "owner_sub")).toBe(false);
   });
 
-  test("per-call timeout (2026-10-18): only the essay scorer sets one; a hung call throws <prefix>_timeout", async () => {
+  test("per-call timeout (2026-10-18): a hung call throws <prefix>_timeout", async () => {
     const { converseTextWithMeta } = await import("../lib/ai/bedrockConverse");
     const { ESSAY_SCORE_CALL_TIMEOUT_MS } = await import("../lib/ai/essayScorer/bedrockProvider");
     expect(ESSAY_SCORE_CALL_TIMEOUT_MS).toBe(60_000);
-    // No timeoutMs → no signal, as before (PDF import, question generation).
+    // No timeoutMs → no signal, as before (question generation).
     setNextResponse(textResponse("ok"));
     await converseTextWithMeta({
       modelId: "m", systemText: "s", userText: "u", maxTokens: 10,
@@ -883,6 +883,21 @@ describe("ai_usage log line (docs/rubric-upload-design.md D-7)", () => {
     ).rejects.toThrow("bedrock_timeout: no reply within 50 ms");
     expect(callLog.at(-1)!.hasAbortSignal).toBe(true);
     expect(performance.now() - started).toBeLessThan(2000);
+  });
+
+  // Security scan group 8b: an import's call has both a time limit and the
+  // signal that says the teacher left.
+  test("PDF import: the caller's signal ends the call with its own reason, not as a timeout", async () => {
+    const { bedrockPdfExtractor } = await import("../lib/pdfImport/bedrockProvider");
+    nextResolver = { kind: "hang" };
+    const leaving = new AbortController();
+    const call = bedrockPdfExtractor.extract({ text: "T", page_count: 1 }, "t1", leaving.signal);
+    setTimeout(() => leaving.abort(new Error("page closed")), 10);
+    await expect(call).rejects.toThrow("page closed");
+    // With no signal of its own the call still has the time limit.
+    setNextResponse(textResponse("[]"));
+    await bedrockPdfExtractor.extract({ text: "T", page_count: 1 });
+    expect(callLog.at(-1)!.hasAbortSignal).toBe(true);
   });
 
   test("essay-score surface via bedrockEssayScorer, with owner_sub", async () => {

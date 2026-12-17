@@ -26,7 +26,7 @@ export interface ExtractedPdf {
  * is checked first (PdfTooManyPagesError), and the text as it arrives
  * (PdfTooMuchTextError).
  */
-export async function extractPdfText(bytes: Uint8Array): Promise<ExtractedPdf> {
+export async function extractPdfText(bytes: Uint8Array, signal?: AbortSignal): Promise<ExtractedPdf> {
   const pdf = await openPdf(bytes);
   try {
     const pageCount = pdf.numPages;
@@ -34,6 +34,7 @@ export async function extractPdfText(bytes: Uint8Array): Promise<ExtractedPdf> {
     const pages: string[] = [];
     let chars = 0;
     for (let p = 1; p <= pageCount; p++) {
+      signal?.throwIfAborted();
       const page = await pdf.getPage(p);
       const reader = (page.streamTextContent() as ReadableStream<TextChunk>).getReader();
       let text = "";

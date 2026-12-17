@@ -11,6 +11,7 @@ import {
   buildPdfExtractUserPrompt,
   parsePdfExtraction,
 } from "./extractCore";
+import { IMPORT_AI_TIMEOUT_MS } from "./importGate";
 import type {
   PdfExtractRequest,
   PdfExtractResult,
@@ -49,6 +50,7 @@ export const bedrockPdfExtractor: PdfExtractorProvider = {
   async extract(
     req: PdfExtractRequest,
     ownerSub?: string,
+    signal?: AbortSignal,
   ): Promise<PdfExtractResult> {
     // Scanned path (ADR 0015): attach the PDF as a Converse document block
     // so the model reads the pages visually; same system prompt and JSON
@@ -72,6 +74,8 @@ export const bedrockPdfExtractor: PdfExtractorProvider = {
         surface: "pdf-import",
         ownerSub,
         throwOnRefusal: true,
+        timeoutMs: IMPORT_AI_TIMEOUT_MS,
+        ...(signal ? { signal } : {}),
       }));
     } catch (err) {
       if (err instanceof ConverseRefusalError) {

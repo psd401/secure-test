@@ -1027,6 +1027,50 @@ describe("POST items/import-pdf: streamed progress (A1)", () => {
     expect(last.stage).toBe("output");
   });
 
+  // Security scan group 8b, slice 3.
+  test("a third import at once is refused; closing a page stops its import and frees the place", async () => {
+    const id = await createAssessment("At once");
+    const hanging = () => postStreamed(id, makeTextPdf([`HANG_PROVIDER${PAD}`]));
+    const open = [await hanging(), await hanging()];
+    // Both have reached the AI step, so neither is holding the reading turn.
+    const readers = open.map((res) => res.body!.getReader());
+    for (const reader of readers) {
+      let seen = "";
+      while (!seen.includes('"ai"')) seen += new TextDecoder().decode((await reader.read()).value);
+    }
+    for (const refused of [await hanging(), await postPdf(id, makeTextPdf(NUMBERED))]) {
+      expect(refused.status).toBe(429);
+      expect(refused.headers.get("retry-after")).toBe("60");
+      const body = (await refused.json()) as { error: string; hint: string };
+      expect(body.error).toBe("import_busy");
+      expect(body.hint).toContain("already have imports running");
+    }
+    await readers[0]!.cancel();
+    await new Promise((r) => setTimeout(r, 20));
+    expect((await postPdf(id, makeTextPdf(NUMBERED))).status).toBe(200);
+    await readers[1]!.cancel();
+    await new Promise((r) => setTimeout(r, 20));
+  });
+
+  test("a refused, failed or finished import gives its place back", async () => {
+    const id = await createAssessment("Places");
+    for (let i = 0; i < 3; i++) {
+      expect((await postPdf(id, new TextEncoder().encode("not a pdf"))).status).toBe(400);
+      expect((await postPdf(id, makeTextPdf([`THROW_PROVIDER${PAD}`]))).status).toBe(502);
+      await readEvents(await postStreamed(id, makeTextPdf([`THROW_PROVIDER${PAD}`])));
+      await readEvents(await postStreamed(id, makeTextPdf(NUMBERED)));
+    }
+  });
+
+  test("an AI step past its time limit says so", async () => {
+    const id = await createAssessment("Slow");
+    const res = await postPdf(id, makeTextPdf([`THROW_TIMEOUT${PAD}`]));
+    expect(res.status).toBe(504);
+    const body = (await res.json()) as { error: string; hint: string };
+    expect(body.error).toBe("pdf_extract_timeout");
+    expect(body.hint).toContain("more than 10 minutes");
+  });
+
   test("checks before the import starts still answer as plain JSON", async () => {
     const id = await createAssessment("Streamed precheck");
     const { POST } = await import("../app/api/assessments/[id]/items/import-pdf/route");
