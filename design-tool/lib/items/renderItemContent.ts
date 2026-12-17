@@ -10,10 +10,9 @@
 
 import katex from "katex";
 import { escapeHtml } from "@/lib/escapeHtml";
+import { findAssetImages } from "@/lib/items/extractAssetRefs";
+import { maxExpandFor } from "@/lib/math/macroLimits";
 import { K12_MACROS } from "@/lib/math/macros";
-
-const IMG_RE =
-  /!\[([^\]]*)\]\(asset:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\)/gi;
 
 export interface ResolvedAsset {
   id: string;
@@ -31,7 +30,7 @@ export function assetSrc(asset: ResolvedAsset): string {
   return asset.url ?? `/api/assets/${encodeURIComponent(asset.id.toLowerCase())}`;
 }
 
-function renderMath(tex: string, displayMode: boolean): string {
+function renderMath(tex: string, displayMode: boolean, textLength: number): string {
   // E16: fresh shallow copy per call — see the long note in
   // lib/math/renderLatex.ts. KaTeX mutates the macros object for user-defined
   // macros, so the frozen export throws on `\def` and a shared copy would leak
@@ -47,6 +46,7 @@ function renderMath(tex: string, displayMode: boolean): string {
     // from a polluted Object.prototype (GHSA-238p-pmpm-9mq7). An own
     // property closes that until the 0.18 upgrade rides v2.0.
     trust: false,
+    maxExpand: maxExpandFor(tex, textLength),
   });
 }
 
@@ -208,13 +208,14 @@ export function renderEmphasis(text: string): string {
   return out + renderItalic(text.slice(last));
 }
 
-function renderMathTokens(text: string): string {
+/** `textLength`: the whole item text's, which `text` may be one segment of. */
+function renderMathTokens(text: string, textLength: number): string {
   const tokens = tokenizeMath(text);
   return tokens
     .map((t) => {
       if (t.kind === "text") return renderEmphasis(t.value);
       try {
-        return renderMath(t.value, t.displayMode);
+        return renderMath(t.value, t.displayMode, textLength);
       } catch {
         return `<span class="math-error">[${escapeHtml(t.value)}]</span>`;
       }
@@ -233,18 +234,15 @@ export function renderItemContent(
   // (no math inside alt — keeps the substitution rules predictable).
   const parts: string[] = [];
   let cursor = 0;
-  IMG_RE.lastIndex = 0;
-  let match: RegExpExecArray | null;
-  while ((match = IMG_RE.exec(input)) !== null) {
-    const start = match.index;
-    if (start > cursor) {
-      parts.push(renderMathTokens(input.slice(cursor, start)));
+  for (const image of findAssetImages(input)) {
+    if (image.start > cursor) {
+      parts.push(renderMathTokens(input.slice(cursor, image.start), input.length));
     }
-    parts.push(renderImageRef(match[1] ?? "", match[2]!, resolved));
-    cursor = start + match[0].length;
+    parts.push(renderImageRef(image.alt, image.id, resolved));
+    cursor = image.end;
   }
   if (cursor < input.length) {
-    parts.push(renderMathTokens(input.slice(cursor)));
+    parts.push(renderMathTokens(input.slice(cursor), input.length));
   }
   return parts.join("");
 }

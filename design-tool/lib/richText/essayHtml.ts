@@ -139,6 +139,15 @@ const RAW_TEXT = new Set([
   "plaintext",
 ]);
 
+/** Each raw-text element's end tag, searched for from a given index. */
+const RAW_TEXT_END = new Map([...RAW_TEXT].map((name) => [name, new RegExp(`</${name}`, "gi")]));
+
+function rawTextEnd(html: string, name: string, from: number): number {
+  const re = RAW_TEXT_END.get(name)!;
+  re.lastIndex = from;
+  return re.exec(html)?.index ?? -1;
+}
+
 function tokenize(html: string): Token[] {
   const tokens: Token[] = [];
   let text = "";
@@ -188,7 +197,7 @@ function tokenize(html: string): Token[] {
       if (RAW_TEXT.has(name) && !selfClosing) {
         // Skip to the matching end tag (case-insensitive) — the content is
         // dropped with the element below, so it is never tokenized.
-        const endAt = html.toLowerCase().indexOf(`</${name}`, k);
+        const endAt = rawTextEnd(html, name, k);
         if (endAt === -1) {
           k = html.length;
           tokens.push({ kind: "end", name });
@@ -328,6 +337,20 @@ const BLOCKS = new Set([
   "html",
 ]);
 
+/** Is any `text-decoration` / `text-decoration-line` declaration (vendor
+ * prefixes included) an underline? */
+function underlined(style: string): boolean {
+  return style.split(";").some((declaration) => {
+    const colon = declaration.indexOf(":");
+    if (colon === -1) return false;
+    const property = declaration.slice(0, colon).trim();
+    return (
+      (property.endsWith("text-decoration") || property.endsWith("text-decoration-line")) &&
+      declaration.includes("underline", colon)
+    );
+  });
+}
+
 function marksFromStyle(style: string | undefined, marks: Marks): Marks {
   if (!style) return marks;
   const out = { ...marks };
@@ -338,7 +361,7 @@ function marksFromStyle(style: string | undefined, marks: Marks): Marks {
   }
   const fstyle = /font-style\s*:\s*([a-z]+)/.exec(s)?.[1];
   if (fstyle === "italic" || fstyle === "oblique") out.i = true;
-  if (/text-decoration(?:-line)?\s*:[^;]*underline/.test(s)) out.u = true;
+  if (underlined(s)) out.u = true;
   return out;
 }
 
@@ -590,6 +613,14 @@ function inlinesToText(inlines: Inline[]): string {
     .join("\n");
 }
 
+function trimNewlines(s: string): string {
+  let start = 0;
+  let end = s.length;
+  while (start < end && s[start] === "\n") start++;
+  while (end > start && s[end - 1] === "\n") end--;
+  return s.slice(start, end);
+}
+
 /**
  * D-7: the plain reading of a formatted essay — what word count, the word
  * limit, AI scoring, safeguarding, insights and answer history read.
@@ -621,7 +652,7 @@ export function essayTextFromHtml(html: string): string {
       });
     }
   }
-  return lines.join("\n").replace(/^\n+|\n+$/g, "");
+  return trimNewlines(lines.join("\n"));
 }
 
 // ------------------------------------------------------------------ ingest

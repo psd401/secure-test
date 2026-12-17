@@ -1,6 +1,7 @@
 import { Extension, Mark, Node, type Extensions } from "@tiptap/core";
 import { history, redo, undo } from "@tiptap/pm/history";
 import katex from "katex";
+import { maxExpandFor } from "@/lib/math/macroLimits";
 import { K12_MACROS } from "@/lib/math/macros";
 import { MARKUP_MARK, MARKUP_NODE } from "./markupDoc";
 
@@ -35,6 +36,7 @@ export function renderTex(tex: string, display: boolean): string {
       output: "html",
       strict: "ignore",
       trust: false,
+      maxExpand: maxExpandFor(tex),
     });
   } catch {
     return "";
