@@ -355,6 +355,9 @@ export function analyze(rows: readonly Row[], settings: Settings = DEFAULT_SETTI
     vars.delete(name);
     fns.delete(name);
   }
+  // Where functions can't be defined, the definition must not work from
+  // another row either.
+  if (settings.functions === false) fns.clear();
   const recursive = recursiveFunctions(fns);
   for (const name of recursive) fns.delete(name);
   const steps = stepCounter(fns);

@@ -87,6 +87,37 @@ describe("presets", () => {
   });
 });
 
+describe("what a mode withholds stays withheld", () => {
+  const rows = (...latex: string[]) => latex.map((l, i) => ({ id: String(i), latex: l }));
+  const settings = (preset: string, mode: "graphing" | "scientific" | "four_function") => {
+    const p = presetFor(preset, mode);
+    return { degrees: p.degrees, disabled: new Set(p.disabled), functions: p.functions };
+  };
+
+  test.each([
+    ["state_wa", "scientific"],
+    ["state_wa", "four_function"],
+    ["full", "four_function"],
+  ] as const)("%s %s: a function typed in one row can't be called from another", (preset, mode) => {
+    const out = analyze(rows("f(x)=x+1", "f(3)", "a=f(2)"), settings(preset, mode));
+    expect(out.map((a) => a.kind)).toEqual(["error", "error", "error"]);
+  });
+
+  test("functions still work where they are allowed", () => {
+    expect(analyze(rows("f(x)=x+1", "f(3)"), settings("state_wa", "graphing"))[1]).toMatchObject({ value: 4 });
+  });
+
+  test("n! follows √ and |x|: off on the state-test four-function, on elsewhere", () => {
+    expect(analyze(rows("5!"), settings("state_wa", "four_function"))[0]).toMatchObject({
+      kind: "error",
+      message: "! is not available on this calculator",
+    });
+    for (const mode of ["scientific", "graphing"] as const) {
+      expect(analyze(rows("5!"), settings("state_wa", mode))[0]).toMatchObject({ kind: "value", value: 120 });
+    }
+  });
+});
+
 describe("curve colours on the paper", () => {
   test("the palette is at least 4.5:1 on white and unchanged there", () => {
     for (const c of PALETTE) {

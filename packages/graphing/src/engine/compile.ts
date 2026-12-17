@@ -117,6 +117,7 @@ export function compileNumber(node: Node, scope: Scope): NumFn {
       return (e) => Math.pow(a(e), b(e));
     }
     case "factorial": {
+      if (scope.disabled.has("misc")) throw new CompileError("! is not available on this calculator");
       const split = splitProduct(node.arg, scope);
       if (split) return compileNumber({ kind: "mul", left: split[0], right: { ...node, arg: split[1] } }, scope);
       const a = compileNumber(node.arg, scope);
