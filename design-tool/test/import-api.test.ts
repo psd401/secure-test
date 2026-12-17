@@ -341,6 +341,25 @@ describe("POST /api/assessments/import", () => {
     expect(res.status).toBe(400);
   });
 
+  test("rejects a question longer than the editor allows, naming it", async () => {
+    asUser("teacher-a");
+    const bundle = (stem: string) => ({
+      test_id: "t",
+      title: "Long",
+      items: [
+        { id: "q1", type: "short_text", stem: "ok" },
+        { id: "q2", type: "short_text", stem },
+      ],
+    });
+    const res = await postImport(bundle("x".repeat(10_001)));
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { error: string; detail: { path: unknown[]; message: string }[] };
+    expect(body.error).toBe("schema_invalid");
+    expect(body.detail[0]!.path).toEqual(["items", 1, "stem"]);
+    expect(body.detail[0]!.message).toBe("question 2 has text longer than 10,000 characters");
+    expect((await postImport(bundle("x".repeat(10_000)))).status).toBe(201);
+  });
+
   test("rejects oversize body (>50 MB; slice-15 cap raise)", async () => {
     asUser("teacher-1");
     // Build a body that exceeds the 50 MB cap. A single very long string

@@ -9,7 +9,7 @@ import { items } from "../db/schema";
 import { SESSION_COOKIE_NAME } from "../lib/auth/session";
 import * as headersMod from "next/headers";
 import * as sessionMod from "../lib/auth/session";
-import { parseItemsCsv } from "../lib/api/importItemsCsv";
+import { MAX_CSV_ITEMS, parseItemsCsv } from "../lib/api/importItemsCsv";
 
 const RUBRIC = {
   style: "analytic",
@@ -85,6 +85,28 @@ describe("parseItemsCsv (pure)", () => {
     expect(result.validCount).toBe(1);
     expect(result.rows).toHaveLength(1);
     expect(result.rows[0]!.item!.type).toBe("short_text");
+  });
+
+  // Security scan group 8a: every row used to be kept and checked, however many.
+  test("stops at the question limit without checking a row; blank lines do not count", () => {
+    const rows = (n: number) => `type,stem\n${"essay,Q\n,\n\n".repeat(n)}`;
+    const at = parseItemsCsv(rows(MAX_CSV_ITEMS));
+    expect(at.tooManyRows).toBeUndefined();
+    expect(at.validCount).toBe(MAX_CSV_ITEMS);
+    expect(at.rows.at(-1)!.line).toBe(2 + (MAX_CSV_ITEMS - 1) * 3);
+    const over = parseItemsCsv(`${rows(MAX_CSV_ITEMS)}essay,One more`);
+    expect(over).toEqual({ tooManyRows: true, rows: [], validCount: 0, invalidCount: 0 });
+    expect(parseItemsCsv(`type,stem\n${"a\n".repeat(999_000)}`).tooManyRows).toBe(true);
+  });
+
+  test("a cell of very many choices is one refused question; blank parts still drop", () => {
+    const row = (choices: string, correct: string) =>
+      parseItemsCsv(`type,stem,choices,correct\nmultiple_choice_multi,Q,${choices},${correct}`).rows[0]!;
+    expect(row("a|".repeat(900_000), "a").errors).toHaveLength(1);
+    expect(row("||a:x| |b:y|", "|a| b|").item).toMatchObject({
+      choices: [{ id: "a", text: "x" }, { id: "b", text: "y" }],
+      correct_choice_ids: ["a", "b"],
+    });
   });
 
   test("missing required header columns is a header error", () => {
@@ -252,6 +274,16 @@ describe("POST items/import route", () => {
     const res = await postImport(id, "foo,bar\n1,2", true);
     expect(res.status).toBe(400);
     expect(((await res.json()) as { error: string }).error).toBe("header_error");
+  });
+
+  test("more questions than one file may hold is a 413 that says so, and writes nothing", async () => {
+    const id = await createAssessment("TooMany");
+    const res = await postImport(id, `type,stem\n${"essay,Q\n".repeat(MAX_CSV_ITEMS + 1)}`, true);
+    expect(res.status).toBe(413);
+    const body = (await res.json()) as { error: string; detail: string };
+    expect(body.error).toBe("too_many_rows");
+    expect(body.detail).toContain("1,000 questions");
+    expect(await getDb().select().from(items).where(eq(items.assessment_id, id))).toHaveLength(0);
   });
 
   test("published assessment is 409 (draft-locked)", async () => {

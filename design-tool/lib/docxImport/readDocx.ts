@@ -1,5 +1,5 @@
 import { inflateRawSync } from "node:zlib";
-import { WordXmlError, parseWordDocument, type WordDocument } from "./document";
+import { WordTooLargeError, WordXmlError, parseWordDocument, type WordDocument } from "./document";
 
 // Editor redesign Phase 7 slice B (R-10, docs/editor-redesign-design.md):
 // read a .docx on the server for item import. A .docx is a zip archive; the
@@ -10,21 +10,25 @@ import { WordXmlError, parseWordDocument, type WordDocument } from "./document";
 
 export class DocxReadError extends Error {}
 
+/** A readable document that holds more than one import reads. */
+export class DocxTooLargeError extends DocxReadError {}
+
 const EOCD_SIG = 0x06054b50;
 const CENTRAL_SIG = 0x02014b50;
 const LOCAL_SIG = 0x04034b50;
 
-/** Each inflated part is capped here, so a zip bomb stops at the cap. A
- * text-heavy document.xml compresses about tenfold; the 5 MiB upload cap
- * (lib/ai/documentUpload.ts) therefore fits well inside. */
-export const MAX_DOCX_PART_BYTES = 40 * 1024 * 1024;
+/** The parts read from one file inflate to at most this much together, so a
+ * zip bomb stops here. The import reads 500,000 characters of text
+ * (MAX_WORD_TEXT_CHARS); this leaves about 30 bytes of markup for each. */
+export const MAX_DOCX_INFLATED_BYTES = 16 * 1024 * 1024;
 
 /** The named entries of a zip archive, inflated; a name not in the archive
- * is simply absent from the map. Throws DocxReadError on anything else. */
+ * is simply absent from the map. `maxBytes` covers all of them together.
+ * Throws DocxReadError on anything else. */
 export function readZipEntries(
   bytes: Uint8Array,
   names: readonly string[],
-  maxBytes: number = MAX_DOCX_PART_BYTES,
+  maxBytes: number = MAX_DOCX_INFLATED_BYTES,
 ): Map<string, Uint8Array> {
   if (bytes.byteLength < 22) throw new DocxReadError("not a zip archive");
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -43,6 +47,7 @@ export function readZipEntries(
   const want = new Set(names);
   const out = new Map<string, Uint8Array>();
   const decoder = new TextDecoder();
+  let left = maxBytes;
   for (let k = 0; k < count; k++) {
     if (p + 46 > bytes.byteLength || view.getUint32(p, true) !== CENTRAL_SIG) {
       throw new DocxReadError("damaged zip directory");
@@ -74,12 +79,19 @@ export function readZipEntries(
     const data = bytes.subarray(start, start + compressed);
     if (data.byteLength !== compressed) throw new DocxReadError("truncated zip entry");
     if (method === 0) {
-      if (compressed > maxBytes) throw new DocxReadError(`${name} is too large`);
+      if (compressed > left) throw new DocxTooLargeError(`${name} is too large`);
       out.set(name, data);
+      left -= data.byteLength;
     } else if (method === 8) {
       try {
-        out.set(name, new Uint8Array(inflateRawSync(data, { maxOutputLength: maxBytes })));
-      } catch {
+        // zlib takes no limit below 1, so a spent budget allows one byte.
+        const part = new Uint8Array(inflateRawSync(data, { maxOutputLength: Math.max(1, left) }));
+        out.set(name, part);
+        left -= part.byteLength;
+      } catch (err) {
+        if ((err as { code?: unknown }).code === "ERR_BUFFER_TOO_LARGE") {
+          throw new DocxTooLargeError(`${name} is too large`);
+        }
         throw new DocxReadError(`${name} could not be unpacked`);
       }
     } else {
@@ -100,6 +112,7 @@ export function readDocx(bytes: Uint8Array): WordDocument {
   try {
     return parseWordDocument(decoder.decode(doc), numbering ? decoder.decode(numbering) : null);
   } catch (err) {
+    if (err instanceof WordTooLargeError) throw new DocxTooLargeError(err.message);
     // Malformed XML is a bad file, not a server fault.
     if (err instanceof WordXmlError) throw new DocxReadError(`not well-formed XML: ${err.message}`);
     throw err;

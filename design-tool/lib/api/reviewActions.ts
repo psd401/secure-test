@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_ITEM_LIST } from "@secure-test/schema";
 import { and, eq, ne } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { responses, items, scores } from "@/db/schema";
@@ -28,6 +29,7 @@ export const ManualScoreBody = z
           rationale: z.string().max(2000).optional().default(""),
         }),
       )
+      .max(MAX_ITEM_LIST)
       .min(1)
       .optional(),
     note: z.string().max(4000).optional(),

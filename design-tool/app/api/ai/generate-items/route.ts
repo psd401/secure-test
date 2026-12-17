@@ -63,6 +63,13 @@ export async function POST(req: Request) {
       }
       const request = form.get("request");
       if (typeof request !== "string") return invalid("missing request field");
+      // The form's cap leaves room for a file; this field has its own.
+      if (Buffer.byteLength(request) > JSON_BODY_LIMITS.longText) {
+        return NextResponse.json(
+          { ok: false, error: "body_too_large", limit: JSON_BODY_LIMITS.longText },
+          { status: 413 },
+        );
+      }
       rawBody = JSON.parse(request);
       const candidate = form.get("file");
       if (candidate instanceof File) file = candidate;

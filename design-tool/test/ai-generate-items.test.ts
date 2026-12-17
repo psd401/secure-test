@@ -92,6 +92,18 @@ async function itemCount(assessmentId: string) {
   return rows.length;
 }
 
+test("a form's `request` field over its own limit is a 413, before it is parsed", async () => {
+  mockSession = { sub: "teacher-a", role: "staff" };
+  const body = {
+    assessment_id: "00000000-0000-4000-8000-000000000001",
+    count: 1,
+    target: { standards: new Array(600_000).fill(1) },
+  };
+  const res = await postMultipart(body, new File(["x"], "x.txt", { type: "text/plain" }));
+  expect(res.status).toBe(413);
+  expect(((await res.json()) as { error: string }).error).toBe("body_too_large");
+});
+
 interface OkBody {
   ok: true;
   proposals: Record<string, unknown>[];

@@ -1,5 +1,5 @@
 import { randomUUID, createHash } from "node:crypto";
-import { stripAssetImages } from "@/lib/items/extractAssetRefs";
+import { findAssetImages, stripAssetImages } from "@/lib/items/extractAssetRefs";
 import { and, eq, inArray } from "drizzle-orm";
 import type { ItemBundle, ScoringMethod, StimulusGraph } from "@secure-test/schema";
 import { getDb } from "@/db/client";
@@ -33,9 +33,6 @@ export function clampScoringMethod(
   return { scoring_method: method };
 }
 
-const ASSET_REF_RE =
-  /(!\[[^\]]*\]\(asset:)([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(\))/gi;
-
 // Config asset refs (hotspot image, drawing reference) arrive through the
 // permissive wire schema (min(1) string). Anything that isn't uuid-shaped
 // is DROPPED at import: stored verbatim it would 400 every later editor
@@ -51,13 +48,19 @@ function importableConfigAssetId(
   return remap.get(ref.toLowerCase()) ?? ref.toLowerCase();
 }
 
-function rewriteAssetRefs(text: string, remap: Map<string, string>): string {
+export function rewriteAssetRefs(text: string, remap: Map<string, string>): string {
   if (!text || remap.size === 0) return text;
-  return text.replace(ASSET_REF_RE, (whole, head, uuid, tail) => {
-    const lower = (uuid as string).toLowerCase();
-    const newId = remap.get(lower);
-    return newId ? `${head}${newId}${tail}` : whole;
-  });
+  let out = "";
+  let done = 0;
+  for (const image of findAssetImages(text)) {
+    const newId = remap.get(image.id.toLowerCase());
+    if (!newId) continue;
+    // The match ends `<id>)`.
+    const idStart = image.end - 1 - image.id.length;
+    out += text.slice(done, idStart) + newId;
+    done = image.end - 1;
+  }
+  return out + text.slice(done);
 }
 
 export interface ImportBundleResult {
