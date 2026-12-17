@@ -1,5 +1,6 @@
 import katex from "katex";
 import { escapeHtml } from "@/lib/escapeHtml";
+import { maxExpandFor } from "./macroLimits";
 import { K12_MACROS } from "./macros";
 
 // renderLatex walks plain text containing `$...$` (inline) and `$$...$$`
@@ -10,7 +11,7 @@ import { K12_MACROS } from "./macros";
 // Delimiters: standard LaTeX `$` / `$$` per ADR 0009. Backslash-escaped
 // dollars (`\$`) are passed through as literal `$` after escape removal.
 
-function renderMath(tex: string, displayMode: boolean): string {
+function renderMath(tex: string, displayMode: boolean, textLength: number): string {
   // KaTeX renders broken expressions in red when throwOnError is false
   // and errorColor is set. The matching CSS spans are produced inline
   // and styled via the bundled KaTeX stylesheet (inlined into the
@@ -38,6 +39,7 @@ function renderMath(tex: string, displayMode: boolean): string {
     // from a polluted Object.prototype (GHSA-238p-pmpm-9mq7). An own
     // property closes that until the 0.18 upgrade rides v2.0.
     trust: false,
+    maxExpand: maxExpandFor(tex, textLength),
   });
 }
 
@@ -150,7 +152,7 @@ export function renderLatex(input: string): string {
     .map((t) => {
       if (t.kind === "text") return escapeHtml(t.value);
       try {
-        return renderMath(t.value, t.displayMode);
+        return renderMath(t.value, t.displayMode, input.length);
       } catch (err) {
         const message = err instanceof Error ? err.message : "math error";
         return `<span class="math-error" title="${escapeHtml(message)}">[${escapeHtml(t.value)}]</span>`;

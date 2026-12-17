@@ -93,6 +93,39 @@ export function freeVariables(node: Node, out: Set<string> = new Set()): Set<str
   return out;
 }
 
+/** The nodes directly below a node. */
+export function childNodes(node: Node): Node[] {
+  switch (node.kind) {
+    case "num":
+    case "var":
+      return [];
+    case "call":
+      return node.args;
+    case "neg":
+    case "factorial":
+    case "abs":
+      return [node.arg];
+    case "root":
+      return node.index ? [node.arg, node.index] : [node.arg];
+    case "add":
+    case "sub":
+    case "mul":
+    case "div":
+    case "pow":
+      return [node.left, node.right];
+    case "point":
+      return node.coords;
+    case "list":
+      return node.items;
+    case "compare":
+      return node.operands;
+    case "piecewise": {
+      const parts = node.cases.flatMap((c) => (c.value ? [c.cond, c.value] : [c.cond]));
+      return node.otherwise ? [...parts, node.otherwise] : parts;
+    }
+  }
+}
+
 /** Every function name a node calls. */
 export function calledFunctions(node: Node, out: Set<string> = new Set()): Set<string> {
   const walk = (n: Node): void => {

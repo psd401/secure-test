@@ -53,8 +53,9 @@ export function latexToText(latex: string): string {
     let index = "";
     if (s[i] === "[") {
       const close = s.indexOf("]", i);
-      index = s.slice(i + 1, close);
-      i = close + 1;
+      // An index still being typed has no "]": read on from after the "[".
+      if (close >= 0) index = s.slice(i + 1, close);
+      i = close >= 0 ? close + 1 : i + 1;
     }
     const [arg, end] = s[i] === "{" ? group(s, i) : [s[i] ?? "", i + 1];
     s = `${s.slice(0, r)}${index ? `${index}√` : "√"}(${arg})${s.slice(end)}`;

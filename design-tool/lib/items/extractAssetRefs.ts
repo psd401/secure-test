@@ -3,18 +3,43 @@
 // caller uses the resulting set to do a single owner-scoped DB lookup
 // before passing the resolved metadata to renderItemContent.
 
-const REF_RE =
-  /!\[[^\]]*\]\(asset:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\)/gi;
+// The part of an image ref after its alt text.
+const REF_TAIL_RE =
+  /\]\(asset:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\)/gi;
+
+export interface AssetImage {
+  /** Where `![` starts, and the index just past the closing `)`. */
+  start: number;
+  end: number;
+  alt: string;
+  /** As written; callers lower-case it. */
+  id: string;
+}
+
+/**
+ * Every `![alt](asset:<uuid>)` in `text`, in order. The alt text runs from the
+ * first `![` with no `]` before the ref's own. Found from the fixed-shape tail
+ * backwards, so each character is looked at a bounded number of times: a
+ * student's own essay can reach this through a source-backed stimulus.
+ */
+export function findAssetImages(text: string): AssetImage[] {
+  const out: AssetImage[] = [];
+  let from = 0;
+  for (const tail of text.matchAll(REF_TAIL_RE)) {
+    const close = tail.index;
+    const before = text.slice(from, close);
+    const alt = before.slice(before.lastIndexOf("]") + 1);
+    const open = alt.indexOf("![");
+    from = close + tail[0].length;
+    if (open === -1) continue;
+    out.push({ start: close - alt.length + open, end: from, alt: alt.slice(open + 2), id: tail[1]! });
+  }
+  return out;
+}
 
 export function extractAssetRefs(text: string): string[] {
   if (typeof text !== "string" || text.length === 0) return [];
-  const out: string[] = [];
-  let match: RegExpExecArray | null;
-  REF_RE.lastIndex = 0;
-  while ((match = REF_RE.exec(text)) !== null) {
-    out.push(match[1]!.toLowerCase());
-  }
-  return out;
+  return findAssetImages(text).map((image) => image.id.toLowerCase());
 }
 
 export function extractAssetRefsFromMany(texts: readonly string[]): string[] {

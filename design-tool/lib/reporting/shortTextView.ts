@@ -14,6 +14,7 @@
 
 import katex from "katex";
 import { escapeHtml } from "@/lib/escapeHtml";
+import { definesMacro } from "@/lib/math/macroLimits";
 import { K12_MACROS } from "@/lib/math/renderLatex";
 
 /**
@@ -38,11 +39,14 @@ export function shortTextTex(text: string): string {
  * does not. The client asks KaTeX to THROW (slice S-4) so a half-typed
  * `\frac{` is not painted as red error markup; the same reasoning applies
  * here — a teacher reading an unfinished expression should see what the
- * student typed, not KaTeX's parse message. Never returns unescaped input.
+ * student typed, not KaTeX's parse message. An answer that defines its own
+ * macros is shown as typed too: it is not an answer to a math question, and
+ * its cost to render is not bounded by its length. Never returns unescaped
+ * input.
  */
 export function renderShortTextAnswer(text: string): string {
   const tex = shortTextTex(text);
-  if (tex) {
+  if (tex && !definesMacro(tex)) {
     try {
       // Fresh shallow macro copy per call — see the long note in
       // lib/math/renderLatex.ts (KaTeX writes into the object it is handed).

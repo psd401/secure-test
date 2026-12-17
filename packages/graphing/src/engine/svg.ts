@@ -5,7 +5,7 @@
 
 import { analyze, type Analysis, type Curve } from "./analyze";
 import type { GraphBoard, GraphObject } from "./graphAnswer";
-import { chainSegments, traceImplicit, traceRegion } from "./implicit";
+import { boxBudget, chainSegments, traceImplicit, traceRegion } from "./implicit";
 import { restricted } from "./index";
 import { sampleCurve } from "./sample";
 import { gridStep, tickLabel, ticks } from "../ui/viewport";
@@ -204,7 +204,7 @@ function drawAnalysis(a: Analysis, c: string, f: Frame, seen: number[]): string[
       onScreen([f.X(x), f.Y(y)]);
     }
   } else if (a.kind === "implicit" || a.kind === "region") {
-    const view = { xmin: f.xmin, xmax: f.xmax, ymin: f.ymin, ymax: f.ymax, widthPx: f.W, heightPx: f.H, leafPx: 2, budget: 60_000 };
+    const view = { xmin: f.xmin, xmax: f.xmax, ymin: f.ymin, ymax: f.ymax, widthPx: f.W, heightPx: f.H, leafPx: 2, budget: boxBudget(a.cost, 60_000) };
     const r =
       a.kind === "implicit"
         ? traceImplicit({ f: a.f, fi: a.fi, relation: a.relation, restrict: a.restrict }, view)

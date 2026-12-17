@@ -3,7 +3,7 @@
 // view, so panning redraws without re-tracing until the view settles.
 
 import type { Analysis } from "../engine/analyze";
-import { chainSegments, traceImplicit, traceRegion, type ImplicitResult } from "../engine/implicit";
+import { boxBudget, chainSegments, traceImplicit, traceRegion, type ImplicitResult } from "../engine/implicit";
 import { toPx, type Viewport } from "./viewport";
 
 type Traceable = Extract<Analysis, { kind: "implicit" | "region" }>;
@@ -19,7 +19,7 @@ export function traceFor(a: Traceable, v: Viewport): { result: ImplicitResult; l
   const key = `${v.xmin}|${v.xmax}|${v.ymin}|${v.ymax}|${v.width}|${v.height}`;
   const hit = cache.get(a);
   if (hit && hit.key === key) return hit;
-  const view = { xmin: v.xmin, xmax: v.xmax, ymin: v.ymin, ymax: v.ymax, widthPx: v.width, heightPx: v.height };
+  const view = { xmin: v.xmin, xmax: v.xmax, ymin: v.ymin, ymax: v.ymax, widthPx: v.width, heightPx: v.height, budget: boxBudget(a.cost) };
   const result =
     a.kind === "implicit"
       ? traceImplicit({ f: a.f, fi: a.fi, relation: a.relation, restrict: a.restrict }, view)

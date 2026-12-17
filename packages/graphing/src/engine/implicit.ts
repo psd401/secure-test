@@ -25,6 +25,14 @@ export interface ImplicitView {
   budget?: number;
 }
 
+/** Boxes × cost one row may spend, so a costly row draws less, not longer. */
+const MAX_TRACE_STEPS = 12_000_000;
+
+/** `boxes`, or fewer when testing each one costs a lot (`Analysis.cost`). */
+export function boxBudget(cost: number, boxes = 120_000): number {
+  return Math.min(boxes, Math.ceil(MAX_TRACE_STEPS / Math.max(1, cost)));
+}
+
 export interface ImplicitResult {
   /** Curve segments in graph coordinates: [x1, y1, x2, y2, …]. */
   segments: number[];

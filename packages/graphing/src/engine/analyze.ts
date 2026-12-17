@@ -3,7 +3,7 @@
 // detection, then classify each row — a curve to plot, a region, points, a
 // value to show, or an error with the names a slider could supply.
 
-import { calledFunctions, freeVariables, type Node, type Relation, type Statement } from "./ast";
+import { calledFunctions, childNodes, freeVariables, type Node, type Relation, type Statement } from "./ast";
 import { BUILTINS, CONSTANTS, type FunctionGroup } from "./builtins";
 import {
   CompileError,
@@ -63,6 +63,8 @@ export type Analysis =
       rhs: Node;
       restrict: ((x: number, y: number) => boolean) | null;
       scope: Scope;
+      /** Rough steps to test one box, for `boxBudget`. */
+      cost: number;
     }
   /** A chained inequality such as `0<y<x`. */
   | {
@@ -73,6 +75,8 @@ export type Analysis =
       node: Node;
       restrict: ((x: number, y: number) => boolean) | null;
       scope: Scope;
+      /** Rough steps to test one box, for `boxBudget`. */
+      cost: number;
     };
 
 export interface Curve {
@@ -273,6 +277,37 @@ function recursiveFunctions(fns: Map<string, FnDef>): Set<string> {
   return bad;
 }
 
+/**
+ * The most steps one evaluation of a row may take. A plot evaluates its row
+ * tens of thousands of times, and functions that call functions multiply, so
+ * a few short rows could otherwise ask for more work than can ever finish.
+ */
+const MAX_STEPS = 5000;
+const TOO_COMPLEX = "Too complex to calculate";
+
+/**
+ * Steps to evaluate `node` once, calls included: each call runs its
+ * function's whole body. `fns` must hold no recursive function.
+ */
+function stepCounter(fns: ReadonlyMap<string, FnDef>): (node: Node) => number {
+  const ofFunction = new Map<string, number>();
+  const count = (node: Node): number => {
+    let steps = 1;
+    for (const child of childNodes(node)) steps += count(child);
+    const def = node.kind === "call" ? fns.get(node.name) : undefined;
+    if (def) {
+      let body = ofFunction.get(def.name);
+      if (body === undefined) {
+        body = count(def.body);
+        ofFunction.set(def.name, body);
+      }
+      steps += body;
+    }
+    return steps;
+  };
+  return count;
+}
+
 function errorOf(e: unknown): string {
   if (e instanceof ParseError || e instanceof CompileError) return e.message;
   if (e instanceof RangeError) return "Too deeply nested";
@@ -320,12 +355,24 @@ export function analyze(rows: readonly Row[], settings: Settings = DEFAULT_SETTI
     vars.delete(name);
     fns.delete(name);
   }
+  // Where functions can't be defined, the definition must not work from
+  // another row either.
+  if (settings.functions === false) fns.clear();
   const recursive = recursiveFunctions(fns);
   for (const name of recursive) fns.delete(name);
+  const steps = stepCounter(fns);
+  const tooComplex = new Set([...fns].filter(([, def]) => steps(def.body) > MAX_STEPS).map(([name]) => name));
+  for (const name of tooComplex) fns.delete(name);
 
   const scope = new ListScope(settings.degrees, settings.disabled, vars, fns);
   const xy = scope.with(COORDS);
   const broken = brokenFunctions(fns, scope);
+
+  /** Too much work for one row, or built on a function that is. */
+  const total = (nodes: Node[]): number => nodes.reduce((sum, n) => sum + steps(n), 0);
+  const exceeds = (nodes: Node[]): boolean =>
+    total(nodes) > MAX_STEPS ||
+    nodes.some((n) => [...calledFunctions(n)].some((name) => tooComplex.has(name)));
 
   return parsed.map((p, i): Analysis => {
     if (p === null) return { kind: "empty" };
@@ -344,6 +391,7 @@ export function analyze(rows: readonly Row[], settings: Settings = DEFAULT_SETTI
           if (recursive.has(def.name)) {
             return { kind: "error", message: `${def.name} is defined in terms of itself`, missing: [] };
           }
+          if (tooComplex.has(def.name)) return { kind: "error", message: TOO_COMPLEX, missing: [] };
           const bad = broken.get(def.name);
           if (bad) return bad.missing.length ? undefinedError(bad.missing) : { kind: "error", message: bad.message, missing: [] };
           let plot: Curve | null = null;
@@ -355,13 +403,16 @@ export function analyze(rows: readonly Row[], settings: Settings = DEFAULT_SETTI
         }
         const via = callsBroken(def.rhs, broken);
         if (via) return via;
+        if (exceeds([def.rhs])) return { kind: "error", message: TOO_COMPLEX, missing: [] };
         return variableRow(def, scope);
       }
       for (const r of [p.body, ...p.restrictions]) {
         const via = callsBroken(r, broken);
         if (via) return via;
       }
-      return plotRow(p, scope, xy);
+      const parts = [p.body, ...p.restrictions];
+      if (exceeds(parts)) return { kind: "error", message: TOO_COMPLEX, missing: [] };
+      return plotRow(p, scope, xy, total(parts));
     } catch (e) {
       return { kind: "error", message: errorOf(e), missing: [] };
     }
@@ -484,7 +535,8 @@ function curve(of: "x" | "y", expr: Node, relation: Relation, st: Statement, xy:
   };
 }
 
-function plotRow(st: Statement, scope: ListScope, xy: ListScope): Analysis {
+function plotRow(st: Statement, scope: ListScope, xy: ListScope, steps: number): Analysis {
+  const work = { nodes: 0 };
   const missing = missingNames(st.body, scope, COORDS);
   for (const r of st.restrictions) for (const m of missingNames(r, scope, COORDS)) if (!missing.includes(m)) missing.push(m);
   if (missing.length) return undefinedError(missing);
@@ -519,10 +571,11 @@ function plotRow(st: Statement, scope: ListScope, xy: ListScope): Analysis {
         env.y = y;
         return test(env);
       },
-      truth: compileTruth(b, xy),
+      truth: compileTruth(b, xy, 0, work),
       node: b,
       restrict: restriction(st, xy),
       scope: xy,
+      cost: steps + work.nodes,
     };
   }
 
@@ -551,10 +604,11 @@ function plotRow(st: Statement, scope: ListScope, xy: ListScope): Analysis {
       env.y = y;
       return l(env) - r(env);
     },
-    fi: compileInterval({ kind: "sub", left: lhs, right: rhs }, xy),
+    fi: compileInterval({ kind: "sub", left: lhs, right: rhs }, xy, 0, work),
     lhs,
     rhs,
     restrict: restriction(st, xy),
     scope: xy,
+    cost: steps + work.nodes,
   };
 }
