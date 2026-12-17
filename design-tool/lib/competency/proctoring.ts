@@ -107,7 +107,13 @@ export async function loadProctorCases(
     )
     .orderBy(asc(test_sessions.created_at));
   for (const t of sittings) {
-    byAssessment.get(t.assessment_id)?.open_sittings.push({
+    const group = byAssessment.get(t.assessment_id);
+    // Only what its Monitor link would open (`authorizeSitting`): a sitting of
+    // students who are all theirs today.
+    const mine = new Set(group?.students.map((s) => s.ps_id));
+    const listed = t.student_ps_ids ?? [];
+    if (listed.length === 0 || !listed.every((id) => mine.has(id))) continue;
+    group?.open_sittings.push({
       id: t.id,
       code: t.code,
       expires_at: t.expires_at.toISOString(),

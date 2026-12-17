@@ -31,6 +31,8 @@
 // U-15: `time_ran_out` — an in-progress attempt past its deadline + grace, the
 // rule v1.5.0 refuses on before `begin()`. Older clients ignore the field.
 import { and, desc, eq, gt, inArray } from "drizzle-orm";
+import { levelSatisfies } from "@/lib/api/accessLevels";
+import { effectiveLevel } from "@/lib/api/grants";
 import {
   assessments,
   attempts,
@@ -212,7 +214,7 @@ export async function listMySittings(db: Db, session: SessionPayload): Promise<M
  * one row per assessment.
  */
 async function listMyPracticeSittings(db: Db, session: SessionPayload): Promise<MySittingsResult> {
-  const rows = await db
+  const open = await db
     .select({ sitting: test_sessions, assessment: assessments })
     .from(test_sessions)
     .innerJoin(assessments, eq(assessments.id, test_sessions.assessment_id))
@@ -225,6 +227,12 @@ async function listMyPracticeSittings(db: Db, session: SessionPayload): Promise<
       ),
     )
     .orderBy(desc(test_sessions.created_at));
+  // Only what the caller may still run: joining would refuse the rest.
+  const rows: typeof open = [];
+  for (const row of open) {
+    const access = await effectiveLevel(db, session, row.assessment);
+    if (access && levelSatisfies(access.level, "run")) rows.push(row);
+  }
   if (rows.length === 0) return { ok: false, reason: "no_practice_sitting" };
 
   const assessmentIds = [...new Set(rows.map((r) => r.assessment.id))];

@@ -21,6 +21,7 @@ import { eq, sql } from "drizzle-orm";
 import type { NextResponse } from "next/server";
 import { closeDb, getDb } from "../db/client";
 import {
+  access_grants,
   assessments,
   assets,
   attempts,
@@ -707,6 +708,15 @@ describe("the practice principal reaches only its own practice sitting", () => {
       .insert(assessments)
       .values({ owner_sub: PRACTICE_OWNER, owner_email: TEACHER_EMAIL, name: "Practice access", status: "published" })
       .returning();
+    // A practises as a co-teacher: the grant is what let them open the sitting.
+    await db.insert(access_grants).values({
+      grantee_email: TEACHER_A.email!,
+      scope_kind: "assessment",
+      scope_id: assessment!.id,
+      level: "run",
+      granted_by_sub: PRACTICE_OWNER,
+      granted_by_email: "owner@psd401.net",
+    });
     const expires = new Date(Date.now() + 3_600_000);
     const [classSitting] = await db
       .insert(test_sessions)
@@ -735,6 +745,7 @@ describe("the practice principal reaches only its own practice sitting", () => {
 
   afterEach(async () => {
     await clearRoster();
+    await db.delete(access_grants).where(eq(access_grants.granted_by_sub, PRACTICE_OWNER));
   });
 
   test("(staff, class sitting) → not_in_sitting", async () => {
@@ -758,7 +769,7 @@ describe("the practice principal reaches only its own practice sitting", () => {
   });
 
   test("(staff A, own practice sitting) → the practice overlay, under the ASSESSMENT owner", async () => {
-    const { practiceForA } = await seedSittings();
+    const { assessment, practiceForA } = await seedSittings();
     const r = await resolveStudentForOwner(db, practiceForA.owner_sub, TEACHER_A, practiceForA);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
@@ -774,13 +785,37 @@ describe("the practice principal reaches only its own practice sitting", () => {
 
     // Without a sitting (the per-attempt routes): found for A, never for B,
     // and B's probe leaves no row behind.
-    const noSitting = await resolveStudentForOwner(db, PRACTICE_OWNER, TEACHER_A);
+    const noSitting = await resolveStudentForOwner(db, PRACTICE_OWNER, TEACHER_A, undefined, assessment.id);
     expect(noSitting.ok && noSitting.student.id).toBe(r.student.id);
-    expect(await resolveStudentForOwner(db, PRACTICE_OWNER, TEACHER_B)).toEqual({
+    expect(await resolveStudentForOwner(db, PRACTICE_OWNER, TEACHER_B, undefined, assessment.id)).toEqual({
       ok: false,
       reason: "not_on_roster",
     });
     const rows = await db.select().from(students).where(eq(students.owner_sub, PRACTICE_OWNER));
     expect(rows.filter((x) => x.practice_for_sub !== null).length).toBe(1);
+  });
+
+  test.each([
+    ["revoked", { revoked_at: new Date() }],
+    ["run out", { starts_at: new Date(Date.now() - 7_200_000), ends_at: new Date(Date.now() - 60_000) }],
+    ["lowered to view", { level: "view" as const }],
+  ])("a grant that is %s ends practice at once, with or without the sitting (scan F68)", async (_label, change) => {
+    const { assessment, practiceForA } = await seedSittings();
+    expect((await resolveStudentForOwner(db, PRACTICE_OWNER, TEACHER_A, practiceForA)).ok).toBe(true);
+    await db.update(access_grants).set(change).where(eq(access_grants.granted_by_sub, PRACTICE_OWNER));
+    expect(await resolveStudentForOwner(db, PRACTICE_OWNER, TEACHER_A, practiceForA)).toEqual({
+      ok: false,
+      reason: "not_in_sitting",
+    });
+    expect(await resolveStudentForOwner(db, PRACTICE_OWNER, TEACHER_A, undefined, assessment.id)).toEqual({
+      ok: false,
+      reason: "not_on_roster",
+    });
+  });
+
+  test("a staff caller with no assessment to check is refused", async () => {
+    const { practiceForA } = await seedSittings();
+    await resolveStudentForOwner(db, PRACTICE_OWNER, TEACHER_A, practiceForA);
+    expect((await resolveStudentForOwner(db, PRACTICE_OWNER, TEACHER_A)).ok).toBe(false);
   });
 });

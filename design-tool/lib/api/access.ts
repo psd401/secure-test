@@ -169,8 +169,8 @@ async function resolveAssessmentLevel(
  *
  *   - sitting creation (`authorizeProctorAssessment`, whose caller must still
  *     check every listed student is the proctor's);
- *   - a sitting the proctor started, while they still proctor someone on it
- *     (`authorizeSitting`);
+ *   - a sitting the proctor started for a list of students, while they still
+ *     proctor every one of them (`authorizeSitting`);
  *   - an attempt whose student they currently proctor (`authorizeAttempt`).
  *
  * District assessments only. Tried only after the ordinary resolution fails,
@@ -201,6 +201,27 @@ async function proctorsOnAssessment(
     )
     .limit(1);
   return Boolean(row);
+}
+
+/**
+ * A proctor's sitting lists their own students and no one else. One they opened
+ * as a co-teacher (a section, or all of them) is not theirs once that grant
+ * ends, and neither is one with a student now assigned to somebody else
+ * (security scan F75): the Monitor and the room-wide actions reach everyone on
+ * the sitting, so every listed student must be theirs today.
+ */
+async function proctorsEveryoneOn(
+  db: Db,
+  session: SessionPayload,
+  assessment: AssessmentRow,
+  sitting: TestSessionRow,
+): Promise<boolean> {
+  const listed = sitting.student_ps_ids ?? [];
+  if (sitting.kind !== "class" || listed.length === 0) return false;
+  for (const psId of listed) {
+    if (!(await proctorsOnAssessment(db, session, assessment, psId))) return false;
+  }
+  return true;
 }
 
 /**
@@ -301,7 +322,7 @@ export async function authorizeSitting(
   if (
     sitting.owner_sub === session.sub &&
     admitted(PROCTOR, need, intent) &&
-    (await proctorsOnAssessment(db, session, assessment))
+    (await proctorsEveryoneOn(db, session, assessment, sitting))
   ) {
     return { ok: true, sitting, assessment, ...PROCTOR };
   }

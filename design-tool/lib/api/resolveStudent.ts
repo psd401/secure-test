@@ -8,6 +8,8 @@ import {
 } from "@/db/schema";
 import type { getDb } from "@/db/client";
 import type { SessionPayload } from "@/lib/auth/session";
+import { levelSatisfies } from "@/lib/api/accessLevels";
+import { effectiveLevel } from "@/lib/api/grants";
 import { isStaff } from "@/lib/auth/roles";
 import {
   findActiveRosterStudentsByEmail,
@@ -83,11 +85,13 @@ export async function resolveStudentForOwner(
   ownerSub: string,
   session: SessionPayload,
   sitting?: SittingScope,
+  /** Without a sitting: the assessment being reached, for the practice check. */
+  assessmentId?: string,
 ): Promise<StudentResolution> {
   // Practice (D-3): a staff principal never touches the roster. It resolves
   // only to its own practice overlay, and only through a practice sitting
   // that names it.
-  if (isStaff(session.role)) return resolvePracticePrincipal(db, ownerSub, session, sitting);
+  if (isStaff(session.role)) return resolvePracticePrincipal(db, ownerSub, session, sitting, assessmentId);
 
   const email = normalizeEmail(session.email);
   if (!email) return { ok: false, reason: "no_email" };
@@ -254,37 +258,55 @@ export async function findOrBindOverlay(
  * (D-2, `run` level) gets one row under the owner — "one practice row per
  * (assessment owner, practising teacher)" — and the per-attempt routes, which
  * resolve against the assessment owner, find the same row the join created.
+ *
+ * Either way the caller must hold `run` on the assessment NOW: the sitting only
+ * records that they did when it was opened, and a grant can be revoked or run
+ * out while it is still open (security scan F68). No assessment to check is a
+ * refusal.
  */
 async function resolvePracticePrincipal(
   db: Db,
   ownerSub: string,
   session: SessionPayload,
   sitting?: SittingScope,
+  assessmentId?: string,
 ): Promise<StudentResolution> {
-  let overlayOwner = ownerSub;
   if (sitting) {
     if (sitting.kind !== "practice" || sitting.practice_for_sub !== session.sub) {
       return { ok: false, reason: "not_in_sitting" };
     }
-    if (sitting.assessment_id) {
-      const [assessment] = await db
-        .select({ owner_sub: assessments.owner_sub })
-        .from(assessments)
-        .where(eq(assessments.id, sitting.assessment_id))
-        .limit(1);
-      if (!assessment) return { ok: false, reason: "not_in_sitting" };
-      overlayOwner = assessment.owner_sub;
-    }
-    const created = await findOrCreatePracticeOverlay(db, overlayOwner, session);
+    const owner = await runnableAssessmentOwner(db, session, sitting.assessment_id);
+    if (!owner) return { ok: false, reason: "not_in_sitting" };
+    const created = await findOrCreatePracticeOverlay(db, owner, session);
     return { ok: true, student: created.student, roster: null, newlyBound: created.created };
+  }
+  if (!(await runnableAssessmentOwner(db, session, assessmentId))) {
+    return { ok: false, reason: "not_on_roster" };
   }
   const [existing] = await db
     .select()
     .from(students)
-    .where(and(eq(students.owner_sub, overlayOwner), eq(students.practice_for_sub, session.sub)))
+    .where(and(eq(students.owner_sub, ownerSub), eq(students.practice_for_sub, session.sub)))
     .limit(1);
   if (!existing) return { ok: false, reason: "not_on_roster" };
   return { ok: true, student: existing, roster: null, newlyBound: false };
+}
+
+/** The assessment's owner when this session may run it now, else null. */
+async function runnableAssessmentOwner(
+  db: Db,
+  session: SessionPayload,
+  assessmentId: string | undefined,
+): Promise<string | null> {
+  if (!assessmentId) return null;
+  const [assessment] = await db
+    .select({ id: assessments.id, owner_sub: assessments.owner_sub, owner_email: assessments.owner_email })
+    .from(assessments)
+    .where(eq(assessments.id, assessmentId))
+    .limit(1);
+  if (!assessment) return null;
+  const access = await effectiveLevel(db, session, assessment);
+  return access && levelSatisfies(access.level, "run") ? assessment.owner_sub : null;
 }
 
 /**

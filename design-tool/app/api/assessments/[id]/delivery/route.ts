@@ -75,7 +75,7 @@ export async function GET(req: Request, ctx: RouteContext) {
     return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
   }
 
-  const resolved = await resolveStudentForOwner(db, assessment.owner_sub, auth.session);
+  const resolved = await resolveStudentForOwner(db, assessment.owner_sub, auth.session, undefined, assessment.id);
   if (!resolved.ok) {
     return NextResponse.json(
       { ok: false, error: resolved.reason },

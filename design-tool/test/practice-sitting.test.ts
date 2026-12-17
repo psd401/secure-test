@@ -342,6 +342,45 @@ describe("the practice principal on the student routes (D-3)", () => {
   });
 });
 
+describe("a co-teacher whose grant ends mid-practice (scan F68)", () => {
+  test("the list, delivery, answers and a rejoin all close, though the sitting is still open", async () => {
+    await seedAssessment();
+    const db = getDb();
+    const [grant] = await db
+      .insert(access_grants)
+      .values({
+        grantee_email: "colleague@psd401.net",
+        scope_kind: "assessment",
+        scope_id: assessmentId,
+        level: "run",
+        granted_by_sub: OWNER,
+        granted_by_email: TEACHER_EMAIL,
+      })
+      .returning();
+    asColleague();
+    const made = await createSitting({ kind: "practice" });
+    expect(made.status).toBe(201);
+    const sitting = ((await made.json()) as { test_session: TestSessionRow }).test_session;
+    const { attempt } = (await (await join(sitting.id)).json()) as { attempt: AttemptRow };
+    const delivery = () =>
+      call("../app/api/assessments/[id]/delivery/route", "GET", `/api/assessments/${assessmentId}/delivery`, {
+        id: assessmentId,
+      });
+    const list = async () =>
+      (await (await call("../app/api/me/sittings/route", "GET", "/api/me/sittings")).json()) as { sittings: unknown[] };
+    expect((await delivery()).status).toBe(200);
+    expect((await answer(attempt.id)).ok).toBe(true);
+    expect((await list()).sittings).toHaveLength(1);
+
+    await db.update(access_grants).set({ revoked_at: new Date() }).where(eq(access_grants.id, grant!.id));
+    expect((await delivery()).ok).toBe(false);
+    expect((await answer(attempt.id)).ok).toBe(false);
+    expect((await join(sitting.id)).ok).toBe(false);
+    expect((await list()).sittings).toHaveLength(0);
+    await db.delete(access_grants).where(eq(access_grants.id, grant!.id));
+  });
+});
+
 describe("the Monitor on a practice sitting (D-5)", () => {
   test("one expected row — the practising teacher — joined or not", async () => {
     await seedAssessment();

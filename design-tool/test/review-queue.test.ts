@@ -1160,6 +1160,22 @@ describe("unreviewed AI finals (Hybrid transparency slice 2)", () => {
     expect((await postApprove(final.id)).status).toBe(404);
   });
 
+  test("someone without access gets the same 404 whatever the score's status (scan F80)", async () => {
+    const { final } = await seedHybridFinal();
+    const answers = new Set<string>();
+    for (const status of ["final", "superseded", "proposed", "research"] as const) {
+      for (const method of ["human", "ai"] as const) {
+        await getDb().update(scores).set({ status, method }).where(eq(scores.id, final.id));
+        mockSub = "someone-else";
+        const res = await postApprove(final.id);
+        answers.add(`${res.status} ${await res.text()}`);
+        mockSub = OWNER;
+      }
+    }
+    const missing = await postApprove("00000000-0000-4000-8000-000000000009");
+    expect([...answers]).toEqual([`404 ${await missing.text()}`]);
+  });
+
   test("?section= filters both lists; the payload names the sections", async () => {
     // The seed's student has no roster binding, so its section is none.
     const { assessment } = await seedHybridFinal();

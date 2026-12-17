@@ -886,7 +886,9 @@ below adds an inline check to a route.
   caller acts as `run` for that one student. It is never returned by
   `authorizeAssessment` — the editor, results, review queue and every
   assessment-wide list stay 404 — and only `authorizeSitting` (a sitting the
-  proctor started, while they still proctor someone on the assessment) and
+  proctor started for listed students, while they still proctor every one of
+  them; narrowed 2026-12-16 from "someone on the assessment", security scan
+  F75) and
   `authorizeAttempt` (a student they proctor now) admit it, plus sitting
   creation through `authorizeProctorAssessment` with a list of the
   proctor's own students. District assessments only.

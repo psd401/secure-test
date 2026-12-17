@@ -211,6 +211,46 @@ describe("the proctor through the access doors", () => {
     expect((await authorizeAttempt(getDb(), PROCTOR, theirsAtt.id, "view", "read")).ok).toBe(false);
   });
 
+  test("a sitting opened as a co-teacher is not a proctor's once the grant is gone (scan F75)", async () => {
+    const { a } = await seed();
+    const open = async (student_ps_ids: string[] | null) =>
+      (
+        await getDb()
+          .insert(test_sessions)
+          .values({
+            assessment_id: a.id,
+            owner_sub: PROCTOR.sub,
+            owner_email: PROCTOR.email,
+            code: `F75${student_ps_ids?.length ?? 0}AA`,
+            student_ps_ids,
+            expires_at: new Date(Date.now() + 3_600_000),
+          })
+          .returning()
+      )[0]!;
+    // All their sections, then a list that also names another proctor's student.
+    for (const sitting of [await open(null), await open([STUDENT.ps_id, OTHER_STUDENT.ps_id])]) {
+      expect((await authorizeSitting(getDb(), PROCTOR, sitting.id, "run", "read")).ok).toBe(false);
+      expect((await authorizeSitting(getDb(), PROCTOR, sitting.id, "run", "write")).ok).toBe(false);
+    }
+    // Nor are they offered on the proctor's page.
+    const groups = await loadProctorCases(getDb(), PROCTOR.email, PROCTOR.sub);
+    expect(groups[0]!.open_sittings).toEqual([]);
+  });
+
+  test("a group sitting closes to the proctor when one of its students moves to another (scan F97)", async () => {
+    const { a, theirs } = await seed();
+    const reassign = (proctor_email: string) =>
+      getDb().update(competency_assignments).set({ proctor_email }).where(eq(competency_assignments.id, theirs.id));
+    await reassign(PROCTOR.email);
+    const res = await startSitting({ assessment_id: a.id, student_ps_ids: [STUDENT.ps_id, OTHER_STUDENT.ps_id] });
+    const groupId = ((await res.json()) as { test_session: { id: string } }).test_session.id;
+    expect((await authorizeSitting(getDb(), PROCTOR, groupId, "run", "write")).ok).toBe(true);
+    await reassign(OTHER_PROCTOR.email);
+    expect((await authorizeSitting(getDb(), PROCTOR, groupId, "run", "write")).ok).toBe(false);
+    // A new sitting for the student they still have works.
+    expect((await startSitting({ assessment_id: a.id, student_ps_ids: [STUDENT.ps_id] })).status).toBe(201);
+  });
+
   test("the close route admits the proctor on their own sitting", async () => {
     const { a } = await seed();
     const sittingId = await proctorSitting(a.id);
