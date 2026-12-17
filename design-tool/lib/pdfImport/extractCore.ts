@@ -1276,9 +1276,11 @@ export function flagShortenedSources(
  * colon ("Sample answer: 3x + 2 is shown below"). Review on #102: a student
  * instruction that merely contains the words ("Explain. Answers may vary.")
  * or carries on after them ("Answers will vary, but label each part.") must
- * not take a figure the student needs. */
+ * not take a figure the student needs. Tested on a trimmed line, so nothing
+ * is allowed for after the full stop: a second run of spaces there made the
+ * time grow with the square of the first one's length. */
 const KEY_CUE_RE =
-  /^(?:(?:responses?|answers?)\s+(?:will\s+|may\s+)?vary|(?:sample|possible|example|exemplar)\s+(?:student\s+)?(?:responses?|answers?|solutions?))\s*(?::|[.!]?\s*$)/i;
+  /^(?:(?:responses?|answers?)\s+(?:will\s+|may\s+)?vary|(?:sample|possible|example|exemplar)\s+(?:student\s+)?(?:responses?|answers?|solutions?))\s*(?::|[.!]?$)/i;
 /** How many text lines above a marker the cue may sit. */
 const KEY_CUE_LINES = 2;
 

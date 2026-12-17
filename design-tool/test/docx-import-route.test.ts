@@ -202,6 +202,16 @@ describe("POST items/import-pdf with a Word document (R-10)", () => {
     expect(body.hint).toContain(".docx");
   });
 
+  test("more than one import reads → 413 docx_too_large with a hint", async () => {
+    await flagOn();
+    const id = await createAssessment("Too long");
+    const res = await postDocx(id, makeDocx(["<w:p/>".repeat(20_001)]));
+    expect(res.status).toBe(413);
+    const body = (await res.json()) as Body;
+    expect(body.error).toBe("docx_too_large");
+    expect(body.hint).toContain("smaller documents");
+  });
+
   test("a document with no text → 400 with a Word hint", async () => {
     await flagOn();
     const id = await createAssessment("Empty");

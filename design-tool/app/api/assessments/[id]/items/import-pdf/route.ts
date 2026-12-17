@@ -37,7 +37,7 @@ import { requireStaff } from "@/lib/api/requireSession";
 import { UUID_RE } from "@/lib/uuid";
 import { authorizeAssessment } from "@/lib/api/access";
 import { MAX_UPLOAD_BYTES, allowedUploadFor } from "@/lib/ai/documentUpload";
-import { DocxReadError, readDocx } from "@/lib/docxImport/readDocx";
+import { DocxReadError, DocxTooLargeError, readDocx } from "@/lib/docxImport/readDocx";
 import type { WordDocument } from "@/lib/docxImport/document";
 import { isNewAuthoringEnabled } from "@/lib/authoring/flag";
 import { FORM_OVERHEAD_BYTES, readFormDataWithin } from "@/lib/api/jsonBody";
@@ -309,6 +309,18 @@ async function runImport(
     try {
       wordDoc = readDocx(bytes);
     } catch (err) {
+      if (err instanceof DocxTooLargeError) {
+        return outcome(
+          {
+            ok: false,
+            error: "docx_too_large",
+            hint:
+              "This Word document is longer than one import can read. Split it " +
+              "into smaller documents and import each one.",
+          },
+          { status: 413 },
+        );
+      }
       if (!(err instanceof DocxReadError)) console.warn("pdf-import: docx read failed", err);
       return outcome(
         {

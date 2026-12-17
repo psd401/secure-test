@@ -103,6 +103,42 @@ const NAME_CHAR = /[\w.:-]/;
  * closes); the route reports it as an unreadable document. */
 export class WordXmlError extends Error {}
 
+/** Thrown while reading, as soon as a document passes one of the limits
+ * below; the route says the document is too long for one import. */
+export class WordTooLargeError extends WordXmlError {}
+
+// What one import reads. The file's size says little: repeated markup
+// compresses about a thousandfold, and the server does this work for every
+// teacher and student at once. Counted during the parse, not after it.
+/** Text, list labels included: the same limit the extractor has
+ * (PdfExtractRequest.text). */
+export const MAX_WORD_TEXT_CHARS = 500_000;
+/** Paragraphs, those in table cells included. */
+export const MAX_WORD_PARAGRAPHS = 20_000;
+/** Everything else that is kept: formatting runs, pictures, table rows and
+ * cells. */
+const MAX_WORD_PIECES = 200_000;
+/** List definitions (w:num and w:abstractNum) in numbering.xml. */
+const MAX_WORD_LISTS = 20_000;
+/** Word's own limits: nine list levels, numbers to 32767, 255 characters
+ * of label text. */
+const LIST_LEVELS = 9;
+const MAX_LIST_START = 32_767;
+const MAX_LEVEL_TEXT = 255;
+
+/** A w:ilvl value as a level 0–8, or null when Word could not have written
+ * it. An absent one is the outermost level. */
+function listLevel(value: string | null): number | null {
+  const n = Number(value ?? 0);
+  return Number.isInteger(n) && n >= 0 && n < LIST_LEVELS ? n : null;
+}
+
+/** A w:start value as a list number; 1 when absent or not a number. */
+function listStart(value: string | null): number {
+  const n = Number(value ?? 1);
+  return Number.isInteger(n) ? Math.min(MAX_LIST_START, Math.max(0, n)) : 1;
+}
+
 /** One left-to-right pass, so time is linear in the part's length.
  * Review fix (2026-10-26): this was one regex whose attribute group, a lazy
  * repeat over alternatives, backtracked super-linearly on a '<' with no
@@ -188,6 +224,7 @@ export function parseNumbering(xml: string | null): Numbering {
   let lvl: LevelDef | null = null;
   let num: { abstractId: string; startOverrides: Map<number, number> } | null = null;
   let overrideLvl: number | null = null;
+  let lists = 0;
   for (const t of tokens(xml)) {
     if (t.text !== null) continue;
     if (t.close) {
@@ -197,22 +234,26 @@ export function parseNumbering(xml: string | null): Numbering {
       else if (t.name === "w:lvlOverride") overrideLvl = null;
       continue;
     }
+    if ((t.name === "w:abstractNum" || t.name === "w:num") && ++lists > MAX_WORD_LISTS) {
+      throw new WordTooLargeError("too many lists");
+    }
     if (t.name === "w:abstractNum") {
       abs = new Map();
       abstracts.set(attr(t.attrs, "w:abstractNumId") ?? "", abs);
     } else if (t.name === "w:lvl" && abs && !num) {
-      lvl = { start: 1, fmt: "decimal", text: "" };
-      abs.set(Number(attr(t.attrs, "w:ilvl") ?? 0), lvl);
-    } else if (lvl && t.name === "w:start") lvl.start = Number(attr(t.attrs, "w:val") ?? 1);
+      const l = listLevel(attr(t.attrs, "w:ilvl"));
+      lvl = l === null ? null : { start: 1, fmt: "decimal", text: "" };
+      if (l !== null && lvl) abs.set(l, lvl);
+    } else if (lvl && t.name === "w:start") lvl.start = listStart(attr(t.attrs, "w:val"));
     else if (lvl && t.name === "w:numFmt") lvl.fmt = attr(t.attrs, "w:val") ?? "decimal";
-    else if (lvl && t.name === "w:lvlText") lvl.text = attr(t.attrs, "w:val") ?? "";
+    else if (lvl && t.name === "w:lvlText") lvl.text = (attr(t.attrs, "w:val") ?? "").slice(0, MAX_LEVEL_TEXT);
     else if (t.name === "w:num") {
       num = { abstractId: "", startOverrides: new Map() };
       nums.set(attr(t.attrs, "w:numId") ?? "", num);
     } else if (num && t.name === "w:abstractNumId") num.abstractId = attr(t.attrs, "w:val") ?? "";
-    else if (num && t.name === "w:lvlOverride") overrideLvl = Number(attr(t.attrs, "w:ilvl") ?? 0);
+    else if (num && t.name === "w:lvlOverride") overrideLvl = listLevel(attr(t.attrs, "w:ilvl"));
     else if (num && overrideLvl !== null && t.name === "w:startOverride") {
-      num.startOverrides.set(overrideLvl, Number(attr(t.attrs, "w:val") ?? 1));
+      num.startOverrides.set(overrideLvl, listStart(attr(t.attrs, "w:val")));
     }
   }
   return { nums, abstracts };
@@ -266,7 +307,7 @@ export function listLabeller(numbering: Numbering) {
       for (const [l, s] of num.startOverrides) c[l] = s - 1;
     }
     c[ilvl] = (c[ilvl] ?? def.start - 1) + 1;
-    for (let l = ilvl + 1; l < 9; l++) c[l] = undefined;
+    for (let l = ilvl + 1; l < LIST_LEVELS; l++) c[l] = undefined;
     if (def.fmt === "bullet") return "•";
     return def.text.replace(/%([1-9])/g, (_, d: string) => {
       const l = Number(d) - 1;
@@ -297,7 +338,7 @@ export function parseWordDocument(documentXml: string, numberingXml: string | nu
   let skipNest = 0;
   let para: WordParagraph | null = null;
   let numId: string | null = null;
-  let ilvl = 0;
+  let ilvl: number | null = 0;
   let style: string | null = null;
   let inPPr = false;
   let inRPr = false;
@@ -309,20 +350,34 @@ export function parseWordDocument(documentXml: string, numberingXml: string | nu
   let row: WordParagraph[][] | null = null;
   let cell: WordParagraph[] | null = null;
 
+  let chars = 0;
+  let paragraphs = 0;
+  let pieces = 0;
+  const addChars = (n: number) => {
+    chars += n;
+    if (chars > MAX_WORD_TEXT_CHARS) throw new WordTooLargeError("too much text");
+  };
+  const addPiece = () => {
+    if (++pieces > MAX_WORD_PIECES) throw new WordTooLargeError("too many parts");
+  };
+
   const append = (text: string) => {
     if (!para || text === "") return;
+    addChars(text.length);
     const last = para.runs[para.runs.length - 1];
     if (last && "text" in last && !!last.bold === bold && !!last.italic === italic) {
       last.text += text;
       return;
     }
+    addPiece();
     para.runs.push({ text, ...(bold ? { bold: true as const } : {}), ...(italic ? { italic: true as const } : {}) });
   };
   const endParagraph = () => {
     if (!para) return;
-    if (numId && numId !== "0") {
+    if (numId && numId !== "0" && ilvl !== null) {
       const l = label(numId, ilvl);
       if (l !== undefined && l !== "") {
+        addChars(l.length + 1);
         para.label = l;
         para.level = ilvl;
       }
@@ -347,6 +402,7 @@ export function parseWordDocument(documentXml: string, numberingXml: string | nu
     const { name } = t;
     if (!t.close && (SKIPPED.has(name) || PICTURES.has(name))) {
       if (PICTURES.has(name) && para) {
+        addPiece();
         para.runs.push({ picture: true });
         pictures++;
       }
@@ -378,6 +434,7 @@ export function parseWordDocument(documentXml: string, numberingXml: string | nu
     }
     switch (name) {
       case "w:p":
+        if (++paragraphs > MAX_WORD_PARAGRAPHS) throw new WordTooLargeError("too many paragraphs");
         para = { kind: "paragraph", runs: [] };
         numId = null;
         ilvl = 0;
@@ -394,7 +451,7 @@ export function parseWordDocument(documentXml: string, numberingXml: string | nu
         if (inPPr) numId = attr(t.attrs, "w:val");
         break;
       case "w:ilvl":
-        if (inPPr) ilvl = Number(attr(t.attrs, "w:val") ?? 0) || 0;
+        if (inPPr) ilvl = listLevel(attr(t.attrs, "w:val"));
         break;
       case "w:r":
         bold = false;
@@ -424,13 +481,16 @@ export function parseWordDocument(documentXml: string, numberingXml: string | nu
         append("-");
         break;
       case "w:tbl":
+        addPiece();
         tableDepth++;
         if (tableDepth === 1) table = { kind: "table", rows: [] };
         break;
       case "w:tr":
+        addPiece();
         if (tableDepth === 1) row = [];
         break;
       case "w:tc":
+        addPiece();
         if (tableDepth === 1) cell = [];
         break;
     }
@@ -459,12 +519,15 @@ function emphasised(text: string, b: boolean, i: boolean): string {
   return text
     .split("\n")
     .map((line) => {
-      const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(line)!;
-      if (m[2] === "") return line;
-      let core = m[2]!;
+      // trim(), not a pattern: one took time in the square of the length of
+      // a run of spaces inside the line.
+      let core = line.trim();
+      if (core === "") return line;
+      const start = line.length - line.trimStart().length;
+      const end = start + core.length;
       if (i) core = `_${core}_`;
       if (b) core = `**${core}**`;
-      return `${m[1]}${core}${m[3]}`;
+      return `${line.slice(0, start)}${core}${line.slice(end)}`;
     })
     .join("\n");
 }
