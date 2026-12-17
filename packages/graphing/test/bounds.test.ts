@@ -46,6 +46,10 @@ describe("a root whose index is never closed", () => {
     expect(describeGraph({ rows: [{ latex }], view }).length).toBeLessThan(200);
   });
 
+  test("what is typed so far reads as the radicand until the index closes", () => {
+    expect(latexToText("y=\\sqrt[3")).toBe("y = √(3)");
+  });
+
   test("a closed index reads as before", () => {
     expect(latexToText("y=\\sqrt[3]{x}")).toBe("y = 3√(x)");
     expect(latexToText("\\sqrt{x}")).toBe("√(x)");

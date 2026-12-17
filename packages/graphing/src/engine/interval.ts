@@ -444,7 +444,7 @@ function largerThan(node: Node, max: number): boolean {
   const stack = [node];
   for (let seen = 0; stack.length > 0; ) {
     if (++seen > max) return true;
-    stack.push(...childNodes(stack.pop()!));
+    for (const child of childNodes(stack.pop()!)) stack.push(child);
   }
   return false;
 }

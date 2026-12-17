@@ -36,6 +36,8 @@ export function renderTex(tex: string, display: boolean): string {
       output: "html",
       strict: "ignore",
       trust: false,
+      // One node at a time here, so each run has its own budget; the server's
+      // renderers share one over the whole text.
       maxExpand: maxExpandFor(tex),
     });
   } catch {
