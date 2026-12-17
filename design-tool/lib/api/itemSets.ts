@@ -83,6 +83,15 @@ export type SourceItemCheck =
   | { ok: true }
   | { ok: false; status: 400 | 404; error: "source_not_found" | "source_type_not_allowed" | "source_in_this_assessment" };
 
+async function ownerOf(db: ReturnType<typeof getDb>, assessmentId: string): Promise<string | undefined> {
+  const [row] = await db
+    .select({ owner_sub: assessments.owner_sub })
+    .from(assessments)
+    .where(eq(assessments.id, assessmentId))
+    .limit(1);
+  return row?.owner_sub;
+}
+
 /**
  * E12 slice 1: may `sourceItemId` seed a stimulus in `assessmentId`? The
  * question must exist in an assessment the SAME owner owns (a foreign or
@@ -96,11 +105,18 @@ export async function checkSourceItem(
   assessmentId: string,
 ): Promise<SourceItemCheck> {
   const [row] = await db
-    .select({ type: items.type, assessment_id: items.assessment_id })
+    .select({ type: items.type, assessment_id: items.assessment_id, owner_sub: assessments.owner_sub })
     .from(items)
+    .innerJoin(assessments, eq(assessments.id, items.assessment_id))
     .where(eq(items.id, sourceItemId))
     .limit(1);
   if (!row) return { ok: false, status: 404, error: "source_not_found" };
+  // Same owner on both sides, not merely a caller who can edit both: the link
+  // is read live, so it would outlast a co-teacher's grant on the source
+  // (security scan F73). Import applies the same rule (`keptSourceItemId`).
+  if (row.owner_sub !== (await ownerOf(db, assessmentId))) {
+    return { ok: false, status: 404, error: "source_not_found" };
+  }
   // The item's own assessment answers the access question (access slice 1,
   // D-3) — a source question in an assessment the caller cannot reach is
   // reported as missing, exactly as the old inline owner comparison did.
@@ -252,8 +268,11 @@ export async function loadItemSetsInOrder(assessmentId: string) {
   // status, so the card can say what it pulls from and readiness can warn
   // when that assessment is still a draft.
   const sourceIds = sets.map((s) => s.source_item_id).filter((v): v is string => typeof v === "string");
+  // A link to another owner's question, stored before the write refused one,
+  // shows nothing (security scan F73).
   const summaries = new Map<string, ItemSetSourceSummary>();
-  if (sourceIds.length > 0) {
+  const owner = sourceIds.length > 0 ? await ownerOf(db, assessmentId) : undefined;
+  if (owner !== undefined) {
     const rows = await db
       .select({
         item_id: items.id,
@@ -264,7 +283,7 @@ export async function loadItemSetsInOrder(assessmentId: string) {
       })
       .from(items)
       .innerJoin(assessments, eq(assessments.id, items.assessment_id))
-      .where(inArray(items.id, sourceIds));
+      .where(and(inArray(items.id, sourceIds), eq(assessments.owner_sub, owner)));
     for (const r of rows) summaries.set(r.item_id, r);
   }
   return sets

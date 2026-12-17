@@ -31,12 +31,11 @@ const AUTH_TELL_IT = new Set([
   "token_exchange_failed",
   "id_token_invalid",
   "id_token_no_sub",
+  "idp_error",
 ]);
 
 export function authErrorCopy(code: string): ErrorCopy {
-  // token_exchange_failed carries the upstream message after a colon.
-  const base = code.split(":")[0] ?? code;
-  switch (base) {
+  switch (code) {
     case "access_denied":
       return { message: "You cancelled the Google sign-in.", showCode: false };
     case "account_not_allowed":
@@ -52,22 +51,21 @@ export function authErrorCopy(code: string): ErrorCopy {
         showCode: false,
       };
     default:
-      if (AUTH_RETRY.has(base)) {
+      if (AUTH_RETRY.has(code)) {
         return {
           message: "That sign-in link expired. Try again.",
           showCode: false,
         };
       }
-      if (AUTH_TELL_IT.has(base)) {
+      if (AUTH_TELL_IT.has(code)) {
         return {
           message: "Sign-in isn't working right now. Tell IT this code:",
           showCode: true,
         };
       }
-      return {
-        message: "Sign-in didn't complete. Try again, or tell IT this code:",
-        showCode: true,
-      };
+      // Not one of ours: the text came from the link, so it is never shown
+      // (security scan F70).
+      return { message: "Sign-in didn't complete. Try again.", showCode: false };
   }
 }
 

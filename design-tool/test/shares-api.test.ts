@@ -229,6 +229,34 @@ describe("recipient flow: list, accept (copy), idempotency, revoke", () => {
     expect(peerAssessments).toHaveLength(1);
   });
 
+  test("an offer is good for one copy; a newer one needs a new share (scan F71)", async () => {
+    asUser(OWNER.sub, OWNER.email);
+    const aid = await createAssessment("Snapshot");
+    await createItem(aid, MC);
+    const shareId = ((await (await share(aid, PEER.email)).json()) as { share: { id: string } }).share.id;
+    asUser(PEER.sub, PEER.email);
+    const copyId = ((await (await accept(shareId)).json()) as { assessment_id: string }).assessment_id;
+    const { DELETE } = await import("../app/api/assessments/[id]/route");
+    const deleted = await DELETE(new Request("http://localhost/x", { method: "DELETE" }), {
+      params: Promise.resolve({ id: copyId }),
+    });
+    expect(deleted.status).toBe(204);
+
+    const again = await accept(shareId);
+    expect(again.status).toBe(409);
+    expect(((await again.json()) as { error: string }).error).toBe("share_already_used");
+    const db = getDb();
+    expect(await db.select().from(assessments).where(eq(assessments.owner_sub, PEER.sub))).toHaveLength(0);
+
+    // The owner sends a newer one on purpose: remove, then share again.
+    asUser(OWNER.sub, OWNER.email);
+    expect((await share(aid, PEER.email)).status).toBe(409);
+    expect((await revoke(aid, shareId)).status).toBe(200);
+    const fresh = ((await (await share(aid, PEER.email)).json()) as { share: { id: string } }).share.id;
+    asUser(PEER.sub, PEER.email);
+    expect((await accept(fresh)).status).toBe(200);
+  });
+
   test("only the addressed recipient can accept", async () => {
     asUser(OWNER.sub, OWNER.email);
     const aid = await createAssessment("x");

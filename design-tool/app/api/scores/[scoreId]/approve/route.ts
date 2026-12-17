@@ -41,6 +41,15 @@ export async function POST(_req: Request, ctx: RouteContext) {
   if (proposal.status === "research") {
     return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
   }
+  // Access before anything about the score is said: a caller who can't reach it
+  // gets the same 404 whatever its status (security scan F80).
+  const chain = await loadResponseChain(proposal.response_id, auth.session);
+  if (!chain.ok) {
+    return NextResponse.json(
+      { ok: false, error: chain.error },
+      { status: chain.status },
+    );
+  }
   // Hybrid transparency slice 2 (docs/hybrid-scoring-transparency-design.md,
   // D-3): a FINAL AI score no teacher reviewed (Hybrid finalized it on its
   // own) can be approved too. That marks the existing row reviewed in place —
@@ -55,13 +64,6 @@ export async function POST(_req: Request, ctx: RouteContext) {
     );
   }
 
-  const chain = await loadResponseChain(proposal.response_id, auth.session);
-  if (!chain.ok) {
-    return NextResponse.json(
-      { ok: false, error: chain.error },
-      { status: chain.status },
-    );
-  }
   if (aiFinal) {
     const [marked] = await db
       .update(scores)

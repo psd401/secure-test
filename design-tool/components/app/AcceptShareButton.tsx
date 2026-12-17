@@ -19,7 +19,11 @@ export function AcceptShareButton({ shareId }: { shareId: string }) {
         | { ok: boolean; assessment_id?: string; error?: string; detail?: string }
         | null;
       if (!res.ok || !body?.ok || !body.assessment_id) {
-        throw new Error(body?.error ?? `HTTP ${res.status}`);
+        throw new Error(
+          body?.error === "share_already_used"
+            ? "You already added this one. Ask your colleague to share it again."
+            : (body?.error ?? `HTTP ${res.status}`),
+        );
       }
       router.push(`/dashboard/${body.assessment_id}`);
       router.refresh();

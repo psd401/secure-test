@@ -22,6 +22,7 @@ import {
 } from "@/lib/api/requireDraft";
 import { UUID_RE } from "@/lib/uuid";
 import { authorizeAssessment } from "@/lib/api/access";
+import { onScope } from "@/lib/api/grants";
 import { validateSectionAccommodations } from "@/lib/accommodations/sections";
 import { sectionsTaughtForAssessment } from "@/lib/accommodations/coTeacherRecords";
 import { JSON_BODY_LIMITS, readJsonBody } from "@/lib/api/jsonBody";
@@ -349,13 +350,7 @@ export async function DELETE(_req: Request, ctx: RouteContext) {
     await tx
       .update(access_grants)
       .set({ revoked_at: sql`now()` })
-      .where(
-        and(
-          eq(access_grants.scope_kind, "assessment"),
-          eq(access_grants.scope_id, id),
-          isNull(access_grants.revoked_at),
-        ),
-      );
+      .where(and(onScope("assessment", id), isNull(access_grants.revoked_at)));
     await tx.delete(assessments).where(eq(assessments.id, id));
   });
   return new NextResponse(null, { status: 204 });

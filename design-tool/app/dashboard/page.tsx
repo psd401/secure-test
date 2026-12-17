@@ -227,7 +227,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
   // Slice C: offers from colleagues that have not been added yet. Accepted
   // ones already appear in the list below as the teacher's own copy.
   const pendingShares = session.email
-    ? (await listSharesForRecipient(session.email)).filter((s) => !s.copied_assessment_id)
+    ? (await listSharesForRecipient(session.email)).filter((s) => !s.accepted_at)
     : [];
   // Share notifications (docs/share-notifications-design.md): a co-teach grant
   // the teacher has not opened yet carries "New" on its row.

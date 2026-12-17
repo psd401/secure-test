@@ -61,7 +61,7 @@ export async function loadOwnAttempt(
 
   if (!row) return { ok: false, response: notFound() };
 
-  const resolved = await resolveStudentForOwner(db, row.ownerSub, session);
+  const resolved = await resolveStudentForOwner(db, row.ownerSub, session, undefined, row.attempt.assessment_id);
   if (!resolved.ok) {
     return {
       ok: false,

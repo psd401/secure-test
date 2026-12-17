@@ -123,10 +123,12 @@ export async function POST(req: Request) {
     email: sessionPayload.email,
     session_token: sessionJwt,
   });
-  // The cookie serves the browser transport, which is STAFF-ONLY (F22, as
-  // SEC-01 in the callback): a student cookie would open the delivery bundle
-  // and the answer routes to an ordinary browser tab.
-  if (!isStaff(sessionPayload.role)) return res;
+  // No browser cookie from here (security scan F55): this route has no state or
+  // nonce tying the token to the browser that sends it, so a cookie would let
+  // another site sign a teacher in to somebody else's account. Browsers sign in
+  // through the callback route. The test-issuer setup (never production) keeps
+  // the cookie for its curl smoke test, staff only (F22).
+  if (!allowTestIssuer || !isStaff(sessionPayload.role)) return res;
   res.cookies.set({
     name: cookie.name,
     value: sessionJwt,

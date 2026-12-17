@@ -85,7 +85,7 @@ export async function createShare(
       ok: false,
       status: 409,
       error: "already_shared",
-      hint: "This assessment is already shared with that address.",
+      hint: "This assessment is already shared with that address. To send a newer copy, remove it from the list below and share again.",
     };
   }
   return { ok: true, share };
@@ -125,7 +125,9 @@ export type AcceptShareResult =
 
 /**
  * Turn an offer into the recipient's own copy. Idempotent: a second call
- * returns the existing copy instead of making another.
+ * returns the existing copy instead of making another. An offer is good for one
+ * copy: once the recipient has deleted theirs (`copied_assessment_id` goes back
+ * to null), a newer one needs a new share from the owner (security scan F71).
  */
 export async function acceptShare(
   shareId: string,
@@ -145,6 +147,7 @@ export async function acceptShare(
   if (share.copied_assessment_id) {
     return { ok: true, assessment_id: share.copied_assessment_id, already_added: true };
   }
+  if (share.accepted_at) return { ok: false, status: 409, error: "share_already_used" };
   const [source] = await db
     .select()
     .from(assessments)

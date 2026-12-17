@@ -11,8 +11,8 @@ Next.js 16 web app for teachers to author, distribute, and review assessments de
   - `/login` — Sign in with Google button. Surfaces inline error if `?error=...` (`account_not_allowed` = wrong domain or unverified address).
   - `GET /api/auth/start` (also POST) — generates PKCE pair + state + nonce, mints `secure-test-pkce` cookie, 302 to authorize endpoint.
   - `GET /api/auth/callback` — verifies state, exchanges code at token endpoint, verifies id_token vs JWKS + nonce, mints `secure-test-session`, 302 to `/dashboard` (or to `pkce.next` if set).
-  - `POST /api/auth/logout` — clears `secure-test-session`, 302 to `/login`.
-  - `POST /api/auth/exchange` — takes an id_token (from the macOS client's own Google PKCE flow, slice 80), verifies it against `OIDC_ISSUER` + JWKS, derives the role from the email domain and returns the session JWT (`session_token`) as well as setting the cookie. The test-issuer override on the same route is gated by the server-only `ALLOW_TEST_ISSUER=1` and hard-disabled under `NODE_ENV=production`.
+  - `POST /api/auth/logout` — clears `secure-test-session`, 302 to `/login`. Refused (403) unless one of the app's own pages sent it.
+  - `POST /api/auth/exchange` — takes an id_token (from the macOS client's own Google PKCE flow, slice 80), verifies it against `OIDC_ISSUER` + JWKS, derives the role from the email domain and returns the session JWT (`session_token`). It sets no cookie, except for a staff token when the test issuer is on. The test-issuer override on the same route is gated by the server-only `ALLOW_TEST_ISSUER=1` and hard-disabled under `NODE_ENV=production`.
 - Assessment CRUD (every endpoint requires session; `owner_sub` must equal `session.sub`):
   - `GET /api/assessments` — list the signed-in user's assessments.
   - `POST /api/assessments` — create.
