@@ -10,7 +10,7 @@
 // (−∞, ∞) — never wrong, only less sharp. Sub-expressions with no x or y are
 // evaluated once as plain numbers.
 
-import { freeVariables, type Node, type Relation } from "./ast";
+import { childNodes, freeVariables, type Node, type Relation } from "./ast";
 import { BUILTINS } from "./builtins";
 import { CompileError, compileNumber, type Scope } from "./compile";
 
@@ -216,11 +216,23 @@ function oddRootOf(node: Node): [number, number] | null {
 }
 
 /**
+ * Nodes compiled for one expression so far. A user function's arguments are
+ * substituted at every use of its parameter, so nested calls multiply; past
+ * the limit the rest widens to the whole line, which is always safe.
+ */
+interface Work {
+  nodes: number;
+}
+const MAX_COMPILED_NODES = 4000;
+/** A substituted function body larger than this is not looked into. */
+const MAX_SUBSTITUTED_NODES = 2000;
+
+/**
  * The tree as an interval function of the bound variables (x, y). Constant
  * sub-trees are folded through the ordinary compiler.
  */
-export function compileInterval(node: Node, scope: Scope, depth = 0): IntervalFn {
-  if (depth > 64) return () => WHOLE;
+export function compileInterval(node: Node, scope: Scope, depth = 0, work: Work = { nodes: 0 }): IntervalFn {
+  if (depth > 64 || ++work.nodes > MAX_COMPILED_NODES) return () => WHOLE;
   const vars = freeVariables(node);
   const usesBound = [...vars].some((v) => scope.bound.has(v));
   if (!usesBound) {
@@ -228,7 +240,7 @@ export function compileInterval(node: Node, scope: Scope, depth = 0): IntervalFn
     const v = f({});
     return () => point(v);
   }
-  const c = (n: Node) => compileInterval(n, scope, depth + 1);
+  const c = (n: Node) => compileInterval(n, scope, depth + 1, work);
   switch (node.kind) {
     case "num": {
       const p = point(node.value);
@@ -292,9 +304,9 @@ export function compileInterval(node: Node, scope: Scope, depth = 0): IntervalFn
       return (e) => pow(a(e), point(1 / n), null);
     }
     case "call":
-      return callInterval(node, scope, depth);
+      return callInterval(node, scope, depth, work);
     case "piecewise": {
-      const cases = node.cases.map((k) => ({ cond: compileTruth(k.cond, scope, depth + 1), value: k.value ? c(k.value) : () => point(1) }));
+      const cases = node.cases.map((k) => ({ cond: compileTruth(k.cond, scope, depth + 1, work), value: k.value ? c(k.value) : () => point(1) }));
       const otherwise = node.otherwise ? c(node.otherwise) : () => NONE;
       return (e) => {
         // Union of the branches that may apply, in order, until one surely does.
@@ -340,15 +352,15 @@ function sameTree(a: Node, b: Node): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
-function callInterval(node: Extract<Node, { kind: "call" }>, scope: Scope, depth: number): IntervalFn {
-  const c = (n: Node) => compileInterval(n, scope, depth + 1);
+function callInterval(node: Extract<Node, { kind: "call" }>, scope: Scope, depth: number, work: Work): IntervalFn {
+  const c = (n: Node) => compileInterval(n, scope, depth + 1, work);
   const { name, args } = node;
   if (name === "__deg") {
     const a = c(args[0]!);
     return scope.degrees ? a : (e) => mul(a(e), point(DEG));
   }
   const user = scope.userFunction(name);
-  if (user) return userFunctionInterval(name, args, scope, depth);
+  if (user) return userFunctionInterval(name, args, scope, depth, work);
   if (node.ambiguous) {
     const a = c({ kind: "var", name });
     const b = c(args[0]!);
@@ -416,14 +428,25 @@ function callInterval(node: Extract<Node, { kind: "call" }>, scope: Scope, depth
   }
 }
 
-function userFunctionInterval(name: string, args: Node[], scope: Scope, depth: number): IntervalFn {
+function userFunctionInterval(name: string, args: Node[], scope: Scope, depth: number, work: Work): IntervalFn {
   // Substitute the arguments into the body as trees and compile that, so the
   // interval sees through f(x) = x² to x². Only for shallow nesting; deeper
   // chains widen to the whole line.
   const body = scope.functionBody?.(name);
   if (!body || depth > 16) return () => WHOLE;
   const subst = substitute(body.body, new Map(body.params.map((p, i) => [p, args[i]!])));
-  return compileInterval(subst, scope, depth + 1);
+  if (largerThan(subst, MAX_SUBSTITUTED_NODES)) return () => WHOLE;
+  return compileInterval(subst, scope, depth + 1, work);
+}
+
+/** Does the tree hold more than `max` nodes? Stops counting once it does. */
+function largerThan(node: Node, max: number): boolean {
+  const stack = [node];
+  for (let seen = 0; stack.length > 0; ) {
+    if (++seen > max) return true;
+    stack.push(...childNodes(stack.pop()!));
+  }
+  return false;
 }
 
 function substitute(node: Node, map: Map<string, Node>): Node {
@@ -463,9 +486,9 @@ function substitute(node: Node, map: Map<string, Node>): Node {
 }
 
 /** A condition (comparison, possibly chained) as a tri-state over a box. */
-export function compileTruth(node: Node, scope: Scope, depth = 0): (env: IntervalEnv) => Truth {
+export function compileTruth(node: Node, scope: Scope, depth = 0, work: Work = { nodes: 0 }): (env: IntervalEnv) => Truth {
   if (node.kind !== "compare") throw new CompileError("A condition needs <, >, ≤, ≥ or =");
-  const fs = node.operands.map((o) => compileInterval(o, scope, depth + 1));
+  const fs = node.operands.map((o) => compileInterval(o, scope, depth + 1, work));
   const ops = node.ops;
   return (e) => {
     let result: Truth = 2;

@@ -162,7 +162,9 @@ function choose(n: number, k: number): number {
   if (k > n) return 0;
   k = Math.min(k, n - k);
   let r = 1;
-  for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
+  // Once past the largest number the result stays Infinity: stop there, or a
+  // large k loops for as long as it is large.
+  for (let i = 1; i <= k && r !== Infinity; i++) r = (r * (n - k + i)) / i;
   return Math.round(r);
 }
 
@@ -170,7 +172,7 @@ function permute(n: number, k: number): number {
   if (!Number.isInteger(n) || !Number.isInteger(k) || k < 0 || n < 0) return NaN;
   if (k > n) return 0;
   let r = 1;
-  for (let i = 0; i < k; i++) r *= n - i;
+  for (let i = 0; i < k && r !== Infinity; i++) r *= n - i;
   return r;
 }
 
