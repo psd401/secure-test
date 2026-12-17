@@ -1,6 +1,7 @@
 // Slice 42: PDF import route, driven by REAL text-layer extraction (unpdf)
 // via minimal generated PDFs. No module mocking of the extractor — that
 // leaks across files in bun — so the route runs its true extraction path.
+import { MAX_PDF_PAGES } from "../lib/pdfImport/openPdf";
 import { afterAll, afterEach, beforeAll, describe, expect, mock, spyOn, test } from "bun:test";
 import { eq, sql } from "drizzle-orm";
 import { closeDb, getDb } from "../db/client";
@@ -569,6 +570,17 @@ describe("POST items/import-pdf", () => {
     const body = (await res.json()) as { error: string; limit: number };
     expect(body.error).toBe("pdf_too_many_pages");
     expect(body.limit).toBe(MAX_OCR_PAGES);
+  });
+
+  test("a PDF over the page limit, text or scan → 422 with the count and both limits", async () => {
+    const id = await createAssessment("Very long");
+    const res = await postPdf(id, makeEmptyPagesPdf(MAX_PDF_PAGES + 1));
+    expect(res.status).toBe(422);
+    const body = (await res.json()) as { error: string; limit: number; hint: string };
+    expect(body.error).toBe("pdf_too_many_pages");
+    expect(body.limit).toBe(MAX_PDF_PAGES);
+    expect(body.hint).toContain(`has ${MAX_PDF_PAGES + 1} pages`);
+    expect(body.hint).toContain(`(${MAX_OCR_PAGES} for a scan)`);
   });
 
   test("scanned PDF over the OCR byte cap → 413 pdf_too_large_for_ocr", async () => {

@@ -8,9 +8,12 @@ import { z } from "zod";
 // written by extraction: candidates are proposals the teacher reviews and
 // edits before adding (propose-then-edit, like AI item gen).
 
+/** Document text one import sends to the model. */
+export const MAX_EXTRACT_TEXT_CHARS = 500_000;
+
 export const PdfExtractRequest = z
   .object({
-    text: z.string().max(500_000),
+    text: z.string().max(MAX_EXTRACT_TEXT_CHARS),
     page_count: z.number().int().positive(),
     // Scanned path (slice 44, ADR 0015): no usable text layer, so the raw
     // PDF bytes ride along and the provider reads the pages directly via a

@@ -1,3 +1,5 @@
+import { deflateSync } from "node:zlib";
+
 // Hand-built PDFs for tests (no teacher PDF enters the repo). Lifted from
 // pdf-import-route.test.ts when E5 slice 4 needed a PDF with an embedded
 // raster figure as well.
@@ -308,5 +310,42 @@ export function makeRuledGridPdf(spec: {
     "<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</Font<</F1 5 0 R>>>>/Contents 4 0 R>>",
     `<</Length ${content.length}>>\nstream\n${content}\nendstream`,
     "<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>",
+  ]);
+}
+
+/**
+ * `pages` pages that share one content stream (scan group 8b: a small file
+ * can name many pages), with an optional blank RGB picture available as /Im1.
+ */
+export function makeSharedPagesPdf(spec: {
+  pages: number;
+  content: string;
+  /** Page size in points. */
+  size?: [number, number];
+  /** Side of the square picture, in pixels. */
+  imagePx?: number;
+}): Uint8Array {
+  const { pages, content, size = [612, 792], imagePx } = spec;
+  const kids = Array.from({ length: pages }, (_, i) => `${6 + i} 0 R`).join(" ");
+  let image: string | Uint8Array = "<<>>";
+  if (imagePx) {
+    const data = deflateSync(Buffer.alloc(imagePx * imagePx * 3, 200));
+    image = Buffer.concat([
+      Buffer.from(
+        `<</Type/XObject/Subtype/Image/Width ${imagePx}/Height ${imagePx}/ColorSpace/DeviceRGB` +
+          `/BitsPerComponent 8/Filter/FlateDecode/Length ${data.length}>>\nstream\n`,
+      ),
+      data,
+      Buffer.from("\nendstream"),
+    ]);
+  }
+  return buildPdf([
+    "<</Type/Catalog/Pages 2 0 R>>",
+    `<</Type/Pages/Kids[${kids}]/Count ${pages}/MediaBox[0 0 ${size[0]} ${size[1]}]` +
+      "/Resources<</Font<</F1 3 0 R>>/XObject<</Im1 5 0 R>>>>>>",
+    "<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>",
+    `<</Length ${content.length}>>\nstream\n${content}\nendstream`,
+    image,
+    ...Array.from({ length: pages }, () => "<</Type/Page/Parent 2 0 R/Contents 4 0 R>>"),
   ]);
 }

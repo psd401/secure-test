@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/db/client";
 import { extractPdfText, looksScanned } from "@/lib/pdfImport/extractText";
+import { MAX_PDF_PAGES, PdfTooManyPagesError, PdfTooMuchTextError } from "@/lib/pdfImport/openPdf";
 import {
   extractPdfLayout,
   pageImagesWanted,
@@ -337,7 +338,30 @@ async function runImport(
   } else {
     try {
       extracted = await extractPdfText(bytes);
-    } catch {
+    } catch (err) {
+      if (err instanceof PdfTooManyPagesError) {
+        return outcome(
+          {
+            ok: false,
+            error: "pdf_too_many_pages",
+            limit: MAX_PDF_PAGES,
+            hint:
+              `This PDF has ${err.pageCount.toLocaleString("en-US")} pages. One import reads up to ` +
+              `${MAX_PDF_PAGES} (${MAX_OCR_PAGES} for a scan). Split the document or import in parts.`,
+          },
+          { status: 422 },
+        );
+      }
+      if (err instanceof PdfTooMuchTextError) {
+        return outcome(
+          {
+            ok: false,
+            error: "text_too_large_or_empty",
+            hint: "This PDF has more text than one import can read. Split the document or import in parts.",
+          },
+          { status: 400 },
+        );
+      }
       return outcome(
         { ok: false, error: "pdf_parse_failed" },
         { status: 400 },
