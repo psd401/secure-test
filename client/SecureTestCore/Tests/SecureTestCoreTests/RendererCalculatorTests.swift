@@ -36,6 +36,22 @@ final class RendererCalculatorTests: XCTestCase {
         }
     }
 
+    /// CB-1 (2026-12-16): in full screen the app draws two bars over the top of
+    /// the page, the title bar (32 pt) and the notice strip (24 pt). The button
+    /// starts below both at every zoom, so its offset is in px, and the panel
+    /// starts the button's height below that.
+    func testTheButtonAndPanelStartBelowTheBarsOverThePage() throws {
+        let css = AssessmentPage.calculatorFunctions
+        func top(_ selector: String, _ pattern: String) throws -> Double {
+            let rule = try XCTUnwrap(css.range(of: "'" + selector + " {")).upperBound
+            let match = try XCTUnwrap(css.range(of: pattern, options: .regularExpression, range: rule..<css.endIndex))
+            return try XCTUnwrap(Double(css[match].filter(\.isNumber)))
+        }
+        let button = try top(".calc-toggle", #"top: [0-9]+px;"#)
+        XCTAssertGreaterThanOrEqual(button, 32)
+        XCTAssertEqual(try top(".calc-panel", #"top: calc\([0-9]+px"#), button)
+    }
+
     func testOpeningBuildsThePanelOnceAndClosingHidesIt() throws {
         let h = try harness(calculator: #"{"mode":"graphing"}"#)
         try h.eval("__first('.calc-toggle').onclick()")

@@ -64,13 +64,20 @@ extension AssessmentPage {
       // levels reach the panel; the calculator's own `--gc-*` colours are
       // mapped onto the page's tokens (D-5) — in the panel and in the
       // in-question stimulus graphs and graph-answer boards alike.
+      //
+      // The button starts below the two bars the app draws over the top of the
+      // page in full screen (CB-1, 2026-12-16): the window's title bar (32 pt),
+      // which macOS slides down when a test starts or the pointer touches the
+      // top edge, and the notice strip (24 pt, `makePeekBanner`). In px because
+      // neither bar grows with zoom: in rem, the button at 2.5X reached down
+      // onto the timer strip and its hide button.
       var CALC_STYLES =
-        '.calc-toggle { position: fixed; top: 0.75rem; right: 1rem; z-index: 3; font: inherit; font-size: 0.9375rem;' +
+        '.calc-toggle { position: fixed; top: 36px; right: 1rem; z-index: 3; font: inherit; font-size: 0.9375rem;' +
         ' padding: 0.5rem 1rem; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper); color: var(--ink); }' +
         '.calc-toggle[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }' +
         '.calc-toggle:disabled { color: var(--ink-soft); background: var(--panel); }' +
-        '.calc-panel { position: fixed; right: 1rem; top: 3.5rem; width: min(56rem, calc(100vw - 2rem));' +
-        ' height: min(36rem, calc(100vh - 9rem)); z-index: 3; display: flex; flex-direction: column;' +
+        '.calc-panel { position: fixed; right: 1rem; top: calc(36px + 2.75rem); width: min(56rem, calc(100vw - 2rem));' +
+        ' height: min(36rem, calc(100vh - 36px - 8.25rem)); z-index: 3; display: flex; flex-direction: column;' +
         ' background: var(--paper); border: 1px solid var(--line-strong); border-radius: 8px;' +
         ' box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.18); overflow: hidden; }' +
         '.calc-panel[hidden] { display: none; }' +
