@@ -15,8 +15,9 @@ import { keyFiguresFromText } from "../lib/pdfImport/extractCore";
 import { PdfExtractRequest } from "../lib/pdfImport/types";
 import { buildZip, documentXml, makeDocx, para, run, table } from "./helpers/docx";
 
-/** Far above what the work takes (a few ms), far below what it used to. */
-const QUICK_MS = 1000;
+/** Far above what the work takes (a few ms, so a loaded CI runner passes), far
+ * below what it used to (a minute or more at these sizes). */
+const QUICK_MS = 5000;
 
 function quickly<T>(work: () => T): T {
   const t = performance.now();

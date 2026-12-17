@@ -187,9 +187,12 @@ describe("a bound turns a huge bad list into one issue", () => {
         expect(r.error.issues.some((i) => i.code === "too_big")).toBe(true);
       }
     }
-    // Repeats still do not count toward the ten.
-    const repeated = CreateItemBody.safeParse({ type: "essay", stem: "Q", standards: new Array(30).fill("wa2026:X") });
-    expect(repeated.success).toBe(true);
+    // Repeats do not count toward the ten, but the list as sent is bounded:
+    // past MAX_ITEM_LIST it is refused even when the repeats would collapse.
+    const repeated = (n: number) =>
+      CreateItemBody.safeParse({ type: "essay", stem: "Q", standards: new Array(n).fill("wa2026:X") }).success;
+    expect(repeated(MAX_ITEM_LIST)).toBe(true);
+    expect(repeated(MAX_ITEM_LIST + 1)).toBe(false);
   });
 
   test("a bundle's items past MAX_ASSESSMENT_LIST", () => {

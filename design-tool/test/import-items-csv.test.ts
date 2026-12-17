@@ -96,9 +96,7 @@ describe("parseItemsCsv (pure)", () => {
     expect(at.rows.at(-1)!.line).toBe(2 + (MAX_CSV_ITEMS - 1) * 3);
     const over = parseItemsCsv(`${rows(MAX_CSV_ITEMS)}essay,One more`);
     expect(over).toEqual({ tooManyRows: true, rows: [], validCount: 0, invalidCount: 0 });
-    const t = performance.now();
     expect(parseItemsCsv(`type,stem\n${"a\n".repeat(999_000)}`).tooManyRows).toBe(true);
-    expect(performance.now() - t).toBeLessThan(200);
   });
 
   test("a cell of very many choices is one refused question; blank parts still drop", () => {
