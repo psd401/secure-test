@@ -42,7 +42,9 @@ export async function GET(req: Request) {
   const idpError = url.searchParams.get("error");
 
   if (idpError) {
-    return loginErrorRedirect(req, idpError);
+    // Anyone can put text in this parameter, so only the one value with its own
+    // copy is passed on (security scan F70).
+    return loginErrorRedirect(req, idpError === "access_denied" ? idpError : "idp_error");
   }
   if (!code || !state) {
     return loginErrorRedirect(req, "missing_code_or_state");
@@ -86,8 +88,9 @@ export async function GET(req: Request) {
       clientSecret: process.env.OIDC_CLIENT_SECRET || undefined,
     });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "token_exchange_failed";
-    return loginErrorRedirect(req, `token_exchange_failed:${encodeURIComponent(msg)}`);
+    // The upstream reason goes to the log, not the page.
+    console.error("auth: token exchange failed:", err instanceof Error ? err.message : String(err));
+    return loginErrorRedirect(req, "token_exchange_failed");
   }
 
   let claims;

@@ -427,11 +427,12 @@ describe("ownership enforcement across every teacher route", () => {
 
   test("no teacher route builds its own 403 for a row it cannot reach", () => {
     // D-3: an ACCESS refusal is 404 everywhere, and `forbidden` is the ROLE
-    // gate's word alone (requireStaff owns it). The two 403s that remain are
+    // gate's word alone (requireStaff owns it). The 403s that remain are
     // not about access to a row, so they are named here rather than hidden by
     // a looser pattern.
     const nonAccess403 = new Map<string, string>([
       [join("auth", "exchange"), "the email's domain is not a district domain"],
+      [join("auth", "logout"), "the request did not come from one of the app's own pages (scan F69)"],
       [join("ai", "generate-item"), "llm_authoring_disabled on the assessment"],
       [join("ai", "generate-items"), "llm_authoring_disabled on the assessment (BG slice 3)"],
       [join("ai", "suggest-standards"), "llm_authoring_disabled on the assessment (BG slice 5)"],
