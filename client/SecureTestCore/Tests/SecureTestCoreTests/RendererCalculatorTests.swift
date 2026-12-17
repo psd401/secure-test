@@ -36,6 +36,37 @@ final class RendererCalculatorTests: XCTestCase {
         }
     }
 
+    /// CB-1 (2026-12-16): in full screen the app draws two bars over the top of
+    /// the page. The button starts below both at every zoom, so its offset is in
+    /// px; the panel starts below the button and still ends 5.5rem above the
+    /// bottom, clear of the pager.
+    func testTheButtonAndPanelStartBelowTheBarsOverThePage() throws {
+        let titleBar = 32.0 // the window's own, slid down by macOS
+        let noticeStrip = 24.0 // `makePeekBanner`
+        let css = AssessmentPage.calculatorFunctions
+
+        /// The pattern's captured numbers, from the first match in the selector's rule.
+        func numbers(_ selector: String, _ pattern: String) throws -> [Double] {
+            let start = try XCTUnwrap(css.range(of: "'" + selector + " {")).upperBound
+            let regex = try NSRegularExpression(pattern: pattern)
+            let match = try XCTUnwrap(regex.firstMatch(in: css, range: NSRange(start..<css.endIndex, in: css)))
+            return try (1..<match.numberOfRanges).map {
+                try XCTUnwrap(Double(css[XCTUnwrap(Range(match.range(at: $0), in: css))]))
+            }
+        }
+
+        let button = try numbers(".calc-toggle", #"top: ([0-9.]+)px;"#)[0]
+        XCTAssertGreaterThan(button, max(titleBar, noticeStrip))
+
+        let top = try numbers(".calc-panel", #"top: calc\(([0-9.]+)px \+ ([0-9.]+)rem\)"#)
+        XCTAssertEqual(top[0], button)
+        // The button is 2.1rem of text and padding, plus its border.
+        XCTAssertGreaterThan(top[1], 2.25)
+        let height = try numbers(".calc-panel", #"100vh - ([0-9.]+)px - ([0-9.]+)rem"#)
+        XCTAssertEqual(height[0], button)
+        XCTAssertEqual(height[1] - top[1], 5.5)
+    }
+
     func testOpeningBuildsThePanelOnceAndClosingHidesIt() throws {
         let h = try harness(calculator: #"{"mode":"graphing"}"#)
         try h.eval("__first('.calc-toggle').onclick()")
