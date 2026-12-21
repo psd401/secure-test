@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:12f44cf1dd81ecc28f9e36a1020cb9a680b20d9b2f33f06d7937b81d9fdc0b2e",
+  "pageVersion": "sha256:19088da22e52ba771188ca68210e8b76544dbd8f08e4bcde22366e40dbc237b8",
   "claims": [
     {
       "id": "claim_0bae82b2b98c42008c92dbcdb6aa3650",
@@ -41,7 +41,7 @@
           "version": "repo-file-v1:sha256:6a2a30b267d9b2eb46b9ee6ca5371c6854ec609b4acdbf227d8f73e2c7124d83"
         },
         {
-          "resource": "repo://design-tool/lib/api/items.ts#L771-L790",
+          "resource": "repo://design-tool/lib/api/items.ts#L774-L793",
           "version": "repo-lines-v1:sha256:7f78b7f94ea4273f7d82103a88100b2b8bb983a0eb43363fa301c73b3039ffee:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyNzA5ZTY1NzU3MzNmZjRmODFiZDMyMTI0YzgxYTE3NmU0NWUwYmFlZDQ3Y2Q3Yjk0ZDU3MzA0NWU5M2U4MjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4YjY4ZTQ5NmE2NjU4NzYzNGU4MjFlNzM4YTBiZmRhMTM5YjE5NGU4NjM1ZDljODk2OGM4NzU5YmFkYjgzMjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzMDM1MGM0NDBmZmYyNzFhOGFmZTY4Nzk0MzdmNzZlNWE0NzE4NTNmMjMwMDBjMWFhOWEyNjk0M2FjY2QyMTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjY2YzMmE5OWM0YzVlYWRkYWFjZDIzZDcwNjgyNzM0OTQxNmU5N2IzMTkwZWQ3NmEzNjZiYjgzMzhlODNmNmYifQ"
         }
       ]
@@ -52,7 +52,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts",
-          "version": "repo-file-v1:sha256:5ea572d305e3617ea80a876dacbe4553b2d9cfed3cb05191c94d030e1992ab5e"
+          "version": "repo-file-v1:sha256:dd946f1b71af91e8b66471b88885903ec1de875bde2ea6b6ca07fe67053b798f"
         },
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/route.ts",
@@ -66,7 +66,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts",
-          "version": "repo-file-v1:sha256:5ea572d305e3617ea80a876dacbe4553b2d9cfed3cb05191c94d030e1992ab5e"
+          "version": "repo-file-v1:sha256:dd946f1b71af91e8b66471b88885903ec1de875bde2ea6b6ca07fe67053b798f"
         }
       ]
     },
@@ -76,7 +76,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts",
-          "version": "repo-file-v1:sha256:5ea572d305e3617ea80a876dacbe4553b2d9cfed3cb05191c94d030e1992ab5e"
+          "version": "repo-file-v1:sha256:dd946f1b71af91e8b66471b88885903ec1de875bde2ea6b6ca07fe67053b798f"
         }
       ]
     },
@@ -86,7 +86,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts",
-          "version": "repo-file-v1:sha256:5ea572d305e3617ea80a876dacbe4553b2d9cfed3cb05191c94d030e1992ab5e"
+          "version": "repo-file-v1:sha256:dd946f1b71af91e8b66471b88885903ec1de875bde2ea6b6ca07fe67053b798f"
         }
       ]
     },
@@ -96,7 +96,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts",
-          "version": "repo-file-v1:sha256:5ea572d305e3617ea80a876dacbe4553b2d9cfed3cb05191c94d030e1992ab5e"
+          "version": "repo-file-v1:sha256:dd946f1b71af91e8b66471b88885903ec1de875bde2ea6b6ca07fe67053b798f"
         }
       ]
     },
@@ -106,10 +106,10 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/reorder/route.ts",
-          "version": "repo-file-v1:sha256:7f5afea7225f047eab816040e51ed77690e09de28ec7fab027a1edaa17c25499"
+          "version": "repo-file-v1:sha256:ead0ebe8e938ba66f16f2e4257d3e53b415f74bc7718bba3ceef6cf53f9b2fbc"
         },
         {
-          "resource": "repo://design-tool/lib/api/itemSets.ts#L173-L186",
+          "resource": "repo://design-tool/lib/api/itemSets.ts#L189-L202",
           "version": "repo-lines-v1:sha256:0d152844fbe43027b88b24162fc6782227f3bce71db3fb6915b5b9d0e137c91f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlN2QzZmIxMDFiNWQ0ZmZjNWY5ODQ2ZWEzMDM0ZGZkMDNiNDJiYjQ0NTIzYzAwOTFjODY4OWZmYzgwMzAzNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmNWZiYTg1MTMxMzQ4ZWYxZWM5NWFmY2UyZDNmOWE3NmIwODdlNWE2YjAxNDJhNTk3Mzc4ZjRlM2NlODJkOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5ZjFiZmNiZGUyMzdhMTIxNDEyMDUyNDRhOWNhNDAzM2I4OGVkYzAwNTlmNmQ1YzAzM2U0MTcxMmRhYTEyMWIifQ"
         }
       ]
@@ -120,7 +120,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/reorder/route.ts",
-          "version": "repo-file-v1:sha256:7f5afea7225f047eab816040e51ed77690e09de28ec7fab027a1edaa17c25499"
+          "version": "repo-file-v1:sha256:ead0ebe8e938ba66f16f2e4257d3e53b415f74bc7718bba3ceef6cf53f9b2fbc"
         }
       ]
     },
@@ -139,7 +139,7 @@
       "statement": "While an assessment is published, the assessment PATCH accepts only an unlock (status set to draft with every other field unchanged, compared by changed value so a full metadata save can unlock) or a change limited to student_feedback, answers_release and allow_highlighting with status still published.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts#L151-L180",
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts#L152-L181",
           "version": "repo-lines-v1:sha256:f52d5a5e70147d83d9c7fef89d290ce3d38d5abea1ac8f16ac8f60e6fbe14e07:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDEzZGQ4ZDFjMDI1MjAzZWRjYjVlMDlkNzBjNjA5MTQ3YTQ4YzIzODViNzcwYWNhYWViMzgwYWE0MDJiNjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1YjBmN2MwZGU1ZTdhMTI2M2Y5ZTc1ZDZhZWRlZDUyZTc4MTgwMTg0YTMwY2Q5ODE5ZDE3ZThjODQ1ODMxMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyNzI0YzM2MjIzZTg5ZjI1Y2VjODM2NWVlOTlmMDI4ZWU3Y2Y5MzY5NzI3MTk4ZDdjM2FhM2Q0OGIzN2IxZWEifQ"
         },
         {
@@ -163,7 +163,7 @@
       "statement": "When no scoring_method is set, effectiveScoringMethod defaults by type: a table or fill_blank is auto only once it has a key and otherwise human; a graph item is auto only with a graph_key and otherwise human; other types take their type default.",
       "evidence": [
         {
-          "resource": "repo://design-tool/lib/api/items.ts#L377-L386",
+          "resource": "repo://design-tool/lib/api/items.ts#L380-L389",
           "version": "repo-lines-v1:sha256:5b40aac4ddce138bd0137c947af9d529243a2c121c986cbf24a16296567b704c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExN2M4MWYxOTA1ZTA4ZjYzNGIzMTZlNGM0NzhlNmUyZGFjNTQwZDc5MmY4NGQ5ZjM3M2M0NWVkMTQ5Y2VkMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1YzQ5Yzk2OWUxOGY0ZTVjYWFiYzQ1YzBhZmZhNmRmOTg1YzdiMzdmYjRhNDY5ZjM5NTY0NmFmYmRmZWUwZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkYzUyN2FiZTk0ZGZlOWEwYTdkYjViN2EzZGUyODljNWI4MzBhMTJlMDZhNWZiNDM5ODBjMzE0ODUwNTQ5ODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyMzA1ZGQ3ZjdlNmJlYjMzMDk4NWM0NGMzMmQwYTEzN2M4NjlmNmM5NjhiNDFmZjc5MTA1YzUzZmJhOTMzOTkifQ"
         }
       ]
@@ -174,7 +174,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/lib/api/items.ts",
-          "version": "repo-file-v1:sha256:0a9e083c84e221c8b5c27c1bef5c529b40fae26af30a46a99eda315aca9ee7fd"
+          "version": "repo-file-v1:sha256:f3f827702440f9b5e9f46217c3c5b0e7cf6a08db5d74dc6b5fe63f304fd6ed98"
         }
       ]
     },
@@ -193,11 +193,11 @@
       "statement": "In the previous editor (flag off) each question card saves through an explicit Save question button that sends a PATCH of the item, and its Move up and Move down controls move a whole item-set block through the reorder route, restoring the old order if the server refuses.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L2225-L2240",
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L2227-L2242",
           "version": "repo-lines-v1:sha256:2fcc39e1ef9aeb3b1e45136aeec2da309572dd3c0f19ddc3903677d4b3efd3df:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlYWI2NjJmYzE3NWZjYzg0MjFkODAzYzQwOTc5NWRiOTU5OTQwZjVlNWNlMzJlZmJmOWYyMTZiOGE5NDFlOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3Mjg3ZTZiN2ViNTVjZGI5NjZkNTJkYWVjNTdjODlmMDFkOTdhOGJjMjA4OTQ5NjFlZGUxOTMwNDZlNDVjNjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxNTdhOWY4YTU0MDM1Y2QxZjMyNDYzMDZmMDA2YjEwNGI5NTY2OGZkMmUyMTUzMTMyNWFlNTc2NTk1ZTQzNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1YTY2MjU5NmIxNTUwNWM0NTU4NmNjZmJjMTljNzRmODk4NTk3OGY5MzQ1ZGE0MzM0YWIwM2U5Yjg2MzMzYWIifQ"
         },
         {
-          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L980-L1015",
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L981-L1016",
           "version": "repo-lines-v1:sha256:ee878a8b10b557ee9833f8c5688fc86adc115bf845ed6349efe8c674fce01446:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MWNlZjYxNzUyYWY1Mzk4Y2MzNGQ4YzZjODFhNzE2YWJjMzQ5NTNhOWYzZDM1ZmUzZjI2MmIyYzVmZDVhNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1Y2U3N2IyMTNhYzI1MzI4OTVlNzc1ODAzMTIxMzBhYjRiMTY4MzMzNzFjMWFkODdmMTM4ZGM5YTdjMDA5NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OGZlZTRiMjE4MjIyN2Y5Y2RlNmE2MjEyNzQyZDg1ZmIzOTMwNThjOWI3ODFjZjU5ZGJmYWM4MmY0YjIzNDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMifQ"
         }
       ]
@@ -207,7 +207,7 @@
       "statement": "In the new editor each question card autosaves through the same persistItem PATCH, and an autosave is held while a fill-in blank has an unplaced marker or an AI short-answer key has an unfinished level that earns points.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L800-L845",
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L801-L846",
           "version": "repo-lines-v1:sha256:b24bca2e9d80d62386f6f8096e95b85ab61035f3f57e003e07fb56bd8d2308fe:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZTNmMTVjMGFiMTkyN2RkYWFjMzEzNWYyZmY0ODJjZmY4NTg0MTA5ODg1NDViYjdjNDJkMmQ3YmY4ZTc0ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4MTliYzEzMjExOTUyNDhlMzhmNWM4YTliODYwMjRhMTk2YTExY2RkMjFjMDE2YmJlNzNiNTFjYThjNjkyZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5Y2VkZGY3ODc1YTMxMjU2OWQ0NWVhYzE1OTNjN2Y3YTdiMmZmNTc4N2FjYjYyMWY0YWYyMWIyYzJlZjAxNGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4YTJhMmJlMTNjYjM4NjE1ZDIxNzI1ZDM3YTgwN2MwNTNkNWM0NGY5YWRhYWYwYWY2NWY3NjJmZTBkOWQ2M2EifQ"
         }
       ]
@@ -217,7 +217,7 @@
       "statement": "The new editor's insert action POSTs an empty question at the end and then, when the insertion point is not the end, saves the full order through the reorder route to place it at the chosen slot.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L1027-L1050",
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L1028-L1051",
           "version": "repo-lines-v1:sha256:87ddafa5b0ea361799eab89e10a50479fcbff3d8ae4dc923d8ec55fc15af2be7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxYjUxYTE2NDhjMzY0NzI3M2UzNzFkZGRiYzY2MDY0MTc0YzIxYzNhNDMzNThjYWEwNjI0NWY2MDc1NjliOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzZjAwNmI3M2Y5NTRhYTg2ZWQ2ZGUwYmVmY2RmNzQyNGQzZjJmMTgxZTk5NGQ3YWJkNDBjZmY0YWU5MjA2ZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5MDkzNThhZGY2NDI4NGIzMjhiMTY4NjI2ODNiODA0NTk4NmEzYTBiMmIyNGY0NmNhZDIwMTNiZDdkMjM0ZWMifQ"
         }
       ]
@@ -228,7 +228,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx",
-          "version": "repo-file-v1:sha256:59cadada077762d64ee4af892bef74af7c66456d0f551dce7d8ba76aa8dbe668"
+          "version": "repo-file-v1:sha256:615fef51064278a8bb5aa174bacf7ae869f92fa1f5936d5565e93cf93db4ee4b"
         }
       ]
     },
@@ -322,17 +322,17 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts",
-          "version": "repo-file-v1:sha256:5ea572d305e3617ea80a876dacbe4553b2d9cfed3cb05191c94d030e1992ab5e"
+          "version": "repo-file-v1:sha256:dd946f1b71af91e8b66471b88885903ec1de875bde2ea6b6ca07fe67053b798f"
         },
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/reorder/route.ts",
-          "version": "repo-file-v1:sha256:7f5afea7225f047eab816040e51ed77690e09de28ec7fab027a1edaa17c25499"
+          "version": "repo-file-v1:sha256:ead0ebe8e938ba66f16f2e4257d3e53b415f74bc7718bba3ceef6cf53f9b2fbc"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

@@ -32,12 +32,14 @@ openwiki:
     - "cd design-tool && bun test test/instant-feedback-builder.test.ts test/instant-feedback-ui.test.tsx"
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-88873ae0cbe00f92562f5ecc
     resource: repo://client/SecureTest/AppDelegate.swift
   - id: openwiki-source-c7316b98bce6a62cb555c9d3
     resource: repo://client/SecureTest/AssessmentViewController.swift
+  - id: openwiki-source-67483d4ed7eef14a6de03d32
+    resource: repo://client/SecureTestCore/Sources/SecureTestCore/BackToTests.swift
   - id: openwiki-source-2bdc75f3d25f8890b7714b6c
     resource: repo://client/SecureTestCore/Sources/SecureTestCore/InstantFeedback.swift
   - id: openwiki-source-dc726ee13b3d939562ce4719
@@ -52,11 +54,13 @@ sources:
     resource: repo://design-tool/lib/feedback/attemptFeedback.ts
   - id: openwiki-source-6ef300aacd2b5b181e0d665b
     resource: repo://design-tool/lib/feedback/buildFeedback.ts
+  - id: openwiki-source-fe14acc6491cfea7e156d698
+    resource: repo://design-tool/lib/scoring/results.ts
   - id: openwiki-source-9c258819bb55e0269c4e022a
     resource: repo://design-tool/test/instant-feedback-api.test.ts
   - id: openwiki-source-8db968805ab5ee2c1f90cb71
     resource: repo://design-tool/test/instant-feedback-builder.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # Instant feedback on the student client
@@ -90,7 +94,15 @@ sequenceDiagram
     end
 ```
 
-Caption: the hand-in succeeds first; feedback is a courtesy that is shown only after `endLockdown`. In `AppDelegate`, `pendingFeedback` and `pendingHandedInPage` are held until `showPendingFeedback` sees the session inactive on the server attempt screen. A nil feedback object therefore leads to the handed-in page, not to the test page.
+Caption: the hand-in succeeds first; feedback is a courtesy that is shown only after `endLockdown`. In `AppDelegate`, `pendingFeedback` and `pendingHandedInPage` are held until `showPendingFeedback` sees the session inactive on the server attempt screen. It runs at the session's `.idle` end and, when no secure session was up at hand-in, on the next main-loop turn. A nil feedback object therefore leads to the handed-in page, not to the test page.
+
+Once the server has confirmed the hand-in, `AssessmentViewController` sets its `handedIn` flag and ignores the page's response, drawing and withdraw messages, so nothing typed after the hand-in is spooled to a server that would refuse it.
+
+Pressing "Back to your tests" (the in-page button, or the page's Done on the handed-in or results page) is handled by `BackToTests.decide` and is not obeyed at once while the session is still up:
+
+- After a hand-in with feedback pending, the press shows a "Finishing your secure session…" notice (`showFinishingSession`); the results page then replaces it at session end, and its Done goes home.
+- After a hand-in with no feedback, the press is remembered (`leaveOwedAtSessionEnd`) and the client leaves for the entry screen at session end, without a second press.
+- A press on a live session that is not handed in is refused and logged, so the attempt screen is never torn down with lockdown still active.
 
 On the server, the submit route calls `feedbackForAttempt` only when `pass_back_count` is 0, after auto-scoring has written its finals. A retry of a hand-in that already recorded `feedback_shown` rebuilds feedback from what that event recorded (its level, and a key only if `answers_shown` was true), capped by the assessment's current settings, and writes no second event. A retry therefore never shows more than the first response did, and a lowered level still applies. The rules are in [scoring and results](../design-tool/scoring-and-results.md).
 

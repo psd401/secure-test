@@ -19,7 +19,7 @@ openwiki:
   validation_commands: ["cd packages/graphing && bun test test/graphAnswer.test.ts", "cd design-tool && $TESTDB bun test test/graph-item.test.ts"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-2c11309b9531ccebf827f9aa
     resource: repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift
@@ -55,7 +55,7 @@ sources:
     resource: repo://packages/graphing/src/ui/graphAnswer.ts
   - id: openwiki-source-5ae56aca726867530f882ed3
     resource: repo://packages/schema/src/items.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # Graph items and stimulus graphs
@@ -93,7 +93,7 @@ sequenceDiagram
 
 ### Write-time checks
 
-`graphIssues(board, key)` in `design-tool/lib/api/items.ts` is the shared check. It runs as a `superRefine` on `CreateItemBody`, so create and PATCH share it, and the bundle importer (`design-tool/lib/api/importBundle.ts`, "F19") calls it directly. It reports every key or fixed object that is not a shape on this board, every key object whose tool the board does not offer, and a key with more objects than `max_objects`. On import, a failure is reported as `schema_invalid:items.N.key...` with the question number. `itemIntegrity.ts` also refuses a stored graph item that has no `graph_board`. The `GraphBoardSchema` refinements reject a board whose minimum is not below its maximum, a board with more than 100 grid lines across, a repeated tool, and a snap too fine for the board.
+`graphIssues(board, key)` in `design-tool/lib/api/items.ts` is the shared check. It runs as a `superRefine` on `CreateItemBody`, so create and PATCH share it, and the bundle importer (`design-tool/lib/api/importBundle.ts`, "F19") calls it directly. It reports every key or fixed object that is not a shape on this board, every key object whose tool the board does not offer (fixed objects are checked for shape only, not tool), and a key with more objects than `max_objects`. On import, a failure is reported as `schema_invalid:items.N.key...` with the question number. `itemIntegrity.ts` also refuses a stored graph item that has no `graph_board`. The `GraphBoardSchema` refinements reject a board whose minimum is not below its maximum, a board with more than 100 grid lines across, a repeated tool, and a snap too fine for the board.
 
 `studentAttempt.ts` rejects a graph response that is over `max_objects`, uses a tool the board does not offer, or contains an object that is not a valid shape. A response that fails these checks is refused at write time, because the page only posts complete, snapped objects and anything else is treated as a forged or stale write.
 

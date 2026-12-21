@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3a1fac18e7d1e9083f059fd246733bf64e33bb6a9400ffb3969785a5af0e3356",
+  "pageVersion": "sha256:1cada02213f5f44e49c4d881c93777f350fa9223c13f7d2bb0223faccf47cace",
   "claims": [
     {
       "id": "claim_f0b7b20d5a014997a046c2ca0827ecb8",
@@ -77,12 +77,12 @@
       "statement": "The reorder route refuses any ordering that would split a set into non-adjacent parts (reorder_would_split_set, 400), using splitSetInOrder over the current set membership.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/reorder/route.ts#L56-L80",
+          "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/items/reorder/route.ts#L55-L79",
           "version": "repo-lines-v1:sha256:86673868c19ac783a1fa5f648bac69de5e0a4f3c51143799b31c89521b21729f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NzhlMjUwM2I4Y2YzN2EwNmY3ZDZmMGEzYTZiNmZlMzU2OTFmYmNhYjUwYjg3NzVjYWI2ZmFiYzcxYzU5MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlODEwMTNmYTJmZTQzNmYwNDIwY2JmNDlkMDk5NmE4MTVkMGJlZGUyNmU3NWY0NzBhZmI0ZDY5ODRhZTMyY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmMDIwNDYzMThlZTkwNDZiMmU4YWQ2MjQzMzVmZGI3MGIyYjMzMzdkM2YyZGEyZWEyNjUwMTY3MjMwMWM3OTcifQ"
         },
         {
           "resource": "repo://design-tool/lib/api/itemSets.ts",
-          "version": "repo-file-v1:sha256:20fabbf5d0cabaa88d335ffc375274fd9eaf458c5602908932d06f22819bf285"
+          "version": "repo-file-v1:sha256:f120424a58eda58295e3e40b99a87bad17f99f76e0edae52ea15e75771707507"
         }
       ]
     },
@@ -105,7 +105,7 @@
       "statement": "The server stores the layout it is sent; side_by_side is a teacher-chosen value never inferred from the source count, and the only automatic layout change is the editor's addSource default that flips an inline set to side_by_side when its first source is added.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L1115-L1130",
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L1116-L1131",
           "version": "repo-lines-v1:sha256:46d141772fa791ff0d1efc967532645dd8e72cfcab70d214e4eeb887f82a7511:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxMWU4ZDExZWVmZWVhNDU1NWFkNTAyNWJiNDQ5NWQyYjY0ZjdlZjg5ODJlZWFkYjdhYjNlZGJlNGYzZDdmYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzZmI4MGNjMDcyMGFhOTJlYmJiODMyNzc0NzkyYmMzNDA0YTI3MjRiYjY3ZmViNDU1MDA2YThkYTFhYTZlMzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1YzMyYWUzNTI3MDM0MTI0OTQyNTNkNzY4ZGE5MGZhYjVkMmYxZjdjM2UwYjk5ODE2NzEyMTE5ZjdjZTI4MTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzZGI2NzVjOWZjZTZhZDVkMTZlNGQzZjliNmVlZDMwNzBmNTAwYTFjMTZkZDM0NzNhMjgwYWY4Nzg5N2M5ZmEifQ"
         },
         {
@@ -215,7 +215,7 @@
           "version": "repo-lines-v1:sha256:b0dfd9732bc8a0edc81b9427c0abbf53af1836f42dccd4ebf59453762393b211:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwOTU2MTg1M2ZiNjkxNjk5OWZmOWE1YWJmZGIxNzU2YTk5ZDdjYWQzNjBlNTE3NDlmOWVkMTY3ZDM5MTg5ZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OWE2YzJhODgwMjZhYTg3MDY2NWIyZWM5ZWI4MmI2Yjg0MzQ5MWRkMDVjNDIyYjE1YTY2ZjVkZmUyMGVjZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0NjY4OWY5NWNiYWI0ZGJkYWYwMzVkN2VkYTRjOTAyMjgzYzg3NmRiNGJkOWQwOTkzYjk0MWVkNjlhMWRkMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxMTlkZjZhYTI1Njk2ZTMzMjA2NDQ3N2NmYmZjZjBkMTM1MGUxZTM1ZjY2NTdiZTNkNDQzZjBmMGQ3YjE1YWMifQ"
         },
         {
-          "resource": "repo://design-tool/lib/api/itemSets.ts#L114-L152",
+          "resource": "repo://design-tool/lib/api/itemSets.ts#L130-L168",
           "version": "repo-lines-v1:sha256:6eaf734c3210c6acc54c8c88b5f6301fd6ef9535941974852b27bf48be47c32e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1ODMwNmM2YzYxNjA4YTE4ZDkxY2YxZWJhZjhjYTJiYmVkZWUzNjM4YjQ1MjFjNzQ2ZTZhMmJkZWJlOGMyNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4NmJiMjE3YTNkNGY0NDhkY2FiYTU0NzQ5NTIwMmE5ZDZkOTZkNDkyYjc4MDI5ZTc5YzcxNTAxMmRiMzFjNGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyN2Y2MjlhYzRhYzI1ZDI3M2I5MzJjYWJjZDRmNWFmOGY0ZmQwMDEwZTRkZDdkOWRjNzdiMzg1Y2M0ZjhkMGEifQ"
         },
         {
@@ -246,11 +246,11 @@
     },
     {
       "id": "claim_e32630294c034416a8191b89c4889643",
-      "statement": "An E12 source-backed set must name an essay or short-text question in an assessment the caller can edit and in a different assessment; a question that is missing or inaccessible reads as source_not_found, so ids cannot be probed.",
+      "statement": "An E12 source-backed set must name an essay or short-text question in a different assessment that has the same owner as the set's assessment and that the caller can edit; a question that is missing, owned by someone else or inaccessible reads as source_not_found, so ids cannot be probed.",
       "evidence": [
         {
-          "resource": "repo://design-tool/lib/api/itemSets.ts#L84-L112",
-          "version": "repo-lines-v1:sha256:5e9ef63fd9ea090e6826b8f4c056d330c8d75433e5d4a5157103d6bbdf75459c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MDM4MmY5YWRmMzcxOGEyZjc5NzZlMTg2MGQzODExNzQxNTM4MjhjZGIxYzFiZGM4YjgyMzdmOWRiZWRkYzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhMTg0YWMyMzkyNWIyYzk3MGY2YzE3NGU0NTlkNGJlMGJmYjVkZjIwMjQ0OTE2M2QxM2M1NTYwZTM2YWE0ZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiYjc1OWNlMzc5NjliMjc4MzZiMzM1MmVhY2IxZDc2YjBmMzAxYzg5NGJjYmUwOGZhYzlhNjY4Y2I2OTA0MjkifQ"
+          "resource": "repo://design-tool/lib/api/itemSets.ts#L84-L128",
+          "version": "repo-lines-v1:sha256:9214903c9a472f1cde89bb5565b641780f9c3706c45e0ce10f47f41d16f8560a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MDM4MmY5YWRmMzcxOGEyZjc5NzZlMTg2MGQzODExNzQxNTM4MjhjZGIxYzFiZGM4YjgyMzdmOWRiZWRkYzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhMTg0YWMyMzkyNWIyYzk3MGY2YzE3NGU0NTlkNGJlMGJmYjVkZjIwMjQ0OTE2M2QxM2M1NTYwZTM2YWE0ZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiYjc1OWNlMzc5NjliMjc4MzZiMzM1MmVhY2IxZDc2YjBmMzAxYzg5NGJjYmUwOGZhYzlhNjY4Y2I2OTA0MjkifQ"
         }
       ]
     },
@@ -291,7 +291,7 @@
       "statement": "On import a set's E12 source link is kept only when the importing owner owns the source assessment and the question is still an allowed type; otherwise the link is dropped and counted in sources_dropped.",
       "evidence": [
         {
-          "resource": "repo://design-tool/lib/api/importBundle.ts#L263-L320",
+          "resource": "repo://design-tool/lib/api/importBundle.ts#L266-L323",
           "version": "repo-lines-v1:sha256:5c4873741a3f15b907b5c5984bb2bce6be5026cdd2e5fd96efee48ed00dafbc3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkM2NiY2Y3YjEzNzk4OWE5ZjFjZDVlZjY4ODA0NTBkMTAzNGFiYWM0MTU0NWEwZDljOGJkNTYxZWQ2NGZkY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwY2IwNWViMzAxZmViMjZmZTU4YmU3YTZiMDM1MzQ5YzUwYzZhNDRkYzU0NzIwMGU1NDMwYTkzYThmMDQyNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1YWE4YmFhNzNmYTgzZTJlZjYzZWYxYWUyZWI0OWMxZmE5ZTE1OThlZTdlY2FmNGE4ODA2ZDA5M2MxZTgzY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhNjhlMThhNGFlZTI3YjdjNzJjZDRhNTZkMTdkNzA0ZGNkNDUxMDU0MTVkNWFmM2UxNTJhZTFhNWI4NGE0YjMifQ"
         }
       ]
@@ -313,6 +313,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

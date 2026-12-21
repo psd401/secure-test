@@ -5,7 +5,7 @@ description: Covers the three GitHub Actions workflows that automate the wiki up
 tags: [github-actions, ci, automation, openwiki, claude-review, dependabot, permissions, concurrency]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:03:58.388Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-79b37831c9c81206da1d88ec
     resource: repo://.github/dependabot.yml
@@ -17,14 +17,14 @@ sources:
     resource: repo://.github/workflows/openwiki-update.yml
   - id: openwiki-source-e119253b3c3737247dc63f2a
     resource: repo://.openwikiignore
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:03:58.388Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # CI and automation workflows
 
 This page describes the GitHub Actions workflows under `.github/workflows/` that are about automation rather than the main build: the weekly OpenWiki update, the Claude review of pull requests, and Dependabot auto-merge. The main CI pipeline (`ci.yml`) and the CodeQL workflows are covered in [Deployment and observability](deployment-and-observability.md) and [Testing and validation](../testing/testing-and-validation.md).
 
-All three automation workflows call reusable workflows from the organization repository `PSD401/.github`. Each caller pins the reusable workflow to the same commit, `35a8234be2dc3e8908785380f1d0ddd45b9f848d`, and keeps the human-readable tag `# v1.24.0` beside it. The reusable workflow files are not in this repository, so the behavior described below for the reusable side comes only from the caller comments, not from reading the reusable source.
+All three automation workflows call reusable workflows from the organization repository `PSD401/.github`. Each caller pins the reusable workflow to the same commit, `498efc8d277028669f871439e34e0a1998e8e61c`, and keeps the human-readable tag `# v1.25.0` beside it. The reusable workflow files are not in this repository, so the behavior described below for the reusable side comes only from the caller comments, not from reading the reusable source.
 
 ## Summary
 
@@ -80,7 +80,7 @@ This workflow turns on auto-merge for qualifying Dependabot pull requests. The h
 
 **Inputs.** The caller passes `merge_method: squash` and `psd_reusable_pins: true`. The header comment says that `merge_method` must be a method the repository allows, which is `merge`, `squash` or `rebase`. No secrets are passed.
 
-**Related configuration.** `.github/dependabot.yml` is what produces the pull requests this workflow handles. It tracks the `github-actions` ecosystem weekly, applies a 7-day cooldown, and groups `github/codeql-action*` updates into one pull request so that the CodeQL init and analyze steps move to the same version together. The file's comment explains that `standards/06` section 4 requires SHA-pinned `uses:` references, which Dependabot keeps current.
+**Related configuration.** `.github/dependabot.yml` is what produces the pull requests this workflow handles. It tracks the `github-actions` ecosystem weekly, applies a 7-day cooldown by default, and groups `github/codeql-action*` updates into one pull request so that the CodeQL init and analyze steps move to the same version together. The cooldown excludes `PSD401/.github/*`, so updates to the organization's own reusable workflows are proposed without waiting; the file's comment cites `standards/04` rule 4 for this exemption and notes that Dependabot matches the pattern case-sensitively, so it is written the way the `uses:` lines write the owner. The file's comment explains that `standards/06` section 4 requires SHA-pinned `uses:` references, which Dependabot keeps current.
 
 ## Control flow
 

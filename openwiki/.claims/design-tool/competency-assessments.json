@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c2ae47c10d274663fef2ca17b6de314f89fb4736b605037d7a7ac1efa6ee50fa",
+  "pageVersion": "sha256:246e17d74fc1cb515187adc6ef1e2d0f26cdb63cfc885173972f8fea7912dd79",
   "claims": [
     {
       "id": "claim_ad2be7e978654c7b9ef7880f91804061",
@@ -50,7 +50,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
-          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
+          "version": "repo-file-v1:sha256:dff2cd2a1ab1001acda067beeae80889126c36e71e9e232c21c1c56c577ad865"
         },
         {
           "resource": "repo://design-tool/lib/competency/assignments.ts",
@@ -64,7 +64,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
-          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
+          "version": "repo-file-v1:sha256:dff2cd2a1ab1001acda067beeae80889126c36e71e9e232c21c1c56c577ad865"
         },
         {
           "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/route.ts",
@@ -78,7 +78,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/lib/api/access.ts",
-          "version": "repo-file-v1:sha256:fb2d2bb1c86f1c70403d924d33422c151074d3d859043d8702a9ae573daf93cf"
+          "version": "repo-file-v1:sha256:0d89f939401c305acb586fc6db17cb20fb27d1c824518eb28d344883f84831be"
         }
       ]
     },
@@ -132,11 +132,11 @@
     },
     {
       "id": "claim_2aa08003fa2e42b7808c17fdb49b153f",
-      "statement": "No Score is accepted only on a district assessment's rubric-scored response, with 0 points and no criterion picks, using one of five reasons; any other request carrying no_score_reason is refused with 400 no_score_not_allowed.",
+      "statement": "A No Score is accepted only on a district assessment's rubric-scored response, with 0 points and no criterion picks, using one of five reasons; a request carrying no_score_reason that is not a district rubric-scored response is refused with 400 no_score_not_allowed.",
       "evidence": [
         {
           "resource": "repo://design-tool/lib/api/reviewActions.ts",
-          "version": "repo-file-v1:sha256:4648494b90487220a2f472dd80ea6d90444144c6ff22286692f24ce2a7b6645f"
+          "version": "repo-file-v1:sha256:b97d13447e16a2778bb45f4cae8a124164e812ff4971e427dbb0c47d55d22fe2"
         },
         {
           "resource": "repo://design-tool/lib/scoring/competencyResult.ts",
@@ -150,7 +150,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/lib/api/grants.ts",
-          "version": "repo-file-v1:sha256:3a1710936327c592a0ebbdff8889da4e9d964c6b58fe0ffb16d9c46c910f0df8"
+          "version": "repo-file-v1:sha256:6d756e7aa66fe86dd1eec848a409c9f5beddc64b165a9ab1e4b17d74057f700e"
         }
       ]
     },
@@ -236,7 +236,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
-          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
+          "version": "repo-file-v1:sha256:dff2cd2a1ab1001acda067beeae80889126c36e71e9e232c21c1c56c577ad865"
         },
         {
           "resource": "repo://design-tool/lib/competency/revisionFeedback.ts",
@@ -292,13 +292,13 @@
         },
         {
           "resource": "repo://design-tool/lib/api/reviewActions.ts",
-          "version": "repo-file-v1:sha256:4648494b90487220a2f472dd80ea6d90444144c6ff22286692f24ce2a7b6645f"
+          "version": "repo-file-v1:sha256:b97d13447e16a2778bb45f4cae8a124164e812ff4971e427dbb0c47d55d22fe2"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

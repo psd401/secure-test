@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:29c18e3e134342fc3bc3e99efb10201c379c347c9522a1b6106c054782c0b85a",
+  "pageVersion": "sha256:afce317693fd0a391b0bde60444f086c00d9e3828fa919d71194093e6e2283b7",
   "claims": [
     {
       "id": "claim_df017be19cb142f5b33719f9b73a8e5a",
@@ -60,21 +60,29 @@
       "evidence": [
         {
           "resource": "repo://design-tool/lib/api/items.ts",
-          "version": "repo-file-v1:sha256:0a9e083c84e221c8b5c27c1bef5c529b40fae26af30a46a99eda315aca9ee7fd"
+          "version": "repo-file-v1:sha256:f3f827702440f9b5e9f46217c3c5b0e7cf6a08db5d74dc6b5fe63f304fd6ed98"
         }
       ]
     },
     {
       "id": "claim_9508a91a632340428ad03b53b0968df3",
-      "statement": "The shared graphIssues check rejects a board or key containing objects that are not shapes on the board, objects whose tool the board does not offer, or a key with more objects than max_objects; it runs on item create and PATCH and on bundle import, where failures are reported with the question number.",
+      "statement": "The shared graphIssues check rejects a board's fixed objects or a key's objects that are not shapes on the board, rejects key objects whose tool the board does not offer (fixed objects are checked for shape only), and rejects a key with more objects than max_objects; it runs on item create and PATCH (both use CreateItemBody, with UpdateItemBody equal to it) and on bundle import, where failures are reported with the question number.",
       "evidence": [
         {
-          "resource": "repo://design-tool/lib/api/importBundle.ts",
-          "version": "repo-file-v1:sha256:80032a80cc16dbb0ed279b5407817c4148a2ee8dd43bf5fd5df5f9422cf1bd51"
+          "resource": "repo://design-tool/lib/api/importBundle.ts#L398-L414",
+          "version": "repo-lines-v1:sha256:96745cb1d01459eecc4590c1faa8ec8abe29f46c891b08c7faeffb0bb35d76ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NjE4MGFhMjdjODc2MjYyNzYxMjljZjA3N2M1NDAzMjAxY2JiZDcxMGUxNmFhYTkzZjVjMjQyNmY4NTFjOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmZGUwYzg4MWE2MTE2ODQzMGRmNDlkODRkZmIxZThhODFiM2YyYjVlNDliM2ZlYmFiOWE2MjVkN2UxMTUyZDIifQ"
         },
         {
-          "resource": "repo://design-tool/lib/api/items.ts",
-          "version": "repo-file-v1:sha256:0a9e083c84e221c8b5c27c1bef5c529b40fae26af30a46a99eda315aca9ee7fd"
+          "resource": "repo://design-tool/lib/api/items.ts#L622-L645",
+          "version": "repo-lines-v1:sha256:d92c395cd442613799f3c24dfaed1da45665a9e45c2eedde2385e62304803811:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1ZGI0YmFmOGIwZjA0MDA4Y2U4MDYyOGUyYTMzZjZkNjIxNGQyNTkyMGJlNzZiMTk3OGEwMmE0Y2U2YmYxNzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiMzA4MTQwMDFkYTNlYTk2MWU2NDY0ODQ0ZTdkMjk0M2Q4ZDdjNDhiZGVkMmJlMjNiNWEyYTBlNTQ0NDE5NzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlMjZlNzY3NWFhYmY3YzcwMTEzZjUxYjg3NDQ1M2EyMjE5YmFmMDAyZDBhZmU1MzljZmFmNTcyYjNlNzQxNWUifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/items.ts#L647-L651",
+          "version": "repo-lines-v1:sha256:3672512c894495e0082a5643d41e6e6f980cd529ce3170c4479a413caaa7f513:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTYzYjNkZGNhZDg4NzFiOWNmYzZiZmNjMjVlYzlmY2JkMjc0NzkwODE1ODU2NzkyNzA2NGEyYWM2ZjljZjIwOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzA5MzYwNTIzNjZjYjBiNjEzMGFhNzdkNmMyOGQ0NjBmOWU5NDM5ZGY4OTJlY2ZiNmZhYzg2NjVlZTVlZTc2ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjY4NDNlMzQ4NDdmZWU2YTU3NzNkOTRhZTFkMzRiYzA3OTM3OWEzZDE1N2VkNzdkZTA3YTQ5YTgzMjhjMDYzMSJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/items.ts#L765-L782",
+          "version": "repo-lines-v1:sha256:616e57d70387434ac71201865a047a90d61d5718c7a3b244cc10ad1bbf728682:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczMGY0M2RhYWI4ZDJkOTljZDg3OTkyYzZjODA0Y2VlZWVkZDk5YmQxM2FmOGEzYzc3ZDdjZDk0ZjMzNDVlOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3NjFiZjhhZjRjOTJiZTNiZjMwMTk2YmVlN2JjYjgzYTJmMjFjOTJmMDFkYTQ4OTJhMTdmNWE0YzAzZmIyMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiNzhhNjQyOTg1NGY1YzA1NmY0NGIzMjExZjQyMTg2YTQ0MTAyMDc3OWJiYWRkMDM5MjQyZjgwYmJmNTM5MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3ZGMyMmZjZmVjMzI4ODIxMTEzMmQ1M2MyMzNlMzNkMTczMGE4OTUyMGI3M2VkMmU2MDUwODJkOWFjMjMxMjkifQ"
         }
       ]
     },
@@ -131,7 +139,7 @@
       "statement": "On the client, each student change to a graph board posts {type:'graph', objects} through the generic answer channel, and clearing the last object withdraws the saved answer instead of storing an empty graph answer.",
       "evidence": [
         {
-          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift#L245-L300",
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift#L252-L307",
           "version": "repo-lines-v1:sha256:45e8e8aaa34c897a3bcd037cb1293c4d783ff418439ab3c756453a967da0e586:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0Njg3Njg5NmJhN2E2MmRmMDRkZjlmMGNhYTk5NTMyNzk2YTU4ZDg3ZGNiOTlhNWQwZGM4MDFhYWYxMDEyMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2NTcxZTk1NGQ2ODNiY2FlYjdkNmZhNTU0OWJjNjZkZDhkMmUyNzRhMDgwMWIzYTE0YTVhM2FhN2FkNTczNDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjZmU5OTE5Nzc3NGZkZWRjOTEzNDM2MmQ4YTkyZjJmYjQxYjhkZmRkN2YxOGI0MWVkNmEyNTEwZTQ4MDA2ZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNDYyNDdhYWU0ZTA4OThiYTQwMTZjMGFkYmNjY2JlNWQ4OGQ1YTQxZjEyOGNiN2ViMGEzNThjZGNjMWYyNzQifQ"
         }
       ]
@@ -171,6 +179,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

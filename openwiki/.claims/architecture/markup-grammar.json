@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:529c544aaf2d830255d2dce0009e4a4646b72b80971edc4c3ee86ddf640fdca9",
+  "pageVersion": "sha256:5527def9d3f98f6409679245e19aa9cac01d36bc0c6445238e26094413719491",
   "claims": [
     {
       "id": "claim_b05865ac48ba4a35ba21c4754d8611a9",
@@ -103,8 +103,8 @@
       "statement": "The server renderer renderItemContent does not import @secure-test/markup; it applies the same math, bold and italic regular expressions and money rule in its own copy, which the grammar source and fixtures are meant to keep behaviourally identical.",
       "evidence": [
         {
-          "resource": "repo://design-tool/lib/items/renderItemContent.ts#L1-L100",
-          "version": "repo-lines-v1:sha256:67c81c43b472c67f1195a60a2b9422fa5e020d9f8871a89b2d449c3e031435da:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYjA5NDQzMjFkYTM5ZWNkMDNjZmI1MDk2Mzc5YmZiYzkxNDhlNGQwYzNhODkwNjExOWI4OTYwOTZiOTA3MDNlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4MjViMDI5NjllZDI0N2MwMGUxYWRlNGIyYTk0YWUzOTcxOWE4MmQyYzM0Y2YyYjQxNDhlYmMwNTg3NTg3MTJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4MGEyZDk1MTVlMjA5NjlkNmM4YTc4M2VhYzRmNmY5NGJkZWVhOWE1YTMxYmIyOGFkNTcyNjg3MWM3YjA1ZDY0In0"
+          "resource": "repo://design-tool/lib/items/renderItemContent.ts#L1-L248",
+          "version": "repo-lines-v1:sha256:bde94a485c146af4bec3e2144ab08762b9f4f3bb0fa5e86ebdef609495276550:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQ4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYjA5NDQzMjFkYTM5ZWNkMDNjZmI1MDk2Mzc5YmZiYzkxNDhlNGQwYzNhODkwNjExOWI4OTYwOTZiOTA3MDNlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://packages/markup/src/grammar.ts#L1-L30",
@@ -217,6 +217,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

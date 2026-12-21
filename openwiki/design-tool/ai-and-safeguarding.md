@@ -16,6 +16,9 @@ openwiki:
     - design-tool/lib/safeguarding/alerts.ts
     - design-tool/lib/scoring/withheldFeedback.ts
     - design-tool/instrumentation.ts
+    - design-tool/app/api/attempts/[attemptId]/score-ai/route.ts
+    - design-tool/app/api/responses/[responseId]/rescore-ai/route.ts
+    - design-tool/lib/scoring/aiScoreResponse.ts
   symbols: [getProvider, getGuardrailProvider, getScreeningProvider, getEssayScorerProvider, runGuarded, scheduleAttemptScreening, screenResponse, startScreeningRetry, injectionAlertFor]
   test_paths:
     - design-tool/test/bedrock-provider.test.ts
@@ -33,7 +36,7 @@ openwiki:
     - cd design-tool && DATABASE_URL=postgres://$USER@localhost:5432/secure_test_design_tool_test bun test test/safeguarding-screening.test.ts
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-3b70ab2513903317f08e0542
     resource: repo://design-tool/app/api/attempts/%5BattemptId%5D/score-ai/route.ts
@@ -59,7 +62,7 @@ sources:
     resource: repo://design-tool/lib/scoring/aiScoreResponse.ts
   - id: openwiki-source-51a4b79fbc872ee1008982f4
     resource: repo://design-tool/lib/scoring/withheldFeedback.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # AI providers, guardrails and safeguarding screening
@@ -119,8 +122,8 @@ Screening after hand-in. The submit response never waits for it.
 - `scheduleAttemptScreening` (`lib/safeguarding/screening/screen.ts`) uses Next's `after()` so the hand-in response is sent first. It screens only `essay` and `short_text` responses that are unscreened or edited after their last screening (`safeguarding_screened_at < updated_at`).
 - Each eligible answer runs two detectors side by side: the screener (one Haiku call returning both halves) and the guardrail's input check on the answer text, with surface `essay-score`. The guardrail is called directly with `check`, not through `runGuarded`, so screening writes no `guardrail_events` rows.
 - Two alert kinds in `safeguarding_alerts`: `wellbeing` (the screener names any non-`none` category, with no confidence threshold) and `prompt_injection` (the screener's injection half **or** the guardrail's PROMPT_ATTACK filter, because they miss different things). A guardrail-only injection alert carries empty `evidence`; the stored `evidence` is only ever a sentence that is an exact substring of the answer (`keepEvidenceIfQuoted`), so a teacher never sees a sentence the student did not write.
-- An answer is marked screened (`safeguarding_screened_at`, stamped with the `updated_at` version that was screened) only when both detectors answered. A failed half still records whatever the other half found, and a second open alert of the same kind on the same answer is not inserted.
-- A prompt-injection alert withholds AI scoring for that answer. `injectionAlertFor` (`lib/safeguarding/alerts.ts`) finds it; acknowledging does not release the score, only an explicit "Score with AI anyway" (`ai_forced_at`) does. Even a forced score is written as a proposal, never a final, when the item uses Hybrid, so a teacher reviews that answer ([Hybrid and unreviewed AI scores](scoring-and-results.md#hybrid-and-unreviewed-ai-scores)). The Google Docs release also skips students with open alerts (see [integrations](integrations.md#google-docs-release)).
+- An answer is marked screened (`safeguarding_screened_at`, stamped with the `updated_at` version that was screened) only when both detectors answered. A failed half still records whatever the other half found, and a second open alert of the same kind on the same answer is not inserted. A screen with a failed half leaves the answer unscreened, so `screenedForScoring` will not let it finalize, and the attempt-wide `score-ai` run counts it as `screening_failed` and skips it for that run.
+- A prompt-injection alert withholds AI scoring for that answer. `injectionAlertFor` (`lib/safeguarding/alerts.ts`) finds it; acknowledging does not release the score, only an explicit "Score with AI anyway" (`ai_forced_at`) does. The per-response `rescore-ai` route answers 409 `injection_flagged` unless its body says `{ "force": true }`, and a forced press stamps `ai_forced_at` and `ai_forced_by_sub` on every unforced injection alert of the answer. The attempt-wide `score-ai` run counts an answer with an unforced injection alert as `withheld` and skips it. Even a forced score is written as a proposal, never a final, when the item uses Hybrid, so a teacher reviews that answer ([Hybrid and unreviewed AI scores](scoring-and-results.md#hybrid-and-unreviewed-ai-scores)). The Google Docs release also skips students with open alerts (see [integrations](integrations.md#google-docs-release)).
 - Retry: `register()` in `instrumentation.ts` calls `startScreeningRetry` (`screening/retry.ts`), which does nothing when screening is off and otherwise runs a first pass five minutes after start and then an hourly in-app timer (`RETRY_INTERVAL_MS`) over hand-ins from the last 14 days, 200 per run, after a 10-minute grace. Runs never overlap. It lives in the app and not the roster Lambda because the Lambda sits in isolated subnets with no route to Bedrock. Lazy screening also happens just before a teacher's Score with AI, whether for one essay or for a whole section ([batch and per-essay AI scoring](scoring-and-results.md#batch-and-per-essay-ai-scoring)).
 - Surfaces: `app/api/admin/safeguarding-alerts`, `app/api/assessments/[id]/safeguarding-alerts`, `app/api/safeguarding-alerts/[alertId]/acknowledge`, pages `app/admin/safeguarding` and the per-assessment alert views; staff email via `lib/email/safeguardingNotifications.ts`. The design note is `docs/safeguarding-alerts-design.md`.
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:52b68adf9fff22c38434d04c277676286a962a447b6f0f670d4097c249de10c0",
+  "pageVersion": "sha256:e7568edfb3e4ac6b3142551a682be5242074419fa3ccedec435d9ae088ffa0ca",
   "claims": [
     {
       "id": "claim_8a6f77948e7141a69b41a8ed686a29e2",
@@ -110,11 +110,11 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/score-ai/route.ts",
-          "version": "repo-file-v1:sha256:d956a5b08b32a653fbc0f921121f460821c841e69d5eff631a12339f6eeb4d19"
+          "version": "repo-file-v1:sha256:7d052f571c9e659da611b2bf2bdc99ce93226d36560f08ac9fbaeb30827e8a19"
         },
         {
           "resource": "repo://design-tool/app/api/responses/%5BresponseId%5D/rescore-ai/route.ts",
-          "version": "repo-file-v1:sha256:5170fed2661bd8e1cb69b4969b690fefde264846e73738209b944a914287025e"
+          "version": "repo-file-v1:sha256:ce431146b4e6bc71d2ffc3e3dd90d1b41634e86388afee284b0754787fcbe954"
         },
         {
           "resource": "repo://design-tool/lib/safeguarding/alerts.ts",
@@ -138,17 +138,17 @@
       "evidence": [
         {
           "resource": "repo://design-tool/lib/scoring/aiScoreResponse.ts",
-          "version": "repo-file-v1:sha256:d0b054a96400f13bc4975f67616591edaf96dd5ee8a08ba772bf18b1d1e76f51"
+          "version": "repo-file-v1:sha256:0b6e84b63835834081fdd5e452265081f408e82a24a14a812329b54f1068bb8b"
         }
       ]
     },
     {
       "id": "claim_500f079776da49c0b2f4e445cbbc93cc",
-      "statement": "A failed screening writes no alert and leaves the answer unscreened; screenedForScoring treats an unscreened or edited text answer as not clear, and score-ai counts a failed screen as screeningFailed and skips that answer for the run.",
+      "statement": "A screen with a failed detector half leaves the answer unscreened (safeguarding_screened_at unset or older than the answer's last edit), so screenedForScoring treats an unscreened or edited text answer as not clear and the answer cannot auto-finalize; the attempt-wide score-ai run counts such a failed screen as screening_failed and skips that answer for the run.",
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/score-ai/route.ts",
-          "version": "repo-file-v1:sha256:d956a5b08b32a653fbc0f921121f460821c841e69d5eff631a12339f6eeb4d19"
+          "version": "repo-file-v1:sha256:7d052f571c9e659da611b2bf2bdc99ce93226d36560f08ac9fbaeb30827e8a19"
         },
         {
           "resource": "repo://design-tool/lib/safeguarding/screening/screen.ts",
@@ -166,7 +166,7 @@
         },
         {
           "resource": "repo://design-tool/lib/scoring/aiScoreResponse.ts",
-          "version": "repo-file-v1:sha256:d0b054a96400f13bc4975f67616591edaf96dd5ee8a08ba772bf18b1d1e76f51"
+          "version": "repo-file-v1:sha256:0b6e84b63835834081fdd5e452265081f408e82a24a14a812329b54f1068bb8b"
         }
       ]
     },
@@ -176,7 +176,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/lib/scoring/aiScoreResponse.ts",
-          "version": "repo-file-v1:sha256:d0b054a96400f13bc4975f67616591edaf96dd5ee8a08ba772bf18b1d1e76f51"
+          "version": "repo-file-v1:sha256:0b6e84b63835834081fdd5e452265081f408e82a24a14a812329b54f1068bb8b"
         },
         {
           "resource": "repo://design-tool/lib/scoring/withheldFeedback.ts",
@@ -217,6 +217,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

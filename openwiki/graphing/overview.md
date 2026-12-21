@@ -5,7 +5,7 @@ description: Overview of the private @secure-test/graphing package - its four ex
 tags: [graphing, calculator, package, module-boundaries, client-version]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-83432bb99e97efe8c20f1129
     resource: repo://client/SecureTestCore/Sources/SecureTestCore/GeneratedGraphing.swift
@@ -59,7 +59,7 @@ sources:
     resource: repo://packages/graphing/src/ui/viewport.ts
   - id: openwiki-source-22353f5acb6fe15460714ab8
     resource: repo://packages/schema/src/graph.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # Graphing overview (packages/graphing)
@@ -88,7 +88,7 @@ The engine in `src/engine/` is intended to be DOM-free so the same code runs in 
 
 Only the DOM modules under `src/ui/` (calculator, graph, keypad, list, stimulus, graph answer) create elements on `document`.
 
-`src/page.ts` is a separate build entry for the student test page. Its own comment explains the split: it exposes `mountGraphing`, `MathfieldElement`, `presetFor`, `isMode`, `mountStimulus` and `mountGraphAnswer` through a global, and `scripts/build-page.ts` wraps it into one plain-JS function body, `graphingScript`. The script is a single IIFE bundle that also contains MathLive. The build rewrites every `</` token (by token kind) so the text can sit inside an inline `<script>`, re-parses the result to prove the program is unchanged, and writes it as the Swift raw literal `client/SecureTestCore/Sources/SecureTestCore/GeneratedGraphing.swift`. Do not hand-edit that generated literal. The checked-in `GraphingScriptTests.swift` pins its shape. The bundle is inert until the page calls it, because MathLive's top level needs `navigator` and `HTMLElement`, which the JSC harness lacks.
+`src/page.ts` is a separate build entry for the student test page. Its own comment explains the split: it exposes `mountGraphing`, `MathfieldElement`, `presetFor`, `isMode`, `mountStimulus` and `mountGraphAnswer` through a global, and `scripts/build-page.ts` bundles it (Bun, IIFE format, minified, MathLive included) and wraps the result into one plain-JS function, `__secureTestGraphing()`, preceded by the licence notices. The Swift file exposes that text as the static `AssessmentPage.graphingScript`. The build rewrites every `</` token (by token kind) so the text can sit inside an inline `<script>`, re-parses the result to prove the program is unchanged, and writes it as the Swift raw literal `client/SecureTestCore/Sources/SecureTestCore/GeneratedGraphing.swift`. Do not hand-edit that generated literal. The checked-in `GraphingScriptTests.swift` pins its shape. The bundle is inert until the page calls it, because MathLive's top level needs `navigator` and `HTMLElement`, which the JSC harness lacks.
 
 ## Gating: client 2.0.0
 

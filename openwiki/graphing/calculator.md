@@ -17,7 +17,7 @@ openwiki:
   validation_commands: ["cd design-tool && $TESTDB bun test test/calculator-api.test.ts"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-4c14fd6209229dc9b38dd51a
     resource: repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift
@@ -49,6 +49,8 @@ sources:
     resource: repo://design-tool/lib/api/items.ts
   - id: openwiki-source-af99a3708adfe5c197ca26d9
     resource: repo://design-tool/lib/api/requireDraft.ts
+  - id: openwiki-source-57ece5d50d458a6d7181322b
+    resource: repo://design-tool/lib/api/requireSession.ts
   - id: openwiki-source-50f162b6a27b8e5830b1b146
     resource: repo://design-tool/lib/items/clientSupport.ts
   - id: openwiki-source-8d9451ce8fde1239349f08ad
@@ -77,7 +79,7 @@ sources:
     resource: repo://packages/graphing/src/ui/state.ts
   - id: openwiki-source-5ae56aca726867530f882ed3
     resource: repo://packages/schema/src/items.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # Test calculator
@@ -118,36 +120,39 @@ The setting and the marks travel with a test. `design-tool/lib/api/exportBundle.
 
 ## Delivery
 
-`buildDeliveryBundle` (`design-tool/lib/api/buildDeliveryBundle.ts`) adds `calculator: { mode, preset }` only when the mode is not `none`. The delivery route then passes the bundle's calculator to `requiredClientUpgrade` as a feature. `MIN_CLIENT_VERSION_FOR_FEATURE` in `design-tool/lib/items/clientSupport.ts` gives `calculator` the minimum `2.0.0`. A client whose `X-SecureTest-Version` is missing, unreadable or older gets 409 `client_update_required` with `min_version: "2.0.0"`, and no bundle is returned. Unlike highlighting, which an old client simply does not receive, a calculator is never silently dropped, because it is part of what the test measures.
+`buildDeliveryBundle` (`design-tool/lib/api/buildDeliveryBundle.ts`) adds `calculator: { mode, preset }` only when the mode is not `none`. Two checks keep a calculator away from an old client, and the first one decides in practice. `requireStudentOrPractice` in `design-tool/lib/api/requireSession.ts` runs before the delivery route does anything else, and refuses every request whose `X-SecureTest-Version` is missing, unreadable or below `MIN_STUDENT_PLANE_CLIENT_VERSION` (`2.0.0`) with 409 `client_update_required` and `min_version: "2.0.0"`. A client below 2.0.0 therefore never reaches the bundle, for a calculator test or any other. The route also passes the bundle's calculator to `requiredClientUpgrade` as a feature; `MIN_CLIENT_VERSION_FOR_FEATURE` in `design-tool/lib/items/clientSupport.ts` gives `calculator` the minimum `2.0.0`, so the same 409 would apply to a calculator test if that floor were ever set lower than the student-plane floor. Unlike highlighting, which an old client simply does not receive, a calculator is never silently dropped, because it is part of what the test measures.
 
-The refusal comes after the route has already run its join and working-clock steps, so a refused join still uses those steps. The "graphing calculator on the wire" block in `design-tool/test/delivery-api.test.ts` covers a `graphing` test with client 2.0.0 (bundle delivered, marked item carries `no_calculator`), 1.6.3 (409), a missing header (409), and a `none` test (no `calculator` key, older client still served).
+Because the version gate runs first, a request refused for the version records no join, runs no working-clock tick and uses no rejoin approval. A request from a 2.0.0 client runs the join and clock steps before the bundle is built, and the calculator feature check never refuses it. The "graphing calculator on the wire" block in `design-tool/test/delivery-api.test.ts` covers a `graphing` test with client 2.0.0 (bundle delivered, marked item carries `no_calculator`), 1.6.3 (409), a missing header (409), and a `none` test (no `calculator` key, older client still served by the bundle's other rules). The `requiredClientUpgrade` cases in `design-tool/test/calculator-api.test.ts` check the feature floor directly.
 
 ```mermaid
 sequenceDiagram
   participant S as SecureTest client
   participant D as delivery route
+  participant G as requireStudentOrPractice
   participant B as buildDeliveryBundle
   S->>D: GET delivery with version header
-  D->>B: build bundle for attempt
-  alt calculator_mode is none
-    B-->>D: no calculator key
-  else calculator_mode set
-    B-->>D: calculator with mode and preset
-  end
-  alt calculator present and client below 2.0.0 or header missing
-    D-->>S: 409 client_update_required, no bundle
+  D->>G: check session and X-SecureTest-Version
+  alt header missing, unreadable or below 2.0.0
+    G-->>S: 409 client_update_required, min_version 2.0.0
   else
+    G-->>D: session accepted
+    D->>B: build bundle for attempt
+    alt calculator_mode is none
+      B-->>D: no calculator key
+    else calculator_mode set
+      B-->>D: calculator with mode and preset
+    end
     D-->>S: bundle
     S->>S: AssessmentPageCalculator adds Calculator button
   end
 ```
 
-Caption: the delivery route's gate for a test with a calculator; the bundle is withheld from any client that cannot draw the calculator.
+Caption: the delivery route's gate for a test with a calculator. The version check runs before the bundle is built, so a client that cannot draw the calculator is never sent the test.
 
 ## Client
 
-- `AssessmentPageCalculator.swift` reads `BUNDLE.calculator` once. A missing, malformed or unknown-mode value gives `null`, and then the page is exactly as before: no button, no style, no call to the engine. When it is present, the page appends a "Calculator" button to the body while the page is built.
-- The panel is built and the engine is mounted on the first open, not at page load. `openCalculator` creates the panel and, on first use, `mountCalculator` calls `__secureTestGraphing()` and mounts the graphing UI with the bundle's mode and preset. Degrees default to the preset's setting unless the bundle says otherwise.
+- `AssessmentPageCalculator.swift` reads `BUNDLE.calculator` once. A missing, malformed or unknown-mode value gives `null`, and then the calculator adds nothing: no Calculator button, no calculator style and no calculator engine call. The stimulus graphs and graph-answer boards draw on their own path. When `CALCULATOR` is present, `AssessmentPage.swift` appends a "Calculator" button to the body after the pages are built (`buildCalculatorButton`).
+- The panel is built and the engine is called on the first open, not at page load. `openCalculator` creates the panel and, on first use, `mountCalculator` calls `__secureTestGraphing()` and mounts the graphing UI with the bundle's mode and preset. Degrees default to the preset's setting unless the bundle says otherwise.
 - The engine is `graphingScript` in `GeneratedGraphing.swift`. It is generated from `packages/graphing/src/page.ts` by `packages/graphing/scripts/build-page.ts` and must not be edited by hand. `GraphingScriptTests` pins its shape: one dormant function, no `</`, no `eval` or `new Function`, and a fixed count of `innerHTML` assignments in MathLive's markup.
 - The calculator's page glue is spliced into `AssessmentPage.rendererScript` as `calculatorFunctions`, so the served renderer carries the same code ([signed renderer delivery](../client/signed-renderer.md)).
 

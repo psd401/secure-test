@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:62407b9b5a81fb1568374fdb058bd992dd7c6d23465c555bfbc4dad6a4e3bdd8",
+  "pageVersion": "sha256:922dd3ed40818d1e858ea8309ab155ec116c3789dedc12a6655337de9bdc66e8",
   "claims": [
     {
       "id": "claim_5632a612b1794f4ca7ace15837abe259",
@@ -59,8 +59,8 @@
       "statement": "Approving a proposed AI score inserts a new final row that copies the proposal's numbers and rationale with the approving teacher as reviewer, keeps the proposal as audit trail, returns 409 final_exists when a final already exists, and refuses research rows as not_found; if the item's points changed since the proposal, the approval is rescaled to the current maximum and records rationale.rescaled_from.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/api/scores/%5BscoreId%5D/approve/route.ts#L1-L142",
-          "version": "repo-lines-v1:sha256:374d50d06b367a8ecb548c366c61295ebae04f8a5f54b314de2b32ba8528b387:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkODM2YTU5NDc5OTFjMWM3ODkyODE0MTI2YjBjYzYwYzBjYTdhMWE4YmI2MGUyNTJkNjZjYzU3MGFmNjhhMjM0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://design-tool/app/api/scores/%5BscoreId%5D/approve/route.ts#L1-L144",
+          "version": "repo-lines-v1:sha256:8fcce72cab500621b88b3d9dbf4c2c29b8c1ec28b6be8674ce4e15580d841e87:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkODM2YTU5NDc5OTFjMWM3ODkyODE0MTI2YjBjYzYwYzBjYTdhMWE4YmI2MGUyNTJkNjZjYzU3MGFmNjhhMjM0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -69,8 +69,8 @@
       "statement": "Approving a final AI score that has no reviewer marks that row reviewed in place by setting reviewed_by_sub, without inserting a row or changing its points; a null reviewed_by_sub on an ai final is the signal that no teacher reviewed it.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/api/scores/%5BscoreId%5D/approve/route.ts#L40-L80",
-          "version": "repo-lines-v1:sha256:4d37eefdee546575d507dc2b0f46617308d3780b35f5499be97a847a293e833c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkMjExZWQ5ODdlMTI5NmY4NDY3Zjc5ZmE3N2JiMTZkOTdjZGQyNGQ4MDNlZTAyYWZhMDk3Mzc0NmE2ODEyNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5YTRmMGRkZDhjNzBmNjFjMGQ0MjAyYmVlZTU1ZDg5OTQxNzRmMjdkNzFjMTM0MDVhMjBlYTUwNTM0MTFiYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5OGNhNjMyZDZjYWU4MGEwZjY4YWU1Zjg5NDBlNmQyNjM5ZWVjNjM5OWE2Mzc0OWExOTJmYzlhMjE5MzZiNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmNGRiNzE3MWM5ZWM4N2E1YmZjOWQ4YzQ5NjVjNTBjNjIwZWYxZGU0MDZhNmM3ODMxNjcyOWU4NjY3NjRmNzUifQ"
+          "resource": "repo://design-tool/app/api/scores/%5BscoreId%5D/approve/route.ts#L40-L82",
+          "version": "repo-lines-v1:sha256:a39143f951d82f978f0fb0529eadf7e360f9a8e640411db94b0cf792080ca9e9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkMjExZWQ5ODdlMTI5NmY4NDY3Zjc5ZmE3N2JiMTZkOTdjZGQyNGQ4MDNlZTAyYWZhMDk3Mzc0NmE2ODEyNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5YTRmMGRkZDhjNzBmNjFjMGQ0MjAyYmVlZTU1ZDg5OTQxNzRmMjdkNzFjMTM0MDVhMjBlYTUwNTM0MTFiYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5OGNhNjMyZDZjYWU4MGEwZjY4YWU1Zjg5NDBlNmQyNjM5ZWVjNjM5OWE2Mzc0OWExOTJmYzlhMjE5MzZiNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmNGRiNzE3MWM5ZWM4N2E1YmZjOWQ4YzQ5NjVjNTBjNjIwZWYxZGU0MDZhNmM3ODMxNjcyOWU4NjY3NjRmNzUifQ"
         },
         {
           "resource": "repo://design-tool/lib/scoring/methodLabel.ts#L1-L40",
@@ -80,19 +80,23 @@
     },
     {
       "id": "claim_2a190f03257c49fcbf9714e2d07de2d1",
-      "statement": "Manual scores and change-score requests share checkManualScore: the submitted max_points must equal entryMaxPoints (the rubric max for rubric items, otherwise the weighted item maximum), unscored essays are refused with 409 item_unscored, and a manual score is refused with 409 final_exists when a final already exists.",
+      "statement": "Manual scores and change-score requests share checkManualScore: the submitted max_points must equal entryMaxPoints (the rubric max for rubric items, otherwise the weighted item maximum), and unscored essays are refused with 409 item_unscored. The manual score route (responses/[responseId]/score) additionally refuses with 409 final_exists when a final already exists, whereas the change-score route requires a final and answers 409 no_final without one.",
       "evidence": [
+        {
+          "resource": "repo://design-tool/app/api/responses/%5BresponseId%5D/change-score/route.ts#L1-L78",
+          "version": "repo-lines-v1:sha256:47afd21ca6b8cdddd87f424698ed6767c555ea5b8bfea7a77dcf2dce47936512:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MzZhNTk0Nzk5MWMxYzc4OTI4MTQxMjZiMGNjNjBjMGNhN2ExYThiYjYwZTI1MmQ2NmNjNTcwYWY2OGEyMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
         {
           "resource": "repo://design-tool/app/api/responses/%5BresponseId%5D/score/route.ts#L1-L99",
           "version": "repo-lines-v1:sha256:8ae26e6acd60f90ff1f455f259265aff867575ceea284d879395852ccf6b28be:eyJzZWxlY3RlZExpbmVDb3VudCI6OTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MzZhNTk0Nzk5MWMxYzc4OTI4MTQxMjZiMGNjNjBjMGNhN2ExYThiYjYwZTI1MmQ2NmNjNTcwYWY2OGEyMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://design-tool/lib/api/reviewActions.ts#L1-L182",
-          "version": "repo-lines-v1:sha256:4648494b90487220a2f472dd80ea6d90444144c6ff22286692f24ce2a7b6645f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4MTQ1Mjg2NGIwZDk2ZWZlODY5MTZmZjc0NWEwZjc3YWM3MGIzMjY1ODVjMGVhZjVjMzRmOWU0YTRmNmZiZjYxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://design-tool/lib/api/reviewActions.ts#L1-L184",
+          "version": "repo-lines-v1:sha256:b97d13447e16a2778bb45f4cae8a124164e812ff4971e427dbb0c47d55d22fe2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4MTQ1Mjg2NGIwZDk2ZWZlODY5MTZmZjc0NWEwZjc3YWM3MGIzMjY1ODVjMGVhZjVjMzRmOWU0YTRmNmZiZjYxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://design-tool/lib/scoring/maxPoints.ts#L1-L123",
-          "version": "repo-lines-v1:sha256:90e62063f4fab88fd64ace4ccac5d17aee23bfb485d1451cce80232c510a5fe2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYWYyMmNmMDczMjU5MmMyNDcxNDFjYmU2MWVmYTExMDEyNjEyZjVhMzEyMmI5YWY5YmJhZjUyZjU3MjRkMTk0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://design-tool/lib/scoring/maxPoints.ts#L41-L70",
+          "version": "repo-lines-v1:sha256:855996134d70f760bd08cbe7bafd9d2594729f9adfb1ad188d5afe9dd55829af:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0MmZhYWMyZTQ0NGRmN2RkMTE2YzRmM2UxZjFjOGEyY2ZjMDIzNTc5M2Y2MTUyMWE2NzMzY2VhOGVmZGNkZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2MmQwMmI0NWU0NmUzZDY1ZWQ2YWU3OGEzMGZhMDZmNjQyYzcwZjc2ZTk0MGEzYjRkMGEwYWVmNmZhZWRlOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2NDljZWMxNmNmMjUyMmNiY2EyMzA5Y2MxY2YzYWQwMTE2ODllMDE1ZjQ0MjY1NGZiNWYyZDUzNTM1MjZhOGEifQ"
         }
       ]
     },
@@ -281,6 +285,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:03:58.388Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

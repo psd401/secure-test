@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b455c18d9f9ec0c18063467b1c76d4d075256aed23bc3dee5d21de7a928c78cc",
+  "pageVersion": "sha256:c8c9aa59bee599e222ac58711159fa3c927f6982bdfc5b7a06ee0ce0ad15e8b3",
   "claims": [
     {
       "id": "claim_48e6ff679753450fb6aad58acbefeb7d",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/ai/generate-items/route.ts",
-          "version": "repo-file-v1:sha256:edadc32d9b596b2568b6def2d30928db32facae505ce992f97c5335f2e686e1b"
+          "version": "repo-file-v1:sha256:c76623c9d2f585704e18a901c4de363d215e31814162123c7f073bd4f2498420"
         }
       ]
     },
@@ -18,7 +18,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/ai/generate-items/route.ts",
-          "version": "repo-file-v1:sha256:edadc32d9b596b2568b6def2d30928db32facae505ce992f97c5335f2e686e1b"
+          "version": "repo-file-v1:sha256:c76623c9d2f585704e18a901c4de363d215e31814162123c7f073bd4f2498420"
         },
         {
           "resource": "repo://design-tool/lib/ai/types.ts",
@@ -32,7 +32,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/ai/generate-items/route.ts",
-          "version": "repo-file-v1:sha256:edadc32d9b596b2568b6def2d30928db32facae505ce992f97c5335f2e686e1b"
+          "version": "repo-file-v1:sha256:c76623c9d2f585704e18a901c4de363d215e31814162123c7f073bd4f2498420"
         },
         {
           "resource": "repo://design-tool/lib/ai/documentUpload.ts",
@@ -46,7 +46,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/ai/generate-items/route.ts",
-          "version": "repo-file-v1:sha256:edadc32d9b596b2568b6def2d30928db32facae505ce992f97c5335f2e686e1b"
+          "version": "repo-file-v1:sha256:c76623c9d2f585704e18a901c4de363d215e31814162123c7f073bd4f2498420"
         },
         {
           "resource": "repo://design-tool/lib/ai/documentUpload.ts",
@@ -60,7 +60,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/ai/generate-items/route.ts",
-          "version": "repo-file-v1:sha256:edadc32d9b596b2568b6def2d30928db32facae505ce992f97c5335f2e686e1b"
+          "version": "repo-file-v1:sha256:c76623c9d2f585704e18a901c4de363d215e31814162123c7f073bd4f2498420"
         },
         {
           "resource": "repo://docs/batch-item-generation-design.md",
@@ -74,7 +74,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/ai/generate-items/route.ts",
-          "version": "repo-file-v1:sha256:edadc32d9b596b2568b6def2d30928db32facae505ce992f97c5335f2e686e1b"
+          "version": "repo-file-v1:sha256:c76623c9d2f585704e18a901c4de363d215e31814162123c7f073bd4f2498420"
         },
         {
           "resource": "repo://design-tool/lib/safeguarding/guard.ts",
@@ -82,7 +82,7 @@
         },
         {
           "resource": "repo://design-tool/lib/scoring/aiScoreResponse.ts",
-          "version": "repo-file-v1:sha256:d0b054a96400f13bc4975f67616591edaf96dd5ee8a08ba772bf18b1d1e76f51"
+          "version": "repo-file-v1:sha256:0b6e84b63835834081fdd5e452265081f408e82a24a14a812329b54f1068bb8b"
         }
       ]
     },
@@ -102,7 +102,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/ai/generate-items/route.ts",
-          "version": "repo-file-v1:sha256:edadc32d9b596b2568b6def2d30928db32facae505ce992f97c5335f2e686e1b"
+          "version": "repo-file-v1:sha256:c76623c9d2f585704e18a901c4de363d215e31814162123c7f073bd4f2498420"
         },
         {
           "resource": "repo://design-tool/lib/safeguarding/guard.ts",
@@ -116,7 +116,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/ai/generate-items/route.ts",
-          "version": "repo-file-v1:sha256:edadc32d9b596b2568b6def2d30928db32facae505ce992f97c5335f2e686e1b"
+          "version": "repo-file-v1:sha256:c76623c9d2f585704e18a901c4de363d215e31814162123c7f073bd4f2498420"
         }
       ]
     },
@@ -264,7 +264,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/test/ai-generate-items.test.ts",
-          "version": "repo-file-v1:sha256:8a51ee0213371908fa65115bb3cf686ff1b4a3371409c28d23ff5dcdc8b2c2ab"
+          "version": "repo-file-v1:sha256:70cf948251f7ade83e1651c5e1b9ca5f0ccae6e6a4ea78fd273928038cdadb15"
         },
         {
           "resource": "repo://design-tool/test/item-batch-core.test.ts",
@@ -275,6 +275,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

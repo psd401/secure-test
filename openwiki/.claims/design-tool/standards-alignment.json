@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f9b3a971a0d5c6931538ddfd40ce83e85cdc53241a60081699a296e9fb40da8b",
+  "pageVersion": "sha256:d9c09fd3cd1d5a14b6082e6f8e79b078494325b5becc0b181043daedaac619e2",
   "claims": [
     {
       "id": "claim_6fd477dd6823408f90975d4f6f06141f",
@@ -40,7 +40,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/lib/api/items.ts",
-          "version": "repo-file-v1:sha256:0a9e083c84e221c8b5c27c1bef5c529b40fae26af30a46a99eda315aca9ee7fd"
+          "version": "repo-file-v1:sha256:f3f827702440f9b5e9f46217c3c5b0e7cf6a08db5d74dc6b5fe63f304fd6ed98"
         },
         {
           "resource": "repo://design-tool/lib/standards/tags.ts",
@@ -323,12 +323,16 @@
       "statement": "Export emits an item's standards only when the list is non-empty, and import normalizes them, so bundles without tags stay unchanged; duplicating an assessment carries its tags.",
       "evidence": [
         {
-          "resource": "repo://design-tool/lib/api/exportBundle.ts",
-          "version": "repo-file-v1:sha256:93439b050f4d128868d66884b707c87814228d3ba99b92fdddb993388078cce9"
+          "resource": "repo://design-tool/lib/api/duplicateAssessment.ts",
+          "version": "repo-file-v1:sha256:d8d24434d4e8d041ebd621edad737933a6b2d3afc29444ad3785b23dbd81ed0e"
         },
         {
-          "resource": "repo://design-tool/lib/api/importBundle.ts",
-          "version": "repo-file-v1:sha256:80032a80cc16dbb0ed279b5407817c4148a2ee8dd43bf5fd5df5f9422cf1bd51"
+          "resource": "repo://design-tool/lib/api/exportBundle.ts#L87-L93",
+          "version": "repo-lines-v1:sha256:1b5d889f5367a64788287cfa9baba1466075a9b9159f5616deeb48439669f6f4:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGE2ZTBmOGUwYjUwOTY2ZGVhOTZlZjQzN2MxN2Q1ODgwMjZkYTM1YzNiODNjNmUwN2JkNjcwN2Q2Y2NjMjI0NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEzYTY0MjQ0NDA4OTJiMDA1NjI3MWVmMWE1NzE4ZGU4MWE1MDA4YzQxNzE3Y2RiZTJhZWQyYTg0MjM1OTVhZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjlmMTcxYTFhMjFkMGRlMWJjNDU1MGVlMWQxN2VlYTczOTA1NjU5YzRjYzk2YTAzMjMwYTIyZmZkZWFlNTJmMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjEwMGUxMjI3MmNhOTBhYmQxZjQ5OWJkNjAwMDNjNjE0ZmFhNGM5MDg5NGUyNjQzYzUxYTc1M2ZjZmFkODhmMiJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/importBundle.ts#L453-L456",
+          "version": "repo-lines-v1:sha256:272f03d1562cb192d655da3e87795227076e57b9f05b84804190ed002182de0f:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTNlZDU3YmE3Njk5ZTdlMDUyZTYyNTU2MTcyMTBlOTNmOGVjNjFmNzg5ZjdiODljYThkMDZkMDk1MDM3NTUyOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY4YmQzZjJiNTAzZDJiNzg0NzY1MzNlZGIwMDIyYjhjNDI4NDI1MDUyYWExMzhhMjEyNTM4ZGQ1Mjk4ZTU1YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzhmMTk3ODA5ZGUzMDc1YWRkYjZkZjEyYjUzNzVjN2YwMzIxYzllNWUyYzNjNzQwMzk3YWRjZWY3M2Y1NGU0OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWZlNDVhNDBlNTZiNDI3MzFhYWJlYWU4YWU1ZDY3OTMwZGU0YWU2NWFmMTQ1MzJhZTc2N2U0ZWE5ZTUxNTY2MiJ9"
         },
         {
           "resource": "repo://design-tool/test/item-standards.test.ts",
@@ -363,6 +367,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

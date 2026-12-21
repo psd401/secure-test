@@ -47,7 +47,7 @@ openwiki:
     - cd design-tool && bun test test/storage-provider.test.ts test/s3-provider.test.ts test/s3-presign-create-only.test.ts
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-2ae59889752973ecda27f031
     resource: repo://design-tool/app/api/assets/%5Bid%5D/route.ts

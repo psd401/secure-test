@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8587628189f49e3642779298d7abe363ab0a8f639a8b29f35c71210a6640a685",
+  "pageVersion": "sha256:e33b72635486072b28441b9861cbc6c20950e31ec075e733cd2a175620bb9cfd",
   "claims": [
     {
       "id": "claim_0da748c80a2245bd9d6479ba3efa8a19",
@@ -42,15 +42,15 @@
     },
     {
       "id": "claim_4ebeae33f4fe4eb5a4ecac68cfc63487",
-      "statement": "The browser OIDC callback mints a session cookie only for a staff principal; a student account is redirected to /login?error=student_account with no session, and the token exchange route returns the session_token for any allowed principal but sets the cookie only for staff.",
+      "statement": "The browser OIDC callback mints a session cookie only for a staff principal; a student account is redirected to /login?error=student_account with no session. The token exchange route returns session_token for every allowed principal and sets no browser cookie in normal operation; its only cookie path is the non-production ALLOW_TEST_ISSUER setup, which sets one for staff only.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/api/auth/callback/route.ts#L80-L150",
-          "version": "repo-lines-v1:sha256:c16bd9639f4bf178381f119a6f73a3ab6f5450596cdbf9a1c0b321a284d18d11:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjMjVhYzU3ZTYyYTdhMDdiNGJiYzRjZGY2OTQ1MzUyNjNiYTBjN2Q5MzM0N2JiMTAxM2ZhNzU5YTkyMTEyZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNjRiMmFhZWU3ZjFkN2M4NzQzZDc1YzgwMzU1Njc4OTM2MTBmNzRmNGMwMTBhYWExNDAxNzlkMzMyZDY0YzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhZWJmMjI1MTFhMzU3ZDVhZDhhNjA1MzhkMzZjYmE5YjMxNzY1MzMwZDZiNzhjNWJkNDIzMzY5NmFmNzZiYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiMTYwYTE1ZTAxN2I2MjFiOWViOTRlZTFjNzI0ZTJjYTliNzdiZTg1YTcxOTJmYmZkNGE3YTdhODM2YWM5MGEifQ"
+          "resource": "repo://design-tool/app/api/auth/callback/route.ts#L82-L153",
+          "version": "repo-lines-v1:sha256:6811f4ff5b05cb44c931142b0ea28c7d9f804f12ed65aad7b91f4068635f465a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjMjVhYzU3ZTYyYTdhMDdiNGJiYzRjZGY2OTQ1MzUyNjNiYTBjN2Q5MzM0N2JiMTAxM2ZhNzU5YTkyMTEyZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNjRiMmFhZWU3ZjFkN2M4NzQzZDc1YzgwMzU1Njc4OTM2MTBmNzRmNGMwMTBhYWExNDAxNzlkMzMyZDY0YzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhZWJmMjI1MTFhMzU3ZDVhZDhhNjA1MzhkMzZjYmE5YjMxNzY1MzMwZDZiNzhjNWJkNDIzMzY5NmFmNzZiYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiMTYwYTE1ZTAxN2I2MjFiOWViOTRlZTFjNzI0ZTJjYTliNzdiZTg1YTcxOTJmYmZkNGE3YTdhODM2YWM5MGEifQ"
         },
         {
-          "resource": "repo://design-tool/app/api/auth/exchange/route.ts#L90-L149",
-          "version": "repo-lines-v1:sha256:60139ddd534a0c85ca812f936cfbc06f18e302584d1e3f3501fab694a1e92800:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MWEyOGViYWNkNzJiOWE4MDVjNmViZTUzMzA2ZGU5NThmNzM3ZTNkMzFkZWMyOWM2OTA0YTgxNzYxZjE0NmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlMTAyOWRiYmIzYzcxMjNiNTFiOTBiN2Q3YmFkNzU5ODAyNWRhM2FmMDBkMzUxMTMxZTJhMTlmMzc4NmJmZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://design-tool/app/api/auth/exchange/route.ts#L90-L151",
+          "version": "repo-lines-v1:sha256:0779c16329c6f1bbe4068f2ede4cee85432f5b753d0641a3ae0c6318678d4f5a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MWEyOGViYWNkNzJiOWE4MDVjNmViZTUzMzA2ZGU5NThmNzM3ZTNkMzFkZWMyOWM2OTA0YTgxNzYxZjE0NmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlMTAyOWRiYmIzYzcxMjNiNTFiOTBiN2Q3YmFkNzU5ODAyNWRhM2FmMDBkMzUxMTMxZTJhMTlmMzc4NmJmZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -59,8 +59,8 @@
       "statement": "The token exchange refuses a student token minted for the web client id with 403 student_account when the configured audience list also names another client, and the ALLOW_TEST_ISSUER test-issuer override is ignored in production and makes the route answer 500 when set there.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/api/auth/exchange/route.ts#L100-L149",
-          "version": "repo-lines-v1:sha256:07ad6319ed64d762e06ab66e71ed3d74aec849aef3b8e701145bee311ed6ade3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyMDE0OTZlYTVkYWFhZTUzY2YzMGUwYTY0YzI4MWM5MjQwNmI4ODkzM2JiZWRhMjkwMDc5NWIyNGUwZjU3OWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5NDk5ZDUwMjVkNjEzMzUyYzhjZjEwOTUxOGI5MmZlZjI2NzU5Y2E4ZDhmYTdjYjExMjBhNDJkNmFiMGI0MjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://design-tool/app/api/auth/exchange/route.ts#L100-L151",
+          "version": "repo-lines-v1:sha256:c972ef599162debc02afdc216d492699db28bd4b0756b8825b76eeb2db64a262:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyMDE0OTZlYTVkYWFhZTUzY2YzMGUwYTY0YzI4MWM5MjQwNmI4ODkzM2JiZWRhMjkwMDc5NWIyNGUwZjU3OWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5NDk5ZDUwMjVkNjEzMzUyYzhjZjEwOTUxOGI5MmZlZjI2NzU5Y2E4ZDhmYTdjYjExMjBhNDJkNmFiMGI0MjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://design-tool/app/api/auth/exchange/route.ts#L19-L40",
@@ -137,8 +137,8 @@
           "version": "repo-lines-v1:sha256:e33d0bc861490d56e9e1ca373d4ea71e30e5a8a74c2b613b0d8e524d31cf0e55:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2Y2FmY2E3ZmIzMTA4YThiY2E3YTFmMGRiMWY4OWE5ODBmZDYyNDcwODY3ODA4NmU2ZTcwMjcxYWNlNGM1ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzYzllMTZiYmMxZDM5ODMxZWMxODcwYjMwMDQxMGU5NzAzOWIzZGYyOGMyNDNjNjhhM2Q1MTFmNjc0ODQ2YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyNjc3YzdkYTA5ZTA1NWIyMWYyYjFjYWIwOTJmMGM4YzQ0Mzk3MDI2MDU5ZmIxYTMwNTBiMzNiN2MwYjc5NzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmM2RkZGMzYjljMTQ1ZTE2MzMwM2JiN2FkMjE3MDMzOGQ2N2NkZjQyNzZlY2U5YjRjZjhmOWNmYzhiYzVkNzAifQ"
         },
         {
-          "resource": "repo://design-tool/lib/api/grants.ts#L200-L225",
-          "version": "repo-lines-v1:sha256:9f3ef7a3c81ff24c51890fdde7c2b9e34590d12d4c79385935a42ce84c6efa45:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZmMyZTYxNzBkOWM0ODkxODMxYjc0ZTgxZjhhODc1NWFhYmMyZGQxYWRkYThiNGUzNTQwMDZmMjBlM2RhMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1OGQ1Nzk4NjZmNmExMjMzYjNhY2UzNzk5YmNjYmY4MTJiZjY2ZWUxODI2ZGEzN2NhMDMxYWU0NmU5YmI4MDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2NGJlYTg2OGI3ZTg3MDkzZDE5YzVhZGVhNjVmZDE4YTljODRlYjc1YzU5OTBmNmY4OTczMWY3MjdjMGFmM2QifQ"
+          "resource": "repo://design-tool/lib/api/grants.ts#L200-L241",
+          "version": "repo-lines-v1:sha256:db8454515cd3939071144853bb95e1b1b0d3eb43b2881c402478f67602e29160:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZmMyZTYxNzBkOWM0ODkxODMxYjc0ZTgxZjhhODc1NWFhYmMyZGQxYWRkYThiNGUzNTQwMDZmMjBlM2RhMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1OGQ1Nzk4NjZmNmExMjMzYjNhY2UzNzk5YmNjYmY4MTJiZjY2ZWUxODI2ZGEzN2NhMDMxYWU0NmU5YmI4MDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2NGJlYTg2OGI3ZTg3MDkzZDE5YzVhZGVhNjVmZDE4YTljODRlYjc1YzU5OTBmNmY4OTczMWY3MjdjMGFmM2QifQ"
         }
       ]
     },
@@ -170,7 +170,7 @@
         },
         {
           "resource": "repo://design-tool/test/access-enforcement.test.ts",
-          "version": "repo-file-v1:sha256:4af1003ddf6b131d93b07eada6f595d88614b536435343f318522abc0e7df227"
+          "version": "repo-file-v1:sha256:29480d49a31bc10df7c01927b777e39e93f5807956bad6736fee7529d407ac3f"
         }
       ]
     },
@@ -221,11 +221,11 @@
           "version": "repo-lines-v1:sha256:96734da08db07ecf15eea036a360e0d1f3cf655b3cefd115071112ea66ede74f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyNTAwMmVlODI0YjVjODkyNGYzOWU5NTMxZmY5ZTQzZmNmMDI2NmU0NzRmMzg2NzU4NTgxNmU0M2ZmOTU5NGNhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://design-tool/lib/api/grants.ts#L240-L285",
+          "resource": "repo://design-tool/lib/api/grants.ts#L256-L301",
           "version": "repo-lines-v1:sha256:044215d4d26e0a4e51e25b3445af26d030ba89f2f1b67a9db4bb9674f7f7805f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NGZiYzc3YzU3MDU0ZDU1YmI3ZThmZTk5MTE1MDRiYjliOGVlNWE3ZGUxNTk5ODQyY2VlNzE5Njg3NGY4NDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZDVjNmU1Y2ZkNmU1MmJlYWNiYTNiZGNmZjg1OTk4YThkYjg5OWNiZTRlZGIyNmYyYWYwOTRkMTJkZWVkNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwN2JjM2YyOWZjMDc0ZjYyMzMyOWM3OTVlMmU5NDc1Y2E4ODViNzE2Nzc2MTM4NjJjYTFjZWMzMTllOWZjNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjNzk2MDU3MDhhZjNkZWI5NDJjOTExOGVhYTY5OGMxY2YwNTZhMWY0ZWQxYTJkMzZhYjkzZjVlNzQ2YWUyOWEifQ"
         },
         {
-          "resource": "repo://design-tool/lib/api/grants.ts#L300-L340",
+          "resource": "repo://design-tool/lib/api/grants.ts#L316-L356",
           "version": "repo-lines-v1:sha256:dad4a53e9a8e2587289ffbb7e7feee24d0a0f4a166290c3403b7fc30918da9fa:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1M2I1MDczNjUzZTQ5NzU3MzgwNDdhMzhmZDI5MzJmMzBhNDJmNzJkYWZjOWZlY2FjMTc3MzAzNGM4YmYxMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5OWViNGQwNmJkMTI5NDIxODdlZDgyOTFjZTYwZWUzMDAwZmQ0ZjQ2ZWM2ZWE5OGYzMDIyNjFlODczM2JiMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiOTRiNWY1YTM1MTQ0MTQ1YmJiNDhkNDM5MGNiYTFhZTI5MzQyNDBjYzAwYTVhMTQ2YTJiZTNjZTQxZmU0M2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczN2ViZGExNTBhMmEyMjIxMDgzMjNhNmJhY2MyODA0NWU5N2ZmZjE0YjNkYWEzNzY0YjY5ZGU2NTQwMzE1MmUifQ"
         }
       ]
@@ -239,7 +239,7 @@
           "version": "repo-lines-v1:sha256:3694f197f5950e5a2b4945d7a0aad7fae08cda819d07bfa29b3f7d604602c989:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4ZThiOWJhZTQxMWMzMWE0YWYxMjQ0OTA4MTZhMTMzMjdiZjcyYTRhZWI2MzBmMDg5Mzc0MzU4MDRlMWI1NjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://design-tool/lib/api/grants.ts#L285-L300",
+          "resource": "repo://design-tool/lib/api/grants.ts#L301-L316",
           "version": "repo-lines-v1:sha256:c3e440de9d86b54649cd26c4db2644154ae8a2efb413dc8584d377922dc3d04a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZDVjNmU1Y2ZkNmU1MmJlYWNiYTNiZGNmZjg1OTk4YThkYjg5OWNiZTRlZGIyNmYyYWYwOTRkMTJkZWVkNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1M2I1MDczNjUzZTQ5NzU3MzgwNDdhMzhmZDI5MzJmMzBhNDJmNzJkYWZjOWZlY2FjMTc3MzAzNGM4YmYxMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmYjY2YTgxOGZlYWFiOTRjYzFhZGFiNDcxOTdhOGJmZThiNmI1YjIzYzA3ZDE3NTg5YjY5YWU4MDU4YjQ4NGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
         }
       ]
@@ -257,7 +257,7 @@
           "version": "repo-lines-v1:sha256:e66115d54cee726afe1fbd9f0768e86746378b46e66c8a497f7b5dc27575d90a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkZjQzYjU5NGNmYzhmZTUzMWU2MDZjZDZkYzY2NTk0ODUzMTNhZjJiMDUzNGQxZjRiMzVmZGFjYjFiYzBkOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViZDU4ZDc4ZjY3NTI3NmE4N2E1YTZjMDEyOTE5Y2YzMDRjZGRiY2QxNTY5NGJhYzIwYzU3Y2RjYjEzZjM2Y2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhYWEzNzUzOTFiZDFhZDBhMTA3ZWZjMDJmZTk4Nzc4YjQ5YmYxMjM1N2JiMmJkMGRkYjFhYjYyN2MxNmNhZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkODgyNmUwMmVhYmY5NGI3NDBhOGVjOTc2MGFiMmY3ZTgwM2U4NzMxODNmMzkxZDYxM2E5ZjQ5YzJkNDFkZDgifQ"
         },
         {
-          "resource": "repo://design-tool/lib/api/grants.ts#L345-L375",
+          "resource": "repo://design-tool/lib/api/grants.ts#L361-L391",
           "version": "repo-lines-v1:sha256:93b46b47ec2a8ebaf15ab98ba7bd8534e6a57fb90e9bc23deda0d80e555db2e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzNDEzMDA3ZWZlNGUzODJjNGU2MTZmYmU4MmExMzNjMWZiYjMyZjlhMTM2MjFkNTVlNTM3MDVlODgyYzI2MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZTRkYzFkOTIyYjg1ODRlOTM1Mzc4MjUxODlhOWU4MTg0MzM0NGVhZmQwZDkwZWQ3MzFlM2NmMjQ5OWQ3MDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3NjVlMjU3ZDJlYWQ3NGI1ODNjMDYzNjk3MzAxYmNjNjAxYmNjYjIzYzQ5YTQ4NmJjMDg4YTM2MWU4OTIzZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkNzliOTRiMDY2Yzg3OTE4NTBiN2FiOTE4NGI0NDFkY2ExN2NkYWZlZjZhNmNmMzMwYjQzMmIyY2UyMDRmNmYifQ"
         },
         {
@@ -318,15 +318,15 @@
       "evidence": [
         {
           "resource": "repo://design-tool/lib/api/access.ts#L140-L185",
-          "version": "repo-lines-v1:sha256:f2d612737ecb91e4482d7e2e0b9bddadbcbb102a0898216c383c545ed144863b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjOWEyNzNiODc2MTNiZTgzOTU2MTUzYzNmZDlkMDA5ODNhNTYyZDNkYTU2N2RkMTEwYzYyYWIzNjdjNTQ2MjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwOWVmNzFiOTBhYTM0MGU1MTQ5ZDEyYWViYjQxOWQ4MTFjOTI3OTg1MjE5ZWZkMzEzODAzZjQ2OTY1ZDY5OTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiMmFiOGEwMDJiNzQ4YjAxNGMxM2M2YjdkZmJlZDZjOGQ2ZWVhOWM0Y2YxOGEyODU3Y2E4YzUwMGU2ZGZkZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0MDc4NzY0ZjYzNGJiOGE2ZjgwYTM2YzczMGQzM2RmNGZkYzIxMDE2MTAyZGRmMjZhOTMxZGFkNWFkMTAzMDcifQ"
+          "version": "repo-lines-v1:sha256:3e1efd705383f234931c228282a9679a7f25369f6bef9861f06824a31c2ca98d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjOWEyNzNiODc2MTNiZTgzOTU2MTUzYzNmZDlkMDA5ODNhNTYyZDNkYTU2N2RkMTEwYzYyYWIzNjdjNTQ2MjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwOWVmNzFiOTBhYTM0MGU1MTQ5ZDEyYWViYjQxOWQ4MTFjOTI3OTg1MjE5ZWZkMzEzODAzZjQ2OTY1ZDY5OTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiMmFiOGEwMDJiNzQ4YjAxNGMxM2M2YjdkZmJlZDZjOGQ2ZWVhOWM0Y2YxOGEyODU3Y2E4YzUwMGU2ZGZkZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0MDc4NzY0ZjYzNGJiOGE2ZjgwYTM2YzczMGQzM2RmNGZkYzIxMDE2MTAyZGRmMjZhOTMxZGFkNWFkMTAzMDcifQ"
         },
         {
-          "resource": "repo://design-tool/lib/api/access.ts#L210-L260",
+          "resource": "repo://design-tool/lib/api/access.ts#L231-L281",
           "version": "repo-lines-v1:sha256:f3c26dfc9775837f3b1c1631ab8fbaf7271cecd1d9636d7c6a9388d66bd1ad0d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwZGRhYWUwMjljNzY1MGFmYmZjZGNhZjIzNzBkZGZlYzU0YTU3YzUxYThjYWU5MDEyMWRlNWI5YmZiYmFkZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMmZlMGNkMGJmNzc4NWFjZGNlYjYwNzk4YWZiZTU1MzE0NGQwYTZhNDMwMWYzMmYwMGIwZDAxZTM5ZjA2YzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjOWQ5MzBlMWVjYjE3ZGM2YmU4MDhlN2M1MTVjODMxZmJjMzdiZTA3NTc2YzZlMGE5NjNhYjJjZmUwMTc3NTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2ZWI4ZWUwYWVlN2RlNzE4YjI2ZmY1N2M0MTQwYTI5YTczOTI1MDQxOTY1ZjM0ZDk4NmVkMGI3YjU0NWZhYjcifQ"
         },
         {
           "resource": "repo://design-tool/test/competency-proctor.test.ts",
-          "version": "repo-file-v1:sha256:a2c6e7c12518945c52b197a715c187cba157875604b224b41070dc142a5c7cdf"
+          "version": "repo-file-v1:sha256:8402745518c053bd1a399e46335bb8fcdc39e6e2cf010882664c6b03a68d7517"
         }
       ]
     },
@@ -335,12 +335,12 @@
       "statement": "The access-enforcement test enumerates every route file under app/api and app/preview from disk and fails when a teacher route that addresses an owned row does not import the access helpers, contains an inline owner_sub comparison, or is missing from the classification lists.",
       "evidence": [
         {
-          "resource": "repo://design-tool/test/access-enforcement.test.ts#L1-L60",
-          "version": "repo-lines-v1:sha256:7d8d094544dae9fcac92e2186240384c8410a78b8eeffe5cf9584fcee7b32407:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ZWQ1NWUwZGI3ZDlkYjNiNGRlYmQ4ZTI3NTc1NjE1NTY2OTk1ZWQ5OTVmZjZiZGI0NTVlODk4ZDk0OWE3ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMjBlODNhNjQ3M2RlMzE1YjgzMmNjMTU3ODc5NTJjYjUyMzY0ZmQ0MTJlYzU3Mzg5OGNlZjgwNmU1OWQwZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxZDc3NmVlZTZkZThjZGMxYjIyN2M2MGExYTE2ZTJhYWRkZDEwYzg5MWFhYjQ2ZTk4NDA1Y2VkYWQzMDRkYjAifQ"
+          "resource": "repo://design-tool/test/access-enforcement.test.ts#L1-L61",
+          "version": "repo-lines-v1:sha256:3d37e200f789d2e955c23de08ad46b66ac499cbec1b660f06b81848fae4fa963:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ZWQ1NWUwZGI3ZDlkYjNiNGRlYmQ4ZTI3NTc1NjE1NTY2OTk1ZWQ5OTVmZjZiZGI0NTVlODk4ZDk0OWE3ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMjBlODNhNjQ3M2RlMzE1YjgzMmNjMTU3ODc5NTJjYjUyMzY0ZmQ0MTJlYzU3Mzg5OGNlZjgwNmU1OWQwZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxZDc3NmVlZTZkZThjZGMxYjIyN2M2MGExYTE2ZTJhYWRkZDEwYzg5MWFhYjQ2ZTk4NDA1Y2VkYWQzMDRkYjAifQ"
         },
         {
-          "resource": "repo://design-tool/test/access-enforcement.test.ts#L369-L430",
-          "version": "repo-lines-v1:sha256:b9b340ddf06f4994c40333aef8d53ee12cb560fc48bf7491b27572a6c3d53620:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YTA3MjNhMmJhNjU1ZjBkM2Q0ZTgyODlhYThiOGEwYmJjMTJiODk1ZWY2Y2FjNjZjOTBiMTg5YTA1MzA4NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZGIxZDYzN2VlYTQ0YWVjODFiY2YxMzk3Y2NlYjMxYzNmYTIwMGY5OWJlZjJmYzM1N2U0N2Y2NDhiMDRkMDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiNTI1NDU4YzllN2UyMDY5OWI4NzdjZTNmNDNlOTc3N2IxMzQ3NWNmMjFkNDZlNjAzY2VmNTIzODZmNjYzMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViNmRjOGQyNjIzZjM1OTI4MTM1MjM3NjdlODYzNTE1MzQwZmU2MzQyNjNjYzkzODc5YWVhMDNkN2YyOGU0Y2IifQ"
+          "resource": "repo://design-tool/test/access-enforcement.test.ts#L370-L431",
+          "version": "repo-lines-v1:sha256:597cc0f22f961a49f95833c3439b0f1dea9e39298a80b35444e765950e4236b8:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YTA3MjNhMmJhNjU1ZjBkM2Q0ZTgyODlhYThiOGEwYmJjMTJiODk1ZWY2Y2FjNjZjOTBiMTg5YTA1MzA4NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YmNjY2Q4Y2M3Y2Y4YzQ5OWUyODk2N2VlYjZmZDllNTQzZTAyYWQ5ZTI1NTIxZTE1Y2I2Yzk3ZDYzZWViYTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiNTI1NDU4YzllN2UyMDY5OWI4NzdjZTNmNDNlOTc3N2IxMzQ3NWNmMjFkNDZlNjAzY2VmNTIzODZmNjYzMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViNmRjOGQyNjIzZjM1OTI4MTM1MjM3NjdlODYzNTE1MzQwZmU2MzQyNjNjYzkzODc5YWVhMDNkN2YyOGU0Y2IifQ"
         }
       ]
     },
@@ -349,7 +349,7 @@
       "statement": "The owner_email of an assessment is filled only when the owner opens it from their own non-act-as session and only where it is NULL; no other caller can write it through this path.",
       "evidence": [
         {
-          "resource": "repo://design-tool/lib/api/grants.ts#L300-L320",
+          "resource": "repo://design-tool/lib/api/grants.ts#L316-L336",
           "version": "repo-lines-v1:sha256:403f4cc052a8e79e2a4e6f8b12b57fdef1a2dbc87c42745148f4415e3ee3e294:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1M2I1MDczNjUzZTQ5NzU3MzgwNDdhMzhmZDI5MzJmMzBhNDJmNzJkYWZjOWZlY2FjMTc3MzAzNGM4YmYxMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5OWViNGQwNmJkMTI5NDIxODdlZDgyOTFjZTYwZWUzMDAwZmQ0ZjQ2ZWM2ZWE5OGYzMDIyNjFlODczM2JiMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiOTRiNWY1YTM1MTQ0MTQ1YmJiNDhkNDM5MGNiYTFhZTI5MzQyNDBjYzAwYTVhMTQ2YTJiZTNjZTQxZmU0M2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwODE4OTY3MmI1M2ViODY5NWU5MDljMGMyZjMxMDc4ZDJkZTllMjAzYWQ4ODQwZDEyYzdhMTBjYjIzN2Y5YTEifQ"
         },
         {
@@ -363,11 +363,11 @@
       "statement": "Each grantee's assessment-scope grants carry a seen_at column; the grantee's home list shows New for live assessment grants whose seen_at is still null, and opening the assessment clears the mark for that grantee only.",
       "evidence": [
         {
-          "resource": "repo://design-tool/lib/api/grants.ts#L235-L260",
+          "resource": "repo://design-tool/lib/api/grants.ts#L251-L276",
           "version": "repo-lines-v1:sha256:5db4f75413224980810c85f239d5aafbeb0b4db6afdc125e795c8c9e9c0df857:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZmMyZTYxNzBkOWM0ODkxODMxYjc0ZTgxZjhhODc1NWFhYmMyZGQxYWRkYThiNGUzNTQwMDZmMjBlM2RhMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5OWViNGQwNmJkMTI5NDIxODdlZDgyOTFjZTYwZWUzMDAwZmQ0ZjQ2ZWM2ZWE5OGYzMDIyNjFlODczM2JiMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3NzMxZGRjZDZhYTc1OTYzNzgwZmQ3ODg1MDllZTJjMDA5YmZkYWRhM2Q1NjQxODNkMmM2NjY3MTU2NWEwM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5NTYxZTc0MmJiODkwNTRiY2JjY2JmMmViZTBiM2U0OWViZjI4ZDU0ZDkwMzc4NWIyYmQ3YjZlY2M3NjM5NDcifQ"
         },
         {
-          "resource": "repo://design-tool/lib/api/grants.ts#L440-L462",
+          "resource": "repo://design-tool/lib/api/grants.ts#L452-L474",
           "version": "repo-lines-v1:sha256:2fa93c5184a045fbaca6b293eeee0605722732be2a2581019dac975a69aeb28f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjM2YxNTMwZGQxZmFhZDJkM2IzMzhlYTk1NmZmNWMzMTRlNjhiMmNhZWI3MzgwNDJmMjA3MWYyMmQ1YzI1ZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1N2Y5MzUxOWI0NDg1NjgzZDNjNzE3MjI1OTc1OGMyNjViZmExOWM5MDU2MTRlY2VkM2NkNDkyMmZmM2YxNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyNWUwN2ZlMWIyODE5MDcwODM0MjVjOTAzZjQ0MGFkMjgxN2VlYjY3M2EzNGFiMzU1YTEzOWU2OWZlYWNkZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyZGM4NGRjZmU2MzcwNmZhMTA4MmU5NWE2NDJiZjMzN2U3MzgwY2ViNWU5NjAyMzBkOWJhMzEzMzc2NmFkOTMifQ"
         }
       ]
@@ -375,6 +375,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

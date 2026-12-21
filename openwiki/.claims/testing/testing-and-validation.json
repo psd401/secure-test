@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:09d2d7ac3dcc7208ec028a2f77250ae507c13400fe7c148913a3e2a14743ebbf",
+  "pageVersion": "sha256:07b04b4f965be0bf18ab6c644eb9dc58e66aeb37461a9ae290c6a1becedd8afa",
   "claims": [
     {
       "id": "claim_46bc1033691d465588c6ece35f677e28",
@@ -75,16 +75,16 @@
       "statement": "Access-control tests are structural: access-enforcement.test.ts enumerates route files under app/api and app/preview from disk, requires at least 60 routes, and classifies each teacher route. A route that addresses an owned row must import from lib/api/access, go through a named shared loader, or appear in an exemption map with a reason; student routes must gate through requireStudentOrPractice; and routes may not mention owner_sub outside a list-scope or insert allowlist or build their own 403 for a row. A new route that skips the guard therefore fails when it is added.",
       "evidence": [
         {
-          "resource": "repo://design-tool/test/access-enforcement.test.ts#L1-L60",
-          "version": "repo-lines-v1:sha256:7d8d094544dae9fcac92e2186240384c8410a78b8eeffe5cf9584fcee7b32407:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ZWQ1NWUwZGI3ZDlkYjNiNGRlYmQ4ZTI3NTc1NjE1NTY2OTk1ZWQ5OTVmZjZiZGI0NTVlODk4ZDk0OWE3ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMjBlODNhNjQ3M2RlMzE1YjgzMmNjMTU3ODc5NTJjYjUyMzY0ZmQ0MTJlYzU3Mzg5OGNlZjgwNmU1OWQwZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxZDc3NmVlZTZkZThjZGMxYjIyN2M2MGExYTE2ZTJhYWRkZDEwYzg5MWFhYjQ2ZTk4NDA1Y2VkYWQzMDRkYjAifQ"
+          "resource": "repo://design-tool/test/access-enforcement.test.ts#L1-L61",
+          "version": "repo-lines-v1:sha256:3d37e200f789d2e955c23de08ad46b66ac499cbec1b660f06b81848fae4fa963:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ZWQ1NWUwZGI3ZDlkYjNiNGRlYmQ4ZTI3NTc1NjE1NTY2OTk1ZWQ5OTVmZjZiZGI0NTVlODk4ZDk0OWE3ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMjBlODNhNjQ3M2RlMzE1YjgzMmNjMTU3ODc5NTJjYjUyMzY0ZmQ0MTJlYzU3Mzg5OGNlZjgwNmU1OWQwZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxZDc3NmVlZTZkZThjZGMxYjIyN2M2MGExYTE2ZTJhYWRkZDEwYzg5MWFhYjQ2ZTk4NDA1Y2VkYWQzMDRkYjAifQ"
         },
         {
-          "resource": "repo://design-tool/test/access-enforcement.test.ts#L240-L300",
+          "resource": "repo://design-tool/test/access-enforcement.test.ts#L241-L301",
           "version": "repo-lines-v1:sha256:8d14e522b45e2433a94b5beef54f0fd73a438f6bcc54341993c5e762a5e8ca71:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NGQ4YzA3MzQyOTg5MzEwMTU3NmQ4OGQ5OTEyN2U4OWQ2ODkxZDNiMTdlODlkZjAyZWM5YWU3MDcwNWQ4YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzYTQ1M2MyMzJjZmY0M2U3MDhmOTA5ODQ0MzVhOTNmY2E2Njg1ZTVhZDBmZTI5ZTNmZjU2NzQ0ZmUyNzMyNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxZjM5MTAwM2NlMGIwMzllODIxNTc3YTZmMWNkODUyNTc0OTZiNjA4OTVjYzIwYTJjODY5MTQzY2RjYjM5ZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkYjE0Nzk0MTEwMWVjODQ4ZjMyMjA2YmVhZThlMTU2YzhjZTZkNGUwY2I4NjY4OWI4MTI1MTI3MDUzZjBhZmQifQ"
         },
         {
-          "resource": "repo://design-tool/test/access-enforcement.test.ts#L340-L440",
-          "version": "repo-lines-v1:sha256:3dfe46dfe0c3a6e0998694993be5310372ad6049edd491bceb032bb1db566dbe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMzhiNDM5MGY1MmQ1NmMxZTQwOWU5ZDliMzEzMzcxMGQ1ZTlmOTUxMDE4NTM2ZGVhZjQwNWU4MjQwNWUzY2ZlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyZmI2NDI3YzgyNmQ3ZGY3YmI0YWM4NDBkMjE2ODNlMmZjZWRiYjUyNGZlYjkyYWU0NGQzNDY3NzgwZmNkNWM1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1ZmMxOTA4NjE0OGZjMWQxNzg2MTY5YjA3MGQ4NDViMzUzNGZjMDcyYjNkOGU4ZTZiY2FiODdiMDdlNTc0NGM1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2ODE0MTY1M2FlNWRlOGIxY2NiMmYzYTFlZmNlM2JlNDRiZWYwN2EyM2U4Njg0NzliZDc5ZWMxOGYxY2E0NDk5In0"
+          "resource": "repo://design-tool/test/access-enforcement.test.ts#L341-L442",
+          "version": "repo-lines-v1:sha256:2a540fe3a152c7138d05c631e5382a7e45df56571584c14687aac8e52f672a07:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMzhiNDM5MGY1MmQ1NmMxZTQwOWU5ZDliMzEzMzcxMGQ1ZTlmOTUxMDE4NTM2ZGVhZjQwNWU4MjQwNWUzY2ZlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyZmI2NDI3YzgyNmQ3ZGY3YmI0YWM4NDBkMjE2ODNlMmZjZWRiYjUyNGZlYjkyYWU0NGQzNDY3NzgwZmNkNWM1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1ZmMxOTA4NjE0OGZjMWQxNzg2MTY5YjA3MGQ4NDViMzUzNGZjMDcyYjNkOGU4ZTZiY2FiODdiMDdlNTc0NGM1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2ODE0MTY1M2FlNWRlOGIxY2NiMmYzYTFlZmNlM2JlNDRiZWYwN2EyM2U4Njg0NzliZDc5ZWMxOGYxY2E0NDk5In0"
         }
       ]
     },
@@ -129,7 +129,7 @@
           "version": "repo-lines-v1:sha256:a89ed7f5acd37950fb62a5a3c45079d968298f631aa481307703d7bdb9ad6cf6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2OGJiOGRkZmY0NGEzZjk3MTYzMmM1OGJhMTcxNGY3YTRhODJiNGNiM2UwZGQ0OTNkZjY5NzZhYTJlZDRiNmMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwNzFmMzZjZGU2M2RhZTAxODIxOTQ0OGJjN2ZiZWVhY2FmOWRhOTM3YTFkZTZmOTkxMmFkMzlkZjVlZjMzNzc5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkNDA3MTlmZTU3OTI5MDQ5NTJkNjliZWFlNWFlNzNjZTUwMmE3OWRkOTBkODg1ZTY3OTk2ZGJkOWMwMDQ3NDJiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyNDNjNWJhZmEzNDI5NmEzZDRkODg4MjdkZmQ1NjJkNTI4MTNhNDNkZGYzOTc4ZTk4MWI3ZGYzZGM2MDg0MDQxIn0"
         },
         {
-          "resource": "repo://design-tool/test/attempt-events-api.test.ts#L180-L220",
+          "resource": "repo://design-tool/test/attempt-events-api.test.ts#L182-L222",
           "version": "repo-lines-v1:sha256:a0a93c8763c2e19f9ab21b7364c9b65140c259b4cc819e063df2d2399f1d6b74:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmOWMwMmNjOTdjOTVlZTk2ZTZlMGVkMDYzNTk0MmI0ZDFlMGI0YjM4ZjEwMGQyMWQwYzVkMzE4MmIyYmUxNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzZjdhZDMzZWE1NjY2YTU4ZWQ4MjhhYmFkODI3ZTUzMmEwZWEyZjM2MmVlYmNiODFmYzYxOTQ5MTc2OTNhNDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjMWU2M2Y3MmM2ODA1NDU0Y2UyZjUyNDU2Y2QyNzU2Mzc5NzU4NGJiNTUyNDc3MWE4NTZkMTA2NDBjMDA2MTkifQ"
         }
       ]
@@ -462,15 +462,23 @@
     },
     {
       "id": "claim_85c17efd98e74c9ea2669d68d138c450",
-      "statement": "The attempt-events report is read-only: loadAttemptEvents runs inside a READ ONLY transaction with a 30-second statement timeout, reports unmatched attempt ids and session codes as missing, and its formatter prints only known keys and never free text, names, student numbers or client-error messages.",
+      "statement": "The attempt-events report is read-only: loadAttemptEvents runs inside a READ ONLY transaction with a 30-second statement timeout and reports unmatched attempt ids and session codes as missing. When saves are requested it reads saved answers only to measure them, printing save times and character counts. Its formatter prints only known detail keys in their expected shapes and never free text, names, student numbers or client-error messages.",
       "evidence": [
         {
-          "resource": "repo://design-tool/lib/observability/attemptEvents.ts",
-          "version": "repo-file-v1:sha256:be09f7a24c2e2092a45eba40561a044e44ba4ceddea29f312d3ace32e1d3177e"
+          "resource": "repo://design-tool/lib/observability/attemptEvents.ts#L1-L60",
+          "version": "repo-lines-v1:sha256:0af81ff441db4ec5fec8795e19d23a625cd6a20618dc96b53f627f6d4ae74a30:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkN2EyNDQxYTRmYzY4NDI0ZjcyY2NmODhjMzJmYzhjNzYwNzJjNTU3MDQ0NTJmMDI1M2IyZmVkNTM5OWEwMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5MWNjNGE0NjA2ZjczMDFmN2I0OGFlYWE1N2ZiOTY4YmI3ZDQyMmNiMzBjYmE5MTZhNzlkZWJlZmE1NGU3MjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhNGFlNzY0NTViNGIwOWE2NTExYzZlMTVlNmYzZmMwN2YwZWUxM2IxNTVlYWE3MzYxMTg2MjUzZjYzYmI5MDQifQ"
         },
         {
-          "resource": "repo://design-tool/test/attempt-events.test.ts",
-          "version": "repo-file-v1:sha256:83dc76eb7f7742274db2690bd1696b37761f901112149201ca33ed8d89c1dbd0"
+          "resource": "repo://design-tool/lib/observability/attemptEvents.ts#L100-L200",
+          "version": "repo-lines-v1:sha256:a01e277cb28323e40fcfcfee5fd9df845ec2fa5f2584acf3a394d309052e7c8a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0YzBkYWU4MzdjMzA4NzlmOWJkOWRkZmNhODI3YjU5NGU2YWUwZjA3MTU4NDE1Zjg2NzQyZWJjMjNmODkzNWY3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjMzE3NWY2NWM2ODE0NTNhMTIwOTk4MzM0YzI4ZmRlNmNkZWNjNDg0YTVjMmRlZjAwMTE3MzdkNTE3NmMyZTQzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1OTk5NDdiYjQyNjQzNmY0MTJmZTNmZTMxYjE3NDA3MTg1MThkMGM2YTg5ZmM5NjJlOTg0MDI0ZWE5OTg5ZWJjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyNDNiNDg0NjJkMjUwMjI5OTk5YzU3ZTYzZmM3ZGI3ZmM4ZmQzYTVlZmMxMTk0OWRhNWFkOGJiNWRkMTBlZjAxIn0"
+        },
+        {
+          "resource": "repo://design-tool/lib/observability/attemptEvents.ts#L300-L360",
+          "version": "repo-lines-v1:sha256:3ff07a83f95cba7b32bf4c1e0257f6c68a38e4e5f2905cced1105225f228c858:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMDRiNDM3OWM1MzgyMjBmN2FlNzViZjY0ZmE1ZmNjYmM3YjUwYjdiNmY0NTA5ZjExMzhjODhiOGY1NDEwNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ODRhYWM2MGE5MzhmZmQyNDNiZTAxYjIzOTIwZDU3ZmJkYmFiNTZmMjcyYmY2MDViNmQxNjM5M2QzOGJlODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://design-tool/test/attempt-events.test.ts#L200-L308",
+          "version": "repo-lines-v1:sha256:a158426f3c6e119baa5688b77dd7d629c41806eec22b34cf671ba638a5c4fe5d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NjY5ZGU3ZWE1NGM0MWIyOWIwNTQyMzNkMzg3NzAyMzI1MzdlMmY5MDkyYjc5NGRlYzcyZjdmY2UxYjhlMzNmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmMjRmNGI4ZDc1MmI5ZmY0NTkxN2IwNGJkNmJmNDcwMDYxYjA0N2E2ZmE5NjYxNjYyY2QwNjE0OGJmYjMzY2JjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -522,7 +530,7 @@
         },
         {
           "resource": "repo://design-tool/test/attempt-events.test.ts",
-          "version": "repo-file-v1:sha256:83dc76eb7f7742274db2690bd1696b37761f901112149201ca33ed8d89c1dbd0"
+          "version": "repo-file-v1:sha256:609e8658e5d04253c0e190516dbebea51883a06aea7deeff8fe0206e6885ac45"
         },
         {
           "resource": "repo://design-tool/test/docker-entrypoint.test.ts",
@@ -549,6 +557,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:03:58.388Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

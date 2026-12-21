@@ -55,7 +55,7 @@ openwiki:
   validation_commands: ["cd design-tool && DATABASE_URL=postgres://$USER@localhost:5432/secure_test_design_tool_test bun test test/access-enforcement.test.ts test/auth-roles.test.ts"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-4e38cb573dbcc971a6c901df
     resource: repo://design-tool/app/api/admin/impersonate/route.ts
@@ -115,7 +115,7 @@ sources:
     resource: repo://design-tool/test/owner-email-heal.test.ts
   - id: openwiki-source-f690d382fc771246cac693f9
     resource: repo://design-tool/test/proxy-scanner-probe.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # Authentication, roles and the access ladder
@@ -129,7 +129,7 @@ Two entrances mint the **same** session JWT:
 | Entrance | Route | Used by |
 | --- | --- | --- |
 | Browser OIDC + PKCE | `GET /api/auth/start` → IdP → `GET /api/auth/callback` | Teachers on the web. PKCE state lives in a signed `secure-test-pkce` cookie (ADR 0004; `lib/auth/pkce*.ts`), and `safeNext.ts` guards `?next=`. The callback mints a session only for a staff principal. A student account is sent to `/login?error=student_account` and gets no cookie (SEC-01, security audit 2026-10-24); students authenticate through the client's bearer exchange. |
-| Token exchange | `POST /api/auth/exchange` (body `id_token`) | The macOS client, which runs its own Google PKCE flow (`GoogleSignIn.swift`) and sends the id_token. The response always includes `session_token`; the session cookie is set only for a staff principal. |
+| Token exchange | `POST /api/auth/exchange` (body `id_token`) | The macOS client, which runs its own Google PKCE flow (`GoogleSignIn.swift`) and sends the id_token. The response always includes `session_token` for any allowed principal. The route sets no browser cookie in normal operation (security scan F55); the only cookie path is the non-production `ALLOW_TEST_ISSUER` setup, which sets one for staff only. |
 
 Both end in `sessionFromIdTokenClaims` (`lib/auth/identity.ts`). It requires `sub`, lowercases `email`, requires `email_verified` (a boolean `true` or the string `"true"`), then calls `roleForEmail` (`lib/auth/roles.ts`). `STAFF_DOMAINS = ["psd401.net"]` and `STUDENT_DOMAINS = ["edtools.psd401.net"]`; anything else, or an unverified address, results in `account_not_allowed` and no session. The `hd` claim is only compared and logged when it disagrees with the email domain; it is not used for the decision. `emailDomain` rejects strings with more than one `@`, which blocks allow-list smuggling.
 

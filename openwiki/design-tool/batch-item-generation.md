@@ -31,7 +31,7 @@ openwiki:
     - cd design-tool && bun test test/item-batch-core.test.ts test/text-only-prompt-rule.test.ts
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-58b57736054db69d58bf5570
     resource: repo://design-tool/app/api/ai/generate-items/route.ts

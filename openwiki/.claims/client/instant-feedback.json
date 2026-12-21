@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:19ec8cfc5ab0eabfb8e0817e2ec893a3a3b5065d38c9e3ace825fa90931deda5",
+  "pageVersion": "sha256:547497323204c4ca73cb67f160f4ead34bea81a9f757be33c773a26bf5f726dd",
   "claims": [
     {
       "id": "claim_22de450b55d7472aa7e8596a0b89ed67",
@@ -36,7 +36,7 @@
         },
         {
           "resource": "repo://design-tool/lib/feedback/buildFeedback.ts",
-          "version": "repo-file-v1:sha256:667e5c494ce37fbb523b068f4fce63c233accc7b965548bad02ee5b5e9b8520f"
+          "version": "repo-file-v1:sha256:8dc15ee3cd81a4f47288e92269d3aa8dc12dbddb86c817bd7570a28de284609d"
         }
       ]
     },
@@ -64,7 +64,7 @@
         },
         {
           "resource": "repo://design-tool/lib/feedback/buildFeedback.ts",
-          "version": "repo-file-v1:sha256:667e5c494ce37fbb523b068f4fce63c233accc7b965548bad02ee5b5e9b8520f"
+          "version": "repo-file-v1:sha256:8dc15ee3cd81a4f47288e92269d3aa8dc12dbddb86c817bd7570a28de284609d"
         },
         {
           "resource": "repo://design-tool/test/instant-feedback-api.test.ts#L240-L268",
@@ -78,7 +78,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/lib/feedback/buildFeedback.ts",
-          "version": "repo-file-v1:sha256:667e5c494ce37fbb523b068f4fce63c233accc7b965548bad02ee5b5e9b8520f"
+          "version": "repo-file-v1:sha256:8dc15ee3cd81a4f47288e92269d3aa8dc12dbddb86c817bd7570a28de284609d"
         },
         {
           "resource": "repo://design-tool/test/instant-feedback-api.test.ts#L215-L265",
@@ -92,7 +92,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/lib/feedback/buildFeedback.ts",
-          "version": "repo-file-v1:sha256:667e5c494ce37fbb523b068f4fce63c233accc7b965548bad02ee5b5e9b8520f"
+          "version": "repo-file-v1:sha256:8dc15ee3cd81a4f47288e92269d3aa8dc12dbddb86c817bd7570a28de284609d"
         },
         {
           "resource": "repo://design-tool/test/instant-feedback-builder.test.ts#L243-L339",
@@ -102,11 +102,15 @@
     },
     {
       "id": "claim_4faf032a48074964a9659b20ed222892",
-      "statement": "The feedback earned total equals the results matrix's total_points for the same attempt, because the builder sums the same final scores the results matrix sums.",
+      "statement": "For an attempt whose scored finals are all auto-method items, the feedback earned total equals the results matrix total_points, since both sum the same final points. Feedback counts only auto-method finals: a human, AI or hybrid final is shown as pending and left out of earned, while the results matrix total includes it.",
       "evidence": [
         {
           "resource": "repo://design-tool/lib/feedback/buildFeedback.ts",
-          "version": "repo-file-v1:sha256:667e5c494ce37fbb523b068f4fce63c233accc7b965548bad02ee5b5e9b8520f"
+          "version": "repo-file-v1:sha256:8dc15ee3cd81a4f47288e92269d3aa8dc12dbddb86c817bd7570a28de284609d"
+        },
+        {
+          "resource": "repo://design-tool/lib/scoring/results.ts#L590-L625",
+          "version": "repo-lines-v1:sha256:fcd7aca1f29abf3f1315a80c1562aa7d77ffde71aad39f50ea7909e0129ca88b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4YzBjZjRkOGZkZjAxOTEzNWFhNzc0OWM2YWM0ZWVjNzBmNTNiYjdkNzQ5YThjNTc5NGY5MWVhZDJmNjdkOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiMjNhNzViN2E4NWM5NTFjODMxZTMyODllZjA4ZTMxOTljY2RjZDM5ZDRmNTAxZGVjOTUyZDk0NThjM2U4OTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0YzU0NzcxZTM2YTdmOGIyOTlmYzkwYjg0YzJhNGIwMjZlYjViZjE0ODA3YmUyZDg2MTAxYjJiMGIxYzhmMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2Y2FlODQyNjYwOTNiMDQzNTZlNDRlNzIwMmU4ODZiMWVmZDlmOGUwNzg4OWJlMDRmY2I2NWQ5NGE5OWY1ODgifQ"
         },
         {
           "resource": "repo://design-tool/test/instant-feedback-api.test.ts#L256-L270",
@@ -128,7 +132,7 @@
         },
         {
           "resource": "repo://design-tool/lib/feedback/buildFeedback.ts",
-          "version": "repo-file-v1:sha256:667e5c494ce37fbb523b068f4fce63c233accc7b965548bad02ee5b5e9b8520f"
+          "version": "repo-file-v1:sha256:8dc15ee3cd81a4f47288e92269d3aa8dc12dbddb86c817bd7570a28de284609d"
         }
       ]
     },
@@ -190,15 +194,19 @@
     },
     {
       "id": "claim_da3dc69662c9405aa85d0a8c56c5915c",
-      "statement": "The client places the instant feedback after the secure session ends: onHandedIn stores the feedback (or a handed-in flag when there is none) and ends lockdown, and showPendingFeedback displays it only from the session-ended state on the server attempt screen when the attempt is handed in and no session is active.",
+      "statement": "The client places the instant feedback after the secure session ends: onHandedIn stores the feedback (or sets a handed-in flag when there is none) and ends lockdown; showPendingFeedback shows it on the server attempt screen only when the attempt is handed in and no secure session is active, called at the session's idle end or, if no session was up, on the next main-loop turn.",
       "evidence": [
         {
-          "resource": "repo://client/SecureTest/AppDelegate.swift",
-          "version": "repo-file-v1:sha256:fb9092f8a1f2cc30f3bd6ea316b9f1ea045964b0b2ba5fd8ab36f2491e0ac67d"
+          "resource": "repo://client/SecureTest/AppDelegate.swift#L1215-L1268",
+          "version": "repo-lines-v1:sha256:08ca7a9ed7645f4e0872e19e2e35fec0a93d9f98db0c0c2b326d02276b780c12:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NDJkZDJlOTg0YjkwNzU5MDYzOGEyZjQ2MmE0YzlmZTFiYzNkMDk0ZDBiMDEwZDZlYTMwZDc5NDMxYTAwN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiYmRiMmQ4N2Q5NWI5ZDBiNjQ0NjI4MjA0YWRmNjFmN2MxODkyZWI2OTk2ZmNjYTQwM2JiNTAxMjZlZDg2NzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExZTFjYmFiZDY2ZDBhMGZlOTNiZDliMWZmMTQ1OGMwMTViY2YyM2Y3MjE5YzE2NDA4YTAxYWQzMDJkODVhZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5ZTc4ZWFkY2IxMGJiZTY2MmNlMDcwMjUxNGYzY2YwMzk4MjNiOTA2Zjk5NmY5ZjllMTY3YzU0MDA5NzUzNWIifQ"
+        },
+        {
+          "resource": "repo://client/SecureTest/AppDelegate.swift#L740-L765",
+          "version": "repo-lines-v1:sha256:a5b1e0a42678d88e7f29675d4aba5254dee22dc08e12b275d79f65007072a4ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5MWQzODU0YjRkN2Q3NjA1MzNmYmFiYzY3NmNiYjcyNzMwZDVjZTI4ZDg2YWMxYzM5ZWQwMjBhMmJkNGEzMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0YTI1Y2NiYzkyNWYwNTgwZDNmMDJhNzk5MzQ1MGQ3NDYzZTMyMjRmZmRjYWRjNTlhOGNmNjg5NjhhMmIzNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwZGE0MDM1MjkwYTZkMGI1YjAyYWI5NmIxNmIwNGMzYzNiYmEzMmQ1NTZmNjkyZjJlNDljMjIxZmZjOTE0NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1YWYxYzUyYTVmNDg5NTEzOTFmZDI5ZmM4ZGM0ZDU1OWEzZmNmMWI0NDhlMTcyZDM4NDU2YjUzYTA4MWRhZWEifQ"
         },
         {
           "resource": "repo://client/SecureTest/AssessmentViewController.swift",
-          "version": "repo-file-v1:sha256:ab55b4872d3035636fe2a2b0310774f0b88e5e9bb91495b49a9c8b6c08c9164e"
+          "version": "repo-file-v1:sha256:f21c74acc91a0d9ac9e7e31b80a656aea4f0b5a2c4b85f4a66c8bef8e3b9b553"
         }
       ]
     },
@@ -208,11 +216,11 @@
       "evidence": [
         {
           "resource": "repo://client/SecureTest/AppDelegate.swift",
-          "version": "repo-file-v1:sha256:fb9092f8a1f2cc30f3bd6ea316b9f1ea045964b0b2ba5fd8ab36f2491e0ac67d"
+          "version": "repo-file-v1:sha256:69fea2df9b0c807d81b89fbc257d384d54db42e72da12d3f2474232b1e801e45"
         },
         {
           "resource": "repo://client/SecureTest/AssessmentViewController.swift",
-          "version": "repo-file-v1:sha256:ab55b4872d3035636fe2a2b0310774f0b88e5e9bb91495b49a9c8b6c08c9164e"
+          "version": "repo-file-v1:sha256:f21c74acc91a0d9ac9e7e31b80a656aea4f0b5a2c4b85f4a66c8bef8e3b9b553"
         },
         {
           "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/InstantFeedbackPage.swift",
@@ -222,11 +230,15 @@
     },
     {
       "id": "claim_0bac444c9066489a8c713a719b23dab3",
-      "statement": "Pressing Back to your tests before the secure session has ended is deferred: the client shows a finishing-session notice and leaves only when the session ends, so the feedback page is not dropped and a live session is never abandoned.",
+      "statement": "Pressing Back to your tests after a hand-in while the secure session is still active shows a finishing-session notice and defers the exit: with pending feedback the results page replaces it at session end, and without feedback the client leaves for the entry screen at session end. A press on a live session that is not handed in is refused.",
       "evidence": [
         {
-          "resource": "repo://client/SecureTest/AppDelegate.swift",
-          "version": "repo-file-v1:sha256:fb9092f8a1f2cc30f3bd6ea316b9f1ea045964b0b2ba5fd8ab36f2491e0ac67d"
+          "resource": "repo://client/SecureTest/AppDelegate.swift#L676-L705",
+          "version": "repo-lines-v1:sha256:26b07c23320f9bf255767a15ce402219a498eda22b9cc23a82ebd060bf1675e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhZGRjN2Y1YWNkYmFmNWRlNzIzNTAzYzg3NmM1NTFkODUxYzZkMzczN2JiZmMzYmNhZjMyN2I5MjQ1Y2NkYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzNjc4NGYyZmJlY2JjOTFhNWMwYWEzMjZmMjMyNjE0NjE5MzU3NzhhNGJmZGYyYWM0Y2M0NTNkMGQ4MGM4MDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxYWNlMGRhYjE4ZGJkNWJjOGJkZWM4MWZkMjNlZDFlYTgwNDQwZmUyMjZlNjA3M2Y0YzNkMGU3MjE1YTM2YWYifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/BackToTests.swift",
+          "version": "repo-file-v1:sha256:6102dfb5fc1b5b78f23d1d446bc72cc1e95b36f890f00d5f4bde15ee7f3d7311"
         },
         {
           "resource": "repo://client/SecureTestCore/Tests/SecureTestCoreTests/BackToTestsTests.swift",
@@ -240,7 +252,7 @@
       "evidence": [
         {
           "resource": "repo://client/SecureTest/AssessmentViewController.swift",
-          "version": "repo-file-v1:sha256:ab55b4872d3035636fe2a2b0310774f0b88e5e9bb91495b49a9c8b6c08c9164e"
+          "version": "repo-file-v1:sha256:f21c74acc91a0d9ac9e7e31b80a656aea4f0b5a2c4b85f4a66c8bef8e3b9b553"
         },
         {
           "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/InstantFeedbackPage.swift",
@@ -289,10 +301,28 @@
           "version": "repo-lines-v1:sha256:ae86e25ca8e42bd09207a3b492ccfbbdf061d0e1108e9d024066dd3baa811e81:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3YWRlODAyNDFkNzI3MDEyOGRmN2ExZDQxZjdjZGI1YTExNzJlMTAyZTg2YWYzZWFkYjk4MTkxMzgyNzI1OWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3ODkwOTRhMWVjZGVkZTQwZTZiOTI3NjMyYWU2MDIzYTNlOTEwZThhZmJiYTJkYzZlOGE0NzhmYjM0Y2QzZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwNjFhMjA2ODUzNmZhZWNkM2YwYjI4ZGU2NjNjODMyNDMzOGQ5NTYzOGMxMThiM2QyZWE4MGRmMGUxYmNiZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzNDBkZDE1NGE3ZTFiZjE5N2MxNmVkYTAzMTA1ZTAyN2JiZWM3MzEzYWJkNzNkZjY0ODA5ZWU5ZDA5OTIzMTIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_48a53c61b2044b55b86373cb3703fcb9",
+      "statement": "After the server confirms a hand-in, the attempt page's response, drawing and withdraw messages are ignored by the host, so no answer typed after the hand-in is spooled to a server that would refuse it.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift#L1021-L1027",
+          "version": "repo-lines-v1:sha256:45f50db75af91ff379b63a0e9d3f107335cb685e937014e0702d11f4a6efa708:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWU3YmNkMzZlZjUzYjQ0NTIzZTY1ZTk4ZDE5NDQ5OTNlMGZmMTc0NmY1NTM2YzFhNTExNzQ2ZjNlMDFlNzU2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjJhYjU2YWMwYTg2OWJmODA5ZWVlMWJkZGNlMzg4YWYwNzdjOWZiMzY3MjUyMWRjN2ZjOTVlMjA5YTExNzdjYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzFjNmJlMzJlNDE2MzkwY2UyOWVmYmVkMzRlYzdmNmMxYzMxNWEwMjBmN2RmYzA2MDY4MjE5ZTI1N2UxNzBlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWJjNmJiMjNjNDlkN2ZlZGVlYjZkZDZmZTBmZjZhZDQxOTY0MGRhNTMyNzBlNWYwMWM3MDZjOGYxMTUxYzI1NSJ9"
+        },
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift#L1173-L1174",
+          "version": "repo-lines-v1:sha256:89363a28e6fc710a1508e51a0803d199a7334e47def93794ea0c1d4ae5f0469a:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDExZGRlOTgyOGYyNjE3ZjIzZDAzMzkyNTlkOTY5MTdiZmEyOGY5MzA4OGYzNDFiODQ2MzI2NjVlNmVlZDlkNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTYzOTljMWQ4NGQwN2QzMDQ3NTAyYzZhMTg2ZmM4ZjM2ZTMyNGU0MTk3MTA4OWI0YzdlZDk0ZjYxYjM4Mjk4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQyMGQwNGJlZTJhY2I5YjQ1MGJlOTkwYTMyOTdhNjJlNjAzNDJkYjZlODk4MDgwOGVlYjA3MDhkMjQ4OWU4ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWJkZmU1MGU3MjYwMWRmZDIzMTE1MjI4Mzc2YzY4ODRmNmQyZjYxZTZiNTJkNjc2MjZmODRiM2RmNzMyMWY0MyJ9"
+        },
+        {
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift#L1273-L1277",
+          "version": "repo-lines-v1:sha256:596ffd48d33846edadb5bb1093b3e94817b8306058fcc14e7d75b4a9a8544c75:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjRlMjRhOGY3ZDc3NTkxZjk0MWQwOWFlMTQ0MmVkZGY3Y2RjZTk2NGIxZDNjNWQ0NDQxYTIyNGU4NmFlNDQ3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWU3YmNkMzZlZjUzYjQ0NTIzZTY1ZTk4ZDE5NDQ5OTNlMGZmMTc0NmY1NTM2YzFhNTExNzQ2ZjNlMDFlNzU2ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTU3ZmMwYzVkMGI3YTNkYmU2M2MwMDVjYTA0MmNkYzk0MDYxMzM2NGQ2NTlkOGRhNTVjZDQ3NGYzOWU5MmQ1OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWIwN2YzOTcyNWQ3NmExNzFjN2ZiYWMyNWMwMDc3M2YyNTgxNDA4Y2ZmMzA5NjI1NmQ3ZDBkN2ZlYjMwMmU2MSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:233bc56054b7e0910b49836b16d4368f0fdc68464758c3cb3fd904a534fe61dc",
+  "pageVersion": "sha256:80db64e7233d036444b5ef97832aab8a64b31e997a439b434026431520949092",
   "claims": [
     {
       "id": "claim_daca2e3c10c6474c8b3a69d42cb15402",
@@ -80,21 +80,21 @@
       "evidence": [
         {
           "resource": "repo://design-tool/lib/api/access.ts",
-          "version": "repo-file-v1:sha256:fb2d2bb1c86f1c70403d924d33422c151074d3d859043d8702a9ae573daf93cf"
+          "version": "repo-file-v1:sha256:0d89f939401c305acb586fc6db17cb20fb27d1c824518eb28d344883f84831be"
         }
       ]
     },
     {
       "id": "claim_b0a4050898c04643ab6c7e925297b5b5",
-      "statement": "Student-facing attempt routes resolve the attempt through loadOwnAttempt, which returns 404 unless the attempt belongs to the caller's own student overlay, and a staff principal may only act on practice attempts.",
+      "statement": "Student-facing attempt routes resolve the attempt through loadOwnAttempt, which answers 404 when the attempt does not exist or its student does not match the caller's own student overlay row for the assessment owner, and a staff principal may only act on practice attempts (a non-practice attempt answers 404 to staff).",
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/route.ts",
           "version": "repo-file-v1:sha256:b7b45dfd192d37a648b0ceb1fadf2d16bc8eb8edd3d80a9a02cd907787b7e1de"
         },
         {
-          "resource": "repo://design-tool/lib/api/studentAttempt.ts",
-          "version": "repo-file-v1:sha256:81f2e2836cc8d8008aab7be73f7ce7b938ecc8a81bf6a6549ec4f64584055a5b"
+          "resource": "repo://design-tool/lib/api/studentAttempt.ts#L40-L80",
+          "version": "repo-lines-v1:sha256:348cc4e6582fb0356714a83aa0cc33c2b4a1521c810498b3073128f4a3e4da2b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1YzQwMDI2NGZhMjIyZTEzNDI3N2IxMjQzNzEwNTAyMDJjNmI0ZmZlMGU1ODNmYmI3Njg0ZDQxZTJmNGQ0NzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ZGMzZmQ0YWZkYmJhMDRlNTQ1NDNiZWU0NzM4YzMwM2Y5NjBlNGE2YjgzOWUwMDYyYzkzNTE1NmU1NzkyYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0ZTY2NjAzN2U4NTMzZTM0NjliMGIzYmIwNTRiYzQxMjEwNWVkZWJhM2YzYzgzMzZiNTE1ZGU1MDZmMjIyMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyMDllNjgzZDRmYmViMTY2Mzg3ZDI5MTgyZmI2YjI3NzZlZTM1YjllODNjNDY2NGRiYTdjNDlhOTI1ZTEwOTMifQ"
         }
       ]
     },
@@ -104,7 +104,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
-          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
+          "version": "repo-file-v1:sha256:dff2cd2a1ab1001acda067beeae80889126c36e71e9e232c21c1c56c577ad865"
         }
       ]
     },
@@ -114,7 +114,7 @@
       "evidence": [
         {
           "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/ResponseSpool.swift",
-          "version": "repo-file-v1:sha256:34ccfead0bf980d2c9bafa664d6fc966309a21fd8b2bc4d006b1730fd013d62c"
+          "version": "repo-file-v1:sha256:a5a4a7c3e3dd0a61d4193d4d571388d47ec932f8a9e05ac6bbcff971e190e1bd"
         },
         {
           "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/route.ts",
@@ -142,7 +142,7 @@
       "evidence": [
         {
           "resource": "repo://client/SecureTest/AssessmentViewController.swift",
-          "version": "repo-file-v1:sha256:ab55b4872d3035636fe2a2b0310774f0b88e5e9bb91495b49a9c8b6c08c9164e"
+          "version": "repo-file-v1:sha256:f21c74acc91a0d9ac9e7e31b80a656aea4f0b5a2c4b85f4a66c8bef8e3b9b553"
         },
         {
           "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/PageShell.swift",
@@ -170,7 +170,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
-          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
+          "version": "repo-file-v1:sha256:dff2cd2a1ab1001acda067beeae80889126c36e71e9e232c21c1c56c577ad865"
         },
         {
           "resource": "repo://design-tool/lib/renderer/current.ts",
@@ -192,7 +192,7 @@
         },
         {
           "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentLockdown.swift",
-          "version": "repo-file-v1:sha256:320781753cb4a9f277d63177b9119b322b38bc6f87132a6173f2ecbcf44a7875"
+          "version": "repo-file-v1:sha256:a5c39eb0f4de05361495940a983358a9056347e57f97a8f4e2d74231c73647bd"
         }
       ]
     },
@@ -240,7 +240,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/README.md",
-          "version": "repo-file-v1:sha256:ba41d81405455873722fd7d83ea7195accf9aef65bbab72271e32340cfa7e70c"
+          "version": "repo-file-v1:sha256:6fe0e5479f7a32616f14752ff3b5be39d0463b220c65dddac5730e1ebf83d10a"
         },
         {
           "resource": "repo://design-tool/db/schema.ts",
@@ -255,6 +255,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }
