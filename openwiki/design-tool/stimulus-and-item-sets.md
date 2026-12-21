@@ -61,7 +61,7 @@ openwiki:
     - cd client/SecureTestCore && swift test --filter RendererSourcePaneTests
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-4c14fd6209229dc9b38dd51a
     resource: repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift
@@ -113,7 +113,7 @@ sources:
     resource: repo://design-tool/test/page-group.test.ts
   - id: openwiki-source-5ae56aca726867530f882ed3
     resource: repo://packages/schema/src/items.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # Stimulus, item sets and multi-source readings
@@ -193,7 +193,7 @@ Added 2026-10-28 for the teacher's "page break" request (Route B: no schema chan
 
 ## E12 source-backed sets
 
-A set can use a student's own earlier answer as its stimulus. The `source_item_id` must name an essay or short-text question in another assessment that the caller can edit (`checkSourceItem` in `lib/api/itemSets.ts` checks access through `authorizeAssessment`). A foreign or missing question reads as `source_not_found`, so ids cannot be probed. A question in the same assessment is refused as `source_in_this_assessment`, and a question of another type as `source_type_not_allowed`.
+A set can use a student's own earlier answer as its stimulus. The `source_item_id` must name an essay or short-text question in another assessment that the caller can edit and that has the same owner as the set's own assessment (`checkSourceItem` in `lib/api/itemSets.ts` compares the owners, then checks access through `authorizeAssessment`). A foreign, inaccessible or missing question reads as `source_not_found`, so ids cannot be probed. A question in the same assessment is refused as `source_in_this_assessment`, and a question of another type as `source_type_not_allowed`.
 
 At delivery, `resolveSourceText` (`lib/api/setSources.ts`) decides what each student sees, in this order:
 

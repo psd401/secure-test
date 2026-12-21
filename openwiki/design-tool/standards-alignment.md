@@ -49,7 +49,7 @@ openwiki:
     - cd design-tool && bun test test/standards-catalog.test.ts test/standards-suggest-core.test.ts
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-618d5a8f1ba66ce1d82cf470
     resource: repo://design-tool/app/api/ai/suggest-standards/route.ts
@@ -71,6 +71,8 @@ sources:
     resource: repo://design-tool/lib/ai/types.ts
   - id: openwiki-source-a66e140714d7bb300233728b
     resource: repo://design-tool/lib/api/buildDeliveryBundle.ts
+  - id: openwiki-source-86a6a7b43ebdec04e52c4541
+    resource: repo://design-tool/lib/api/duplicateAssessment.ts
   - id: openwiki-source-d64abb3ed56d2789ff50f50e
     resource: repo://design-tool/lib/api/exportBundle.ts
   - id: openwiki-source-a5b89bee1e24a2df2335e30d

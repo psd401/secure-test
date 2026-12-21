@@ -56,7 +56,7 @@ openwiki:
     - cd design-tool && DATABASE_URL=postgres://$USER@localhost:5432/secure_test_design_tool_test bun test test/scoring-auto.test.ts
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:03:58.388Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-70e4796b93bb9076233ae0c9
     resource: repo://design-tool/app/api/assessments/%5Bid%5D/rescore/route.ts
@@ -64,6 +64,8 @@ sources:
     resource: repo://design-tool/app/api/assessments/%5Bid%5D/review-queue/route.ts
   - id: openwiki-source-3b70ab2513903317f08e0542
     resource: repo://design-tool/app/api/attempts/%5BattemptId%5D/score-ai/route.ts
+  - id: openwiki-source-b06fb094630ebd12e7ca096d
+    resource: repo://design-tool/app/api/responses/%5BresponseId%5D/change-score/route.ts
   - id: openwiki-source-48f1b2ce03a521429c6a04e0
     resource: repo://design-tool/app/api/responses/%5BresponseId%5D/rescore-ai/route.ts
   - id: openwiki-source-795cce5409b779f23cf1b8f9
@@ -108,7 +110,7 @@ sources:
     resource: repo://design-tool/lib/scoring/runAutoScoring.ts
   - id: openwiki-source-fdd9707ced6213099ec56052
     resource: repo://design-tool/lib/scoring/weight.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:03:58.388Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # Scoring, results and score corrections
@@ -239,8 +241,7 @@ Two consequences matter for teachers. An answer that ends in `rubric_mismatch`, 
 
 ### Rubric mismatch
 
-<!-- openwiki: broken internal link [rubric-fit-and-all-or-nothing.md] file "rubric-fit-and-all-or-nothing.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-A rubric mismatch means the AI chose points that no level of a criterion offers. The usual cause is partial credit on an all-or-nothing criterion, such as "4 or 0". The rule and the authoring warning are in [rubric fit and all-or-nothing](rubric-fit-and-all-or-nothing.md); this page covers only the scoring path.
+A rubric mismatch means the AI chose points that no level of a criterion offers. The usual cause is partial credit on an all-or-nothing criterion, such as "4 or 0". The rule and the authoring warning are not yet documented on a separate wiki page; this page covers only the scoring path.
 
 1. The essay scorer's Bedrock provider retries a points mismatch. If its last attempt still fails, it throws `RubricMismatchError` with the criterion id (`lib/ai/essayScorer/bedrockProvider.ts`, `lib/ai/essayScorer/scoreCore.ts`). Other bounds slips, such as a criterion left out or scored twice, or a wrong total, remain plain errors.
 2. `runEssayScorer` reports a points-mismatch bounds failure as `bounds`. `scoreClaimed` in `lib/scoring/aiScoreResponse.ts` turns it into `rubric_mismatch` with the criterion's display name. Any other bounds failure becomes `provider_error`. No score row is written.
@@ -249,8 +250,7 @@ A rubric mismatch means the AI chose points that no level of a criterion offers.
 
 ### All-or-nothing warning in the editor
 
-<!-- openwiki: broken internal link [rubric-fit-and-all-or-nothing.md] file "rubric-fit-and-all-or-nothing.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-`allOrNothingWarning` (`lib/rubric/allOrNothing.ts`) is shown by `AllOrNothingNote` in the assessment editor. It applies to an `ai` or `hybrid` essay whose rubric has a criterion with exactly two levels, zero and a positive value. The warning is shown before publishing, because a published rubric is locked. It warns and does not block, since a teacher may mean all-or-nothing. Its wording and the scorer behaviour behind it are in [rubric fit and all-or-nothing](rubric-fit-and-all-or-nothing.md).
+`allOrNothingWarning` (`lib/rubric/allOrNothing.ts`) is shown by `AllOrNothingNote` in the assessment editor. It applies to an `ai` or `hybrid` essay whose rubric has a criterion with exactly two levels, zero and a positive value. The warning is shown before publishing, because a published rubric is locked. It warns and does not block, since a teacher may mean all-or-nothing. The wording and the scorer behaviour behind it are not yet documented on a separate wiki page.
 
 ## Hybrid and unreviewed AI scores
 

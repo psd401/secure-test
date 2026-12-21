@@ -57,7 +57,7 @@ openwiki:
     - cd design-tool && DATABASE_URL=postgres://$USER@localhost:5432/secure_test_design_tool_test bun test test/sitting-closed.test.ts
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-88873ae0cbe00f92562f5ecc
     resource: repo://client/SecureTest/AppDelegate.swift

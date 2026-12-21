@@ -35,7 +35,7 @@ openwiki:
     - cd client/SecureTestCore && swift test --filter RendererDrawingAutoSaveTests
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:03:58.388Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-c7316b98bce6a62cb555c9d3
     resource: repo://client/SecureTest/AssessmentViewController.swift
@@ -51,7 +51,7 @@ sources:
     resource: repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/upload-url/route.ts
   - id: openwiki-source-3b59d3f6871559f9f1d398c6
     resource: repo://design-tool/lib/api/savedResponses.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:03:58.388Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # Drawing canvas in the macOS client
@@ -111,7 +111,7 @@ stateDiagram-v2
 
 `flushNow()` is the auto-save entry point. It does nothing when offline, when the canvas is not dirty or not marked, or when an upload is already in flight. Otherwise it sets the in-flight flag, clears `dirty`, shows "Saving…", and posts the PNG. The host's result callback (`__secureTestDrawingResult`) clears the in-flight flag and sets the status to "Saved." or "Could not save. Tell your teacher.". If a change arrived during the upload, a success immediately flushes again. A failure does not retry on its own; the next change restarts the timer, which is the retry.
 
-The manual Save drawing button shares the same in-flight flag, so it cannot start a second upload beside one already out. If an upload is out, pressing it marks the canvas dirty and the result callback sends the newer picture. Pressing it on an unmarked canvas shows "Draw something first." and posts nothing. The item counts as answered on the page only when the host reports the bytes stored.
+The manual Save drawing button shares the same in-flight flag, so it cannot start a second upload beside one already out. If an upload is out, pressing it marks the canvas dirty and the result callback sends the newer picture. Pressing it on an unmarked canvas shows "Draw something first." and posts nothing. The item counts as answered on the page only when the host reports success, which it does after the upload has succeeded and the `drawing_upload` response has been spooled.
 
 ### Flush points
 
@@ -143,7 +143,7 @@ The page cannot make network requests, so the picture goes to the host as a `dat
 3. calls `DrawingPayload.pngBytes`, which refuses anything without the `data:image/png;base64,` prefix, anything whose base64 length implies more than `BridgeLimits.drawingMaxBytes` (20 MB) before decoding, and any decoded bytes that do not start with the PNG signature;
 4. requests an upload slot declaring the exact byte length, uploads the bytes, and spools the resulting `drawing_upload` response; the server checks ownership, type and declared size.
 
-The host then reports `ok` or failure back to the item. A refused drawing is reported as blocked, and a closed sitting is reported as such rather than as a failed upload. See [sittings and attempts](../design-tool/sittings-and-attempts.md#drawing-uploads) and the [bridge checks in lockdown and security](lockdown-and-security.md).
+The host then reports `ok` back to the item only after the upload and the spooling of the response both succeed; any other outcome is reported as failure. A refused drawing is logged as blocked, and a closed sitting is reported as such rather than as a failed upload. See [sittings and attempts](../design-tool/sittings-and-attempts.md#drawing-uploads) and the [bridge checks in lockdown and security](lockdown-and-security.md).
 
 ### Hand-in waits for drawing uploads
 

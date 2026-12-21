@@ -28,7 +28,7 @@ openwiki:
   validation_commands: ["cd design-tool && bun run typecheck", "cd design-tool && bun run db:generate"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-32ebd47d7f98eb03694c931e
     resource: repo://design-tool/app/api/assessments/%5Bid%5D/item-sets/%5BsetId%5D/route.ts

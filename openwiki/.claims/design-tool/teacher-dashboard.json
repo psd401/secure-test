@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:117680170cc6acf2b4bc422fdea4073c86d5738f15d278dece59ad320c8fb263",
+  "pageVersion": "sha256:1c9eb739c5803d4b7751d607d147a971ef1b63c563dec69994d0b25b0054415c",
   "claims": [
     {
       "id": "claim_8ff058c203b440e0bbc98a2dfdc05fec",
@@ -27,7 +27,7 @@
       "statement": "The /dashboard/[id] editor header shows an Assignments link only for district assessments when the viewer is on the Assessment-staff list (isCompetencyAdmin); it is a link, not an editor tab.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L1470-L1480",
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/AssessmentEditor.tsx#L1471-L1481",
           "version": "repo-lines-v1:sha256:68b0ddbcb79e2f7b4e76d747823f7ee2331f29ed96b94a0b58b3923b7d762d4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0YzUxZmQyMzM0OWFmOTI2MzNlYjc0YTk5NjNkNTQ3OTk5MDAyMDZjNzAyZTdjODlkZTI1OThiNjJjMGFjZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ZWE4NzliZjYyNDI3OTk1MDVmZTc4ZTM5OWJiODg1OTA4ZmYyZmU1NzZkNWRjZWE1MTg3Yjg2YTNhZGE2ZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4MmVlNmZkMDY1MTBiMzk3YjMyZDZmY2JiNmQxYmYwNDNlNDYzYzkyYzY3OTY3MjdjYzVjMjZhZmZhZTcyZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyNjY3YTI0MjA3MTY1ZTcwYTkxZjc0N2I1NTFiODFjYWQzOGVhM2Y2MDJjZGEzYTRmMzUxNzZiYTE4N2QxZTkifQ"
         },
         {
@@ -45,22 +45,34 @@
           "version": "repo-lines-v1:sha256:56f92dca5f2a0d04236b7838cc685a93c2f332106d7544b6b25a683af22a10ef:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhOWIxMzI1ODE1M2YyNjRjNWQwZGI4NjMwZGRiNDE2OWFlYjkzYmU5ZTU2NjViMmQyNjY3ZDBjNmE2OTIwNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NDhjYjlkNDM1NjM3NTcwNDcwMzhhMWNiOWQ5NTdjMzI1YmU2MGRjZmFkNTEzNjg1OGYyZGYyZTA3Y2FiYTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhZTliYTg0MGFmYzYyMjE4NDI4YWFjNTljMmU4OTc2OWZhNDRmN2FkN2JhZmNmNDI0ZTRmMzYxNDhiNGM5MGEifQ"
         },
         {
-          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/monitor/%5BsittingId%5D/MonitorView.tsx#L150-L230",
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/monitor/%5BsittingId%5D/MonitorView.tsx#L151-L231",
           "version": "repo-lines-v1:sha256:e2094f2c8d9277e627b3380e469e7ebb2e1f87491e9713a18f15ab3daf24adc2:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwMWIzYTgxMzBkZmIyNGNiZjU0YmY2ZTg2ZjVlMmJiMzNjYWI3ZTI1NzM1NmFjZGFhZjJiNDM0NWY5ODVmNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyNTY5NTU4MzFjMThlMTZmZjU2Yzg3YTM1ODYwY2Y0Yjg0ODE1NWQ0NGY2MjBmYTBlMTEyOTJlYTczNDA5YjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwMzY1MDI2MDljODIxYjg2MjExMGUxMmU3YmM4YTMyOTk4MTAzNDE0OTM1NDJhMjgwZWM1MTllNjE1MjJhMjkifQ"
         }
       ]
     },
     {
       "id": "claim_6b2d16c9d7a84051946f3290855a43d0",
-      "statement": "The monitor page admits a caller through authorizeSitting at run level and returns 404 unless the sitting belongs to the assessment named in the URL; a competency proctor reaches the same view with the proctor flag, which points Back to /dashboard/proctoring and withholds Pass back and results links.",
+      "statement": "The monitor page admits a caller through authorizeSitting at run level and returns 404 unless the sitting belongs to the assessment named in the URL; a competency proctor reaches the same view with the proctor flag, which points the back link to /dashboard/proctoring and withholds Pass back and the results link on attempts.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/monitor/%5BsittingId%5D/MonitorView.tsx",
-          "version": "repo-file-v1:sha256:eddff379e62a6b7865cfb68dc82956ba44e6373589468cfd4d688cfc78ddcedb"
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/monitor/%5BsittingId%5D/MonitorView.tsx#L126-L134",
+          "version": "repo-lines-v1:sha256:a73dc78fe187cff6abaedb93bfcf9f4e595ae62e68d459a784fd654dcd8022a8:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQ2YWViZDE4MWZhZjNlNjI5MTliMWI4ZjQ5NTlhYzQzYjQ5YTk0YjllODg0YjVhNTkzMDA2ZDYyNjdlNjkyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjFhNGNjZDRmOWNiYzNmMzZhOWU4M2U3MDcwN2Q5ZGE2NTM4MzM2YmYxMTE4MDIzNTE0MTBjNGQ1ZDE1YjhhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDk4ZTQ4OTA5YzJiODQ5ZTlhNWIzOTAxZDIwYTU0NDRiYTdhM2U5MzYxNDVlNDNiMGRmMWNjYzY4ZmUyNmRjZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGYzNDNmN2MzOWE3YWU3NDU2NmI5ODc5ZmJkNWQyZmIwN2UzZDI3YWM4MTYzYjM0M2RjNDc1Y2EzYmNiNTkyNiJ9"
         },
         {
-          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/monitor/%5BsittingId%5D/page.tsx",
-          "version": "repo-file-v1:sha256:80596eba26e0687f9709dc005d2b979e67fc675136cc38d69caf350516ddf6a0"
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/monitor/%5BsittingId%5D/MonitorView.tsx#L670-L674",
+          "version": "repo-lines-v1:sha256:0009b443695b0ac99c945c78e0f365b106db80a0ff15c389f31238c3f7b5f81b:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJlM2ZhOWQxZTc0NjNhNWRlOTJlMmZjZjIxMjEwYzEzNmNjNGQyMTVlZDdiMTkzNTA0NTE1ZmFkNDcxMjlmOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODFjYWUyMzI1YTVlODE0MmI0MDZiZDcyMjA0NmU0ZGJlMDM4NWYzYzE2Mjg0MGU0N2VkNjYxNjllMWVjNmYxYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTBkODhmMjVmZmYyYmEwMzg1ZDQ2NDA5MTY3OWIwODI4NDRiZDU3ZjQ2Y2Q3MWQ4Njk1MzhjYzFlM2I4NTMwMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmRlYTk2MWY3MDcwYjVjMzM1NDJjNjJkNjlhZjA1MjlhZDczNzc4NmMyZDlmY2Q1ODdmNWViYzIzYjg1OTYyYyJ9"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/monitor/%5BsittingId%5D/MonitorView.tsx#L900-L904",
+          "version": "repo-lines-v1:sha256:043a999d56e8b206bbacee9301c3fdba07a17b4d446b09f3156d6556ae65466c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQ3ZjAzMTdhYzVmMjQwOTE1NzdlMmYwNzZiNTA1NzhhMzY4ZmU1OWJmMzEzYTU2ZTI1ZmI1ZGE2N2M5ZTg1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjFkMWU2OTg0MWExZWM4N2M3NWFmZTVjMWUzMmE0MGNiZTQzZGY3MTkzY2YwNmU3NGE3MWVmZTNmNDYxODk1YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmU5MjZlNTM2MzZkZTIzNTFhNmY4MjIxOTk5ZjFkZmUzODk2YTMyNjQ0YzliNjRhZjlkZWQ4OTc1OTUyMjMyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODAxMzcwZWI5N2Q3ZTViNGEwZWMxYTIxMGI5MzAwOTExMTU2ODY5YTAyYjAwNDBmNzY1YTAyZjkzYTQ5NjhmMSJ9"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/monitor/%5BsittingId%5D/page.tsx#L24-L36",
+          "version": "repo-lines-v1:sha256:4514cad8ade591fad2edb01955c2dbcf1639d27803ee22cd016eb482d3ac89e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyMjgzNTI0ZWY2YjZiN2Y5ZmRjOTYxYTE2NDYzMDcwMmQ0NWU3YjY3ZDQyMTNhYTNjNzZjNmI1NDcwMzE2YWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzZTc3NTc4ZjllOGM3MjgyODUyYWYxYmFhNjVkM2MwZTk1YzlmOTk3YjlhNzNhNjY0MTBjNDVhMmE1ZmNmNjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5ZTc2ZjIyY2M5MmE0ZjkxYWNiYzI3ZGJkOWI2NTBhOTMwZGUxZjJmODJlMzlhYWY4MGQ3N2VjOGVkYTdkYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViYmJhNmU1Zjk2YmI0OTk0NjM3YTk4MzNiMGZhOTdiNDUyYzZkNmUzNmM3ODNkMWFkZTMyZDBjMmU3NzNlOGMifQ"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/monitor/%5BsittingId%5D/page.tsx#L52-L56",
+          "version": "repo-lines-v1:sha256:7d28aef296445daa17c43cc835899d7f0eb037bd7f5562b5894442f26abcb6bf:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzM5NWM3ZmNkMmZmMTdkMDFkNTVlZWE1MGNjZTIyMGZhYjdmMmI1NzA3MmZkYjhkOWY5MGUyYWZlMzlmYzQ5OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWMxOTUxYjhmNjMzMDdiNDY0OGY0ZDZlNTVmZDM5NWE5NDQxYmEzNjE3YzEwNzE1YzA4Y2MyYmFkNDFiNzcyOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWIzM2Q3ZTc4YWRjOTRiOTU0Mzg0ZWRmZTUyOWVlNWYyMTU5ZjM3YjQ0ZTM5ZTRjOWYyOTg3OWIzZWU2ZTZiNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzFlYmFmMmQwMWYwYzM4NzQ2MzU4NDBmNzE2YzY3ZDFlOTQxMjdmZjFjY2M5ODg4MjkxNTkyZjI1MTJkZTQ3YSJ9"
         }
       ]
     },
@@ -69,8 +81,16 @@
       "statement": "The View screen control is enabled only while an attempt is in_progress; it posts a peek request, polls the peek image endpoint every 2.5 seconds for up to 40 seconds, and keeps the returned frame only in component state inside a dialog, so closing the dialog discards it.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/monitor/%5BsittingId%5D/MonitorView.tsx#L780-L900",
-          "version": "repo-lines-v1:sha256:1094abd0c8ae3d4277991278439b36b5cc783f5b0477de5b46cdc6e2b833beda:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNTkxNDRkNWJhNTgwYzY2ZmRiYTA0ODA2NDJhMTgwMzk0ZjE1ZWZhYTY1ZjRlMGQ2YTMxMGU0MzNmYjgxMTUyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkNjYwM2ZmMDRkOGRkMWM0MDAwZGE2ODk0MGU3NDMxYzk1MTA3YWQ1YmM2Y2IxOTU5NTg2NDM2YWU1OWViOTdlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxODJhOTJkNTZlOTk3ZTQyZTc3NTM0MDE5NjgzMzE4ZGI4MWQ0MjczYjNkZDE5MGI4MmQzYmMyOGZmNzYzZTBiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlOGNhZmExYjQzZTYxNzdmNDgyMjg2ZDMzZDhmMDZlMTE5NjM2ZDJlMmFhMjJhNzMyMzBlZjk1Nzg4MGMyYTBlIn0"
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/monitor/%5BsittingId%5D/MonitorView.tsx#L1002-L1085",
+          "version": "repo-lines-v1:sha256:2116632b6e4a797f8889fef63bd87ddbcb8a36e512f4f1f6ad96812dd6f11244:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkMDJjYjdjNDc1NThlMmVmNzE4NTIyZTFiYWI5ZGI2NDQ5YThkNmViOTcyODI2Y2ExZDdiNWM2OTY0MDQzMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MjE2ZThlOWMwYTFhNjhkMDZjMmZiYWE1ZmQyMTM5NDgyYjhlZmQwYTE5MzE1YjkxNWU2Y2NlODQ5ZDg5ZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2YWQ3Y2YxZTNiZmVkNWQxZTc4NTQwN2I5NzA4N2RjM2JmZTYxZjM3MTViMzJiODE1NjczNGFmZGYwMWRkZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1ZTI4MmRhNDQzNjgxODY3NWVlOWE0MzA3YmU5MDIwMmZkOTkzNTM1NDBiMmZjNzc5M2E4NTUzMGNjODZlMWUifQ"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/monitor/%5BsittingId%5D/MonitorView.tsx#L918-L925",
+          "version": "repo-lines-v1:sha256:255000bce1df97af183c8e63753c0fa01a28d28461bfc6b79d820b4e2815e72b:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYzMjkxZTEzNDNhZDFkNWMwZjBkY2JmNDllNmIzMTlkMDZhMTE1NTU1NzEzZWRiNjM2MTUzZWJiNzM4MWQzOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTBhMTJiNDBkZDk4YThmMmEwMDBlNzcwYjVhZDU3YjVjZTJlYjQ5M2E1NmI0MjQzMTE1NGJhMzU4YjA5ODQ4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2EyNzYyZWMwYjE3N2E0ZWNkMzI0MWMxYWRhODMzYTA5OGI5ZTY5ZjU3ZTc0MTY5ZDkyODk2NWY3ODBkNDBhYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmQyZTQwYTllNGIwODcxNDkzN2U2ZmZhZmNkZGE5NWU1NDc2NGZkZjFlZGRiNWQ4NGIwZGE5NmRhNjhiZjBjMSJ9"
+        },
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/monitor/%5BsittingId%5D/MonitorView.tsx#L981-L1000",
+          "version": "repo-lines-v1:sha256:79128b34bee14f069bc8184373abda8a304c50ee7f4a5caa1355a5f5c9ed703a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MDY5NGM5NDA5ZWY3ZGE5YmM0YTdhYmE5Mjk2ODYwZjFhN2E0ZGRhNDgzMjZkMjBkYzVmZmYxMWYxNGQzODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyNDcxOWQxMDc1YjdiZTAwYTRjYzQ5NTcwNjYwMmM5MDI2MDY2YWFmMjkzMzc3Yjg2NjZlZmRiMDM0ZjYwY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxZTI0NWQ3ZDdjYWJiOTJkMjc0OTJmNDhkZWQxZDM5NzFjMDFiNzQ2OTE3NzliZDlhY2QwZDNjMzE3MjEyZTEifQ"
         },
         {
           "resource": "repo://design-tool/components/app/ViewScreenDialog.tsx",
@@ -176,11 +196,23 @@
     },
     {
       "id": "claim_3d9c93d957ec43e1980a6625110452e2",
-      "statement": "A competency proctor's access is a run-level grant for one student on a district assessment only: it reaches sitting creation, sittings the proctor started while they still proctor someone on them, and attempts of students they proctor, and it is never returned as an assessment-level access.",
+      "statement": "A competency proctor's access is a run-level grant for one student on a district assessment only: it reaches sitting creation through authorizeProctorAssessment, a sitting only if the proctor started it and currently proctors every student listed on it (class sittings only), and an attempt only when its student is one they currently proctor; authorizeAssessment never returns it.",
       "evidence": [
         {
-          "resource": "repo://design-tool/lib/api/access.ts#L161-L230",
-          "version": "repo-lines-v1:sha256:79690ff12cc343408e8a3cc9ec7f6ce1d443656175d5e58a42172d8b7a864ba1:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2OTM2ZmMwNGNmNTY2MThhY2Q5MTNjZjkzMjgyYzUyZGEyODhjZTkzYzM3ZWJhY2ZjZGU4NDRjNTIyNDdlZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkZDI3OGI4OTJmOGZmZmI0NmViYTQ5ZGMzNjQzMGU3MGJjOTBhZDczMzdhODIyMzFhYTE4MDM1YjYxNDRmOWMifQ"
+          "resource": "repo://design-tool/lib/api/access.ts#L161-L183",
+          "version": "repo-lines-v1:sha256:c51aefb6eafd31d4e9fd4c5f5827557da113c29d27b61f16079f53cc14a43610:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMmZlMGNkMGJmNzc4NWFjZGNlYjYwNzk4YWZiZTU1MzE0NGQwYTZhNDMwMWYzMmYwMGIwZDAxZTM5ZjA2YzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2OTM2ZmMwNGNmNTY2MThhY2Q5MTNjZjkzMjgyYzUyZGEyODhjZTkzYzM3ZWJhY2ZjZGU4NDRjNTIyNDdlZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxMWY0NWI3MmM5ODcxZjJmYWIzNDMxZjNhODdlNjRmN2Y1NzkyZTNlM2JjZGJlZmMyZGQzNzhmNDgzNGE5MDkifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/access.ts#L186-L243",
+          "version": "repo-lines-v1:sha256:aacab3bc694fc105f8d534edcfce36de709848156c20f5288528ddca637288ff:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMDZjY2I1YjQzOThiNzcxOWE5MDM5Y2E4MDUyODcwZDBjYTIyNzk2ZjYyMjc2YjA1MjQ0NTU3YjYzYmRkMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5YmRjZjEwMzA4MjJmNzZkMjNjZmU4MDU1YzJmNTNjYWE3ZTJhYTg1OTE1NTIyZjg1MDllNDRjZDVhNjc5ZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxM2E3YmRlMzZkZDUyZTRlNTJiYzc0ZTFmMTIxMzBiYjQxOGZiMzg5OTUxMTIxZDE0MTdjYzI2NDYxMDBiMTIifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/access.ts#L300-L327",
+          "version": "repo-lines-v1:sha256:1092e4de5b55cd228c256b36afeace85077248d3ab4edb5155ec681c1f30a936:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMTE2ODQ0ZmU4ZjdlMWNjZGE4Y2Y5NDU1NzE2MGZmMzQ4MTNhZjcxN2QyZWVhM2EwM2MyMzJiYWYwNmRlZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjMTYyYzA1MmZmYjI1NDE3MDgxYjdjNGRiNTc5ODY1MWYyYjhkZjA4YjJhMDIwOTFmMzhiOWI2MzZlNzQ4YTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4NDk1MzViZjk2Yjk4MzYzY2YwNjA3ODIyZDQ3MTY3ZGI5OWE3MTc1ZWJiMjk0YTE0MTAwMTZmNjU1MTQ2ZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlNWY0OTk4ZTcxZWRkMmJhNGMzNDgzMjkyMTY4MDNkZTc4ODU3ZTQxM2JhZWViNjg1NWVjMDNmNTgxMDY0NGIifQ"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/access.ts#L340-L362",
+          "version": "repo-lines-v1:sha256:147ecf15ba46043e7e8c47b67145c8961680579c0f6148f54f04e220988dc324:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyOTcyNGVlY2RmY2U0ZGVhYTVhYzFlZjZlNjVkZjNkNWI5YjVmODFhZTIzYjAwYjhiZDVkZmFlMjI2YTRkODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1YzVhZWZkNGZjYzA2M2M5ZmJmMmI4NjIxMTNkM2Q0OTk2ZTk1MTIxNjIzYjBhY2NiZDVkMTEyOGUzMDk5ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiN2E5ZjE0MWIzNDk0OTJkYTA1ZjhkOTdhMTBjNTU2MDExOTk2ODZmOTI1NGUxNTNiZWViYmNhMTE1ODVkOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
         }
       ]
     },
@@ -197,6 +229,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

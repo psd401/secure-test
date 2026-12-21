@@ -62,14 +62,14 @@ openwiki:
     - design-tool/test/feedback-api.test.ts
   invariants:
     - A visitor without a staff session is redirected to login; an assessment or sitting the caller cannot reach renders 404, not a forbidden panel.
-    - A competency proctor reaches only the students assigned to them and the sittings they started; the assessment's editor, results and scoring stay closed to them.
+    - A competency proctor reaches only the students assigned to them and, for sittings, only the class sittings they started while they proctor every student listed on them; the assessment's editor, results and scoring stay closed to them.
     - The All-teachers view is admin-only; a non-admin ?all=1 is ignored.
     - The monitor polls every LIVE_INTERVAL_MS only while the sitting is open or a student is still in progress, and not while the document is hidden.
   validation_commands:
     - cd design-tool && bun test test/all-teachers-ui.test.ts
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-a6d24e118ae8d40286e05b0d
     resource: repo://design-tool/app/admin/usage/page.tsx
@@ -111,7 +111,7 @@ sources:
     resource: repo://design-tool/lib/competency/assignments.ts
   - id: openwiki-source-3a87061bd8b4ed98be9f5c70
     resource: repo://design-tool/lib/competency/proctoring.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # Teacher dashboard
@@ -270,7 +270,7 @@ flowchart LR
 Caption: the competency path from assignment to released result. Each step is a separate page or route; the proctor's access is granted only by the live assignment.
 
 Invariants:
-- A proctor's access is per student and at `run` level only. It is not an assessment level, so `authorizeAssessment` never returns it, and the editor, results, review queue and assessment-wide lists stay closed. It reaches sitting creation for their own students, the sittings they started while they still proctor someone on them, and the attempts of students they proctor (`lib/api/access.ts`).
+- A proctor's access is per student and at `run` level only. It is not an assessment level, so `authorizeAssessment` never returns it, and the editor, results, review queue and assessment-wide lists stay closed. It reaches sitting creation through `authorizeProctorAssessment`, which still requires the caller to proctor the students listed on the new sitting. It reaches a sitting only when the proctor started it and currently proctors every student listed on it, and it reaches an attempt only when that attempt's student is one they currently proctor (`lib/api/access.ts`).
 - Stored assignment status moves only along `ASSIGNMENT_TRANSITIONS`: `assigned` to `in_progress`, `released` or `withdrawn`; `in_progress` to `released` or `withdrawn`; `released` may be released again after a rescore. `withdrawn` is final. `handed_in` and `scored` are read from the attempt and score, not stored.
 - A counselor's refusals are 404, not 403, the same posture as the other dashboard pages.
 

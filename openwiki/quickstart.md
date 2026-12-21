@@ -9,14 +9,18 @@ openwiki:
   source_paths: [README.md, package.json, design-tool/package.json, packages/schema/package.json, client/SecureTestCore/Package.swift]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:03:58.388Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
+  - id: openwiki-source-164e2da859b5277df81c7d94
+    resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-6d4b4e707b8d60b6ccfa3425
     resource: repo://.github/workflows/openwiki-update.yml
   - id: openwiki-source-88873ae0cbe00f92562f5ecc
     resource: repo://client/SecureTest/AppDelegate.swift
   - id: openwiki-source-c7316b98bce6a62cb555c9d3
     resource: repo://client/SecureTest/AssessmentViewController.swift
+  - id: openwiki-source-c373b757c206f3b7a01c8bbd
+    resource: repo://client/SecureTest/RealLockdownSession.swift
   - id: openwiki-source-8f069d60cb6d184d723fd572
     resource: repo://client/SecureTestCore/Package.swift
   - id: openwiki-source-3158f27726ddb6ef794da512
@@ -25,6 +29,8 @@ sources:
     resource: repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts
   - id: openwiki-source-9e5bc86a4791a4055ad81a79
     resource: repo://design-tool/app/api/test-sessions/redeem/route.ts
+  - id: openwiki-source-fd5f16083c4c4df9907f621f
+    resource: repo://design-tool/db/client.ts
   - id: openwiki-source-5f2e5029e5fadcba1aafcca6
     resource: repo://design-tool/lib/scoring/aiScoreResponse.ts
   - id: openwiki-source-6e2f910935d9cea4ba3f69a6
@@ -41,7 +47,7 @@ sources:
     resource: repo://packages/schema/src/items.ts
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:03:58.388Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # secure-test wiki quickstart
@@ -54,12 +60,25 @@ secure-test is one school district's in-house secure assessment stack: teachers 
 |---|---|
 | System | [Architecture overview](architecture/overview.md), [Wire formats (`packages/schema`)](architecture/wire-formats.md), [Request size ceilings and list bounds](architecture/input-limits.md), [Authored-text markup grammar (`packages/markup`)](architecture/markup-grammar.md) |
 | Graphing | [Graphing overview (`packages/graphing`)](graphing/overview.md), [Test calculator](graphing/calculator.md), [Calculator and graph UI modules](graphing/calculator-ui.md), [Graph items and stimulus graphs](graphing/graph-items.md) |
-<!-- openwiki: broken internal link [design-tool/rubric-fit-and-all-or-nothing.md] file "design-tool/rubric-fit-and-all-or-nothing.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-| Design tool | [Auth and access](design-tool/auth-and-access.md), [Data model](design-tool/data-model.md), [Authoring](design-tool/authoring.md), [Authoring editor](design-tool/new-authoring-editor.md), [Assessment lifecycle](design-tool/assessment-lifecycle.md), [Batch AI item generation](design-tool/batch-item-generation.md), [PDF import](design-tool/pdf-import.md), [Fill-in-the-blank items](design-tool/fill-in-the-blank.md), [Table items](design-tool/table-items.md), [Hotspot items](design-tool/hotspot-items.md), [Ordering items](design-tool/order-items.md), [Match items](design-tool/match-items.md), [Stimulus and item sets](design-tool/stimulus-and-item-sets.md), [Passage highlighting](design-tool/passage-highlighting.md), [Sittings and attempts](design-tool/sittings-and-attempts.md), [Scoring and results](design-tool/scoring-and-results.md), [Rubric fit and all-or-nothing criteria](design-tool/rubric-fit-and-all-or-nothing.md), [Feedback release](design-tool/feedback-release.md), [Reporting and work packets](design-tool/reporting-and-packets.md), [Integrations](design-tool/integrations.md), [Accommodations and roster](design-tool/accommodations-and-roster.md), [AI and safeguarding](design-tool/ai-and-safeguarding.md), [Standards alignment](design-tool/standards-alignment.md), [Storage and assets](design-tool/storage-and-assets.md), [Teacher dashboard](design-tool/teacher-dashboard.md), [Competency assessments](design-tool/competency-assessments.md) |
+| Design tool | [Auth and access](design-tool/auth-and-access.md), [Data model](design-tool/data-model.md), [Authoring](design-tool/authoring.md), [Authoring editor](design-tool/new-authoring-editor.md), [Assessment lifecycle](design-tool/assessment-lifecycle.md), [Batch AI item generation](design-tool/batch-item-generation.md), [PDF import](design-tool/pdf-import.md), [Fill-in-the-blank items](design-tool/fill-in-the-blank.md), [Table items](design-tool/table-items.md), [Hotspot items](design-tool/hotspot-items.md), [Ordering items](design-tool/order-items.md), [Match items](design-tool/match-items.md), [Stimulus and item sets](design-tool/stimulus-and-item-sets.md), [Passage highlighting](design-tool/passage-highlighting.md), [Sittings and attempts](design-tool/sittings-and-attempts.md), [Scoring and results](design-tool/scoring-and-results.md), [Rubric fit and all-or-nothing criteria](design-tool/scoring-and-results.md#rubric-mismatch), [Feedback release](design-tool/feedback-release.md), [Reporting and work packets](design-tool/reporting-and-packets.md), [Integrations](design-tool/integrations.md), [Accommodations and roster](design-tool/accommodations-and-roster.md), [AI and safeguarding](design-tool/ai-and-safeguarding.md), [Standards alignment](design-tool/standards-alignment.md), [Storage and assets](design-tool/storage-and-assets.md), [Teacher dashboard](design-tool/teacher-dashboard.md), [Competency assessments](design-tool/competency-assessments.md) |
 | Client | [macOS client overview](client/overview.md), [Lockdown and security](client/lockdown-and-security.md), [Speech accommodations](client/speech-accommodations.md), [Instant feedback](client/instant-feedback.md), [Drawing canvas](client/drawing-canvas.md), [Paged delivery](client/paged-delivery.md), [Formatted essay editor](client/rich-text-essay.md), [Math keypad](client/math-keypad.md), [Signed renderer delivery](client/signed-renderer.md) |
 | Workflows | [End-to-end sitting lifecycle across teacher, server and student client](workflows/sitting-lifecycle.md) |
 | Operations | [Deployment and observability](operations/deployment-and-observability.md), [One-off operator tasks in the container](operations/one-off-operator-tasks.md), [CI and automation workflows](operations/ci-and-automation.md) |
 | Testing | [Testing and validation](testing/testing-and-validation.md) |
+
+## Baseline commands
+
+These are the commands the README files and the `ci` workflow use. Run them before and after a change:
+
+```bash
+bun install --frozen-lockfile                          # repository root (CI uses --frozen-lockfile)
+cd packages/schema && bun run build && bun test        # shared Zod wire formats
+cd design-tool && bun run typecheck                    # teacher app
+cd design-tool && DATABASE_URL=postgres://$USER@localhost:5432/secure_test_design_tool_test bun test   # full design-tool suite, needs local Postgres
+cd client/SecureTestCore && swift test                 # macOS client logic (macOS only)
+```
+
+`ci` runs on pull requests only. Its design-tool job migrates a Postgres 16 service with `bun db/migrate.ts` before `bun test`, and it also runs `next build`, so a route that passes `tsc` can still fail the build.
 
 ## Task router
 
@@ -110,8 +129,7 @@ Design-tool tests that use Postgres need `DATABASE_URL=postgres://$USER@localhos
 | Essay word counter: visible count, spoken count on focus-out, over-limit announcement (`max_word_count` / `show_word_count`) | [client rich-text essay](client/rich-text-essay.md#word-count) | `client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift` (`essayFieldA11y`, `wordCountSpoken`, `wordCountText`) | `essayFieldA11y`, `wordCountSpoken`, `wordCountClass` | `RendererBehaviourTests`, `RendererRichTextTests` | `cd client/SecureTestCore && swift test --filter RendererBehaviourTests` |
 | Earlier versions of a text answer: capture rule, "Earlier versions" list, restore (refused while a sitting is open), 30-day sweep | [answer history](design-tool/answer-history.md) | `design-tool/lib/api/answerHistory.ts`, `lib/api/restoreAnswer.ts`, `app/api/attempts/[attemptId]/responses/[itemId]/route.ts`, `app/api/response-revisions/[revisionId]/restore/route.ts`, `lib/retention/sweep.ts`, `lib/reporting/answerHistoryView.ts` | `captureReason`, `captureBeforeWrite`, `restoreAnswerVersion`, `listAnswerHistory`, `sweepAnswerHistory` | `answer-history`, `answer-restore-api`, `attempt-ingest-api` (answer history on the student write routes) | `cd design-tool && $TESTDB bun test test/answer-history.test.ts` |
 | Scoring, rescore, pass back, results | [scoring](design-tool/scoring-and-results.md) | `lib/scoring/*`, `lib/api/changeScore.ts`, `lib/api/passBackAttempt.ts` | `scoreResponse`, `buildResults`, `planRescore` | `scoring-auto`, `results`, `rescore`, `essay-prompt-version` (AI prompt stamp) | `cd design-tool && $TESTDB bun test test/scoring-auto.test.ts` |
-<!-- openwiki: broken internal link [design-tool/rubric-fit-and-all-or-nothing.md] file "design-tool/rubric-fit-and-all-or-nothing.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-| Changing AI scoring or rubric rules (AI essay and short-answer scores, rubric fit against the criteria, all-or-nothing criteria and their editor warning, the `rubric_mismatch` outcome that writes no score) | [rubric fit and all-or-nothing criteria](design-tool/rubric-fit-and-all-or-nothing.md), [scoring](design-tool/scoring-and-results.md#rubric-mismatch), [AI](design-tool/ai-and-safeguarding.md) | `design-tool/lib/scoring/aiScoreResponse.ts`, `lib/rubric/allOrNothing.ts`, `lib/ai/essayScorer/bedrockProvider.ts`, `app/api/attempts/[attemptId]/score-ai/route.ts`, `app/api/responses/[responseId]/rescore-ai/route.ts`, `components/app/ScoreEssaysWithAiControl.tsx` | `aiScoreResponse`, `allOrNothingCriteria`, `allOrNothingWarning`, `rubric_mismatch` | `essay-scorer`, `bedrock-provider`, `score-essays-with-ai-control`, `rubric-shape` | `cd design-tool && $TESTDB bun test test/essay-scorer.test.ts` |
+| Changing AI scoring or rubric rules (AI essay and short-answer scores, rubric fit against the criteria, all-or-nothing criteria and their editor warning, the `rubric_mismatch` outcome that writes no score) | [rubric fit and all-or-nothing criteria](design-tool/scoring-and-results.md#rubric-mismatch), [scoring](design-tool/scoring-and-results.md), [AI](design-tool/ai-and-safeguarding.md) | `design-tool/lib/scoring/aiScoreResponse.ts`, `lib/rubric/allOrNothing.ts`, `lib/ai/essayScorer/bedrockProvider.ts`, `app/api/attempts/[attemptId]/score-ai/route.ts`, `app/api/responses/[responseId]/rescore-ai/route.ts`, `components/app/ScoreEssaysWithAiControl.tsx` | `aiScoreResponse`, `allOrNothingCriteria`, `allOrNothingWarning`, `rubric_mismatch` | `essay-scorer`, `bedrock-provider`, `score-essays-with-ai-control`, `rubric-shape` | `cd design-tool && $TESTDB bun test test/essay-scorer.test.ts` |
 | Attempt 1 (score before a pass back for another try), Attempt 1 and Change columns, and the gradebook "Latest or attempt 1" send basis | [scoring](design-tool/scoring-and-results.md#results-and-reporting), [integrations](design-tool/integrations.md#gradebook-push-powerschool) | `design-tool/lib/scoring/attemptOne.ts`, `lib/scoring/results.ts` (`attemptOneDisplay`), `lib/gradebook/mapping.ts` (`candidateScore`), `lib/scoring/rescore.ts` (`sectionsSentBefore`) | `attemptOne`, `attemptOneDisplay`, `candidateScore`, `sectionsSentBefore`, `basis` (`gradebook_pushes`, migration 0068) | `attempt-one`, `results-attempt-one`, `gradebook-send` (`candidateScore`, "gradebook-send basis (U-25 slice 2c)") | `cd design-tool && $TESTDB bun test test/attempt-one.test.ts` |
 | Pass back everyone, pass back a class, corrections mode (`show_marks` / `lock_correct`: marks and locks in the student's bundle) | [sittings and attempts](design-tool/sittings-and-attempts.md#attempt-lifecycle) | `design-tool/app/api/assessments/[id]/pass-back/route.ts`, `app/api/attempts/[attemptId]/pass-back/route.ts`, `lib/api/passBackAttempt.ts`, `lib/api/passBackSections.ts`, `lib/feedback/correctionMarks.ts`, `lib/api/correctionLocks.ts`, `lib/items/clientSupport.ts`, `app/dashboard/[id]/results/[attemptId]/page.tsx` (single-attempt button, `edit` gate), `app/dashboard/[id]/attendanceView.ts` (`passBackAllTargets`), `components/app/CorrectionsOptions.tsx`, `components/app/PassBackAllControl.tsx`, `client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift` (`correctionNote`, `lockAnswer`) | `correctionsFor`, `correctionsFromRound`, `correctionsDeliverable`, `MIN_RENDERER_VERSION_FOR_CORRECTIONS`, `refuseIfLocked`, `passBackAllTargets` | `assessment-pass-back-api`, `attempt-pass-back-api` ("corrections mode (U-25 slice 3a)"), `correction-marks`, `delivery-api` (corrections), `pass-back-all-control`, `RendererCorrectionsTests` (Swift) | `cd design-tool && $TESTDB bun test test/correction-marks.test.ts test/attempt-pass-back-api.test.ts` |
 | Batch "Score essays with AI" on the results page, per-essay AI re-run, AI scoring claim (`responses.ai_scoring_claimed_at`, migration 0061) | [batch and per-essay AI scoring](design-tool/scoring-and-results.md#batch-and-per-essay-ai-scoring) | `design-tool/lib/scoring/aiScoreResponse.ts`, `lib/scoring/aiBatch.ts`, `app/api/attempts/[attemptId]/score-ai/route.ts`, `app/api/responses/[responseId]/rescore-ai/route.ts`, `components/app/ScoreEssaysWithAiControl.tsx` | `aiScoreResponse`, `AI_SCORING_CLAIM_TTL_MINUTES`, `aiBatchCounts`, `isAiBatchItem`, `ScoreEssaysWithAiControl`, `CONCURRENCY` | `essay-scorer` (describe `score-ai concurrency (claim)`), `ai-batch-counts`, `score-essays-with-ai-control` | `cd design-tool && $TESTDB bun test test/ai-batch-counts.test.ts` |

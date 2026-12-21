@@ -32,7 +32,7 @@ openwiki:
     - cd design-tool && bun test test/scoring-numeric-equivalence.test.ts
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:03:58.388Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-4c14fd6209229dc9b38dd51a
     resource: repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift
@@ -56,6 +56,8 @@ sources:
     resource: repo://design-tool/app/dashboard/%5Bid%5D/scoring/ScoringQueue.tsx
   - id: openwiki-source-6ce77eeafff3d3f3315e3351
     resource: repo://design-tool/lib/api/deliveryItem.ts
+  - id: openwiki-source-9287025d11d1d94656b4c371
+    resource: repo://design-tool/lib/math/macroLimits.ts
   - id: openwiki-source-9e7dcd68c18044615e864286
     resource: repo://design-tool/lib/reporting/shortTextView.ts
   - id: openwiki-source-8d9451ce8fde1239349f08ad
@@ -70,7 +72,7 @@ sources:
     resource: repo://packages/graphing/src/ui/keypad.ts
   - id: openwiki-source-9ad9548e644ee68f25419543
     resource: repo://packages/markup/src/grammar.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:03:58.388Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # Math keypad and formula preview for short-text answers
@@ -133,7 +135,7 @@ Table cells call `shortTextMatches` through `tableCellMatches` with no options, 
 
 ## What the teacher sees
 
-Teachers see every short-text answer rendered through the same transform as the student's preview. `design-tool/lib/reporting/shortTextView.ts` exports `renderShortTextAnswer`. It uses `shortTextTex`, which applies the same transform as the student's `formulaTex`, then renders KaTeX in throw mode. When the TeX fails to parse, the answer is shown as escaped plain text. The function never returns unescaped input.
+Teachers see every short-text answer rendered through the same transform as the student's preview. `design-tool/lib/reporting/shortTextView.ts` exports `renderShortTextAnswer`. It uses `shortTextTex`, which applies the same transform as the student's `formulaTex`, then renders KaTeX in throw mode. When the TeX fails to parse, the answer is shown as escaped plain text. An answer that defines its own macros (`\def`, `\newcommand` and similar, detected by `definesMacro` in `lib/math/macroLimits.ts`) is also shown as escaped plain text, without being passed to KaTeX, because its rendering cost is not bounded by its length. The function never returns unescaped input.
 
 Callers are the review queue route (`app/api/assessments/[id]/review-queue/route.ts`), the per-student results page (`app/dashboard/[id]/results/[attemptId]/page.tsx`), the printable work packet (`app/dashboard/[id]/results/work/page.tsx`) and the scoring queue component (`ScoringQueue.tsx`). The reporting side is covered in [reporting and work packets](../design-tool/reporting-and-packets.md).
 

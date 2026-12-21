@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:081e23504e51b5df5d5c64b40ef6263d43ed383abbc21d3b0191ef22291f0a33",
+  "pageVersion": "sha256:2ecdccf5201a5a7ed3ec4a95d47a69aac3fc4e73376f2e4f56314d8e0af28831",
   "claims": [
     {
       "id": "claim_30bf4b8f28674aa4b4dc1a831c2a9726",
@@ -92,7 +92,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/lib/observability/attemptEvents.ts",
-          "version": "repo-file-v1:sha256:be09f7a24c2e2092a45eba40561a044e44ba4ceddea29f312d3ace32e1d3177e"
+          "version": "repo-file-v1:sha256:4dac23f57fd60c01bf0ea61ebdbc8cd5c0f7790c56e6a32cf03b31394b0c04c7"
         },
         {
           "resource": "repo://design-tool/lib/observability/payloadSizes.ts",
@@ -110,7 +110,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/lib/observability/attemptEvents.ts",
-          "version": "repo-file-v1:sha256:be09f7a24c2e2092a45eba40561a044e44ba4ceddea29f312d3ace32e1d3177e"
+          "version": "repo-file-v1:sha256:4dac23f57fd60c01bf0ea61ebdbc8cd5c0f7790c56e6a32cf03b31394b0c04c7"
         },
         {
           "resource": "repo://design-tool/lib/observability/rubricShape.ts",
@@ -118,7 +118,7 @@
         },
         {
           "resource": "repo://design-tool/scripts/attempt-events.ts",
-          "version": "repo-file-v1:sha256:5ba0bee314146ac6a9d3fa4223a52e41d744b5544e351245660c1d6e7b11581c"
+          "version": "repo-file-v1:sha256:0fdfaace3d9b8699ae24b37f21f9d31b822019980366f193d203b981d51021f0"
         },
         {
           "resource": "repo://design-tool/scripts/payload-sizes.ts",
@@ -136,11 +136,11 @@
       "evidence": [
         {
           "resource": "repo://design-tool/lib/observability/attemptEvents.ts",
-          "version": "repo-file-v1:sha256:be09f7a24c2e2092a45eba40561a044e44ba4ceddea29f312d3ace32e1d3177e"
+          "version": "repo-file-v1:sha256:4dac23f57fd60c01bf0ea61ebdbc8cd5c0f7790c56e6a32cf03b31394b0c04c7"
         },
         {
           "resource": "repo://design-tool/test/attempt-events.test.ts",
-          "version": "repo-file-v1:sha256:83dc76eb7f7742274db2690bd1696b37761f901112149201ca33ed8d89c1dbd0"
+          "version": "repo-file-v1:sha256:609e8658e5d04253c0e190516dbebea51883a06aea7deeff8fe0206e6885ac45"
         }
       ]
     },
@@ -150,11 +150,11 @@
       "evidence": [
         {
           "resource": "repo://design-tool/lib/observability/attemptEvents.ts",
-          "version": "repo-file-v1:sha256:be09f7a24c2e2092a45eba40561a044e44ba4ceddea29f312d3ace32e1d3177e"
+          "version": "repo-file-v1:sha256:4dac23f57fd60c01bf0ea61ebdbc8cd5c0f7790c56e6a32cf03b31394b0c04c7"
         },
         {
           "resource": "repo://design-tool/scripts/attempt-events.ts",
-          "version": "repo-file-v1:sha256:5ba0bee314146ac6a9d3fa4223a52e41d744b5544e351245660c1d6e7b11581c"
+          "version": "repo-file-v1:sha256:0fdfaace3d9b8699ae24b37f21f9d31b822019980366f193d203b981d51021f0"
         }
       ]
     },
@@ -164,11 +164,11 @@
       "evidence": [
         {
           "resource": "repo://design-tool/lib/observability/attemptEvents.ts",
-          "version": "repo-file-v1:sha256:be09f7a24c2e2092a45eba40561a044e44ba4ceddea29f312d3ace32e1d3177e"
+          "version": "repo-file-v1:sha256:4dac23f57fd60c01bf0ea61ebdbc8cd5c0f7790c56e6a32cf03b31394b0c04c7"
         },
         {
           "resource": "repo://design-tool/test/attempt-events.test.ts",
-          "version": "repo-file-v1:sha256:83dc76eb7f7742274db2690bd1696b37761f901112149201ca33ed8d89c1dbd0"
+          "version": "repo-file-v1:sha256:609e8658e5d04253c0e190516dbebea51883a06aea7deeff8fe0206e6885ac45"
         }
       ]
     },
@@ -217,14 +217,42 @@
           "version": "repo-file-v1:sha256:8fae4f270a1d40a46d545a291f22c592ec1a46a16ab1fb2cf123fc81cdd1f9f1"
         },
         {
-          "resource": "repo://docs/ledger.md",
-          "version": "repo-file-v1:sha256:9a5d97dc8c8c25e1426c001f59c4d1a6ebb034f22b700a95ea7dd37ac6906a38"
+          "resource": "repo://design-tool/scripts/score-corpus.ts",
+          "version": "repo-file-v1:sha256:b392b516d8a1c259c62b8d0c1d31c8a360508caea879972b48026ced7e9168d0"
+        }
+      ]
+    },
+    {
+      "id": "claim_4800d76bd8b14ab19aff15a0a37f7d02",
+      "statement": "With --saves, attempt-events adds one line per kept text answer (save instant, question number, length in characters, change from the previous save, latest flag, and whether the save falls in or just after a focus departure), reads answer text only to measure its length, and never prints it.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/observability/attemptEvents.ts",
+          "version": "repo-file-v1:sha256:4dac23f57fd60c01bf0ea61ebdbc8cd5c0f7790c56e6a32cf03b31394b0c04c7"
+        },
+        {
+          "resource": "repo://design-tool/scripts/attempt-events.ts",
+          "version": "repo-file-v1:sha256:0fdfaace3d9b8699ae24b37f21f9d31b822019980366f193d203b981d51021f0"
+        }
+      ]
+    },
+    {
+      "id": "claim_42abb0326aab40cf8137b3ed534c8030",
+      "statement": "The Dockerfile builder stage bundles every mode target (migrate, corpus, compare, seed-essays, roster-health, ps-reach, student-lookup, payload-sizes, rubric-shape, attempt-events, seed-staging) from design-tool/scripts or db with bun build, and the docker-entrypoint test checks that each mode has a build line and a COPY line, so a mode cannot point at a script the image lacks.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/Dockerfile",
+          "version": "repo-file-v1:sha256:0fcd5d9181a50f84ce5a3dcb3adf559593715331bceffb00e37c0f9e2209c4a4"
+        },
+        {
+          "resource": "repo://design-tool/test/docker-entrypoint.test.ts",
+          "version": "repo-file-v1:sha256:3f3f35bfda166ef05eb3e255eb8844959e656d22d2caf8d04d594308eda2fae8"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:03:58.388Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

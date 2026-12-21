@@ -31,7 +31,7 @@ openwiki:
     - "cd packages/schema && bun run build && bun test"
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-8887a23e6bc84794bd594623
     resource: repo://design-tool/app/api/accommodations/import/route.ts
@@ -61,7 +61,7 @@ sources:
     resource: repo://packages/schema/src/limits.ts
   - id: openwiki-source-ae7aff0c3fe240db06c412ff
     resource: repo://packages/schema/src/responses.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # Request size ceilings and list bounds
@@ -122,7 +122,7 @@ When you add a list to a request schema, give it `.max(MAX_ITEM_LIST)` or `.max(
 
 ## Other caps on the same path
 
-- **TIDE workbook import.** `POST /api/accommodations/import` (`app/api/accommodations/import/route.ts`) refuses a declared `Content-Length` over the 25 MiB file cap plus the 64 KiB form overhead before reading, counts the body while reading it, and refuses a file part over 25 MiB; each refusal is `413 file_too_large`. The workbook itself is then checked in `lib/api/importTide.ts`: `inflatedSizeWithin` inflates each zip entry under a byte budget and refuses (`xlsx_too_large`) an archive that unpacks past `DEFAULT_TIDE_LIMITS.maxInflatedBytes` (64 MiB), and refuses (`xlsx_parse_failed`) an archive it cannot walk. The row walk counts populated data rows and throws `too_many_rows` past `maxRows` (200,000). The declared sizes in the zip are not trusted, which is why inflation is counted rather than read from the headers. See [accommodations and roster](../design-tool/accommodations-and-roster.md).
+- **TIDE workbook import.** `POST /api/accommodations/import` (`app/api/accommodations/import/route.ts`) refuses a declared `Content-Length` over the 25 MiB file cap plus the 64 KiB form overhead before reading, counts the body while reading it, and refuses a file part over 25 MiB; each refusal is `413 file_too_large`. The workbook itself is then checked in `lib/api/importTide.ts`, before ExcelJS loads it: `inflatedSizeWithin` inflates each zip entry under a byte budget and refuses (`xlsx_too_large`) an archive that unpacks past `DEFAULT_TIDE_LIMITS.maxInflatedBytes` (16 MiB), and refuses (`xlsx_parse_failed`) an archive it cannot walk. The same pre-check counts XML tags across the parts and refuses (`xlsx_too_large`) more than `maxTags` (1,500,000), and refuses (`too_many_rows`) a sheet whose `<row>` count exceeds `maxRows` (50,000) plus 1,000 spare rows. After the load, the row walk counts populated data rows and throws `too_many_rows` past `maxRows` (50,000). The declared sizes in the zip are not trusted, which is why inflation is counted rather than read from the headers. The limits were lowered from 64 MiB and 200,000 rows because the old values let ExcelJS take more memory than the task has; a 15,000-row TIDE export unpacks to about 3 MB. See [accommodations and roster](../design-tool/accommodations-and-roster.md).
 - **Attempt events.** `POST /api/attempts/[attemptId]/events` (`app/api/attempts/[attemptId]/events/route.ts`) has three ceilings, all applied to the same `attempt_events` table:
   - A `detail` bag over 4 KiB (`MAX_EVENT_DETAIL_BYTES`) is replaced by `{ dropped: "detail_too_large" }` rather than stored; `client_error` and `speech_preflight` keep only their own closed fields.
   - An attempt holds at most 1,000 rows (`MAX_EVENTS_PER_ATTEMPT`). Past that, `429 too_many_events` is returned, except that the end-of-test kinds `sitting_closed`, `lockdown_end` and `time_expired` may still land up to ten times each (`MAX_END_EVENTS_PER_KIND`). The count and insert run in one transaction behind a per-attempt advisory lock, so a concurrent burst cannot beat the ceiling.

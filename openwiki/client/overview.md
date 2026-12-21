@@ -46,7 +46,7 @@ openwiki:
     - cd client/SecureTestCore && swift test --filter DeliveryBundleTests
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:03:58.388Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-61fafffac07a0fdf636cac43
     resource: repo://client/README.md
@@ -88,7 +88,7 @@ sources:
     resource: repo://client/SecureTestCore/Sources/SecureTestCore/ZoomLevel.swift
   - id: openwiki-source-deda691463a29a02f631b59c
     resource: repo://client/SecureTestCore/Tests/SecureTestCoreTests/ResponseSpoolMidSendTests.swift
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:03:58.388Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # macOS student client
@@ -158,7 +158,7 @@ The session JWT lives only in memory (`InMemoryTokenStore`): every launch is sig
 
 `ResponseSpool` (an actor over the system SQLite C API, WAL mode) keys rows by (attempt, item) with latest-write-wins, mirroring the server's unique constraint; a `nil` payload is a withdrawal. Rows refused with 409 `sitting_closed` are **held** (`deferred_at` column) rather than dropped, because the same attempt resumes through the next sitting and the write is then accepted. Other permanent refusals are dropped. `UploadGate` and the drawing flow use registered upload slots (presigned to S3 where available, otherwise via an authenticated app route).
 
-Sending is serialized and mid-send safe. `flush(using:)` and `flushDeferred(using:)` each wait for the previous flush to finish (`serialized`) and read the queue only at their turn, so two flushes never race and the newest queued answer is the one sent. A row is deleted only if it still holds the payload that was sent (`removeIfUnchanged`, `payload IS ?`), so an answer the student changed while its previous version was on the wire stays queued. The loop stops at the first network or server failure; a permanent 4xx (not 408 or 429) is dropped, or held when it is `sitting_closed`. Answer PUT and DELETE calls carry a 20-second timeout (`APIClient.answerWriteTimeout`), so a stuck write cannot hold hand-in for the default minute.
+Sending is serialized and mid-send safe. `flush(using:only:)` and `flushDeferred(using:only:)` each wait for the previous flush to finish (`serialized`) and read the queue only at their turn, so two flushes never race and the newest queued answer is the one sent. Both take the attempt on screen as `only` (security scan F61): the spool is one file for the whole macOS account, so the signed-in student's token sends and deletes only that attempt's rows, and other attempts' rows wait until that attempt is open again or the purge removes them. A row is deleted only if it still holds the payload that was sent (`removeIfUnchanged`, `payload IS ?`), so an answer the student changed while its previous version was on the wire stays queued. The loop stops at the first network or server failure; a permanent 4xx (not 408 or 429) is dropped, or held when it is `sitting_closed`. Answer PUT and DELETE calls carry a 20-second timeout (`APIClient.answerWriteTimeout`), so a stuck write cannot hold hand-in for the default minute.
 
 ```mermaid
 flowchart TD
@@ -166,8 +166,8 @@ flowchart TD
   W --> Q[read the queue at this turn]
   Q --> R{send next row}
   R -->|2xx| D[delete row only if payload unchanged]
-  R -->|4xx except 408 and 429, sitting_closed| H[set deferred_at, keep row]
-  R -->|other 4xx| X[drop row]
+  R -->|sitting_closed refusal, a 4xx other than 408 and 429| H[set deferred_at, keep row]
+  R -->|other 4xx, not 408 or 429| X[drop row]
   R -->|network error, 408, 429, 5xx or timeout| S[stop, rows stay queued]
 ```
 

@@ -51,7 +51,7 @@ openwiki:
     - cd design-tool && bun test test/docker-entrypoint.test.ts test/log.test.ts
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:03:58.388Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -115,7 +115,7 @@ sources:
     resource: repo://design-tool/scripts/docker-entrypoint.mjs
   - id: openwiki-source-053d7fbcef26c636b2577c85
     resource: repo://design-tool/test/docker-entrypoint.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:03:58.388Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # Deployment and observability
@@ -223,7 +223,7 @@ API routes do not pass through the proxy. They read an existing id with `request
 
 **Structured log (`lib/log.ts`).** `log.error`, `log.warn` and `log.info` write one JSON object per line to stdout. The `awslogs` driver ships these to CloudWatch, and metric filters match on `level`. The redaction contract is enforced by review, not by types: a line may carry opaque ids such as `sub`, attempt or item ids, route paths without query strings, methods, status codes, digests, counts, durations, and messages and stacks truncated to 2000 characters. It must never carry a request or response body, a query string, a header or cookie, a token, item text, a student answer, a name or an email. The roster importer logs counts and codes only.
 
-**Error capture (`instrumentation.ts`, `lib/observability/serverError.ts`).** Next's `onRequestError` hook calls `recordServerError` for any captured route, server-component or action error (Node runtime only). The recorder first checks whether the error is a client abort, meaning the browser closed the stream (matched by message, such as "destination stream closed early"). An abort writes a `request_aborted` warn line and no row, so quick navigation does not trip the 5xx alarm. Any other error is subject to a process-local throttle (F29): per stack hash, or per message when there is no stack, at most five errors are recorded in each one-minute window, and at most 30 across all keys. A recorded error writes one `request_error` error line and one `server_error_events` row, joined by `request_id`. Both carry the route without query, the method, status 500, the Next digest, the truncated message, a 16-character stack hash, and the `sub` from the session cookie or bearer token. The log line also carries `actor_sub` when an admin is acting as a teacher; the row has no `actor_sub` column. Errors dropped by the throttle write no row and no `request_error` line; the first drop per key in a window logs a `request_error_throttled` warn line, and the next recorded error for that key carries `suppressed_before`. The recorder reads `x-request-id` or `x-amzn-trace-id` straight from the request headers without the safe-pattern check, so on an `/api` route the stored id is the raw inbound header value. If the row write fails, the recorder logs `request_error_not_recorded` and resolves, so the error path itself never throws.
+**Error capture (`instrumentation.ts`, `lib/observability/serverError.ts`).** Next's `onRequestError` hook calls `recordServerError` for any captured route, server-component or action error (Node runtime only). The recorder first checks whether the error is a client abort, meaning the client closed the stream: either a message match such as "destination stream closed early" or "premature close", or a request body cut off mid-read (an Error with message "aborted" and code `ECONNRESET`, matched exactly). An abort writes a `request_aborted` warn line and no row, so quick navigation does not trip the 5xx alarm. Any other error is subject to a process-local throttle (F29): per stack hash, or per message when there is no stack, at most five errors are recorded in each one-minute window, and at most 30 across all keys. A recorded error writes one `request_error` error line and one `server_error_events` row, joined by `request_id`. Both carry the route without query, the method, status 500, the Next digest, the truncated message, a 16-character stack hash, and the `sub` from the session cookie or bearer token. The log line also carries `actor_sub` when an admin is acting as a teacher; the row has no `actor_sub` column. Errors dropped by the throttle write no row and no `request_error` line; the first drop per key in a window logs a `request_error_throttled` warn line, and the next recorded error for that key carries `suppressed_before`. The recorder reads `x-request-id` or `x-amzn-trace-id` straight from the request headers without the safe-pattern check, so on an `/api` route the stored id is the raw inbound header value. If the row write fails, the recorder logs `request_error_not_recorded` and resolves, so the error path itself never throws.
 
 ```mermaid
 sequenceDiagram

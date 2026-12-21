@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a74a890cef63cb6b6ee580c7bbe5cbdd043995a568110b59178e334dc32d1e8d",
+  "pageVersion": "sha256:34cf478eb48989dfcbdc3a093c7403c298f511a3d72933a564f5b89012636ddf",
   "claims": [
     {
       "id": "claim_1904bd0a87ba46e5b94a5f4b84839480",
@@ -22,11 +22,19 @@
     },
     {
       "id": "claim_404c33829a0143a9918a4e030de7fd87",
-      "statement": "The design-tool test suite runs with bun test against a local Postgres database named by DATABASE_URL, so Postgres-backed test commands in the task router must set DATABASE_URL, while schema tests run from packages/schema after a build.",
+      "statement": "The design-tool test suite runs with `bun test` against a local Postgres database named by DATABASE_URL, and the design-tool's database client throws when DATABASE_URL is unset, so Postgres-backed test commands in the task router must set DATABASE_URL; schema tests run from packages/schema after `bun run build`.",
       "evidence": [
         {
+          "resource": "repo://.github/workflows/ci.yml",
+          "version": "repo-file-v1:sha256:7a76f9ff52756d7ce8d255dc486b7de916ca4f97e63298a09859a59a8939af79"
+        },
+        {
           "resource": "repo://README.md",
-          "version": "repo-file-v1:sha256:35961f3558ec8014f6fb2de137c19f45170d0404cbe2afa2c28bd04da2d9cb41"
+          "version": "repo-file-v1:sha256:56fbf62e4edc62a2a47b9fa0762a493c14166d4ef3ea0ec05ffae70faa28f48a"
+        },
+        {
+          "resource": "repo://design-tool/db/client.ts#L1-L15",
+          "version": "repo-lines-v1:sha256:19bc9d6bca59d398f3461f6b0e4b74eda29d2ccb0a2ffead9c4f0eb3fe7fffd7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0Zjc2NzhkZjU4NzhmNjJlNTRiYWEyNDU0ZWIzZTgwNjg4MTk3YmUxN2E3NDQwOWE4ZjllODNmNjcxNmZiNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzNjgxYWU1Zjk3MjdkZmFjYmRhNzRhMDFmNDk4YTBlYTRiMDg4NWI5NTNjYzFkNjdiZDBkMmYwNTUyMjZmOTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlYzkzMDczZWNjMzVmZGRiNTg5NmJhNzc1ODc5NDg1MzQ4NmUxMGUwZWQ3YTRjNjAwNGE2ZjI1ZDc0MzcyZWQifQ"
         },
         {
           "resource": "repo://design-tool/package.json",
@@ -40,15 +48,19 @@
     },
     {
       "id": "claim_647e1dd42622425485a421b7f16c076e",
-      "statement": "The macOS client's logic lives in the SecureTestCore SwiftPM package so it can be tested with swift test without a window server, while the SecureTest app target is a thin AppKit shell that owns the WKWebView and the AEAssessmentSession.",
+      "statement": "The macOS client's logic lives in the SecureTestCore SwiftPM package so that `swift test` can exercise it without a window server or Xcode; the SecureTest app target is an AppKit shell that owns the WKWebView and wraps the real AEAssessmentSession in RealLockdownSession.",
       "evidence": [
         {
           "resource": "repo://README.md",
-          "version": "repo-file-v1:sha256:35961f3558ec8014f6fb2de137c19f45170d0404cbe2afa2c28bd04da2d9cb41"
+          "version": "repo-file-v1:sha256:56fbf62e4edc62a2a47b9fa0762a493c14166d4ef3ea0ec05ffae70faa28f48a"
         },
         {
-          "resource": "repo://client/SecureTestCore/Package.swift",
-          "version": "repo-file-v1:sha256:95ef91252f763a60fae133d45f54255a0174cd53dab46da72aa6b2dcd144f646"
+          "resource": "repo://client/SecureTest/RealLockdownSession.swift#L1-L61",
+          "version": "repo-lines-v1:sha256:7267520a98c82d5bf70120a8e7d5463cf4b1236c571794927b2bbbf1359a9c44:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNjNjZmVmMWFhYWQ5MTQxOTM0OWZmMmM2ODI1YWI3ZGJmNjNhNGQwOGViMzRiYmNiMTcwMWM1NjMzNzZlOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1ODIxNmQyNzg2ZDI5M2RkNWQ5NmE4MzgzMjJhZDViNDhjNjczNmVjYTNkY2FlN2JlODQ3MWVjMjQ3OTQ1ZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhZjIzN2M1NzEyOWZhMWY1MThhMjcyNGY4NTU1ZjM4NDYxMTEzMGU5NjYzZmMwMTJlZTJlZGYxOGU0NTFmNTIifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Package.swift#L1-L20",
+          "version": "repo-lines-v1:sha256:5f3270b6167dfd9148c48adb57aa69a9023269e67dd8ebde694a334d18a11903:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwNzA3ZmFkOTdkNjRhN2VjMGJiOTg5OWY4ZGUzYTRmMzM3ZDY2NTA5MjJjOWMwNjJhMWMwZjVhZjI4NmIzODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2M2Q1MzVjZTM4MDYzZDZiNGM1MWQ4YzM4NmE3ZjliM2U1ODBhMTRhMTBjMDdiMTk4ZGZhZjE5YzkzYTNiZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1YmY4MjI4OTU0Mjg4YWRiODQ5ZDM3ZjY4ODU3MWI5YjhkNGU1NmJhZmUzY2M3ZjgxMjkwYWNmZGNiZjFlNTQifQ"
         }
       ]
     },
@@ -58,7 +70,7 @@
       "evidence": [
         {
           "resource": "repo://README.md",
-          "version": "repo-file-v1:sha256:35961f3558ec8014f6fb2de137c19f45170d0404cbe2afa2c28bd04da2d9cb41"
+          "version": "repo-file-v1:sha256:56fbf62e4edc62a2a47b9fa0762a493c14166d4ef3ea0ec05ffae70faa28f48a"
         },
         {
           "resource": "repo://packages/schema/src/delivery.ts",
@@ -76,15 +88,15 @@
       "evidence": [
         {
           "resource": "repo://client/SecureTest/AppDelegate.swift",
-          "version": "repo-file-v1:sha256:fb9092f8a1f2cc30f3bd6ea316b9f1ea045964b0b2ba5fd8ab36f2491e0ac67d"
+          "version": "repo-file-v1:sha256:69fea2df9b0c807d81b89fbc257d384d54db42e72da12d3f2474232b1e801e45"
         },
         {
           "resource": "repo://client/SecureTest/AssessmentViewController.swift",
-          "version": "repo-file-v1:sha256:ab55b4872d3035636fe2a2b0310774f0b88e5e9bb91495b49a9c8b6c08c9164e"
+          "version": "repo-file-v1:sha256:f21c74acc91a0d9ac9e7e31b80a656aea4f0b5a2c4b85f4a66c8bef8e3b9b553"
         },
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
-          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
+          "version": "repo-file-v1:sha256:dff2cd2a1ab1001acda067beeae80889126c36e71e9e232c21c1c56c577ad865"
         },
         {
           "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/submit/route.ts",
@@ -132,7 +144,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/openwiki-update.yml#L1-L29",
-          "version": "repo-lines-v1:sha256:5f56ccf0f00723f4ad7cbec10e6659d7a8599cd0a85dd8e677d9ff622b8d6dad:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MDI3ODdhZjZkY2MwODM0ZGUxMjFjYmIxY2I5NWY5NDU5YjcyMWVhYjAzNDlmMTA1MDFiOTk2YzFjNzdmZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmM2ExYWM3M2M1N2RiYmM5MzAyZGMyOTQxOWQ5MGRmZGQyNWRiYzViYWY3NTQ5NGUzZmI0NjYxNGVmZDlmNzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:bac6551e2e1ca67aab8757bb4d2a4b436df0dc90bbe3a6cf1e5795f5922e0101:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MDI3ODdhZjZkY2MwODM0ZGUxMjFjYmIxY2I5NWY5NDU5YjcyMWVhYjAzNDlmMTA1MDFiOTk2YzFjNzdmZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmM2ExYWM3M2M1N2RiYmM5MzAyZGMyOTQxOWQ5MGRmZGQyNWRiYzViYWY3NTQ5NGUzZmI0NjYxNGVmZDlmNzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -142,13 +154,27 @@
       "evidence": [
         {
           "resource": "repo://README.md",
-          "version": "repo-file-v1:sha256:35961f3558ec8014f6fb2de137c19f45170d0404cbe2afa2c28bd04da2d9cb41"
+          "version": "repo-file-v1:sha256:56fbf62e4edc62a2a47b9fa0762a493c14166d4ef3ea0ec05ffae70faa28f48a"
+        }
+      ]
+    },
+    {
+      "id": "claim_23f5a2572e9c404da2d25dc253e3f6ec",
+      "statement": "The ci workflow runs only on pull_request and, in its design-tool job, runs typecheck, next build, the test-database migration and bun test against a Postgres 16 service, so a route that passes tsc can still fail the build.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L1-L30",
+          "version": "repo-lines-v1:sha256:69e5899d23eddbd1ba87b682fa34b59e9a20634292104e9956c95bfe5922547f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1OWUzYjlmMmNlZTBjMDgwOWJmNDA2NjFmZmYzZTJmZWQyNjQ0ZTFkMGUwN2NlMjIwNGVkMmJhMzllYTExYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmFkNzZhMzI2NDg3YTgzOWZmYmYyNDc4YzI2YWUxOTlkZjBkZmViZWU1YjNkNWJlMmE0M2FkM2NjZTcwODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkMzI0MzEyY2VhNmI5MmNmYTIwYjczYzYwNGU4ZTk3Mjk1MmRkMTljMWQ2MmZhMjE2ZTEwMmExZGU1ZjJjNDIifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/ci.yml#L60-L94",
+          "version": "repo-lines-v1:sha256:6b9f53dd16cec7b9fa6838aa0e23b235659b53d3714acb04874734a083f54aaf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmMGVlYzI0NjRhYzY2NTU0ODZjMzU1MmUyYmY0YzQ0OWYxNDdlNmQwZmY2NjJlN2E5ZTJjMTM1ZWQ5YWY5MWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1ZGQwYjhjYTA0YTMxNWI4YzllNjRlOTBjM2M5ZWVmOTVlZWQwMzdlNzhlY2VhYzU0OThjMmEwMWRlNWYyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhNzMzZWU3ZGUzNmZkNjY5Y2RkYjkxZmNkMzY3NjVjY2I5Yzg1ZmUyMjBmMGJmMjU5YjhlNmQzYTMzZTExMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:03:58.388Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

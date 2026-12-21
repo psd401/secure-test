@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:16b75c9c87f2d0d8fe52486c1d8491b294620fdd5b28cb0723b459632c0782e8",
+  "pageVersion": "sha256:b2d107c7a7922ab7fe3985896e140598fa4581dc22af106e24117971df310105",
   "claims": [
     {
       "id": "claim_dcbcf2d799824976b631dba5e75b75eb",
@@ -88,19 +88,27 @@
     },
     {
       "id": "claim_3205f86b46c948109246dafbeeb17a02",
-      "statement": "The TIDE workbook parser refuses archives whose entries inflate past 64 MiB (xlsx_too_large), archives it cannot walk as zip (xlsx_parse_failed), and workbooks with more than 200,000 populated data rows (too_many_rows); declared zip sizes are not trusted, so inflation is counted under a budget.",
+      "statement": "The TIDE workbook parser refuses an archive whose zip entries inflate past 16 MiB (xlsx_too_large, DEFAULT_TIDE_LIMITS.maxInflatedBytes), an archive it cannot walk as zip (xlsx_parse_failed), a workbook with more than 1,500,000 XML tags (xlsx_too_large), and a sheet with more than 50,000 populated data rows plus 1,000 spare rows (too_many_rows, refused by a pre-check on the row tag count before ExcelJS loads the workbook, and again by the post-load walk past 50,000 populated rows); declared zip sizes are not trusted, so inflation is counted under a budget.",
       "evidence": [
         {
-          "resource": "repo://design-tool/lib/api/importTide.ts#L104-L118",
-          "version": "repo-lines-v1:sha256:3a1871fa8342f805aaaa39e06095c6376885995b1e44a09b54d9de3eab11b180:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNWZhOTZhY2JmNmZiZDg3ZjlhNmY4MWRhM2IxNDZlZmE0ZmRhMjcyY2Q3NzBlMzJiMDM2OGQ0YzJjOWVhNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2YjI4YTE0ZTFmOGJkYzNkYjM0YzUzZmU2YTg3OWRkNGMwMDBjMjljZDhmYjQ3ZTU3YTk4NDE2Y2E1M2YyZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwMThhYjZkOTRhOTI4YmI3ZTlmMzJkYWRiMzA2MzdkOWQ4OGU3NmQ4MGY2NDRhZjEzMDE1NmVmMzZhYWFhYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkZWYzMzc1M2FhMmU3MmYwNzBmNmIzM2VhZmMyOTQwYTdlNjE0ODEyYmZhMDdlOWUwM2Q5YmQ2YmM5MjAyMDYifQ"
+          "resource": "repo://design-tool/lib/api/importTide.ts#L119-L125",
+          "version": "repo-lines-v1:sha256:c27db3118f61f569ca056d3039035cfc0a30e2b110b99ae7fdb7b6941fdb0663:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGNkMTk4N2ZlYWUyYzE1ZTYzZmRhMTk0NDFjMzYzZmMwMzM2MzY3MGY1MDEyOGVjYTI5N2YxODY3NzJmZGJkMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzVjNGNkNzExOWYxNmEwZDlhODIyYWZjMmM3MmE2OGYxMWQwMjA5OTY5YTBiOThjOTAxMzQwMzBiY2ExMDc1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjU1MTkwMWQ3YWQ4YTI5ZDg3MmJkYTJlZTdlZjMwOTZkMDAzNzBjMGVkMjc3MDYzMTlmOTVhNDUyNzcxZTFjMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDUzODFmYzg4N2VjOWFkY2Q2ODM0NjQ5ZjVhMjQ5YTk4ZjA0ZDgwZmVjN2ExZmY0MDNiOWRhMmM3OTUxMTgyZCJ9"
         },
         {
-          "resource": "repo://design-tool/lib/api/importTide.ts#L136-L145",
-          "version": "repo-lines-v1:sha256:4959a09a2397666154a772b354bfc3c878c0ef146bf8c089b6ae8ae10e856063:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwOThhNzg5OTQzYzc4YjkyNDYyYTQ4YjZjY2UxNTU2YmUyMDAxZDJiMTZiOGM0OWE0OTdlMGRjNzZiNGZmYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4NWMzY2IxMThiYWIwMjI5OGI5MGM1N2U1MWI0NjdlNzBkM2U4YmVlZjM1NGY4NzgyZjVkN2Q0Yzk0ZjBiNTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmNDkyYTIyMjBiMmZhN2Y5YTdkYmQ4MDM2NzA5Mzk4MDEzYmVlNTdlNTQ2Njc4ZTM0NjMwMGY2YWJhNmNlZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1MGQxYzdhNTE2MTBmM2EyMTQ3NmVkMDEzODQ1Yjc3Mjg2YjNiZmUxOTdmYjAxNDJmZjRiOWM1ODQ3NzYxMDYifQ"
+          "resource": "repo://design-tool/lib/api/importTide.ts#L205-L240",
+          "version": "repo-lines-v1:sha256:76c1bdb7d5496079f7082f820f151e725b29a45e2ad9639314f1e85e0ac90247:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0M2EzM2E4NDVhZGJmYjY2MDlhODg5M2ViZDU0OWI0MTdiZDkxMzQ1MTMwODk0ZjA1M2MyNTMyY2NmODVhNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxNDVmZjFlODllY2UzYjhhYjE2NWJiMjNkZWUwNjIzN2VlMWQwNGFlMjM2YzA1NDZmMDNmYTZjZGVlOTg0ODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1MDkwMGU0MzcyYmZiMzY0NzY2ODcxNjc3MGI5MzRmYzI0MTMwOTI5ZDY5NmJhMGEyYmU2N2RlMmFhOTNhYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2NTIwM2Q5NTkwYWU3YWFhNGU1N2NlMWE4YThjNzZiZjI0YmVhYjRlN2E4ZTA1MTlmZTA1ZGFjODYwYjQ0NGEifQ"
         },
         {
-          "resource": "repo://design-tool/lib/api/importTide.ts#L232-L247",
-          "version": "repo-lines-v1:sha256:9ebfafdfbf73514ed9fa43837e82ef896d7cdca20e181fe6ce385017e4ddf9c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkM2RhN2Y4MjQwZDkxMDk0MTgxYWEyYTExN2I4ZTU5NjE4NTg2NzIzYzkxMGQ0MWE3OWE3OWQ2NzA5YmZhNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyMjQyNGMyZTVkNDY3YjE4MGRiYjZmZDU5N2Q5OTdhYzJkYzg4YmE3MDY2OTIwZGUzNDI1N2Q1MmE1M2RhMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5NDc1NTkwOTRkZWFiZDFlZTlhMjAwZDZiYzkyM2FmNzZhOWM2NzJiMTViN2IyYjUyYzM1N2E5MDk2ZjdjMzAifQ"
+          "resource": "repo://design-tool/lib/api/importTide.ts#L299-L305",
+          "version": "repo-lines-v1:sha256:0020806197c84b01683da6a18653358d0c193130ae976ad53a30202d0c73ed04:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTdjMjE4MzE5ODg1NTZhZTk0NGY1MWFkZTdlNjljYWYwMTM1NmFjNDY1NWE4YzMzZmU1Y2I5OTE0NjMzODAxMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk1M2EwZGFjM2VjZjVhZDA4ZjliNjUzZjU4YzNkNDc3YTU3YjYzMjEyNTk3ODc0MThjMWE0MmZhNzNiNTkwOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzMzNjY2OTM3OTY2NWMxMTNhYjYwYWY2MzAzODljZjA2OTcyZjRlYjliNWVjNjcxYjQ3NDY2NTNmNjhiZjQzMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjI2OTc3ZTAwNzFiMDY3MWQyZDc5YTkyYmUzNWEyZWNmZDVhYjljYzg5NmFlNjQ5NGY1N2M5Njc2NzRjYjA0ZCJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/importTide.ts#L320-L324",
+          "version": "repo-lines-v1:sha256:437a364bf304394a6a9f179c1a9f7557e89ae66a40f031856f8eda79db1696ee:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTFiMGRjNTQ3OGJkM2Y3ZGI4NGUwMGRhNzQzMGRiY2I5OGE3NGE1ZGFjNmYxZjI3ODdiNjdiYjI1YWE3M2YwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTVlZjAxYmMwOGRiYzNiNjNlNGU3NWVhM2QyNmE1Yjk0MTg5MTg3N2UyN2FkODkxMzI5Yzg0MTFkN2Q4ZGM0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDI3OWI2ODA1MjBlZDUyNmRjYzRjOGFhMzczNTI3NTkwZTI4MTk1ZTQwZmJlNjEwN2UxZTViNDk1YTQ1NzczNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGM4YWE1N2ViNTNhMGI3OWVhOWEyNWFlOGIzMTY2M2ZjMmU0NjA3ZjUxMGJmMDg5YWIyZDYzNjdiZmIyYmM3NyJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/api/importTide.ts#L79-L86",
+          "version": "repo-lines-v1:sha256:421da28c53e44c61ca6cb5b00965e2a9f2215148d29103189c5ba202db4167d1:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWRmZmU5NTJiZDMxZjY4YTNkYzQxOGQ5NGQzZDQ2Njg0MDI5NjliZDZiODA3OWFlZjY3NDdiZGE3MGFlZmRjNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWExZDFhNjMzOTAyMjljNzk4MzQ3ZTgzYTA0MDU0NDFjOTQwMDAzNTI4NGFkMTY4YzFiZjZjZGYxZDcwYTM3MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDRmMGQxMTg0YTg2ODExNTQ1YmQ0M2NhY2ExMGJlY2ZjNGYwZTk4OGYxNTRhZTlhNDQxYzg1YTFjZjU4MzJiNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTFjZDM0YjI3MjAyMjkxZTg1NDgzNmEwZTJkZGU3MDE2ZDJiNWJhZmYwNmQyNTA2NjJjMDMyN2VkMDNkZjQzYSJ9"
         }
       ]
     },
@@ -131,7 +139,7 @@
       "statement": "boundedRecord checks the key count inside a custom validator before validating any value, so a record with too many keys yields one issue and non-object input is left for the record to report as a type error.",
       "evidence": [
         {
-          "resource": "repo://design-tool/test/list-bounds.test.ts#L178-L184",
+          "resource": "repo://design-tool/test/list-bounds.test.ts#L204-L210",
           "version": "repo-lines-v1:sha256:cb994810048fca6790d86b29b4bd740bdf791a6a94a6d4240fc4d9ac4d703c83:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGZmOTQwZjkwY2Q3ZmNkMjcxZjkyOWM4MmJiOGRiZTUwNTI1MmI2MjhmYjNkMGNmODcwZmE4Y2U1ZWFkNzg5YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjEzMDJlODJlOTA5NzRiZjEzYzhiZmMzY2YwZDdkN2FkNTI4M2JmODQ4ZjZiOWI0ODEzODZkYzhlN2RjYzdkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTFjYjkxNWU2YjI1ZDNlNGJkMWJlNTg0NWQyODE3ZGJhNjdhODMzMzhhNzZjMjM2NzMzNTk2YTYyODJmZTE4ZiJ9"
         },
         {
@@ -145,7 +153,7 @@
       "statement": "The delivery.ts schema is exempt from the list-bounds rule because the server builds that student bundle itself and a bound there could refuse a large assessment's own delivery.",
       "evidence": [
         {
-          "resource": "repo://design-tool/test/list-bounds.test.ts#L26-L38",
+          "resource": "repo://design-tool/test/list-bounds.test.ts#L27-L39",
           "version": "repo-lines-v1:sha256:3aa20c3f2fa2785b73966d2f7aee71a8a079e80bcee2c1d059a634532ccdc365:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5OWRhZjAxMzNjYjhkODg2YzQ5ZjcxOGNhYTYyYzBiN2YxOGJmMzFiMGU3MWUxMGI4OWZhZmVlYTQ1MzNlN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4YzQ5ZjA5YjhmOTFiZDllNWEzY2EyYTZmZjdhNmM4OTQxMzVkZmMyOThhYmE4NzJhMWYyYTMyMTkyMTZjZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzNGYwYzk2MmE4OGUxYjYxZjM4NTk4MjZiMjFkMDFjZDczNzFiYTMyN2E3NTNmYmVmODEwNzYzZjg3MzVjMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyNTc0MTFhOGM0ZmQ2YWM2NzY5NjE5NzEzN2MxODZiMTNjYTFhNjk0N2ZlNGU1ZTE5YjNlNWU2YmJlNDEzYTYifQ"
         },
         {
@@ -159,12 +167,12 @@
       "statement": "A test scans app/api, lib/api and packages/schema/src and fails on any z.array without a .max or .length constraint, and on any raw z.record whose values can fail; records of z.unknown values are allowed.",
       "evidence": [
         {
-          "resource": "repo://design-tool/test/list-bounds.test.ts#L121-L140",
-          "version": "repo-lines-v1:sha256:10f8560f18cdb922be530a8616dde18aa3f6d1057df7c116d9439b6325ceeacd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNGIzNmRkOTc3MzI3YzAzZTQxNTNmZDNlYjVjZTljYzY5NDZhNjNlNGMyYjEyOGNmYzczMDQwMWYzMDZjNjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0NzhkYzVhZTU3N2E4ZWNhMTQ1MzY5OWMxNWRkYWFmNDAzYzM5NDkxN2M4OTA3NjRlODRmYWQ4NjQzMmY2NDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjYTc3ZjVjNDI3YzljZDI1MWI2MTE2YTg0ZGU2MzY4MGExMDY3MzI0ZjI3OGZiYWRiYjJmYzUxNTY1Y2Y4MTUifQ"
+          "resource": "repo://design-tool/test/list-bounds.test.ts#L24-L33",
+          "version": "repo-lines-v1:sha256:be280700720efb26dfee42d824e70e45c7d54d31ee5e9258ade55022bd722b1e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3M2UxZWIyZDNlMDc2ZmYyYmMxMzMxNDA2MjNlYjVkODUwMjAxMDFiM2U0ZTBlYzc1NjQ3ZmVjYzU5MTFkYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNmYyMjg2OTgwYTI4NTA5NmI3N2JhZjEzN2Y4MzRhYTJiNmQxNTVhODVlNjMzYTZhOWY1YmUxMGIzODVjZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxMTZiNTQ1YTk3MWY2M2U2MWU4NWZlYjY2OGEwZDIwNmVkMTY2NzViMjEwMGMzNWYxMDQxZTM2ZTVhNDU3ZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmOTQ3YzQwMjQ0NmE5NDdhYTQ2MDcxNzAyMTg4NGI5ZTllMDhmNWQ4MTE0N2JmOGY2MWZjYWMwYTBjMmNjMWEifQ"
         },
         {
-          "resource": "repo://design-tool/test/list-bounds.test.ts#L70-L120",
-          "version": "repo-lines-v1:sha256:2ce69fad667c5bb6cfad70c38f944f58337a2d6b5a576c77f60da6aab98e4f57:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiMjhlNmE3Njg1YWQ3MjgzNmNiOTNlM2NjYjUwNjcyYWRlN2RjNWQ1NDUwNDU0MjUzMzJlZTYzMDczMzE1OWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0NmIyN2Q1MDcxZDAyMGIyZmIwZTU3YTdkMDA1MGZiOWM2MTUwYzZmMTE1MjA5NTk0NDZmYTI4ZTFkYWEzZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwNTIxYjBhNDAwNjkwZDIyNmVjNDM5YmU1Y2NiNGQ0MWRlOTkzNTA2NmEyNmZkNTk3MWMwMDk2NDQ3YmFlZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyNDNlZjNjNzZlYjUxZmIwMzBhZjk5NTdmNmJiMzY5YjYzNTNhNGQ5Yzk0ODVkOTU4OTk3MDliOGRiM2JlZmQifQ"
+          "resource": "repo://design-tool/test/list-bounds.test.ts#L98-L128",
+          "version": "repo-lines-v1:sha256:becd6fa7c5ad0f396a1edc0c2f347f7fa6def59f1599e0cb50f53c82a97528fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5M2U3YzQzMDlmMDRkYWRmNzE4YjNjYWM5N2Q5MmU4Yzc2ODE0MDIxZjVlMTAwYjllZDA0Yjk1MGNmMDBiMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1Yzk4YTE2Njg3NjAyZTU4YzFkMjc4MjFjNGVkMGM3YTI4YmI5NjA0M2VjZjI1OTQ5MGE1NjZhN2RhZWRiYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2ODU2NjRiZDk2MjU2ZWM4NGEyMmVmYTQ3Zjk0MGQ4ZDUxNTU0Mjg1ZDFhZjA1MjNlZTM1MTcyZmNlNjM2NmYifQ"
         }
       ]
     },
@@ -173,7 +181,7 @@
       "statement": "Attempt event posts replace a detail bag over 4 KiB with a dropped marker, return 429 too_many_events once an attempt holds 1,000 events, allow end-of-test kinds to land up to ten times each past that ceiling, and check the count and insert in one transaction behind a per-attempt advisory lock.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/events/route.ts#L186-L240",
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/events/route.ts#L207-L261",
           "version": "repo-lines-v1:sha256:e50e53867174221f70cf7d10e15b9ed98226d7de7467356d8ddc42398730e3c7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxOWRiYmZlODc0Nzc0NmY1MjY3MzcwOWIwZTEzNmRjMjBhNDVhZTE4ZGVjMTM2MDcyMWMyN2IzNzg0OTc1YmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwYzExODgyYWYxYzcxY2I4ODAwZDljY2Q2NjZiYTMyZjc3MmRlNGIwNWI0YmFhM2U5NTE3NWU3MGZmYTVmMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1Mzk1YzljNjQzN2I4Y2Y5ZTQxNGRkOTc5ZDU2ZTM4MmNjNDBlY2MzYTljZWJhYmI1ZmUwYWU5OTAxNjA2ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlNDY4YmM1OWZlMThkZTNmZjU2Y2ZmMmUwYzFmYzcxNjBkODI5OGM1YzNjMmFlYzY5MjhlZDIxOTgxMGIyYjkifQ"
         },
         {
@@ -187,7 +195,7 @@
       "statement": "Attempt events are accepted only for 15 minutes after hand-in or sitting end; later posts receive 409 (attempt_closed or sitting_closed).",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/events/route.ts#L160-L175",
+          "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/events/route.ts#L181-L196",
           "version": "repo-lines-v1:sha256:ec078244e69476c5939771cf94aba3e78c6f14499ed232bfb83307fa7553e34d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiMjhlYjJkMzk2MzNlN2FiYmRmNGJmMTlkMzlmZGRmOGE3NGNlYzJmNTJhMWE2OTlkMWE1YjM1OTVhMWM3M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNzFlYjgwNjE1M2NmNTVjMjVmMDhhZmU0MjYzNWJjMWIxNTc2NTNkMmJjMGViNjc2YWJhY2UxMDQzNTg3NDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxMGIwYzlmOWU4MDcyNTYzNTcwYjhkMjBmYjNhN2MxMTUyOTdhZGI4MWVkNTI2ZjVkMGU2MTE4ZDc2YWE1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmNWUyNGFjYTI2ODJmYjhiYzIxNTEwOWI3N2VlNDI2M2Y5NWYzZDQyMTAwMWRlYmM2MGMzMGViNjc5ODE3ZmQifQ"
         },
         {
@@ -217,6 +225,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

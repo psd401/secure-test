@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3e8b6214b9f83d0c63378789ebf7ae1d3dd09480721410aa5699f991aeb02d1c",
+  "pageVersion": "sha256:7bc70345065435149298c95f1ad6ac575b2a6e98f8504a102c2611251215d51a",
   "claims": [
     {
       "id": "claim_def43d44769f4723ae1a7deb2707aa2d",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
-          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+          "version": "repo-file-v1:sha256:04e53f9ba5f139c643a75e425cf38fad6760481e43dede97438d5f734e6b309b"
         },
         {
           "resource": "repo://design-tool/db/schema.ts",
@@ -22,7 +22,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
-          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+          "version": "repo-file-v1:sha256:04e53f9ba5f139c643a75e425cf38fad6760481e43dede97438d5f734e6b309b"
         },
         {
           "resource": "repo://design-tool/test/assessments-api.test.ts#L349-L466",
@@ -36,7 +36,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
-          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+          "version": "repo-file-v1:sha256:04e53f9ba5f139c643a75e425cf38fad6760481e43dede97438d5f734e6b309b"
         },
         {
           "resource": "repo://design-tool/test/assessments-api.test.ts#L349-L466",
@@ -50,7 +50,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
-          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+          "version": "repo-file-v1:sha256:04e53f9ba5f139c643a75e425cf38fad6760481e43dede97438d5f734e6b309b"
         },
         {
           "resource": "repo://design-tool/test/assessments-api.test.ts#L349-L466",
@@ -64,7 +64,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
-          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+          "version": "repo-file-v1:sha256:04e53f9ba5f139c643a75e425cf38fad6760481e43dede97438d5f734e6b309b"
         },
         {
           "resource": "repo://design-tool/test/assessments-api.test.ts#L349-L466",
@@ -78,7 +78,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
-          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+          "version": "repo-file-v1:sha256:04e53f9ba5f139c643a75e425cf38fad6760481e43dede97438d5f734e6b309b"
         },
         {
           "resource": "repo://design-tool/lib/api/requireDraft.ts",
@@ -127,7 +127,7 @@
           "version": "repo-file-v1:sha256:488c86e15881241ea9a46160a2381bd7ecce8d3464f5cdab9962a37cd7115c5a"
         },
         {
-          "resource": "repo://design-tool/test/items-api.test.ts#L450-L519",
+          "resource": "repo://design-tool/test/items-api.test.ts#L489-L558",
           "version": "repo-lines-v1:sha256:2798e2cf100f93e95d03823e5b5742f93161475acf26707b0889950108752b24:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjMjE1ZDI0YmZhN2I2ODk4MjhmMTExZWI0MTY3ZGZjNDE5MzUzZDRhOTllZDc5NjVjNDZlNzY2ZmJmNjM5YWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NzlkMTE4ZDZlM2NiZjQ1MDUzOTc0OGRlZTdhNDMwN2FjYmU2NDQ2Y2JhMjk3ZjI3NjBmYTVkMGJiYTFiYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiZmY1MTY3MjcyYWY0ZjY2YTFmMjc1OGFiNGNjYTRmMjg3OTNjMjI0NWIyMjkzMTVhMTJlYTg1YTJhZWIyNWEifQ"
         }
       ]
@@ -138,7 +138,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
-          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+          "version": "repo-file-v1:sha256:04e53f9ba5f139c643a75e425cf38fad6760481e43dede97438d5f734e6b309b"
         },
         {
           "resource": "repo://design-tool/test/assessments-api.test.ts#L744-L802",
@@ -152,7 +152,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
-          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+          "version": "repo-file-v1:sha256:04e53f9ba5f139c643a75e425cf38fad6760481e43dede97438d5f734e6b309b"
         },
         {
           "resource": "repo://design-tool/test/assessments-api.test.ts#L312-L348",
@@ -166,7 +166,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
-          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+          "version": "repo-file-v1:sha256:04e53f9ba5f139c643a75e425cf38fad6760481e43dede97438d5f734e6b309b"
         },
         {
           "resource": "repo://design-tool/db/schema.ts",
@@ -226,11 +226,11 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
-          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+          "version": "repo-file-v1:sha256:04e53f9ba5f139c643a75e425cf38fad6760481e43dede97438d5f734e6b309b"
         },
         {
           "resource": "repo://design-tool/lib/api/access.ts",
-          "version": "repo-file-v1:sha256:fb2d2bb1c86f1c70403d924d33422c151074d3d859043d8702a9ae573daf93cf"
+          "version": "repo-file-v1:sha256:0d89f939401c305acb586fc6db17cb20fb27d1c824518eb28d344883f84831be"
         }
       ]
     },
@@ -255,6 +255,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

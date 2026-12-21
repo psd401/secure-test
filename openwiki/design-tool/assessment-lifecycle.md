@@ -32,7 +32,7 @@ openwiki:
     - cd design-tool && DATABASE_URL=postgres://$USER@localhost:5432/secure_test_design_tool_test bun test test/assessments-api.test.ts
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-4c482d31eed6e6fcbcd9f384
     resource: repo://design-tool/app/api/assessments/%5Bid%5D/duplicate/route.ts

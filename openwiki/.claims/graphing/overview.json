@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2baeae0e696523f4e5b74b60bd48e59e1d47d00394433199bfeaca3dd60b57d8",
+  "pageVersion": "sha256:6f2d8e0b3529aa77888b44e7c7870d4986da3094e490678519b67309b2551632",
   "claims": [
     {
       "id": "claim_44bf7325d97f484c93b2f9f472ecb143",
@@ -45,7 +45,7 @@
           "version": "repo-lines-v1:sha256:4e62d5c0663aa8bc0a57b459d8497bc57765839bb30e3f3f2160da16173a7db4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzYmMyNTg5NmY5NjNlN2JkODgxNjU0NDVjY2RiYTA3ZTI2MzM5MTdiMzAyZTI5YmFiZTE1OGI3Yjk3NThlZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzZDI5OTA2NWM4NjY1ZjU2N2E2YjZmYWQzNGI5OTY2MTVhNmFiOGVhODNkNmRmMDgxZGM0NjFhNTdmNGJmMzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkZjg0OWE1ZGIxYTE2YjcyODJiNjdhMzdmZTZiMGI1NWQ1NDMwY2Q1N2ZiNTgzYzZhZDdjZTFlMDI1MWUzNzQifQ"
         },
         {
-          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts#L18-L18",
+          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts#L19-L19",
           "version": "repo-lines-v1:sha256:efb9d32decd837b480c029016c090a01808a189955ecbd5b1ce1b0efd290505a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZiOWQzMmRlY2Q4MzdiNDgwYzAyOTAxNmMwOTBhMDE4MDhhMTg5OTU1ZWNiZDViMWNlMWIwZWZkMjkwNTA1YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZiOWQzMmRlY2Q4MzdiNDgwYzAyOTAxNmMwOTBhMDE4MDhhMTg5OTU1ZWNiZDViMWNlMWIwZWZkMjkwNTA1YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTA2OTE0YjRkMmQwMzcwZDQ5ZmFkZjg3YzAwM2YwODZiOTZiZTI0MWRlMzhjODQzYjE2MTZlNjZlNzE3ZjcwYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTgwMjY0NTJlYmQ2OTEwNWMzYmUwZDNmNTc3NmI3YTQxNDNjZjhmZmM5YjRiNTViNGRlODZiMjhiOGJmNjJiOSJ9"
         },
         {
@@ -82,7 +82,7 @@
       "evidence": [
         {
           "resource": "repo://packages/graphing/src/engine/svg.ts#L1-L11",
-          "version": "repo-lines-v1:sha256:42c7642a4341466ea06bbbc3921cfc30c53e5d6e0316285d26a09a971277c0ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhOWViNWI2OGU3NDU2MTFkZjAxYzBhZDg4OWQ2NDY4NmM0MDY5OTQ3YjE1NmFkNWM2ZGVjOTFkN2RlZTdlMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3NWMxNDhiZDRlM2YzOTQyMzA4M2MxMWYwNDhlYzQ1YTAwMmQ0NmFmOWRiNjIxN2ExMzM2ZTlhODRkYjEwZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhMDQzMzhlMTFiMDViN2JhYTEwNGNmZmNkZDc0OWZjMzU2Yjk1YTlkYjM1YTg1YmJhZjUyOGFhN2M0MjY5NmQifQ"
+          "version": "repo-lines-v1:sha256:2cfd7aac45e9ab55291ed2d12ec16aa765c6b4d5f6e18a36c0a1a9b5ff8d2a36:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhOWViNWI2OGU3NDU2MTFkZjAxYzBhZDg4OWQ2NDY4NmM0MDY5OTQ3YjE1NmFkNWM2ZGVjOTFkN2RlZTdlMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3NWMxNDhiZDRlM2YzOTQyMzA4M2MxMWYwNDhlYzQ1YTAwMmQ0NmFmOWRiNjIxN2ExMzM2ZTlhODRkYjEwZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhMDQzMzhlMTFiMDViN2JhYTEwNGNmZmNkZDc0OWZjMzU2Yjk1YTlkYjM1YTg1YmJhZjUyOGFhN2M0MjY5NmQifQ"
         },
         {
           "resource": "repo://packages/graphing/src/ui/viewport.ts#L1-L30",
@@ -106,11 +106,11 @@
     },
     {
       "id": "claim_b6a80301b95e40989948ed0c8fd0f96c",
-      "statement": "src/page.ts is the student test page's build entry; it exposes the calculator, stimulus, graph-answer and MathLive pieces through one global and scripts/build-page.ts wraps the bundle into a single IIFE function body that is written as the Swift literal GeneratedGraphing.swift, which must not be hand-edited.",
+      "statement": "src/page.ts is the student test page's build entry; it exposes the calculator, stimulus, graph-answer and MathLive pieces through one global, and scripts/build-page.ts bundles it (IIFE, minified) and wraps it into one plain-JS function, __secureTestGraphing(). The generated Swift file GeneratedGraphing.swift holds that text as the static AssessmentPage.graphingScript and must not be hand-edited.",
       "evidence": [
         {
-          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/GeneratedGraphing.swift",
-          "version": "repo-file-v1:sha256:4cda7fb7d117d3a7eb63ce7011cbd60a365895af1835bd662b5bbff7915e67a5"
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/GeneratedGraphing.swift#L1-L10",
+          "version": "repo-lines-v1:sha256:138b6f5a100de13f74ccf0682dbf2103939e76dbbfa12b2567a0ed248b813bc8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0OTUyY2NkM2Y4MGM0ZTAyZDllYzFhNGZhOGRiOWY2ODg2ZmQ1ODI3NTA0NzYxMmYxODg4ZTdkZmI4MThiYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViNTllYmFmZWVjMGUzYjBmOTU4Zjk4YWFlYzI0MWEzNmJmMTZhOWRiNjkyMjdlOTE0ODQ3ZDQ0MjgxOWQ2M2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjMWRkZGUxMzY3M2RhZTQ0MjIyZGNlNWYwOTIwZjAyZWNkMDRhZWI4MmI0ZGMwNDVkYWQwMjI5ZWIyMGUwOTUifQ"
         },
         {
           "resource": "repo://packages/graphing/scripts/build-page.ts#L1-L30",
@@ -289,6 +289,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

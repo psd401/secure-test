@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8da68dacd55cfaa972a1b6882b2947db045f02acc386bb766df9315ead04df54",
+  "pageVersion": "sha256:c57e7da1ba9eb9f725e99654b60ceaae1d0e8509cf0f0f50a8106e2b5d7cc19c",
   "claims": [
     {
       "id": "claim_b265aff9d5fe4291b55b7e8778f43b5b",
@@ -128,15 +128,19 @@
     },
     {
       "id": "claim_4996ddcbe56645de93143efd03627182",
-      "statement": "Auto-save is disabled in offline bundles, while the manual Save drawing button still posts the PNG so the host can log that it was ignored; a manual save on a marked canvas waits for any upload already in flight.",
+      "statement": "Auto-save is disabled in offline bundles, while the manual Save drawing button still posts the PNG so the host can log that it was ignored; a manual save pressed while an upload is in flight is not posted but marks the canvas dirty so the result callback sends the newer picture.",
       "evidence": [
         {
-          "resource": "repo://client/SecureTest/AssessmentViewController.swift",
-          "version": "repo-file-v1:sha256:ab55b4872d3035636fe2a2b0310774f0b88e5e9bb91495b49a9c8b6c08c9164e"
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift#L1274-L1290",
+          "version": "repo-lines-v1:sha256:63d0b8d13a3270932dd7a833be79468d2cc446f7ca19270ac3a9fa5ff5111575:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjYmUyMTYwYWI1MGFmNTVlY2UzMzBiZGM2YTcwY2Y2OWEzODEyZjRmZGZlZDg3ZGVmNGNhYjMwOGEyN2EyZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2NjkyZDVhZTA0ZTUyMWI2MTA0NjAzNTUzNzYzYWU4MDkyMGU1YjRjN2Q2NjFiZDNkOWMzNmQ3N2Q1ZTc1YTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjOGJhZDBmYWYzYzg1ZmE3OWQ3MGRlMzgwNGU1ZTUyYTJlZGFlOGRmMGE3Mzc0YWM2ZjA4YmE4M2E3ODljOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzN2JjZGFkZGU4ZjA2MjQ4MDNkYzM1ZjA5NzQyYjgwOTc3NDA1OTljNTllYjJiOTgxNjIyZTM2OWY4MTk5NTYifQ"
         },
         {
-          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift",
-          "version": "repo-file-v1:sha256:4847806d43b5f4cabdb7c30b02c603f3810346a4ae53a0f941b01439f788690b"
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L4644-L4660",
+          "version": "repo-lines-v1:sha256:797d8c54cc12fcd5303a6e634459e3ad18be2e5d5392236b99f0d572573c4a68:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ZTNhZmViNDRlMmZlYzU2OWI2MWYwOGEzNThmNDg3OWQwODJlYzQ0Y2RlYzU4ZjI1MWRhMzFiNzc0YmY2NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlNTM0NDlmZTI5YWI2ZWQ1ZmY3OTVmMmMxMmE5OGE2ODg5OGEyODQ2OTU4MzQ1ZjA2YTMwNzc1NzRmNzg3NTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5ZWEwNmY0NjAxYTYwZTliOWI2NmIzOWMxYTljNjRlMTQ4OTcxYzZhZGMwNTUwMjIzYmU2NGU0MzNjZGE2NjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5MGM3ZGI2NDVjYmIzN2NlMjRlNGExM2Q0YjA0M2Y0MjExZTI5MDRiODZmYmRmMjRiYjNiYTU1ZTQwMDQ1MWMifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L4799-L4825",
+          "version": "repo-lines-v1:sha256:de71f75ccc285c08628a77d38279ba7bfa965b63c638effc44358f5266e42c0e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzOTdhYjI1NmUyOTY2YTNlYTkwOTUzOGY5YTExN2IzOTU5NzdhZGIwNTVmMjA4Njc2MjBkM2IyZDI4MGMwN2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmZjYxMDhiYjNiOGI5OTg4NzM1YWVhMDNhNTZlYTUyZWU4MjhlOGQ4ZjQzYzc3NzlmNjBiNWMyYzkwOWNjYTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyYjI3OTAxNmE0NDYyYTIyZTcwZWUxNWE4ZDk5Y2NiNWM1NzZiNzI2ODYwODIyZDhhYjZkMWI2MTZjOTE1N2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MmY2NzRmNzg5M2UyOWY1YmFhM2MyNjgwYWU4ZWE3NmI3NWRkYmRiMmEyZjg3MWFjOTQzNzI1YjU4NDFiZjYifQ"
         }
       ]
     },
@@ -146,7 +150,7 @@
       "evidence": [
         {
           "resource": "repo://client/SecureTest/AssessmentViewController.swift",
-          "version": "repo-file-v1:sha256:ab55b4872d3035636fe2a2b0310774f0b88e5e9bb91495b49a9c8b6c08c9164e"
+          "version": "repo-file-v1:sha256:f21c74acc91a0d9ac9e7e31b80a656aea4f0b5a2c4b85f4a66c8bef8e3b9b553"
         },
         {
           "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/BridgeChecks.swift",
@@ -166,11 +170,15 @@
     },
     {
       "id": "claim_ae343ff59aca4be08299e9e96734b90d",
-      "statement": "After a valid drawing the host requests an upload slot that declares the exact byte length, uploads the bytes, and spools a drawing_upload response; the server caps the declared size at UPLOAD_MAX_BYTES, and the page marks the item answered only after the host reports the bytes stored.",
+      "statement": "After a valid drawing the host requests an upload slot declaring the exact byte length, uploads the bytes, and spools a drawing_upload response; the server caps the declared size at UPLOAD_MAX_BYTES, and the page marks the item answered only when the host reports success, which the host sends after the upload and the spooling both succeed.",
       "evidence": [
         {
-          "resource": "repo://client/SecureTest/AssessmentViewController.swift",
-          "version": "repo-file-v1:sha256:ab55b4872d3035636fe2a2b0310774f0b88e5e9bb91495b49a9c8b6c08c9164e"
+          "resource": "repo://client/SecureTest/AssessmentViewController.swift#L1274-L1340",
+          "version": "repo-lines-v1:sha256:2505cdbff4bda5d4c634541a513e35e88b216a1943c8bb654b0b511ac46036c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjYmUyMTYwYWI1MGFmNTVlY2UzMzBiZGM2YTcwY2Y2OWEzODEyZjRmZGZlZDg3ZGVmNGNhYjMwOGEyN2EyZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyMjFhYWQ1NGE0YTMyNmNkMmFhNjgxNjAzNTdhN2E0Y2Y3YmMxNWFiOWFhZDgzMjg2YjNkMTY4NWY4MWUxYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjOGJhZDBmYWYzYzg1ZmE3OWQ3MGRlMzgwNGU1ZTUyYTJlZGFlOGRmMGE3Mzc0YWM2ZjA4YmE4M2E3ODljOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzMjZjOGRmMDdmZTA0ZGMxYTRlMTAzMTE4NWFmYTg1MGJmYzJiZTk3YzMxN2M1YjQxOWUwOGI2MzZmZWQ2ZDMifQ"
+        },
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L5472-L5477",
+          "version": "repo-lines-v1:sha256:8c76ec4c8ed2fb8e2940931611b52ff82fd5f3713251e0bcc021e946247f0983:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM1MDU1ZDE2NzAzYzljOWRhMTA0NzViZjQ2MmM0Nzc1YWZmOTlhM2JlMmQwYzY1NTBhOWMzNjEwMjI3ODhjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmUzM2RjNzMxZTdkMDdiMWYwYzA1Y2ZlYmQ3ZTE5MjIwMjNlNjA3N2JjMGFlN2JhMzAxNDhmNTA4MzNhMjVhOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzBhNmI0ZDlmZWE2NGFmMjM3NjhiMDQ3NTEzMDQ1YjkzMTcxYjU3MGU4NzVlYWIxNDJkNzYzZDkwZjhiNDk2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjk1NzUyMzA3ZjQ5ZTNiNDk5NjBiYTg0Njc4Yjk4MzZmNzA1NGJmODRmMjA5Y2UxZjc4N2E0NGFiOTA4NzBiNiJ9"
         },
         {
           "resource": "repo://design-tool/app/api/attempts/%5BattemptId%5D/responses/%5BitemId%5D/upload-url/route.ts",
@@ -184,7 +192,7 @@
       "evidence": [
         {
           "resource": "repo://client/SecureTest/AssessmentViewController.swift",
-          "version": "repo-file-v1:sha256:ab55b4872d3035636fe2a2b0310774f0b88e5e9bb91495b49a9c8b6c08c9164e"
+          "version": "repo-file-v1:sha256:f21c74acc91a0d9ac9e7e31b80a656aea4f0b5a2c4b85f4a66c8bef8e3b9b553"
         },
         {
           "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/UploadGate.swift",
@@ -209,6 +217,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:03:58.388Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

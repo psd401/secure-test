@@ -13,7 +13,7 @@ openwiki:
     - Every teacher-facing read resolves through lib/api/access.ts and every student-facing write through loadOwnAttempt.
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-c7316b98bce6a62cb555c9d3
     resource: repo://client/SecureTest/AssessmentViewController.swift
@@ -73,7 +73,7 @@ sources:
     resource: repo://packages/schema/src/delivery.ts
   - id: openwiki-source-5ae56aca726867530f882ed3
     resource: repo://packages/schema/src/items.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # System architecture
@@ -115,7 +115,7 @@ These are the ideas that shape most of the code.
 
 1. **Two wire formats, on purpose** (ADR 0016). `ItemBundleSchema` is the teacher export and share format, and it carries answer keys. `DeliveryBundleSchema` is the student format, and none of its item variants has a field that can hold a key. Match and order options are shuffled and carry per-attempt opaque ids. See [wire formats](wire-formats.md).
 2. **Role comes from the verified email domain**, never from a token claim (`lib/auth/roles.ts`, ADR 0017). Login refuses an address that the issuer has not verified, and every later request reads the role back from the session JWT with an exact match. Staff and student sessions are different principals: `requireStaff` and `requireStudent` for their own surfaces, and `requireStudentOrPractice` for the student plane, which staff also reach for practice sittings only. See [auth and access](../design-tool/auth-and-access.md).
-3. **Ownership is a ladder, and refusals hide rows.** Teacher routes call `authorizeAssessment`, `authorizeSitting` or `authorizeAttempt` in `lib/api/access.ts`. A row the caller cannot reach answers 404, and so does a missing one. A malformed id answers 400. A student route resolves the attempt through `loadOwnAttempt`. See [auth and access](../design-tool/auth-and-access.md).
+3. **Ownership is a ladder, and refusals hide rows.** Teacher routes call `authorizeAssessment`, `authorizeSitting` or `authorizeAttempt` in `lib/api/access.ts`. A row the caller cannot reach answers 404, and so does a missing one. A malformed id answers 400. An admin's implicit ownership reads every row but never satisfies a write. A student route resolves the attempt through `loadOwnAttempt`, which answers 404 unless the attempt belongs to the caller's own student overlay, and a staff principal may act only on practice attempts. See [auth and access](../design-tool/auth-and-access.md).
 4. **The client page is a no-origin, fetch-blocked document.** Data leaves only through named `WKScriptMessage` handlers. The client starts a secure session only after the delivery bundle is fetched, the deadline is checked and the served renderer has been verified. A Debug build may fall back to the copy compiled into the app. The served-renderer path is set up by ADR 0018, which is still *Proposed* in the repository. See [client lockdown](../client/lockdown-and-security.md).
 5. **Identity data is district-sourced.** Roster rows come from a nightly warehouse extract, and accommodations come from TIDE exports. Neither is edited in the app. See [accommodations and roster](../design-tool/accommodations-and-roster.md).
 6. **Request size is bounded before parsing.** API routes do not call `request.json()` directly. They read bodies through `readJsonBody` and related helpers in `lib/api/jsonBody.ts`, each with a named ceiling, and the edge proxy's matcher excludes `/api/` so that bodies are not buffered there. See [request size ceilings](input-limits.md).

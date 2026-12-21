@@ -58,7 +58,7 @@ openwiki:
     - cd design-tool && DATABASE_URL=postgres://$USER@localhost:5432/secure_test_design_tool_test bun test test/items-api.test.ts
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-820108d931cf55ae3d2b0fd7
     resource: repo://design-tool/app/api/assessments/%5Bid%5D/items/%5BitemId%5D/route.ts

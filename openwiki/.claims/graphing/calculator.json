@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5ebbf621ef360276152bf4f60148c9f9b05f614fe4cd2fe6f9ea839419ad6238",
+  "pageVersion": "sha256:5fb6bb94288e20a10cfaffec06d2ada0ad4f83aa077aa9fbe77aa68db5025ba9",
   "claims": [
     {
       "id": "claim_5435879cd519453790e3ac908b5bbe95",
@@ -46,7 +46,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/route.ts",
-          "version": "repo-file-v1:sha256:653d5e6d2d74309265c19e35ff28cc632f5c70cf8440c4a13752c28fcac277c9"
+          "version": "repo-file-v1:sha256:04e53f9ba5f139c643a75e425cf38fad6760481e43dede97438d5f734e6b309b"
         },
         {
           "resource": "repo://design-tool/lib/api/requireDraft.ts",
@@ -60,19 +60,19 @@
     },
     {
       "id": "claim_dc1476f9c6d3467b9c9947058cba027b",
-      "statement": "The delivery bundle carries a calculator object with mode and preset only when calculator_mode is not none, and the delivery route refuses such a bundle with 409 client_update_required and min_version 2.0.0, withholding the bundle, when the client's X-SecureTest-Version is missing, unreadable or below 2.0.0.",
+      "statement": "The delivery bundle carries a calculator object with mode and preset only when calculator_mode is not none. The student-plane gate refuses every delivery request whose X-SecureTest-Version is missing, unreadable or below 2.0.0 before the route builds anything, returning 409 client_update_required with min_version 2.0.0, so a client below 2.0.0 is never sent the bundle; the route's calculator feature floor (also 2.0.0) would refuse the same way.",
       "evidence": [
         {
           "resource": "repo://design-tool/app/api/assessments/%5Bid%5D/delivery/route.ts",
-          "version": "repo-file-v1:sha256:afb10b47ed0cf2e2112ed84fa8d30ea6b8fcc246ab7994b539e0a6d25de68253"
+          "version": "repo-file-v1:sha256:dff2cd2a1ab1001acda067beeae80889126c36e71e9e232c21c1c56c577ad865"
         },
         {
-          "resource": "repo://design-tool/lib/api/buildDeliveryBundle.ts#L173-L182",
-          "version": "repo-lines-v1:sha256:dfc380a5a615b0bb64f44fa548ffc8275956a0e3fd5a7ebb21b44cf60c6bb848:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyYTIzNTgwYTM0MTkyZmIwZWQ2MTJlMTNkODMxNjEyZTg3OTNjNDEwZTgyODg4MjhhZTNhOTFjMDFmNzYzNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkZTYyYTMzY2JjZmRhMTYwYzljNzQxMzI0MTZjNDQ5NDY1NThkYWExZGRlMjVkOGEyZjQzZWVhYmU5MWUxNWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxNjQ3NjAyZGM5NGE5ZDRmMDVkZTA0ZjQ3OGMyNTcxZjQ2YWMxMDcxZDc3Y2UyOTIzYWM2ZDM1YmExNjk2ZjkifQ"
+          "resource": "repo://design-tool/lib/api/buildDeliveryBundle.ts",
+          "version": "repo-file-v1:sha256:b693b0b541bf2fd87e7da79ff831cd04c12ea5b6fb774a1bbae51f44a956ae61"
         },
         {
-          "resource": "repo://design-tool/lib/api/buildDeliveryBundle.ts#L96-L98",
-          "version": "repo-lines-v1:sha256:681b67166a872d1eb7e0a775404119c48f7bf3fa229b81180773dfd12abd6f66:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTQ1OGRhY2Y3ZmQ5NDEwZmZjNjdjM2UwOGRhZDhlMGYzYjU2YjM4ZTFlZmFjOWNlZjRjY2RmY2U0Y2RlY2ZiYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGUwMDUyOTAwODY5YmExZWU4ODVmNTc0MWY4NmJjMGFiNjIyNzBhZjVhYjc0MTJjMjdkMWY5MTFkODI4YWFjZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDZhN2QwODViZmIxMzczNmIyMTE1OTc3M2FmMjM2YTVmZDIwM2RmYWQxYjdmZGMxMWE2ZGFmZGMxNTQ1ZDA1OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODIxZWVlNDliMDZiMDNkMmZhOTk5ZTk3YmZiMTJmNjUyNDU3ZTVlNDViZmMxNDI0NTJlMmI3NDYwMzNkOGMwMCJ9"
+          "resource": "repo://design-tool/lib/api/requireSession.ts",
+          "version": "repo-file-v1:sha256:a9fd8857ccde54a5d8ee539b0110dc811a816a4bbab54842168c2450b384cef2"
         },
         {
           "resource": "repo://design-tool/lib/items/clientSupport.ts",
@@ -107,11 +107,11 @@
           "version": "repo-lines-v1:sha256:8ec1b08bddab6e4641c1f3178f00d0d445bf611c39cbf3614df9d0303a6e3ff8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ZmI5Mjg3N2JmNDcxYzQ4ZTMzNjRlNzBlNDgzNDNjZjJhZGZhOTQzMjg3NWE3ZTM4MDk4OGFhZDIyMWIyM2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjZGMwMmY3ZjI3MTg3N2RhMmRjYmZjZTFkOWU0YWY5YTgxMzIxMmU1NTViYjU3ZDkzZmE2ZTg5MWJlYTg0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4Y2I2ZWNiNGI5ODc0Y2RlZjcyZDVhMmM1ZjUyOGZiMDYzZTY4YTFlNDJhMmY3MjVhZmQ5ZmQ0ZGNjNTNmOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjMGY3ZWIyOTVlOGJhYTZlOTE5ZDFiNjJmNzIxZjQxNmUyMjNjZTY1NTg1NDk5YjA4YjIzNzc2YzBhNGQ0ODQifQ"
         },
         {
-          "resource": "repo://design-tool/lib/api/items.ts#L78-L80",
+          "resource": "repo://design-tool/lib/api/items.ts#L81-L83",
           "version": "repo-lines-v1:sha256:12dcae8c29ae0b385f9914b66909db0bf9b6e15e0ab556a5e17ed2fc21405a20:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Q5N2I5MjI0OGVhZjM2MGIxZGFjOTk4OTg0MDQ5NzY5Yzg0YTk0YmJkMjNmMGJkZWE1OThlMzRiYTk1NjdiMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGUwYTBhMWQxY2VkNzMzYjg3MzljNGQxM2MwNTI4MTQwMTRiZTEzNTUzOTliZTY0YWUxYjVkM2Y3Y2U2MDVlYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGI4ZDE3NTdmMjc4MzkzYjFmYmJjZTI0YzJiMGJlYjU4ZDllNzY0ZTljZGQzMjU4Y2ZiMjBlNDJlYWUxNmNjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDI3ODQ0MWViYmM5NmE2MTJkZjExMzZmZWYxYzZlYjgwMTkxYjcxOWI5MGY1ZGYwOTA4YTU2ZGY4NWYzMGE5ZCJ9"
         },
         {
-          "resource": "repo://design-tool/lib/api/items.ts#L810-L810",
+          "resource": "repo://design-tool/lib/api/items.ts#L813-L813",
           "version": "repo-lines-v1:sha256:bf7f5de01a66b5e47f1fbd96d3c9e65c3366ab4101fb7379215529d096d80eb3:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY3ZjVkZTAxYTY2YjVlNDdmMWZiZDk2ZDNjOWU2NWMzMzY2YWI0MTAxZmI3Mzc5MjE1NTI5ZDA5NmQ4MGViMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY3ZjVkZTAxYTY2YjVlNDdmMWZiZDk2ZDNjOWU2NWMzMzY2YWI0MTAxZmI3Mzc5MjE1NTI5ZDA5NmQ4MGViMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjQyNjJjZDM4YWUxMDM4ZjY4NDNhZjBhYzIyNzg1MDQ5YzhhNDY3YzMxOWFiNGI4ZDAyNzY5ZmQ2YzY1M2QwYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTI5ZWMwZTkwNDcwODhhY2U1NTI0M2NhNDAyZTgwNTYzZjQxODE2NzI2ZjZlODE0NjE3ZGJmYWI1MGNkZDJhMCJ9"
         }
       ]
@@ -126,7 +126,7 @@
         },
         {
           "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift",
-          "version": "repo-file-v1:sha256:889f863e24c62e8ac704ff9b4486338165ab3676974ac91e6a5687efc11df985"
+          "version": "repo-file-v1:sha256:b54d8ab3caba8420dd7bfcb1dcd213a561a10b200ee0aca16e81aa54554191ad"
         },
         {
           "resource": "repo://design-tool/app/dashboard/%5Bid%5D/SettingsTab.tsx",
@@ -136,7 +136,7 @@
     },
     {
       "id": "claim_24611d49734f4271953c5e12005d3e0e",
-      "statement": "The client shows the Calculator button only when BUNDLE.calculator names a valid mode; a missing, malformed or unknown-mode value leaves the page unchanged with no button, style or engine call, and the engine (__secureTestGraphing) is first called and the panel mounted only on the first open.",
+      "statement": "The client adds no Calculator button, calculator style or calculator engine call unless BUNDLE.calculator names a valid mode (graphing, scientific or four_function); a missing, malformed or unknown-mode value leaves the calculator absent. When present, the engine (__secureTestGraphing) is first called and the panel mounted only on the first open.",
       "evidence": [
         {
           "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L7300-L7306",
@@ -144,7 +144,7 @@
         },
         {
           "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift",
-          "version": "repo-file-v1:sha256:889f863e24c62e8ac704ff9b4486338165ab3676974ac91e6a5687efc11df985"
+          "version": "repo-file-v1:sha256:b54d8ab3caba8420dd7bfcb1dcd213a561a10b200ee0aca16e81aa54554191ad"
         }
       ]
     },
@@ -172,7 +172,7 @@
       "evidence": [
         {
           "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift",
-          "version": "repo-file-v1:sha256:889f863e24c62e8ac704ff9b4486338165ab3676974ac91e6a5687efc11df985"
+          "version": "repo-file-v1:sha256:b54d8ab3caba8420dd7bfcb1dcd213a561a10b200ee0aca16e81aa54554191ad"
         },
         {
           "resource": "repo://packages/graphing/src/ui/calculator.ts",
@@ -190,7 +190,7 @@
       "evidence": [
         {
           "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift",
-          "version": "repo-file-v1:sha256:889f863e24c62e8ac704ff9b4486338165ab3676974ac91e6a5687efc11df985"
+          "version": "repo-file-v1:sha256:b54d8ab3caba8420dd7bfcb1dcd213a561a10b200ee0aca16e81aa54554191ad"
         },
         {
           "resource": "repo://design-tool/lib/scoring/auto.ts",
@@ -219,7 +219,7 @@
           "version": "repo-lines-v1:sha256:765ffbd784386864fffabc83d754b54a48e8d2988caed55dbb3168785cdb159e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZmN2U1ZjZhNjA0MTc5Y2IyMGJlNDQ3NTI2NGNiMTNkYjUxZGQwYWQzMjhjYTA3YmU0OTJlZGU1NGU5ZjQ1ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTNkY2VhMTY3ZTljZTdlZGRjNjQxY2Y0MTc5MGQ5Y2YzZTMwY2JiYzhjMGM1NjdmODBlYTA0ODVhMDUwMTA0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjEwMGUxMjI3MmNhOTBhYmQxZjQ5OWJkNjAwMDNjNjE0ZmFhNGM5MDg5NGUyNjQzYzUxYTc1M2ZjZmFkODhmMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTQ2MjBiODY5ZjNiMjhmZWFhZTlhYTRiMWMzYzgzOWNiNGQyZDdhOTgyNTk2ZmZiZWU2OTU2NGM3NmIzMjhlMCJ9"
         },
         {
-          "resource": "repo://design-tool/lib/api/importBundle.ts#L238-L240",
+          "resource": "repo://design-tool/lib/api/importBundle.ts#L241-L243",
           "version": "repo-lines-v1:sha256:f736f155c66ba943e746852e722edefb95983ad030d7380c6195959d8b8aa71c:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzcxMDBiMjk2MTM0MjVhYzQ0MmI2ZDQ3NDQ1NDliNmZkMGFlYjZlN2FlZDgxOTMyMmIzZTRmYzIzYmQ1NzIzNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjljYmQ2OTU0ZjU1OGM4OWZhMzY5ZDc0NWRmOTAzYjIxZmU2ZGQwZmZjZmYwMjNhMzE4MDUyODlhMGVlYjBlZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjhiMzY5OTcyNjNlY2JhMzMxYzZjZjhmMzFlNWIzZmU2ZjUzOTVmMTI2YzM1NjBkZjEzYTZhZDFkZGI4ZjI5YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2M1ZWYwZWY1NzI2MWE0YWNkYTEyNWYzMGE0NzFjOGUxNjk4MmJjNGQ3MmQzMTE1M2Y2MDllNzhhNjUzZDk1NCJ9"
         },
         {
@@ -249,6 +249,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }

@@ -5,7 +5,7 @@ description: The container entrypoint's bundled one-off modes (migrate, corpus, 
 tags: [operations, one-off, ecs, entrypoint, diagnostics, privacy, cloudwatch, aurora, read-only]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T08:03:58.388Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-95a0a89dab6ceba7795f3a0e
     resource: repo://design-tool/Dockerfile
@@ -29,15 +29,15 @@ sources:
     resource: repo://design-tool/scripts/payload-sizes.ts
   - id: openwiki-source-09e8902ae5eecb84e9c30b5a
     resource: repo://design-tool/scripts/rubric-shape.ts
+  - id: openwiki-source-833c7d21ba1ed93bebd725a7
+    resource: repo://design-tool/scripts/score-corpus.ts
   - id: openwiki-source-c34234d845ce668053ed96b6
     resource: repo://design-tool/test/attempt-events.test.ts
   - id: openwiki-source-053d7fbcef26c636b2577c85
     resource: repo://design-tool/test/docker-entrypoint.test.ts
   - id: openwiki-source-f1ced6b7680b098a29138fe4
     resource: repo://design-tool/test/rubric-shape.test.ts
-  - id: openwiki-source-b789b3f7915b4849323128c0
-    resource: repo://docs/ledger.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T08:03:58.388Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # One-off operator tasks in the container
@@ -105,7 +105,7 @@ The three diagnostic modes share one set of rules. Each reads inside a single tr
 
 | Mode | Statement timeout | What the transaction covers |
 |---|---|---|
-| `attempt-events` | 30 seconds | Attempt rows and their `attempt_events` rows. |
+| `attempt-events` | 30 seconds | Attempt rows and their `attempt_events` rows. With `--saves`, also the response rows and revisions of text answers, read only to measure their length. |
 | `rubric-shape` | 30 seconds | Response rows joined to items, or the all-or-nothing scan. |
 | `payload-sizes` | 60 seconds | One size query per category, because percentiles sort every row of the table. |
 
@@ -122,7 +122,9 @@ The one-off task's stdout lands in CloudWatch, so the print rules are the privac
 
 ### attempt-events
 
-`attempt-events` takes `--attempt` (one or more UUIDs) and `--session` (one or more session codes). Codes are trimmed and upper-cased, and must be 4 to 12 letters or digits. At least one of the two flags is required. For each attempt it prints the status, start and hand-in instants, and a summary. The summary says whether `lockdown_begin` occurred. It also gives the number of focus gaps, measured from each `focus_loss` to the next `focus_regained`, with the total and the longest gap, plus a count per event kind. The timeline lines follow, each with its exact UTC instant. A requested id or code that matches nothing is listed under `not found`.
+`attempt-events` takes `--attempt` (one or more UUIDs) and `--session` (one or more session codes). Codes are trimmed and upper-cased, and must be 4 to 12 letters or digits. At least one of the two flags is required. For each attempt it prints the status, start and hand-in instants, and a summary. The summary says whether `lockdown_begin` occurred (otherwise it reads `NO lockdown_begin`). It also gives the number of focus gaps, measured from each `focus_loss` to the next `focus_regained` (a loss followed by another loss before any return has no closed gap and is counted as having no return logged), with the total and the longest gap, plus a count per event kind. The timeline lines follow, each with its exact UTC instant. A requested id or code that matches nothing is listed under `not found`.
+
+With `--saves` the report adds one line per kept text answer: its save instant, question number, length in characters, the change from the previous save of that question, whether it is the latest version, and whether the save fell inside a departure or shortly after a return. Answer text is read only to measure it and never printed.
 
 ### rubric-shape
 
@@ -143,8 +145,8 @@ The one-off task's stdout lands in CloudWatch, so the print rules are the privac
 
 ## Caveats
 
-- The `oneoff-aurora.sh` wrapper that the script headers name is part of the repository's index but was not present in the source snapshot used for this page. The run-task description above therefore comes from the entrypoint, the app service's construct comments and the script headers.
-- The sources for `seed-essays`, `roster-health`, `ps-reach`, `student-lookup` and `seed-staging` were not in `design-tool/scripts/` in that snapshot, although the Dockerfile builds them. Their behavior is described from the entrypoint's comments only. Check the Dockerfile's builder stage against the tree before relying on any of them.
+- The `oneoff-aurora.sh` wrapper that the script headers name exists in the repository's infra scripts, but it could not be read while this page was researched. The run-task description above therefore comes from the entrypoint, the app service's construct comments and the script headers.
+- The scripts for `seed-essays`, `roster-health`, `ps-reach`, `student-lookup` and `seed-staging` are present in `design-tool/scripts/` and the Dockerfile's builder stage bundles each of them, but their source could not be read while this page was researched. Their behavior is described from the entrypoint's comments only. Read the script itself before relying on a detail of any of them.
 
 ## Related pages
 

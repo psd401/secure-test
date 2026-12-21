@@ -14,7 +14,7 @@ openwiki:
     - design-tool/app/api/assessments/[id]/competency/assignments/[assignmentId]/route.ts
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-f5fb7292b326ca67bc165138
     resource: repo://design-tool/app/api/assessments/%5Bid%5D/competency/assignments/%5BassignmentId%5D/route.ts
@@ -66,7 +66,7 @@ sources:
     resource: repo://design-tool/lib/items/clientSupport.ts
   - id: openwiki-source-6c2e346961ce09c42ef0a0ef
     resource: repo://design-tool/lib/scoring/competencyResult.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # Competency assessments
@@ -153,7 +153,7 @@ A proctor has no level on the assessment. `authorizeProctorAssessment` admits th
 - **The pass rule.** `PUT /api/assessments/:id/competency` (Assessment staff only, otherwise 404) sets `assessments.competency_pass_min_points` from the request (the design note uses 3 for every OSPI task) and `assigned_scope = 'district'`. It is refused with 409 `items_have_points` while any question carries a point weight, because the pass rule reads rubric criterion points. `deriveCompetencyResult` returns `pass` when every rubric criterion's picked points are at least the minimum, `needs_revision` when one is below, and `null` when a criterion has no pick or the score has no per-criterion picks. A null is a scoring problem for Assessment to see, never a result for the student.
 - **Where it is read.** `loadCaseStates` applies the rule to the final response of each option (the last item with a rubric in the set). Results, the hub, the queue and the counselor view all read the derived value; it is not written to `scores`.
 - **Turning it off.** `DELETE /api/assessments/:id/competency` (Assessment staff only) returns the assessment to `teacher` scope and clears the pass minimum, but only when no case on it is live. A live case gets 409 `has_live_assignments`. Withdrawn cases stay as the record. The check and the write run under the same assessment row lock that every assignment insert takes.
-- **No Score.** A scorer picks one of five reasons (`NO_SCORE_REASONS`: unintelligible, not in English, off topic, off purpose, copied text). `checkManualScore` (`lib/api/reviewActions.ts`) accepts `no_score_reason` only on a district assessment's rubric-scored response, only with 0 points and no criterion picks; anywhere else the answer is 400 `no_score_not_allowed`. The reason is stored on the final score's `rationale.no_score_reason`, the result is `no_score` (`deriveCompetencyResult` in `lib/scoring/competencyResult.ts`), and the results show "No Score: <reason>" (`noScoreLabel`). The scoring queue offers it on a district rubric card: an "Or No Score" reason picker and a "Save No Score" button (`saveNoScore` in `app/dashboard/[id]/scoring/ScoringQueue.tsx`, shown when the page passes `competency`, which `scoring/page.tsx` sets from `assigned_scope === "district"`). The save asks for confirmation first, because a final cannot be un-made.
+- **No Score.** A scorer picks one of five reasons (`NO_SCORE_REASONS`: unintelligible, not in English, off topic, off purpose, copied text). The request schema (`ManualScoreBody` in `lib/api/reviewActions.ts`) takes `no_score_reason` only with 0 points and no criterion picks. `checkManualScore` (same file) then accepts it only on a district assessment's rubric-scored response; anywhere else the answer is 400 `no_score_not_allowed`. The reason is stored on the final score's `rationale.no_score_reason`, the result is `no_score` (`deriveCompetencyResult` in `lib/scoring/competencyResult.ts`), and the results show "No Score: <reason>" (`noScoreLabel`). The scoring queue offers it on a district rubric card: an "Or No Score" reason picker and a "Save No Score" button (`saveNoScore` in `app/dashboard/[id]/scoring/ScoringQueue.tsx`, shown when the page passes `competency`, which `scoring/page.tsx` sets from `assigned_scope === "district"`). The save asks for confirmation first, because a final cannot be un-made.
 - **Scorers score as on any assessment.** The score routes accept the `score` level (`app/api/responses/[responseId]/score/route.ts`, `change-score`, and the AI score routes under `app/api/attempts/[attemptId]/score-ai/`). AI scoring is allowed from v1 (D-19), but items default to human scoring (D-6), and whether AI runs is the item's scoring method, set at `edit`. The AI paths are described in [scoring and results](scoring-and-results.md#batch-and-per-essay-ai-scoring).
 - **Scorer grants are time-boxed.** `validateGrantRequest` in `lib/api/grants.ts` refuses a `score` grant without a future `ends_at` (`ends_at_required`). A scorer also gets the scorer invitation email (`lib/email/shareNotifications.ts`, kind `score`).
 - **A Pass sends the student nothing** beyond the result itself; revision feedback exists only for Needs Revision (see below).

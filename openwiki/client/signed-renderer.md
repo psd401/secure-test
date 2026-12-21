@@ -11,6 +11,7 @@ openwiki:
   test_paths: [packages/renderer/test/manifest.test.ts, packages/renderer/test/verify.test.ts, packages/renderer/test/extract.test.ts, design-tool/test/renderer-current.test.ts, design-tool/test/renderer-route.test.ts, design-tool/test/delivery-api.test.ts, client/SecureTestCore/Tests/SecureTestCoreTests/RendererVerifierTests.swift, client/SecureTestCore/Tests/SecureTestCoreTests/RendererLoaderTests.swift, client/SecureTestCore/Tests/SecureTestCoreTests/RendererStartTests.swift]
   invariants: ["The server names a renderer only when RENDERER_DELIVERY is exactly on and every stored file re-verifies.", "A manifest signature covers the exact canonical bytes; parseManifest rejects non-canonical bytes.", "Only renderer.js and renderer.css are published as signed files.", "The client verifies the signature, version floor, validity window and requires before fetching code, and re-verifies every cached byte on every use.", "A verified served renderer replaces only the page script and the item and rich-text styles; a Release build refuses a bundle that names no renderer."]
   validation_commands: ["cd packages/renderer && bun test", "cd design-tool && bun test test/renderer-current.test.ts test/renderer-route.test.ts", "cd client/SecureTestCore && swift test --filter RendererLoaderTests"]
+generated: { by: "openwiki/0.9.0", at: "2026-12-21T08:03:23.532Z" }
 ---
 
 # Signed renderer delivery
@@ -109,6 +110,7 @@ Everything under a hash is immutable. The pointer is written last, so a bundle n
 
 ### Expiry watch
 
+<!-- openwiki: broken internal link [../operations/deployment-and-observability.md#retention-sweep] heading anchor "retention-sweep" does not exist in "../operations/deployment-and-observability.md". Fix the href or restore the target, then delete this comment. -->
 A renderer inside `RENDERER_EXPIRY_WARNING_DAYS` of its `not_after` logs `renderer_expiring` at ERROR on every resolution, and an expired one logs `renderer_current_invalid` at ERROR. Because a v2.0 shell refuses every test after expiry, the fix is a re-signing deploy, so the design tool must surface the warning without waiting for student traffic. `startRendererExpiryWatch` in `lib/renderer/expiryWatch.ts` is started from `instrumentation.ts` only when `RENDERER_DELIVERY=on`. It calls `currentRenderer()` two minutes after boot and then every hour, with timers unref'd. Failures log `renderer_expiry_watch_failed`. The scheduler and alarm side are in [deployment and observability](../operations/deployment-and-observability.md#retention-sweep). Test coverage for the resolver's expiry branches is in `renderer-current.test.ts`.
 
 The file route is open to any signed-in student or practice session (`requireStudentOrPractice`). It reads storage only, not the database, so it answers while Aurora is paused. It returns `Cache-Control: private, max-age=31536000, immutable`. Any unknown name or malformed hash returns 404, the same as a missing object.

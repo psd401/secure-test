@@ -28,7 +28,7 @@ openwiki:
   validation_commands: ["cd packages/markup && bun test", "cd packages/markup && bun run typecheck"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-21T08:03:23.532Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml

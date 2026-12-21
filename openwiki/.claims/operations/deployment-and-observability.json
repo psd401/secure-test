@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7559a96c89ed40f59882da14616d01e10826a64586b91381a6f30737b249c848",
+  "pageVersion": "sha256:1a568b89d5adfde1898b5036051de18e07e700cc645a4f8db5fdce71af281bd9",
   "claims": [
     {
       "id": "claim_0be4e94f4c274329ab6c7e69e0e2b424",
@@ -320,7 +320,7 @@
     },
     {
       "id": "claim_da8dfa58f7024d7e95a03f86e65be67c",
-      "statement": "Server error capture runs from Next's onRequestError hook on the Node runtime and awaits recordServerError: a browser-initiated stream abort is logged as a warn request_aborted line with no database row; any other error that passes the per-window throttle writes one level-error request_error line and one server_error_events row joined by request_id; and a failed row write is logged as request_error_not_recorded rather than thrown.",
+      "statement": "Server error capture runs from Next's onRequestError hook on the Node runtime and awaits recordServerError: a client-initiated abort (a browser-closed stream matched by message, or a request body cut off mid-read with message \"aborted\" and code ECONNRESET) is logged as a warn request_aborted line with no database row; any other error that passes the per-window throttle writes one level-error request_error line and one server_error_events row joined by request_id; and a failed row write is logged as request_error_not_recorded rather than thrown.",
       "evidence": [
         {
           "resource": "repo://design-tool/instrumentation.ts",
@@ -328,7 +328,7 @@
         },
         {
           "resource": "repo://design-tool/lib/observability/serverError.ts",
-          "version": "repo-file-v1:sha256:fbf0a5d0c3a5cf58be6afbde0951cfa19c1aee6c58996d46ba626e7ba9303051"
+          "version": "repo-file-v1:sha256:9e993734e56892e23488ebffdd521cf1413364c2cb04526bfc926d4e4b3d9ba4"
         }
       ]
     },
@@ -342,7 +342,7 @@
         },
         {
           "resource": "repo://design-tool/lib/observability/serverError.ts",
-          "version": "repo-file-v1:sha256:fbf0a5d0c3a5cf58be6afbde0951cfa19c1aee6c58996d46ba626e7ba9303051"
+          "version": "repo-file-v1:sha256:9e993734e56892e23488ebffdd521cf1413364c2cb04526bfc926d4e4b3d9ba4"
         }
       ]
     },
@@ -422,7 +422,7 @@
       "evidence": [
         {
           "resource": "repo://design-tool/lib/observability/serverError.ts",
-          "version": "repo-file-v1:sha256:fbf0a5d0c3a5cf58be6afbde0951cfa19c1aee6c58996d46ba626e7ba9303051"
+          "version": "repo-file-v1:sha256:9e993734e56892e23488ebffdd521cf1413364c2cb04526bfc926d4e4b3d9ba4"
         }
       ]
     },
@@ -436,7 +436,7 @@
         },
         {
           "resource": "repo://design-tool/lib/observability/serverError.ts",
-          "version": "repo-file-v1:sha256:fbf0a5d0c3a5cf58be6afbde0951cfa19c1aee6c58996d46ba626e7ba9303051"
+          "version": "repo-file-v1:sha256:9e993734e56892e23488ebffdd521cf1413364c2cb04526bfc926d4e4b3d9ba4"
         }
       ]
     },
@@ -487,6 +487,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T08:03:58.388Z"
+    "at": "2026-12-21T08:03:23.532Z"
   }
 }
