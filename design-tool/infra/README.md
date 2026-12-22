@@ -6,8 +6,8 @@ CDK stack `SecureTestDesignTool` provisioning an Aurora Postgres Serverless v2 c
 
 - VPC: 2 AZs, no NAT. Public subnets (the cluster) plus isolated subnets (the roster importer Lambda) with an S3 gateway endpoint (free) and a Secrets Manager interface endpoint (`privateDnsEnabled`) so the isolated side reaches both services without NAT.
 - Aurora Postgres Serverless v2 (Postgres 16.6), min **0.5 ACU** / max **1 ACU** (min raised from 0 for the pilot to avoid the 15–90 s cold start — decision 1.2 in `docs/ecs-deploy-plan.md`).
-- One writer instance, publicly accessible.
-- Security group with **SG→SG ingress only** on 5432: the roster importer Lambda and the Fargate app service. No CIDR rules since 2026-09-01 — laptop access is a temporary hand-added rule (below), never a standing one; the district's egress IP is the WSIPC/K-20 NAT shared by the whole network.
+- One writer instance, not publicly accessible (2026-12-22): the endpoint resolves to a private IP. It still sits in the public subnets.
+- Security group with **SG→SG ingress only** on 5432: the roster importer Lambda and the Fargate app service. No CIDR rules since 2026-09-01; laptop queries tunnel through a one-off task (below).
 - Master credentials in Secrets Manager (auto-generated 30-char password).
 - Default database: `secure_test_design_tool`.
 - S3 asset bucket `secure-test-design-tool-<env>` (Slice 31, ADR 0008): SSE-S3 encryption, public access blocked, abort-incomplete-multipart lifecycle, no versioning. Staging auto-deletes on `cdk destroy`; production (the `dev`-suffixed stack) retains.
@@ -22,11 +22,11 @@ CDK stack `SecureTestDesignTool` provisioning an Aurora Postgres Serverless v2 c
 
 ## Cost posture
 
-List prices, us-west-2. The stack never idles to zero: roughly **$105/month** before any AI use.
+List prices, us-west-2. The stack never idles to zero: roughly **$101/month** before any AI use.
 
 - Aurora: never pauses — 0.5 ACU floor at ~$0.12/ACU-hour ≈ $44/mo, up to ≈ $88/mo if it sat at the 1 ACU cap all month; storage ~$0.10/GB-month, I/O a dollar or two.
 - App tier, always on: ALB ≈ $16.50/mo + LCUs (a few dollars); one Fargate task (0.5 vCPU / 1 GB, ARM64) ≈ $14.50/mo, a second for minutes during each deploy.
-- Public IPv4: four addresses (ALB ×2, the Fargate task, the publicly accessible writer) at $0.005/hour each ≈ $15/mo.
+- Public IPv4: three addresses (ALB ×2, the Fargate task) at $0.005/hour each ≈ $11/mo.
 - No NAT (~$32/mo saved). S3 gateway endpoint is free. The Secrets Manager interface endpoint is the one paid endpoint: **one AZ** since follow-up 9.4 (2026-08-28), ~$0.01/hour ≈ $7.30/mo plus data processed, needed because the importer has no other path to Secrets Manager. Two secrets add $0.80/mo.
 - CloudWatch (30-day logs, four alarms, one custom metric), ECR image storage, S3, SNS, SES and the once-a-day Lambda: single dollars combined.
 - Bedrock is per use (no floor): Sonnet 4.6 $3.30 / $16.50 and Haiku 4.5 $1.10 / $5.50 per million input / output tokens (the `us.` cross-region rate, 10% above AWS's global rate), plus ApplyGuardrail per text unit. The `ai_usage` log line records tokens per call; **`scripts/ai-usage.sh`** (read-only Logs Insights, `--days 1–30`, `--exclude-sub <sub>` or `AI_USAGE_EXCLUDE_SUBS` to drop test accounts, `--by-owner`) prints calls, average tokens and estimated cost per surface. Its price table is in the script — update it when a model or price changes.
@@ -284,43 +284,26 @@ keeps naming the last signed renderer. `--diff` never signs.
 Run from inside the VPC — see "Migrating Aurora" below. There is no laptop
 path by default.
 
-## Ad-hoc psql from a laptop (temporary rule)
+## Ad-hoc psql from a laptop (through a tunnel)
 
-**Read-only queries: use `scripts/query-aurora.sh <file.sql>`** (2026-09-22).
-It runs the manual recipe below in one shell — opens the cluster SG to your
-public /32, reads the cluster secret, runs the file in a session with
+**Read-only queries: `scripts/query-aurora.sh <file.sql>`.** The cluster has
+no public address (2026-12-22), so an ingress rule for your IP no longer
+gets you in. The script starts a one-off task on the app service's task
+definition (`hold-open` mode, which only waits), forwards a local port
+through it to the cluster with SSM, runs the file in a session with
 `default_transaction_read_only = on` (writes fail at the database; a file
-that touches that setting is refused), and revokes the rule on any exit,
-including a rule an earlier interrupted run left behind. Pager off, so no
-"(END)" prompt. Writes still go through the migration path or
-`oneoff-aurora.sh`.
+that touches that setting is refused), and stops the task on any exit. Allow
+about a minute for the task to start. Rows come back to your terminal, not to
+the task's log. No security group changes.
 
-For anything else (`roster:health`, the go-live checklist SQL), open the
-cluster SG to your current IP by hand and revoke it in the same session.
-Never make the district address a standing rule — it is the WSIPC/K-20 NAT
-for the whole network. The stack never re-adds a CIDR rule, so a rule left
-behind by mistake does not collide with the next deploy; it just stays open
-until someone notices.
+Once per Mac: `brew install --cask session-manager-plugin`. Your AWS
+principal needs `ecs:RunTask`, `ecs:StopTask`, `iam:PassRole` on the task's
+roles and `ssm:StartSession`. `STACK=SecureTestDesignToolStaging` points it
+at staging, which must be up. The task needs an image that has the
+`hold-open` mode, so deploy before the first use.
 
-```bash
-export AWS_REGION=us-west-2
-SG=$(aws ec2 describe-security-groups --filters Name=group-name,Values='SecureTestDesignTool-ClusterSg*' --query 'SecurityGroups[0].GroupId' --output text)
-ME=$(curl -s https://checkip.amazonaws.com)/32
-aws ec2 authorize-security-group-ingress --group-id "$SG" --protocol tcp --port 5432 --cidr "$ME"
-
-SECRET=$(aws secretsmanager get-secret-value \
-  --secret-id arn:aws:secretsmanager:us-west-2:<account-id>:secret:SecureTestDesignToolCluster-<suffix> \
-  --query SecretString --output text)
-export DATABASE_URL=$(echo "$SECRET" | jq -r '"postgres://\(.username):\(.password)@\(.host):\(.port)/\(.dbname)?sslmode=require"')
-psql "$DATABASE_URL" -Atc "select version();"
-# … cd .. && bun run roster:health …
-
-aws ec2 revoke-security-group-ingress --group-id "$SG" --protocol tcp --port 5432 --cidr "$ME"
-unset DATABASE_URL SECRET
-```
-
-(The `!` shell in Claude Code runs each line in a fresh shell, so exported
-variables do not survive between lines there — use a normal terminal.)
+Writes go through the migration path or `oneoff-aurora.sh`, and
+`roster-health` is one of its modes.
 
 ### Speech-to-text pre-flight outcomes (read-only)
 
