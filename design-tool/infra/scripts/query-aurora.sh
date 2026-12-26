@@ -50,14 +50,6 @@ fi
 aws sts get-caller-identity --query Arn --output text >/dev/null \
   || { echo "AWS credentials missing or expired — aws sso login first" >&2; exit 2; }
 
-SECRET_ARN=$(aws secretsmanager list-secrets \
-  --query "SecretList[?starts_with(Name, '${STACK}Cluster')].ARN | [0]" --output text)
-[ -n "$SECRET_ARN" ] && [ "$SECRET_ARN" != "None" ] \
-  || { echo "cluster secret not found for stack $STACK" >&2; exit 1; }
-SECRET=$(aws secretsmanager get-secret-value --secret-id "$SECRET_ARN" --query SecretString --output text)
-DB_HOST=$(jq -r .host <<<"$SECRET")
-DB_PORT=$(jq -r .port <<<"$SECRET")
-
 CLUSTER=$(aws ecs list-clusters \
   --query "clusterArns[?contains(@, '${STACK}-')] | [0]" --output text)
 [ -n "$CLUSTER" ] && [ "$CLUSTER" != "None" ] \
@@ -67,6 +59,19 @@ read -r TASKDEF SUBNETS SGS < <(aws ecs describe-services \
   --cluster "$CLUSTER" --services "$SERVICE" \
   --query 'services[0].[taskDefinition, join(`,`, networkConfiguration.awsvpcConfiguration.subnets), join(`,`, networkConfiguration.awsvpcConfiguration.securityGroups)]' \
   --output text)
+
+# The cluster secret is the one the app's own task definition reads its
+# password from, so the query reaches the database that stack's app uses.
+# (Its generated name is not a fixed prefix: the staging stack's is cut short.)
+SECRET_ARN=$(aws ecs describe-task-definition --task-definition "$TASKDEF" \
+  --query "taskDefinition.containerDefinitions[?name=='web'] | [0].secrets[?name=='DB_PASSWORD'] | [0].valueFrom" \
+  --output text)
+SECRET_ARN="${SECRET_ARN%:password::}"
+[ -n "$SECRET_ARN" ] && [ "$SECRET_ARN" != "None" ] \
+  || { echo "cluster secret not found for stack $STACK" >&2; exit 1; }
+SECRET=$(aws secretsmanager get-secret-value --secret-id "$SECRET_ARN" --query SecretString --output text)
+DB_HOST=$(jq -r .host <<<"$SECRET")
+DB_PORT=$(jq -r .port <<<"$SECRET")
 
 TASK=""
 TUNNEL=""
