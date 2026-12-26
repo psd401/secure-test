@@ -31,6 +31,7 @@
 //   rubric-shape  → rubric-shape.mjs  (read-only; README "Rubric shapes")
 //   attempt-events → attempt-events.mjs (read-only; README "Attempt events")
 //   seed-staging  → seed-staging.mjs  (STAGING only; README "Staging")
+//   hold-open     → hold-open.mjs     (waits; infra/scripts/query-aurora.sh tunnels through it)
 //
 // A one-off ECS run-task on the service's own task definition is how any of
 // these reaches Aurora now that the cluster SG has no laptop CIDR
@@ -79,6 +80,10 @@ const MODES = {
   // anywhere SECURE_TEST_DEPLOYMENT is not "staging" or the database name
   // does not end in _staging.
   "seed-staging": "./seed-staging.mjs",
+  // Does nothing for a few minutes (2026-12-22): the task that
+  // infra/scripts/query-aurora.sh forwards a laptop's psql through, now that
+  // the cluster has no public address.
+  "hold-open": "./hold-open.mjs",
 };
 
 const mode = process.argv[2];

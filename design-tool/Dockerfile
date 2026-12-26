@@ -58,7 +58,8 @@ RUN cd design-tool && bun build scripts/seed-essays.ts --target=node --format=es
  && bun build scripts/payload-sizes.ts --target=node --format=esm --outfile scripts/payload-sizes.mjs \
  && bun build scripts/rubric-shape.ts --target=node --format=esm --outfile scripts/rubric-shape.mjs \
  && bun build scripts/attempt-events.ts --target=node --format=esm --outfile scripts/attempt-events.mjs \
- && bun build scripts/seed-staging.ts --target=node --format=esm --outfile scripts/seed-staging.mjs
+ && bun build scripts/seed-staging.ts --target=node --format=esm --outfile scripts/seed-staging.mjs \
+ && bun build scripts/hold-open.ts --target=node --format=esm --outfile scripts/hold-open.mjs
 
 FROM node:22.23.2-slim AS runner
 # Build stamp (docs/observability-design.md slice 3 follow-up): the git
@@ -106,6 +107,7 @@ COPY --from=builder /repo/design-tool/scripts/payload-sizes.mjs ./design-tool/sc
 COPY --from=builder /repo/design-tool/scripts/rubric-shape.mjs ./design-tool/scripts/rubric-shape.mjs
 COPY --from=builder /repo/design-tool/scripts/attempt-events.mjs ./design-tool/scripts/attempt-events.mjs
 COPY --from=builder /repo/design-tool/scripts/seed-staging.mjs ./design-tool/scripts/seed-staging.mjs
+COPY --from=builder /repo/design-tool/scripts/hold-open.mjs ./design-tool/scripts/hold-open.mjs
 COPY --from=builder /repo/design-tool/db/migrate.mjs ./design-tool/db/migrate.mjs
 COPY --from=builder /repo/design-tool/db/migrations ./design-tool/db/migrations
 

@@ -35,6 +35,7 @@ beforeAll(async () => {
   await writeFile(path.join(dir, "scripts", "payload-sizes.mjs"), STUB("payload-sizes"));
   await writeFile(path.join(dir, "scripts", "rubric-shape.mjs"), STUB("rubric-shape"));
   await writeFile(path.join(dir, "scripts", "attempt-events.mjs"), STUB("attempt-events"));
+  await writeFile(path.join(dir, "scripts", "hold-open.mjs"), STUB("hold-open"));
   await writeFile(path.join(dir, "db", "migrate.mjs"), STUB("migrate"));
   await writeFile(path.join(dir, "server.js"), STUB("server"));
 });
@@ -122,7 +123,7 @@ describe("docker-entrypoint mode dispatch", () => {
   });
 
   test("each mode runs its own bundled script", async () => {
-    for (const mode of ["migrate", "corpus", "compare", "payload-sizes", "rubric-shape", "attempt-events"]) {
+    for (const mode of ["migrate", "corpus", "compare", "payload-sizes", "rubric-shape", "attempt-events", "hold-open"]) {
       const { code, out } = await run([mode]);
       expect(out).toBe(`${mode} []`);
       expect(code).toBe(0);

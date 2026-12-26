@@ -155,6 +155,22 @@ export class AppService extends Construct {
       }),
     );
 
+    // Laptop queries (scripts/query-aurora.sh): the SSM agent in a one-off
+    // task started with --enable-execute-command opens its channels as the
+    // task role. These four actions take no resource scope. The service
+    // itself does not enable execute-command, so its task runs no agent.
+    this.taskRole.addToPolicy(
+      new iam.PolicyStatement({
+        actions: [
+          "ssmmessages:CreateControlChannel",
+          "ssmmessages:CreateDataChannel",
+          "ssmmessages:OpenControlChannel",
+          "ssmmessages:OpenDataChannel",
+        ],
+        resources: ["*"],
+      }),
+    );
+
     // Safeguarding guardrail (ADR 0011, slices 28-29).
     this.taskRole.addToPolicy(
       new iam.PolicyStatement({

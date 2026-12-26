@@ -46,20 +46,20 @@ export interface DesignToolStackProps extends cdk.StackProps {
 
 // Aurora Postgres Serverless v2 cluster for the design tool (Slice 24).
 //
-// Public-access pattern: Aurora is `publiclyAccessible: true` and gated
-// solely by the security group. This avoids NAT (~$32/mo). Chosen when the
-// account was a playground with no production data; the cluster now holds
-// production student data (v2.0, 2026-10-24), and moving it to private
-// subnets is an open item (security audit 2026-10-24, SEC-02). What still
-// holds: the password is a 30-char auto-generated secret and the SG admits
-// only two peers, SG→SG: the roster importer Lambda and the Fargate app
-// service.
+// No public address (2026-12-22): `publiclyAccessible: false`, so the
+// endpoint resolves to a private IP and an ingress rule added by mistake
+// exposes nothing to the internet. Both consumers are inside the VPC and
+// always connected privately. The cluster still SITS in the public subnets,
+// from when it had a public address; moving it to private subnets is the
+// part of SEC-02 (security audit 2026-10-24) that stays open. The password
+// is a 30-char auto-generated secret and the SG admits only two peers,
+// SG→SG: the roster importer Lambda and the Fargate app service.
 //
 // No CIDR ingress (infra slice, 2026-09-01). The former `allowedIngressCidr`
 // was James's home IP; the district's egress address is the WSIPC/K-20 NAT
 // shared by the whole network, so it must never become a standing rule.
 // Migrations run inside the VPC (README "Migrating Aurora"); ad-hoc psql
-// is a temporary hand-added rule, revoked in the same session.
+// tunnels through a one-off task (scripts/query-aurora.sh).
 //
 // The roster importer Lambda (roster-sync.ts) sits in the isolated subnets
 // and reaches the cluster SG→SG, S3 through the gateway endpoint (free) and
@@ -151,7 +151,7 @@ export class DesignToolStack extends cdk.Stack {
       serverlessV2MinCapacity: props.staging ? 0 : 0.5,
       serverlessV2MaxCapacity: 1,
       writer: rds.ClusterInstance.serverlessV2("writer", {
-        publiclyAccessible: true,
+        publiclyAccessible: false,
       }),
       vpc,
       vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
