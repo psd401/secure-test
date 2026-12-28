@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { isWellFormedCode } from "@/lib/api/testSessions";
 
 // /quick-start.html draws the app instead of recording it, so a renamed button
 // would leave the drawing wrong with nothing to notice. Each label below must
@@ -79,10 +80,17 @@ describe("/quick-start.html is wired up", () => {
   });
 
   test("every drawn scene has a timeline", () => {
-    const script = html.slice(html.indexOf("<script>"));
+    const from = html.indexOf("const SCENES = {");
+    const timelines = html.slice(from, html.indexOf("\n  };", from));
     const scenes = [...body.matchAll(/data-scene="(\w+)"/g)].map((m) => m[1]!);
     expect(scenes).toHaveLength(9);
-    for (const scene of scenes) expect(script).toMatch(new RegExp(`\\b${scene}: ?\\{`));
+    for (const scene of scenes) expect(timelines).toMatch(new RegExp(`^ {4}${scene}: \\{`, "m"));
+  });
+
+  test("the drawn session code is one the app can never issue", () => {
+    const codes = [...body.matchAll(/class="code[^>]*>([^<]+)</g)].map((m) => m[1]!);
+    expect(codes).toEqual(["BIO101", "BIO101"]);
+    for (const code of codes) expect(isWellFormedCode(code)).toBe(false);
   });
 
   test.each(["app/login/page.tsx", "components/app/AppHeader.tsx", "public/help.html"])(
