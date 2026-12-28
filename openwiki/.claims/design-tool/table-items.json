@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1b3874e33c2fd274c88f6defc7986b0581f1e2e24785c3855b96a5166f87758f",
+  "pageVersion": "sha256:39f14839506b1c099c2336e6b1c77384d858239074b99d7dd6e74877d23c50a7",
   "claims": [
     {
       "id": "claim_e9f7d6313647497d9e96f4ece29e1372",
       "statement": "A table item's config holds one to eight columns (each with a non-empty label of at most 500 characters), one to thirty rows (row labels may be blank), an optional corner caption of at most 200 characters, and optional cell_keys mapping row id to column id to expected text of at most 500 characters.",
       "evidence": [
         {
-          "resource": "repo://design-tool/lib/api/items.ts#L234-L266",
+          "resource": "repo://design-tool/lib/api/items.ts#L237-L269",
           "version": "repo-lines-v1:sha256:b9a0dc87e6e379a3f172218345737126ba45ffb21e14883dc3a330300dfcec39:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyYjcxMTA5ODE3NzI5NDQzZDBkZTMyMWE1NzQ0N2YwMjkyZDlkOTIzYTY4Y2M3NjEwNWEyODRlODBmNjNmMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4MDA2NTcyNWQ2MjVmNTcyMzkxN2M4YmI4NDgyYTI2NTQwMDI1MDRjMjk0NjM0MDdiNGI4OTVlNmJhMzQ3Y2EifQ"
         }
       ]
@@ -17,15 +17,15 @@
       "statement": "validateTable rejects a table create or update whose column ids or row ids are not unique, and whose cell_keys reference a row or column id that does not exist; because UpdateItemBody is the same schema as CreateItemBody, the rule applies on PATCH as well as create.",
       "evidence": [
         {
-          "resource": "repo://design-tool/lib/api/items.ts#L558-L598",
+          "resource": "repo://design-tool/lib/api/items.ts#L561-L601",
           "version": "repo-lines-v1:sha256:68a02a8dda2a330df03c52887783633d1c8ff6bbec97d73b04e698332e8db773:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmOGQ2MDllZjliZjdiOTc4ODM5YWFiODg5MDFiMWVjMTZmNzJhODE2YTYyZGNkOGQxYmY2MDM1ZmFjZDM5OWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiYTQ0N2U2MWRmMmI5ZWFjZDcyMjdlM2NlZTJkMWJkYzM0OTdlNzk5NDY4ZmJjMTJkODgxNmMzYjZjNDgyMzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyMTI5YzI3MzUyYjQ5NTU0OGIwNzFhZTM0YWI5MDgxMTcyODczNDI4ZjZmODdmNTRiNTgwZTUxNTNjOWFhMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhOGFlY2EwZDIxMzk5OTA1N2M2OTVmNDMwYzNjYzRkMDZlZTMxMTY3MTA3OWJkY2Q2MDM0YTQ2OGY1ZWIxMDgifQ"
         },
         {
-          "resource": "repo://design-tool/lib/api/items.ts#L741-L762",
+          "resource": "repo://design-tool/lib/api/items.ts#L744-L765",
           "version": "repo-lines-v1:sha256:3780995232c62aaa79683a1a28b52043e2df789669b101f0d257b05ea9090719:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczMGY0M2RhYWI4ZDJkOTljZDg3OTkyYzZjODA0Y2VlZWVkZDk5YmQxM2FmOGEzYzc3ZDdjZDk0ZjMzNDVlOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmOTQ1Njc4ZWZkNmExMWQxMjBiZTZlZjBhNGJlM2RmODI5ZTMxMWY4OGY5MTVjMjQ4N2ZmZDZhODY4YTE4ZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhNGUzYTFmNWJiMjM0YWJlNDIxNTk5ZGQxMGVlMDJmNGI4NzMyMGI5MDRiYWViYWUwZWM2OGQ1YzRhMjY0MTEifQ"
         },
         {
-          "resource": "repo://design-tool/lib/api/items.ts#L968-L972",
+          "resource": "repo://design-tool/lib/api/items.ts#L971-L975",
           "version": "repo-lines-v1:sha256:8b77cce35fe035376d20ae556f7c3baf0353c0e1ac3bb0ffd2fcc75e7843e175:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2EzZTQ2Zjk0Mjc2YjZmNmY0ZWQxZjAyYWY3OGJlZjZhMmVlMWM0MzlkZDU1ODRiOTczOTQ4MzEzMjE0ZDJiNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWU5NjY1YzI1MzY5NjdiM2Q2YTE1OGNhN2ExMmQzYzI2NzA3ZWU2N2M2Y2UzNTMzYzMwYWU3ZjZjMDE4ZDc0YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDgzZWNiYzM0YzhjOGIyNTQ4MmUzMDYxMjY2MjEzN2MwNjc3YzhlZDQ5MTc0ZmZlMDgzMmYxZWJiNDUwMGZhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjhlNzNiZGU1MDFiYTkyNDE5MzJmMDZlNzMzNjNlZDhmZDRlMjU3NGY3Njc4NGNjZWFlNmM1YzFmZTU0NzEzMCJ9"
         }
       ]
@@ -35,11 +35,11 @@
       "statement": "compactCellKeys drops rows with no keyed cell and omits cell_keys entirely when nothing remains, so 'no key' is represented by an absent field rather than an empty object.",
       "evidence": [
         {
-          "resource": "repo://design-tool/lib/api/items.ts#L846-L856",
+          "resource": "repo://design-tool/lib/api/items.ts#L849-L859",
           "version": "repo-lines-v1:sha256:7cfd004f1f2139d61df9ca510e78b320f9bfe5c74218e9c1ed074158ee1d0099:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZDFiOGYyMzMxYWQyNjg5YTAwNmI5NThkMzA2YTAyNWJkNzZiMjE2ZmJlMDk1ODQyNmY3MTJlMjkyZjM3YTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhMTMzNzQwYzM5MTU1YTFjMDYwY2VmNzFlOGYwZDExOGE4MjRjNDJhZThlMjdjYzBlOTUxYzhkNTY4OGJlZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViODBlMmRlNGFjN2NlYTRkY2ZkNDkyOWQ0ODA5NTdkOWIyN2ZjZDRkZWY4MDY2YTY5ZGZkYWFiM2I2ZjJhNjcifQ"
         },
         {
-          "resource": "repo://design-tool/lib/api/items.ts#L935-L945",
+          "resource": "repo://design-tool/lib/api/items.ts#L938-L948",
           "version": "repo-lines-v1:sha256:cc83d75e9ed5d606e9a8bab21a4cab1aecad46d5e0497772bc38fe48eec00c8a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhZTUzOTdmMmVmNGQ3YWJjNDhlZmRhZjRiNDQyYTRiYWMyNzU4NDg0MDc4YjM2MzMwZTE3MDA1NDAxY2Y3OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmMmU5NDg5ZTJlZmRhYWRhYzQ5NzRiMjY4MzM4ZjEzNjg2NjgyMjk5NDI4NTI4OWI0MTRmMjQwZDRmMWMwYWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2OWRiZGJiMjQ2M2UyYTU5NGMwMmIwOWUwYWE1MjcwODUxYWNkMDY5YjM2YjhmZDg4MjIxMmJkM2IzMzNiOGQifQ"
         }
       ]
@@ -49,15 +49,15 @@
       "statement": "effectiveScoringMethod returns an explicitly stored scoring_method first; otherwise a table is auto when cell_keys is present and human when it is not, so a keyless table is hand-scored until its first key is entered.",
       "evidence": [
         {
-          "resource": "repo://design-tool/lib/api/items.ts#L339-L341",
+          "resource": "repo://design-tool/lib/api/items.ts#L342-L344",
           "version": "repo-lines-v1:sha256:fc1005cfee3e5ef38f9c0806aff22ab803974606597ac3fae466c2a4b9e15134:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjUyZDczMTBjM2E0YWRhNWUwZDExMTI3NDcxNzU3YzM5MzkwZTJkY2NhY2E2NDkwNGQ4NzVhYzEwZTUzYzllZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTgyNjMyMTcwMDhmYjMzMzg3Y2FlMWFhNWUyNmViMzE3ZmZmMWEyMTM1MDI0NmZmMGNkODc3OGIwOTM5YjE0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjNmNjcwY2MwMzUzYzE0ODRkMmJiMDE1OGQ5NWQxMmI3Njk5NjFkYzc2Zjk0YzRmMjM1MzYwZDdmZDdmNTYyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjg2YTRlMGQ2MzM2NTY2MDYyN2UwZWFhMDEyZTk0MGZkYmU0OTA2Yzk0OGMxNTAyMjg3NzhhMzQwMDUwZjgzNCJ9"
         },
         {
-          "resource": "repo://design-tool/lib/api/items.ts#L369-L381",
+          "resource": "repo://design-tool/lib/api/items.ts#L372-L384",
           "version": "repo-lines-v1:sha256:c68d90481d6efef329854c07a68723a348bf409df6de299b0372a48de7c69558:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0MDVhODdiYzUxNWQ1ZDg5M2JjZGVmYzcwNGM4YTI5MDI0ZjY5YzAwZDlhYWY5MTRlYWE2MGI3Y2IzMjc0OWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlNDg3NjZhZjM4YzFmZGUxNjU3ZmVkYmQ3NDg3YzBhYjQ2ZmIyYTE1NTNiM2Y3Mjg1ZTViMzcxNTEyYTA2MWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkZThhZjFkNmE0MmI1ZDZmYWUxMWJmMDA5ZTFmODhmNDE3ZTI0MDcwYzEzZGViMTlhMWI2ZjkxZjgwM2NhNzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1NGM3Yzg2YjcwN2JkMDgyZmQ5OTUwYWZjOWVmMGIzYzJmYjc2ODA0NTIxMjVmYWYyNTU5ZDE0MWY2OGEwN2MifQ"
         },
         {
-          "resource": "repo://design-tool/test/items-api.test.ts#L1400-L1411",
+          "resource": "repo://design-tool/test/items-api.test.ts#L1439-L1450",
           "version": "repo-lines-v1:sha256:a9dc1c19648812d436d67a954d3045aad83426b7e9737b619f54abc99c6e2902:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzMzJmMWQ5YWQ5OWZjOGZkNDZlMTVlZmVmNjg3Yjc4MTMwN2RhMWVmY2QyYWViZTBhMmIyNmI1YWU1NWI4ZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljNWU3ZDg3ZDk1MzM5NDg1NDQ5Y2NlYzA4NTVkMDAxMTFhM2VjMjZlYmU0OTdjZmFmZWM0ZWIwZDAyYWQ5NDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4ZDQxMjVlODNkY2M0NWU2YjcwNTg5NzIwNTdjMmRhNzYzOWU2ZDE5ZTVkNGEyOGU5ZDYyMmIxYjE1ZjBjZjEifQ"
         }
       ]
@@ -87,7 +87,7 @@
       "statement": "tableMaxPoints returns the number of keyed cells when any key exists and otherwise columns multiplied by rows, returning 0 for a missing config; score paths reach it through naturalMaxPoints and itemMaxPoints in maxPoints.ts, so the same denominator is used by results, the manual score check and the review queue.",
       "evidence": [
         {
-          "resource": "repo://design-tool/lib/api/reviewActions.ts#L133-L150",
+          "resource": "repo://design-tool/lib/api/reviewActions.ts#L135-L152",
           "version": "repo-lines-v1:sha256:8a44357f1a01e8a09b48e3bf01079729ec62695276f5e98ea02a9d6eb496601b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0NzI2Y2FhNzUyNGQzYTU5ZDI1MjA2N2Q2NjFlMzk4MWZkMmJhMGI2NTdhMzU1MmEwYjBhOWU2MDkzY2YwNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxOWUzMjEzMDgxM2Q2OGFhNDcwMzk4OWRmZjM3NWEyYTkzY2M0NGQ3OWVjOGI5ZjQ0NDIxOWMwZTBlZTRjYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkYTA2MzJkMGEzZjQ1NjFmODAzZjRlOTgxZjJlYzg3NGM0Njg2MjE5YzQyYzE5YTk5MWEwNWQyM2E0YmY3YjUifQ"
         },
         {
@@ -182,11 +182,11 @@
     },
     {
       "id": "claim_3faed60a1d3c494ea3e61c1efbed3067",
-      "statement": "Readiness requires at least one column and one row before publish for a table, but a table without expected answers is not a readiness gap because keyless tables are legal and hand-scored.",
+      "statement": "Readiness requires at least one column and one row before publish for a table, and a column heading may not be blank or still a placeholder; a table without expected answers is not a readiness gap because keyless tables are legal and hand-scored.",
       "evidence": [
         {
-          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/readiness.ts#L133-L133",
-          "version": "repo-lines-v1:sha256:2f6343bf31d50f3ddfc72ea67a03170d685c17577ff314183a40b9ecb66419a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmY2MzQzYmYzMWQ1MGYzZGRmYzcyZWE2N2EwMzE3MGQ2ODVjMTc1NzdmZjMxNDE4M2E0MGI5ZWNiNjY0MTlhOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmY2MzQzYmYzMWQ1MGYzZGRmYzcyZWE2N2EwMzE3MGQ2ODVjMTc1NzdmZjMxNDE4M2E0MGI5ZWNiNjY0MTlhOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGE1YzEwY2VmYmZhYjM2NWMzZmExYmY4NmRlNGYxYmNiYzc4ODNmYmUzNWI5YzY0Y2M3Mjg3MTM2YzViYWJiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzc4NTdhOTM3N2UzZjUwMGFkMTM0MGQwZDcyZjliYzRhZmM0M2IwMDBlZjM5NDBmOWJmYzY1YjJhYzJkYWQ3YSJ9"
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/readiness.ts#L165-L175",
+          "version": "repo-lines-v1:sha256:079522e378267fc009a3b94cebc51c024846b5be336ba9c1c834110bde2c2f93:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5NWIwZTdlOTM0NDBlMTUzYmUzN2RiOGQ1MmViZTgzN2FlNzlhYWY3YjAwNTNmN2MwMzkxYTFlYzAxNDE3ZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1NGJhMjUxYjBlNzIwNjY3NGYzNjE3NTIzNDc1ZTkwNDc0MTVjZDQ0ZDAzOTk2MmY5ZjIyOWI4NDI2ZmUwODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlNWFhMDQyMzhhYjgzNzk4NGM0MWE2ZjFjYzRlYzUzMTU3MjA4MThkNjJmODg5MzFlNjNiOWYwNGFlNDVkMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlYjMxNWFmNjk0MTNlODIyODVkY2E4Y2Y0MDIzNDBkODRkOWM4M2E4ZmY1YzZiMmJhN2FkYmEyMjJjMTNmN2MifQ"
         },
         {
           "resource": "repo://design-tool/test/item-readiness.test.ts#L167-L187",
@@ -213,10 +213,20 @@
           "version": "repo-lines-v1:sha256:5dd71feb859fa8256918764f04c6b91145a9fd3b51a84870883e00336f1e622e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjNzc5MGIxNGM3MTJmYTZhNjNmZGZmNTVhZjQ3ZGQzN2Q3YjI2NTFjZmI3ODYyNGExOGYwNDk2OTg5N2U2NzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ZmU5MTYxOGRiZTg3YWYwYWNlYzU0N2VkMTQxOGEwY2Q5NjVmNDBkMjMwZjljNzU5NmRjMzUxMTVmNTlmNmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiMmE1MjZmY2U4NzVmMmUyNWJlYWVlYzc5MmVjMjYwZDljYjdmOGZkYjA5OTM0MDAyM2M2YTFlY2E2NjM2ODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlZTM1NjdiMzQzNDA1NjA2NTRiNmEwZmUxZWZlYTg5MDJhNDg1MmEzODA0Zjc5MjJkZTAzNWMzMGE5MzQ5Y2IifQ"
         }
       ]
+    },
+    {
+      "id": "claim_f5589624c5ba400284158083dd734cda",
+      "statement": "The Swift client's table field posts the full table response on each change: every cell that holds text, with an all-blank grid posting nothing, so an unanswered table is the absence of a response, the same rule as match.",
+      "evidence": [
+        {
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift#L4886-L4975",
+          "version": "repo-lines-v1:sha256:0c37e5ce9b2bd6e9189ef4f11c6fd39294a8d7ba48a3e449f41ceed7ce6402fb:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzODhmMzViOGQzNjQ3YjAzYzUwM2QxNmNhNjBlMmJiNmQ4ZTY0MmUzZGY0NmRjODBlMTkyMzFmMTU4OTVjNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiN2ExODkyZjVjOTEyYTY5ZTViOGY0NGJlNzIyZGU4OTc0ZGUzMjYxMDM4ZGY0YTU4NTU2ZGE1MjNmYTU5MDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljMGIzMTU2MjBmZGU4MTZmN2M2ZDU0ZWE4ZjZiYmY1NzU4OThiZmI0ZmQ1MmQ5OTBhY2YwZmQzN2M4NjUzMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMjdjOTE3MWZmYTJhZDY4YmUyZmZjZDJiOGYzNzY1ZDE3ZWFlZDQ5MGJjY2FjOWJlMzMxZTVkYzZlN2YwYTAifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-28T08:03:23.201Z"
   }
 }

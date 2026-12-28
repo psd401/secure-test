@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:460a8ed409bd8f941fcf0ca1cfdd4be32a718980f7dec3ccc13276888e7ac1fd",
+  "pageVersion": "sha256:fd83e768716734cd8cd669c96fdca0f7e72a22551d64e281a8d4d934201f47bd",
   "claims": [
     {
       "id": "claim_b0f2bc3e02214fb78a8fbe86857c14bf",
@@ -109,8 +109,12 @@
           "version": "repo-lines-v1:sha256:213ab4d51520feb348157e7826a1e7381398f548a52d54f63d923f961fccef8b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzYTcwZjBiN2NkNDVkYjlkYjAxNjg3YWNjOTc0NjkyMDI0MmM1MGY3ZDljZjRkYTQ0YWZlMTNhYWI5Mzk4YWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzNmNhMzIwMzA1MmFjOWM2ZjhjYTJiZDgxMzczNWY4NDQyYTAwMmMzMmM5ZjRmM2YxY2ZlN2Q3OWZmOWQ0NzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwM2EwZTJhMTBmNjBjZjFiN2I0MGEyZDRkODEyMTFhNzY4NDhlN2E0MWE5ZjIwNWExZjlkMTQ1YWU3ZWVkNzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiYzNiMGY1MjY1Njk0MjRkYmMyNDFkZGZlZDRhMDUwMzExNDFjNjhiZjYwODViM2U1NWQ4ZTEwYjZmYzQ5ZGIifQ"
         },
         {
-          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts",
-          "version": "repo-file-v1:sha256:667e5c494ce37fbb523b068f4fce63c233accc7b965548bad02ee5b5e9b8520f"
+          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts#L328-L331",
+          "version": "repo-lines-v1:sha256:76f19194f2c3b7b2237a3c96b9da0b0934a7a57ee0cb3385a3b878d57b65049e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTM4NTNhYTQ0Y2NiYzk1N2IwNmVjMzdjOTQ4YjRkOWViMTY2NGYzZmEyOGNhYTQxMmQ1NjgwOGVkMjQ3YTdkZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzVhNjZiYTU4MjlkN2JkNmZiNjI2NTYyMzRjNDU2YTA0NThkM2ZkOTcwYzdiZDdiZTA1MTVmZDk1NDYyNDI1MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2VhMTIxYjFkMGE4NDNhNGZlNjAyZGNlOTkxY2EwZTIyNDliMmJmNjU2ZGU0MmEzOTdjZjBiMDM3YTZmNjgwZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWVkMTlkNzQyMTE1ODA3Y2M2NDBhMmFlNmI3ZGU5Y2I1OWMwNTk2OTBlYTkyYTY3NDJkNDM2ZDA4MmI1ZmIzMSJ9"
+        },
+        {
+          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts#L73-L79",
+          "version": "repo-lines-v1:sha256:ecfb3246c1646f55283ae2d76f9c6f6cd6d7ab2e0d73f614feda1771398cfc8e:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTUwOWM1OTkzZWI2ZWFiMjQ2OTA5OTMwMGUyOWJhZjBkMWNhOGQ2N2JhMmVlOWExMWJiZTUzNjM1NzI3ZmI1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTZjNGNlNWJjYjU4ZTc1NWQwNDBlODc0ZDRiN2EwYWIzYzc1YmNkMGZhZTk0MDVhMzgyZDg0MjM5ZGJkZTgzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzRmMWY3MzRlMGViNjAwOWJiMDNlMGQ2M2NlYWQ0ZWIzNWJjNjM0OWFiZDE1NGZkZTk4NTcwOTU3ZTEyYjg0MCJ9"
         }
       ]
     },
@@ -161,8 +165,8 @@
       "statement": "A retry of instant feedback never shows more than the first response recorded: its level is the lower of the recorded level and the live level, and a key returns only if the first response recorded it and the live settings still allow keys.",
       "evidence": [
         {
-          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts",
-          "version": "repo-file-v1:sha256:667e5c494ce37fbb523b068f4fce63c233accc7b965548bad02ee5b5e9b8520f"
+          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts#L93-L106",
+          "version": "repo-lines-v1:sha256:d1b1ac704dbf8fdb9d5ed90922ec90182b495cd26c3933af297ae409a62d6aa0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2MTUzZTY0OTc5ZWRlZjlkZDRlOTYwMzc5OGJlZGRlZGQ5OTE5MzhmYzdjN2RmNjIwZjAyOWExODVjNzM3ZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiNDZkZjNlYzYzMjQ0YWE5YTIxMjQ3MjRhZDlkODI4ZjY0YmZmMTZiMGZjMmRkYWJlMzQzNTg0ZDk0YTBiZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkOTU5NTFhOGNmYWUwYzE0Y2NhOTRiZmNlMjBiNjEwMjQ4ZTc4ODQwYjFmNTU4M2U2N2RhYjBhYmViZTlkNTUifQ"
         },
         {
           "resource": "repo://design-tool/test/instant-feedback-builder.test.ts",
@@ -203,8 +207,8 @@
           "version": "repo-file-v1:sha256:6b3e8860ea48d632fa12a7cf01808172f743974556ea131606f1b53d4d49de2a"
         },
         {
-          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts",
-          "version": "repo-file-v1:sha256:667e5c494ce37fbb523b068f4fce63c233accc7b965548bad02ee5b5e9b8520f"
+          "resource": "repo://design-tool/lib/feedback/buildFeedback.ts#L328-L388",
+          "version": "repo-lines-v1:sha256:1f71ac6890d64d4ac2f1f3a51be843970689be95656e62f7d2a03a1f200cdec3:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzODUzYWE0NGNjYmM5NTdiMDZlYzM3Yzk0OGI0ZDllYjE2NjRmM2ZhMjhjYWE0MTJkNTY4MDhlZDI0N2E3ZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlYTEyMWIxZDBhODQzYTRmZTYwMmRjZTk5MWNhMGUyMjQ5YjJiZjY1NmRlNDJhMzk3Y2YwYjAzN2E2ZjY4MGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -221,6 +225,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-28T08:03:23.201Z"
   }
 }

@@ -1,14 +1,14 @@
 ---
 type: Component Reference
 title: Calculator and graph UI modules (packages/graphing/src/ui)
-description: How the browser-side graphing UI is assembled - the calculator panel composed in mountGraphing, the expression list, keypad, sliders, shortcut and escape rules, the exponent hint, pure viewport and state modules, sound tones, the read-only stimulus graph, and the answer board - with the tests that cover each module.
+description: How the browser-side graphing UI is assembled - the calculator panel composed in mountGraphing, the expression list, keypad, sliders, shortcut and escape rules, the exponent hint, pure viewport and state modules, sound tones, the read-only stimulus graph, and the answer board, plus the boundary with the DOM-free server and engine SVG surfaces - with the tests that cover each module.
 tags: [graphing, calculator, ui, keypad, accessibility]
 openwiki:
   roles: [architecture, delivery]
   change_kinds: [ui-component, keypad, expression-list, shortcuts, client-page]
-  source_paths: [packages/graphing/src/ui/index.ts, packages/graphing/src/ui/calculator.ts, packages/graphing/src/ui/list.ts, packages/graphing/src/ui/keypad.ts, packages/graphing/src/ui/state.ts, packages/graphing/src/ui/shortcuts.ts, packages/graphing/src/ui/help.ts, packages/graphing/src/ui/viewport.ts, packages/graphing/src/ui/graph.ts, packages/graphing/src/ui/audio.ts, packages/graphing/src/ui/stimulus.ts, packages/graphing/src/ui/implicit.ts, packages/graphing/src/ui/presets.ts, packages/graphing/src/page.ts, client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift]
+  source_paths: [packages/graphing/src/server.ts, packages/graphing/src/engine/implicit.ts, packages/graphing/src/engine/svg.ts, packages/graphing/src/ui/index.ts, packages/graphing/src/ui/calculator.ts, packages/graphing/src/ui/list.ts, packages/graphing/src/ui/keypad.ts, packages/graphing/src/ui/state.ts, packages/graphing/src/ui/shortcuts.ts, packages/graphing/src/ui/help.ts, packages/graphing/src/ui/viewport.ts, packages/graphing/src/ui/graph.ts, packages/graphing/src/ui/audio.ts, packages/graphing/src/ui/stimulus.ts, packages/graphing/src/ui/implicit.ts, packages/graphing/src/ui/presets.ts, packages/graphing/src/page.ts, client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift]
   symbols: [mountGraphing, CalculatorOptions, CalculatorHandle, ExpressionList, Keypad, MAIN_PAGE, fourPage, press, INLINE_SHORTCUTS, withoutEscape, helpSections, structureOf, caretStructure, makeViewport, zoomAt, gridStep, GraphView, Tones, mountStimulus, traceFor]
-  test_paths: [packages/graphing/test/ui-pure.test.ts, packages/graphing/test/help.test.ts, packages/graphing/test/modes.test.ts, packages/graphing/test/summary.test.ts, packages/graphing/test/implicit.test.ts, packages/graphing/test/graphAnswer.test.ts, design-tool/test/calculator-help-page.test.ts]
+  test_paths: [packages/graphing/test/implicit.test.ts, packages/graphing/test/stimulus.test.ts, packages/graphing/test/ui-pure.test.ts, packages/graphing/test/help.test.ts, packages/graphing/test/modes.test.ts, packages/graphing/test/summary.test.ts, packages/graphing/test/graphAnswer.test.ts, design-tool/test/calculator-help-page.test.ts]
   invariants:
     - The UI modules never fetch from the network; MathLive fonts and sounds are disabled in configureMathLive, and sounds are never constructed.
     - Web Audio is not touched at load; the AudioContext is created on the first sound a student requests and a failure leaves the graph silent.
@@ -17,7 +17,7 @@ openwiki:
   validation_commands: ["cd packages/graphing && bun test test/ui-pure.test.ts", "cd packages/graphing && bun run typecheck"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-28T08:03:23.201Z
 sources:
   - id: openwiki-source-2c11309b9531ccebf827f9aa
     resource: repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift
@@ -25,10 +25,20 @@ sources:
     resource: repo://design-tool/app/dashboard/%5Bid%5D/GraphItemEditor.tsx
   - id: openwiki-source-edfe8a6667e32056047b2d01
     resource: repo://design-tool/app/dashboard/%5Bid%5D/GraphStimulusEditor.tsx
+  - id: openwiki-source-cfc4582cb8f0416376ccaf4b
+    resource: repo://design-tool/lib/preview/renderHtml.ts
+  - id: openwiki-source-653bf14b78474b7476bcac94
+    resource: repo://packages/graphing/package.json
   - id: openwiki-source-1ad660de3340f3494a01416b
     resource: repo://packages/graphing/scripts/build-page.ts
+  - id: openwiki-source-d5f1bd916c8384fdd604844c
+    resource: repo://packages/graphing/src/engine/implicit.ts
+  - id: openwiki-source-d028df8c098ad5efdd562405
+    resource: repo://packages/graphing/src/engine/svg.ts
   - id: openwiki-source-10ea388a336655660bcf1dc8
     resource: repo://packages/graphing/src/page.ts
+  - id: openwiki-source-fc1dc04487368f5ea89ccd37
+    resource: repo://packages/graphing/src/server.ts
   - id: openwiki-source-40a04ec1169bce463397332d
     resource: repo://packages/graphing/src/ui/audio.ts
   - id: openwiki-source-f5e259de06b55dd4a3243b07
@@ -39,6 +49,8 @@ sources:
     resource: repo://packages/graphing/src/ui/graphAnswer.ts
   - id: openwiki-source-0a573a5932a3c5a0c0c626b1
     resource: repo://packages/graphing/src/ui/help.ts
+  - id: openwiki-source-b8d9caef8a211e2a97b5740c
+    resource: repo://packages/graphing/src/ui/implicit.ts
   - id: openwiki-source-c645821a185ba0bc731a3af6
     resource: repo://packages/graphing/src/ui/index.ts
   - id: openwiki-source-7140ea46fe92c94c1c971eb4
@@ -59,11 +71,13 @@ sources:
     resource: repo://packages/graphing/test/graphAnswer.test.ts
   - id: openwiki-source-9d25d90d649f0f9e2c11ccd0
     resource: repo://packages/graphing/test/help.test.ts
+  - id: openwiki-source-d4e3c7b42d988566d3ff1c8d
+    resource: repo://packages/graphing/test/implicit.test.ts
   - id: openwiki-source-6de5591c5d79a5b3679a0912
     resource: repo://packages/graphing/test/stimulus.test.ts
   - id: openwiki-source-fec3d39a0f20121f31ee1ab6
     resource: repo://packages/graphing/test/ui-pure.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:03:23.201Z" }
 ---
 
 # Calculator and graph UI modules
@@ -73,6 +87,14 @@ The browser half of `@secure-test/graphing` lives in `packages/graphing/src/ui/`
 ## Composition
 
 `src/page.ts` is the client entry. It exposes `mountGraphing`, `MathfieldElement`, `presetFor`, `isMode`, `mountStimulus` and `mountGraphAnswer` to the page script, and `scripts/build-page.ts` wraps that into `graphingScript`. The design tool's editors load the same modules through the `./ui` package export (`src/ui/index.ts`), which re-exports the calculator, `GraphView`, state, viewport, stimulus and answer-board functions.
+
+The package exposes three entry points, and the UI sits only on the browser side of them:
+
+- `./ui` (`src/ui/index.ts`) needs a DOM and MathLive. The design tool's editors load it with a dynamic import.
+- `./server` (`src/server.ts`) is the DOM-free surface the design tool's server code uses: `renderGraphSvg` and `renderBoardSvg` from the engine, `describeGraph`, `analyze`, the answer-board scoring functions, and `helpSections` from `ui/help.ts`. It never loads MathLive.
+- `src/page.ts` is the client bundle entry described under [Client integration](#client-integration).
+
+The boundary is not one-way. `engine/svg.ts` imports `gridStep`, `tickLabel` and `ticks` from `ui/viewport.ts`, so the pure viewport arithmetic is shared by the server-side SVG and the browser canvas. Keep `ui/viewport.ts` free of DOM access, because the server build depends on it.
 
 `mountGraphing(container, opts)` in `calculator.ts` builds the panel and owns the state:
 
@@ -118,11 +140,12 @@ The macOS client does not import the package. `AssessmentPageCalculator.swift` i
 - `viewport.ts` is pure: `makeViewport`, `toPx`/`fromPx`, `zoomAt`, `pan`, `resize`, `gridStep` and `ticks`. Zoom and pan are functions of a `Viewport` value, which keeps them testable without a canvas.
 - `state.ts` is pure row logic: `insertRow`, `removeRow`, `updateRow`, `emptyRow`, `nextColor` (the `PALETTE`), `addSliders`, and slider helpers (`defaultRange`, `setSliderValue`, `snapSlider`). Row IDs come from `newId`. When `render` analyses a row that is a slider and the row has no range yet, it stores `defaultRange` for it; the range is kept on later edits.
 - `graph.ts` holds `GraphView`, the plotting surface used by the calculator and by stimulus graphs, plus colour helpers (`curveColor`, `mix`, `luminance`) that keep curves legible on the paper colour. `modes.test.ts` covers "curve colours on the paper".
-- `implicit.ts` draws implicit relations (`drawImplicit`) by interval tracing (`traceFor`). The UI module caches each trace per analysis and view and delegates the tracing to the engine's `traceImplicit` and `traceRegion`; those engine tracing rules are tested in `implicit.test.ts` under "tracing equations" and "tracing inequalities".
+- `implicit.ts` draws implicit relations (`drawImplicit`) and chained regions. `traceFor` caches each trace in a `WeakMap` keyed by the `Analysis` object, and re-traces only when the view bounds or pixel size change, so panning redraws from the cache until the view moves. The tracing itself is in the engine: `traceImplicit` and `traceRegion` walk a quadtree with interval arithmetic and draw curves by marching squares at about 2 px leaves. The UI passes a box budget derived from the row's `Analysis.cost` (`boxBudget`), so a costly row draws less rather than taking longer. A result flagged `truncated` is drawn incomplete. The engine rules are tested in `implicit.test.ts` under "tracing equations", "tracing inequalities" and "chainSegments", including a budget case that must report truncation.
 
 ## Sound and read-only graphs
 
 - `audio.ts` exports `Tones`, a Web Audio trace of a curve: short notes while the student traces it by keyboard, and the whole curve played left to right. It creates its `AudioContext` on the first request, falls back to `webkitAudioContext`, and goes silent (`available` becomes false) if Web Audio is missing or fails. The test is the `Tones` describe block in `summary.test.ts`.
+- `engine/svg.ts` is the non-interactive counterpart of these surfaces. `renderGraphSvg` and `renderBoardSvg` build SVG strings on the server with the same `analyze` and implicit tracer, so the design tool's preview and print views need no script. `stimulus.test.ts` covers `renderGraphSvg`.
 - `stimulus.ts` exports `mountStimulus`, the read-only graph shown with a question. The student can pan, zoom, reset and select a curve, but cannot edit it. The teacher's alt text becomes the accessible name, and the expression list is a legend rather than MathLive fields. No package test drives this DOM mount; `stimulus.test.ts` covers the engine-side description and SVG only.
 - `graphAnswer.ts` exports `mountGraphAnswer`, the answer board for graph items, with `snapInside`, `parseCoordinate`, the keyboard helpers `moveCursor`, `bigStep` and `boardKeyAction`, and `BOARD_KEY_HELP`. The board's `typedEntry` option turns on its typed-coordinate form, which only the teacher's key editor uses. Its scoring semantics and the keyboard rules for students are described in [graph items](graph-items.md#student-answer-on-the-client) and tested in `graphAnswer.test.ts`.
 

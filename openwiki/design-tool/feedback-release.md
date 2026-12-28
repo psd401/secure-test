@@ -37,7 +37,7 @@ openwiki:
     - cd design-tool && bun test test/instant-feedback-builder.test.ts
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-28T08:03:23.201Z
 sources:
   - id: openwiki-source-2c4bf6f699b641d48d9c7b18
     resource: repo://design-tool/app/api/assessments/%5Bid%5D/release-answers/route.ts
@@ -69,12 +69,12 @@ sources:
     resource: repo://design-tool/test/instant-feedback-api.test.ts
   - id: openwiki-source-8db968805ab5ee2c1f90cb71
     resource: repo://design-tool/test/instant-feedback-builder.test.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:03:23.201Z" }
 ---
 
 # Teacher feedback and feedback release to students
 
-Teachers write their own feedback on each answer and on each handed-in attempt. A release then decides which teacher score, AI score, teacher feedback and AI feedback reach a student, either as a Google Doc or as a printed student-work packet. The rules were decided by James on 2026-10-29 in `docs/feedback-release-design.md`, and the code in `lib/reporting/feedbackRelease.ts` is the one place that applies them.
+Teachers write their own feedback on each answer and on each handed-in attempt. A release then decides which teacher score, AI score, teacher feedback and AI feedback reach a student, either as a Google Doc or as a printed student-work packet. Decided (the system administrator, 2026-10-29) in `docs/feedback-release-design.md`, and the code in `lib/reporting/feedbackRelease.ts` is the one place that applies them.
 
 Instant feedback is a separate, earlier release: the results a student sees right after their own hand-in, gated by the assessment's feedback level. It is described in [instant feedback at hand-in](#instant-feedback-at-hand-in) below, and its client side is in [instant feedback on the student client](../client/instant-feedback.md).
 
@@ -128,7 +128,7 @@ The rules it applies, per question:
 | "Score" | the `final` row with `method = 'auto'` | either score box is ticked (D-13) |
 | Teacher feedback | `response_feedback` for the question, and `attempt_feedback` once per student | the feedback box is ticked (D-4) |
 | AI feedback | the latest non-research, non-superseded `ai` row, not older than the answer's last edit | the AI feedback box is ticked (D-10); a student copy of a short answer never gets it (see below) |
-| Rubric table | the criteria, levels and points of the final row, plus the AI's per-criterion comments | the rubric box is ticked (R-2); levels can print with no score box ticked, which James accepted on 2026-10-29 |
+| Rubric table | the criteria, levels and points of the final row, plus the AI's per-criterion comments | the rubric box is ticked (R-2); levels can print with no score box ticked, accepted (the system administrator, 2026-10-29) |
 
 Labels always name the source: "Teacher score", "AI score", "Teacher feedback", "AI feedback" or "Score" (D-1, D-9). No unlabelled "Feedback" reaches a student.
 
@@ -205,8 +205,8 @@ Caption: the gates on a student's first hand-in. Teacher release of the work is 
 
 These are recorded in `docs/feedback-release-design.md` (§Progress). Their status is what the code does now.
 
-- A comment on a question is deleted with its response row (`response_feedback` cascades from `responses`). If a pass back leads a student to withdraw that answer, the comment goes with it. James accepted this on 2026-10-29.
-- A changed Hybrid final loses its AI feedback, because the AI's only row is superseded by the change. James accepted this, since approval cannot split a score from its comments.
+- A comment on a question is deleted with its response row (`response_feedback` cascades from `responses`). If a pass back leads a student to withdraw that answer, the comment goes with it. Accepted (the system administrator, 2026-10-29).
+- A changed Hybrid final loses its AI feedback, because the AI's only row is superseded by the change. Accepted by the system administrator, since approval cannot split a score from its comments.
 - An unreviewed proposal with no final still sends its comments as AI feedback, as D-10 is written (accepted).
 - The teacher copy's "AI proposal" can disagree with its AI feedback after a pass back, until the AI re-scores. Accepted.
 - Old Google Docs released before the labels and the short-answer rule keep what they were sent. Nothing reissues them.
