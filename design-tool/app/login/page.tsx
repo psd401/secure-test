@@ -98,7 +98,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </CardContent>
       </Card>
       <p className="mt-4 text-center text-sm text-muted-foreground">
-        New here? <a href="/help.html" className="underline underline-offset-2">How {PRODUCT_NAME} works</a>
+        New here? <a href="/quick-start.html" className="underline underline-offset-2">How {PRODUCT_NAME} works</a>
       </p>
     </main>
   );

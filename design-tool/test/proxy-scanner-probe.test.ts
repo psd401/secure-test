@@ -36,6 +36,7 @@ describe("isScannerProbe", () => {
     "/admin",
     "/api/attempts",
     "/help.html",
+    "/quick-start.html",
     "/wp-foo",
     "/wp-administrator",
     "/dashboard/wp-admin",
