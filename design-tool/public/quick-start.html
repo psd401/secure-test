@@ -266,7 +266,7 @@
   <!-- ================= Teacher ================= -->
   <div data-side="teacher" id="side-teacher">
     <section class="scene">
-      <h2><span class="step">Build</span>Write it. See it.</h2>
+      <h2><span class="step">Build</span> Write it. See it.</h2>
       <p class="say">Add a question. The student preview keeps up.</p>
       <div class="stage" data-scene="build">
         <div class="art" role="img" aria-label="A teacher presses Add question, chooses Multiple choice and types a question. The student preview beside it updates at the same time.">
@@ -298,7 +298,7 @@
     </section>
 
     <section class="scene">
-      <h2><span class="step">Try</span>Take it first.</h2>
+      <h2><span class="step">Try</span> Take it first.</h2>
       <p class="say">Publish, then practice on your own Mac. It's the real thing.</p>
       <div class="stage" data-scene="try">
         <div class="art" role="img" aria-label="A teacher presses Publish, then Practice on my Mac, and the locked test opens on the teacher's own Mac.">
@@ -322,7 +322,7 @@
     </section>
 
     <section class="scene">
-      <h2><span class="step">Give</span>Start. Then watch.</h2>
+      <h2><span class="step">Give</span> Start. Then watch.</h2>
       <p class="say">Students find the test in SecureTest. You see everyone on Monitor.</p>
       <div class="stage" data-scene="give">
         <div class="art" role="img" aria-label="A teacher presses Start session. A session code appears, and Monitor shows four students joining, working and handing in.">
@@ -345,7 +345,7 @@
     </section>
 
     <section class="scene">
-      <h2><span class="step">Score</span>Less grading. Your call.</h2>
+      <h2><span class="step">Score</span> Less grading. Your call.</h2>
       <p class="say">Answer keys score themselves. AI can score essays with your rubric; change any score.</p>
       <div class="stage" data-scene="score">
         <div class="art" role="img" aria-label="In the scoring queue, a teacher presses Score with AI. A rubric level is proposed for each criterion. The teacher changes one, then presses Approve.">
@@ -372,7 +372,7 @@
   <!-- ================= Student ================= -->
   <div data-side="student" id="side-student">
     <section class="scene">
-      <h2><span class="step">Sign in</span>Open SecureTest.</h2>
+      <h2><span class="step">Sign in</span> Open SecureTest.</h2>
       <p class="say">Use your school Google account.</p>
       <div class="stage" data-scene="signin">
         <div class="art" role="img" aria-label="A student opens SecureTest on a Mac and presses Sign in with Google.">
@@ -385,7 +385,7 @@
     </section>
 
     <section class="scene">
-      <h2><span class="step">Join</span>There's your test.</h2>
+      <h2><span class="step">Join</span> There's your test.</h2>
       <p class="say">Press Join. Not on the list? Type your teacher's code.</p>
       <div class="stage" data-scene="join">
         <div class="art" role="img" aria-label="The test appears under Your tests with a Join button. Below it, a student can type a six-character code from the teacher instead.">
@@ -400,7 +400,7 @@
     </section>
 
     <section class="scene dark">
-      <h2><span class="step">Work</span>Just you and the test.</h2>
+      <h2><span class="step">Work</span> Just you and the test.</h2>
       <p class="say">Your Mac locks to the test. Answers save as you go.</p>
       <div class="stage" data-scene="work">
         <div class="art" role="img" aria-label="The Mac locks and the test fills the screen. The student picks an answer, then types a short answer, and each question is checked off.">
@@ -420,7 +420,7 @@
     </section>
 
     <section class="scene">
-      <h2><span class="step">Hand in</span>Check it. Done.</h2>
+      <h2><span class="step">Hand in</span> Check it. Done.</h2>
       <p class="say">Review your answers, then finish and hand in.</p>
       <div class="stage" data-scene="handin">
         <div class="art" role="img" aria-label="The Review and hand in page shows 5 of 5 answered. The student presses Finish and hand in, and Your tests shows the test as Done.">
@@ -522,7 +522,9 @@
     const final = Object.fromEntries($$("[data-text]", art).map((el) => [el.dataset.text, el.textContent]));
     let run = 0, paused = false, state = "idle", seen = false;
 
-    const show = (s) => { ctl.dataset.do = s; ctl.setAttribute("aria-label", NAMES[s]); };
+    // "Replay animation: Build", so a list of the page's buttons tells them apart.
+    const step = stage.parentElement.querySelector(".step");
+    const show = (s) => { ctl.dataset.do = s; ctl.setAttribute("aria-label", NAMES[s] + (step ? ": " + step.textContent : "")); };
     const count = (k, d) => { const el = art.querySelector(`[data-n="${k}"]`); el.textContent = +el.textContent + d; };
 
     function first() {
