@@ -134,7 +134,8 @@ export function AppHeader({
           </ul>
         </nav>
         <div className="ml-auto flex items-center gap-3 text-sm">
-          {/* A static page in public/ (not a route), so a plain anchor; a new
+          {/* The quick start, which links on to the full help. A static page in
+              public/ (not a route), so a plain anchor; a new
               tab keeps the teacher's place in the app. */}
           <Button
             asChild
@@ -142,7 +143,7 @@ export function AppHeader({
             size="sm"
             className="text-band-foreground hover:bg-band-foreground/10 hover:text-band-foreground"
           >
-            <a href="/help.html" target="_blank" rel="noopener">
+            <a href="/quick-start.html" target="_blank" rel="noopener">
               Help
             </a>
           </Button>
