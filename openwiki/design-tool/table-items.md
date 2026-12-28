@@ -45,8 +45,10 @@ openwiki:
     - cd client/SecureTestCore && swift test --filter RendererTableTests
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-28T08:03:23.201Z
 sources:
+  - id: openwiki-source-4c14fd6209229dc9b38dd51a
+    resource: repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift
   - id: openwiki-source-20f68e802498e1ee08b29372
     resource: repo://client/SecureTestCore/Sources/SecureTestCore/BridgeChecks.swift
   - id: openwiki-source-93aa2b5ae1cbca1eff460604
@@ -85,7 +87,7 @@ sources:
     resource: repo://design-tool/test/scoring-auto.test.ts
   - id: openwiki-source-ae7aff0c3fe240db06c412ff
     resource: repo://packages/schema/src/responses.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:03:23.201Z" }
 ---
 
 # Table items
@@ -128,7 +130,7 @@ Tables are student-facing, so editing a published table is refused by `requireDr
 - **Bundle.** `buildDeliveryBundle` hands each item to `deliveredItem` in `lib/api/deliveryItem.ts`, whose table case maps to `type`, `id`, `stem`, `columns`, `rows` and `corner`. It never ships `cell_keys`. The delivery test "E3: a table ships its grid — columns, rows, corner — and nothing else" in `delivery-api.test.ts` checks this.
 - **Response.** The student's answer is `cells`: row id → column id → text. `packages/schema/src/responses.ts` requires at least one cell. The write route stores the cells as sent, because cells are addressed by authoring ids (`attempt-ingest-api.test.ts`, "PUT a table response (E3)").
 - **Client version.** `MIN_CLIENT_VERSION_FOR_TYPE` in `lib/items/clientSupport.ts` has no table entry, so a table never causes a bundle to be refused for client version. Only fill-in-the-blank (1.6.0) and graph (2.0.0) are version-gated for their types (the fill-in-the-blank gate is in [fill-in-the-blank items](fill-in-the-blank.md#client-compatibility)).
-- **Client rendering.** `DeliveryItem.swift` decodes `TableItem` (columns, rows, corner). `ItemResponse.swift` encodes `.table(cells:)`. `tableField` in `AssessmentPage.swift` draws the grid as text inputs. Spell-check follows the spell-check accommodation, and autocomplete is off. Each table change posts the whole grid, and cell text is covered by the text autosave described in the [client overview](../client/overview.md). Speech support does not include tables in v1 (`RendererSpeechToTextTests`). Each cell is limited to `BridgeLimits.cellMaxLength` (500) by `BridgeChecks.swift`.
+- **Client rendering.** `DeliveryItem.swift` decodes `TableItem` (columns, rows, corner). `ItemResponse.swift` encodes `.table(cells:)`. `tableField` in `AssessmentPage.swift` draws the grid as text inputs. Spell-check follows the spell-check accommodation, and autocomplete is off. Each change posts the whole response (every cell that holds text, and nothing when every cell is blank), and cell text is covered by the text autosave described in the [client overview](../client/overview.md). Speech support does not include tables in v1 (`RendererSpeechToTextTests`). Each cell is limited to `BridgeLimits.cellMaxLength` (500) by `BridgeChecks.swift`.
 
 ## Authoring
 

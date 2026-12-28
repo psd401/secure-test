@@ -46,7 +46,7 @@ openwiki:
     - cd packages/schema && bun test
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T08:03:27.802Z
+    at: 2026-12-28T08:03:23.201Z
 sources:
   - id: openwiki-source-4c14fd6209229dc9b38dd51a
     resource: repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift
@@ -76,7 +76,7 @@ sources:
     resource: repo://packages/schema/src/delivery.ts
   - id: openwiki-source-5ae56aca726867530f882ed3
     resource: repo://packages/schema/src/items.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T08:03:27.802Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-28T08:03:23.201Z" }
 ---
 
 # Fill-in-the-blank items
@@ -85,10 +85,10 @@ A fill-in-the-blank item is one sentence (the stem) with numbered gaps. Each gap
 
 ## Shape and write boundary
 
-- **Stem and blanks.** The stem holds `[[<id>]]` markers. The `blanks` array holds one entry per marker. `FillBlankItemSchema` in `packages/schema/src/items.ts` keeps the wire layer permissive, with no blank-count or option caps. The design-tool write boundary in `design-tool/lib/api/items.ts` adds the caps in its own Zod shapes (`FillBlankItem`, `FillBlankDropdownShape`, `FillBlankTextShape`: at most 20 blanks, 12 options per dropdown, 10 keys per typed blank, 500-character option text and keys). `validateFillBlank` in the same file enforces marker-to-blank pairing, unique blank ids, unique option ids per dropdown, and that a dropdown's `correct_option_id` names one of its options. A marker repeated in the stem is refused.
-- **Keys.** A dropdown is keyed by `correct_option_id`. A typed blank is keyed by `keys` (one or more accepted answers, any one matching, D-5) and an optional `exact_form`. `isKeyedBlank` in `packages/schema` is the single definition of "keyed" shared by scoring, the scoring-method default and readiness.
+- **Stem and blanks.** The stem holds `[[<id>]]` markers. The `blanks` array holds one entry per marker. `FillBlankItemSchema` in `packages/schema/src/items.ts` (L355-L361) keeps the wire layer permissive: the blank list, dropdown options and typed keys are bounded only by the shared `MAX_ITEM_LIST` (100). The design-tool write boundary in `design-tool/lib/api/items.ts` adds the tighter caps in its own Zod shapes (`FillBlankDropdownShape`, `FillBlankTextShape` and `FillBlankItem`, L282-L313: at most 20 blanks, 12 options per dropdown, 10 keys per typed blank, 500-character option text and keys). `validateFillBlank` in the same file (L654-L715) enforces marker-to-blank pairing, unique blank ids, unique option ids per dropdown, and that a dropdown's `correct_option_id` names one of its options. A marker repeated in the stem is refused.
+- **Keys.** A dropdown is keyed by `correct_option_id`. A typed blank is keyed by `keys` (one or more accepted answers, any one matching, D-5) and an optional `exact_form`. `isKeyedBlank` in `packages/schema/src/items.ts` (L380-L384) is the single definition of "keyed", used by the scoring-method default, the scoring path, the teacher reading and the type-change check. The marker reader `FILL_BLANK_MARKER_RE` and `fillBlankMarkerIds` (L386-L389) sit beside it and are used by the write boundary and by readiness. Readiness does not call `isKeyedBlank`: a keyless blank is simply not a publish gap.
 - **Stored in jsonb.** Blanks live in `items.config.blanks`, not in a column, so the type needs no migration. `itemConfigForWrite` decides what is persisted.
-- **Scoring method.** `effectiveScoringMethod` returns the stored `scoring_method` when one is set. When it is unset, the type default is `auto` once at least one blank is keyed and `human` otherwise. A stored `human` makes every blank worth a point, keyed or not. `fill_blank` may be stored as `auto` or `human` only (`ALLOWED_SCORING_METHODS`).
+- **Scoring method.** `effectiveScoringMethod` (`design-tool/lib/api/items.ts` L376-L390) returns the stored `scoring_method` when one is set. When it is unset, the type default is `auto` once at least one blank is keyed and `human` otherwise. A stored `human` makes every blank worth a point, keyed or not. `fill_blank` may be stored as `auto` or `human` only (`ALLOWED_SCORING_METHODS`).
 
 ## Authoring and publish checks
 
@@ -100,7 +100,7 @@ Publish readiness is computed in `design-tool/app/dashboard/[id]/readiness.ts`. 
 
 The client posts `{ type: "fill_blank", answers: { <blankId>: string } }`. A dropdown answer is the option id, and a typed answer is the text. An empty blank is absent from the record. `fillBlankField` in `client/SecureTestCore/Sources/SecureTestCore/AssessmentPage.swift` builds the page control: dropdown blanks are a page-built pick control rather than a native `<select>`, and the question is marked answered only when every blank holds an answer. The bundle carries options but no key, so the page never judges an answer.
 
-The server boundary is `studentAttempt.ts`. For a fill-blank response, every answer must name one of the item's blanks, and a dropdown answer must name one of its options. An empty string clears a dropdown pick. Anything else is refused, because it would be stored as an answer no scorer or teacher view can place.
+The server boundary is `design-tool/lib/api/studentAttempt.ts` (the fill-blank branch, L228-L238). For a fill-blank response, every answer must name one of the item's blanks, and a dropdown answer must name one of its options. An empty string clears a dropdown pick. Anything else is refused, because it would be stored as an answer no scorer or teacher view can place.
 
 ## Scoring and reading
 
@@ -121,7 +121,7 @@ flowchart LR
 
 ## Client compatibility
 
-The client decodes a bundle as a whole, and an unknown item type fails the whole test. `MIN_CLIENT_VERSION_FOR_TYPE` in `design-tool/lib/items/clientSupport.ts` sets `fill_blank` to `1.6.0`. `requiredClientUpgrade` takes the newest minimum among the bundle's item types (and bundle features such as a calculator) that the client's `X-SecureTest-Version` does not meet, and returns it, or `null` when the client can render everything. The delivery route (`app/api/assessments/[id]/delivery/route.ts`) returns 409 with `error: "client_update_required"` and the `min_version` before any lockdown begins when that minimum is non-null. A client that sends no version, or an unreadable one, is treated as too old. The 1.6.0 floor is a type floor only: a bundle without `fill_blank` is not refused to an older client for this reason. The design-tool side of this rule is described in [sittings and attempts](sittings-and-attempts.md#join-and-answer-flow), and the wire layering is in [wire formats](../architecture/wire-formats.md).
+The client decodes a bundle as a whole, and an unknown item type fails the whole test. `MIN_CLIENT_VERSION_FOR_TYPE` in `design-tool/lib/items/clientSupport.ts` sets `fill_blank` to `1.6.0`. `requiredClientUpgrade` takes the newest minimum among the bundle's item types (and bundle features such as a calculator) that the client's `X-SecureTest-Version` does not meet, and returns it, or `null` when the client can render everything. The delivery route (`app/api/assessments/[id]/delivery/route.ts`, gate at L194-L206) returns 409 with `error: "client_update_required"` and the `min_version` before any lockdown begins when that minimum is non-null. A client that sends no version, or an unreadable one, is treated as too old. The 1.6.0 floor is a type floor only (`MIN_CLIENT_VERSION_FOR_TYPE` at `design-tool/lib/items/clientSupport.ts` L10-L13): a bundle without `fill_blank` is not refused to an older client for this reason. The design-tool side of this rule is described in [sittings and attempts](sittings-and-attempts.md#join-and-answer-flow), and the wire layering is in [wire formats](../architecture/wire-formats.md).
 
 Related pages: [scoring and results](scoring-and-results.md) owns the general auto-scoring and results rules, [reporting and packets](reporting-and-packets.md) owns the printed and timeline views, and [macOS client overview](../client/overview.md) owns the page pipeline that hosts `fillBlankField`.
 

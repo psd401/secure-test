@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7724007e8e06c35f68407eccffe78f09387def886dc4022bd1ab2f701ab6a7b3",
+  "pageVersion": "sha256:d69042b0e4b4f70b144302dbfd6640b2adc8de27477b806b099635b828056cc5",
   "claims": [
     {
       "id": "claim_738a6e64ffa24105bdb9726c3a088bc9",
@@ -281,7 +281,7 @@
           "version": "repo-lines-v1:sha256:dbb659dc346ff7e200ed26703a96a492da6f6855b1bc2c4afe756e08b1282c2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhYzM1YmY3NmI0Y2I5MDY5MjIxMzkxMzVkODZjYjk0OWQ2YjZjYTY3ZGNjOGNjNmQwOWRiNWNjZWRjMTFhYTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkYTliNzVmNjRiMTA2ZWI1NDRkZTIwMWY1OTkxMjJkNzVhYmM0ODNjNWIxNTZiYmE2YzA1YzBmOTU2ZGJjM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiOTk1OWY1NTM1Mzg5ZWE0YTA3NjhjOTI2ZWYxNGY4YTdmNmM3Y2QzNzVlY2E3MDJlY2ZjYWNhMTAzZDY2NDUifQ"
         },
         {
-          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift#L300-L322",
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift#L307-L329",
           "version": "repo-lines-v1:sha256:5c5196f117557a5349754c83b3fe2545b83b26a592c448ce8440c45956893be5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2NTcxZTk1NGQ2ODNiY2FlYjdkNmZhNTU0OWJjNjZkZDhkMmUyNzRhMDgwMWIzYTE0YTVhM2FhN2FkNTczNDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyNjc3MTI1YmJjODlhZTc5Y2VkNmZmNTZjMjAwNDc4MDdiZTk1MjlkZmYzMGU2N2I1MGMxNjA4OTQ2ZWU3NWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5ZDU2NzZmZGIwOWZiZTMxOWQ0NjRlNGE2OGVkODU2OTI4YTZkNDZhNWQ3MTMxNWViNDBlNzQ5YTc2MTg5NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
@@ -291,11 +291,11 @@
       "statement": "In the client, the calculator's × button closes open help first and closes the panel only when help was not open, the panel's Escape handler closes the panel, and mountStimulusGraphs mounts each stimulus through lib.mountStimulus.",
       "evidence": [
         {
-          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift#L129-L158",
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift#L136-L165",
           "version": "repo-lines-v1:sha256:37c2a379db78898d08fb26ab36b0771a878c6a959b42ec3a55a475ef6c9ec0da:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0Y2U0YWJmMDc2MTY1NGM2YWVjMmNiZWJmNjk4YjhkMzI2YzA3ZmQ0NWIwNjA0ZWE1MTQwOGY2YmM0YzRjODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkODllNTk5MTE2OTRiZjUzMWUzOGVkMTM4MTQzMTdlMjE2N2M4N2VhNmFjNDVkZDYwNTg2Yjg4MTFkMDQyOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4ZjRkYTk2ZWUwZmQ4NjQ2MzVhYjUzYzQzYTQ5NzgyMThhNDI4ZTk5MGU4ZTRiNmExNmEyYzI0ODIwZmYwYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2MzBlMDU3NmQzNzMxMTdjY2JlMDQ0Y2IxZTRkMWUwZGEyY2IzY2UyYmViNjZlZDA3YjIyYzgyNzE1YzkxMWQifQ"
         },
         {
-          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift#L224-L240",
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift#L231-L247",
           "version": "repo-lines-v1:sha256:ef1f92f442fb852f6b0343371392fddce08325dc29fc25ce7ea3604299f5e67b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxNjZjOGU5MTY0NWFlYWZjYjQyNTk4YjgyYzhlOWVlZTZjYzcwZDQ1ZGRjZTExY2EzOGZkZmIyODc1OWVhY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MDA1ZDU3MTA2YTM2MmViMDAwZGFmM2RhNDY3NGM4MmI1MThmZjVhMmUyZjY3ZWU4ZTc1N2EzMzNjMmFmNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlNWI4MmEyZDNkMGFhMzEyNTVhMmI2NDg2MWQ2MWM2Y2RlOTMxNzc3ODdjYjkwMzI0ZTY5YTVhMjQ5ZjZlMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhZDlhZWU1OWNlMWQ4MWEwMTYwMGEzMjg3MTJhYTQ5ZTZjZmM5ZjdmOTRiNzcyMWFmZWVlNDgxN2U5ZTM3Y2YifQ"
         }
       ]
@@ -305,7 +305,7 @@
       "statement": "The graph answer board's onChange in the client posts the board's objects as the student's graph answer, and withdraws the saved answer instead when the board is empty so an empty board is never stored as answered.",
       "evidence": [
         {
-          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift#L281-L290",
+          "resource": "repo://client/SecureTestCore/Sources/SecureTestCore/AssessmentPageCalculator.swift#L288-L297",
           "version": "repo-lines-v1:sha256:443c447986810e0b0d10a3b662b7e8f577d44c2988694816700cc396b0f4d0d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3YWEzMzY4MjQ3NmJmODFlMzg5MDExN2U0ZjhlMDFiMWQyYjg2Yjg2ODdiYmY2YWQyMTJjOTRiNzlkYTdkMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlNDYyYmQ4NWVhMzUyMjgyMmE5YWQzZWIyNDA5OWIwMzJhMWI2MjdiZWNmZDdjNTgzMWU5OTI3ZDRiYWM0MGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzMzcyNTNhZjVmZDVlYjU4OTgyOTlkZDQ5ZmEwYTY3ZTA2NTc4OTZkNDhkZjgxYTJiOGVmYWU4NWM1NGQzMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyN2ZmNzkwYTJjNmJkMmMxNzkwMTUzNjM2NzBjNjQ4MzRlOTM3ZWE1OTBkYmQ2ZjFlOGNjZGIyNDE1MWNkOTQifQ"
         }
       ]
@@ -327,10 +327,126 @@
           "version": "repo-lines-v1:sha256:960757fc60e7edfb31dd03390368dfba6a43b7f9d0ea3ca935aa5107b5b35950:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NzFlYTkzMTc4YmU0NTUzYTljYzY5MzZiOWJmZTk5NmQwMzIwODJmZTZhZWJhNDk1MDIyZTkwNjg5YmMyMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjOTgzMmIwMzc5NjFhNDViYzJkYWU2ZDc0MWQ1ODg3MjJmZjU4OTZjNzRiYWQxNTk0MTg0MmJiOGEyOWQ5YzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkODE4MTM3YmYyYjViZjcxNzU1N2FhMDJkNmU5NDQxZGZjZjI4ODlmMzkzNzMyNWM2MmE2MTA4YmEzODQyYWUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_c76739c1fdb04061a1f069fe5d612f27",
+      "statement": "The graphing package has three entry points with distinct DOM boundaries: the ./ui export (src/ui/index.ts) requires a DOM and MathLive and is loaded by design-tool editors through a dynamic import; ./server (src/server.ts) is a DOM-free surface exposing engine SVG rendering, description, analysis, answer-board scoring and helpSections, and never loads MathLive; src/page.ts is the client bundle entry.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/app/dashboard/%5Bid%5D/GraphItemEditor.tsx#L78-L78",
+          "version": "repo-lines-v1:sha256:01d39b2b6e95b144b995059997728c543ec908ba4a928cfaa06e7d3f338b107d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFkMzliMmI2ZTk1YjE0NGI5OTUwNTk5OTc3MjhjNTQzZWM5MDhiYTRhOTI4Y2ZhYTA2ZTdkM2YzMzhiMTA3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFkMzliMmI2ZTk1YjE0NGI5OTUwNTk5OTc3MjhjNTQzZWM5MDhiYTRhOTI4Y2ZhYTA2ZTdkM2YzMzhiMTA3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTA5ZjJmYTE3MDNhMTYwZGU5NTkxZTQyNTlmZjY2ZWVkNjUzODExMzUzOTk0MTMwY2UyNWM5Y2NmMzYzYzA0OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTFlNjE5MTJjZTg3YTU4ODQ4YzQwZDBmMGU1YzY3Yzc2NWEwOGYxYzk0YzM1NjJkZDA0NmQ1NTc2OTU4M2QxMyJ9"
+        },
+        {
+          "resource": "repo://packages/graphing/package.json",
+          "version": "repo-file-v1:sha256:310d5c221c57d93d4d9a9a75529d5bd49a60018d1e74e62556da406d1cce595a"
+        },
+        {
+          "resource": "repo://packages/graphing/src/page.ts",
+          "version": "repo-file-v1:sha256:4a440fdc95a7876ecd5e0dc12f1215c579e1e8eb8deb13250200adcd85c0e367"
+        },
+        {
+          "resource": "repo://packages/graphing/src/server.ts",
+          "version": "repo-file-v1:sha256:688a711b9c0f7f0a6987daa0d61b9259a14116a0be51d2bd7857048253c7caeb"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/index.ts",
+          "version": "repo-file-v1:sha256:7c9331bfff56ee81abef01f3bf222054063438f97306b09b72e6adebdb5dd500"
+        }
+      ]
+    },
+    {
+      "id": "claim_c00a6b609af348b0a80de81a1d0b02e5",
+      "statement": "The engine's server-side SVG module engine/svg.ts imports gridStep, tickLabel and ticks from the browser-side ui/viewport.ts, so the pure viewport arithmetic is shared between the server SVG path and the browser canvas, and ui/viewport.ts must stay free of DOM access.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/engine/svg.ts#L1-L11",
+          "version": "repo-lines-v1:sha256:2cfd7aac45e9ab55291ed2d12ec16aa765c6b4d5f6e18a36c0a1a9b5ff8d2a36:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhOWViNWI2OGU3NDU2MTFkZjAxYzBhZDg4OWQ2NDY4NmM0MDY5OTQ3YjE1NmFkNWM2ZGVjOTFkN2RlZTdlMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3NWMxNDhiZDRlM2YzOTQyMzA4M2MxMWYwNDhlYzQ1YTAwMmQ0NmFmOWRiNjIxN2ExMzM2ZTlhODRkYjEwZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhMDQzMzhlMTFiMDViN2JhYTEwNGNmZmNkZDc0OWZjMzU2Yjk1YTlkYjM1YTg1YmJhZjUyOGFhN2M0MjY5NmQifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/viewport.ts",
+          "version": "repo-file-v1:sha256:725e888c62dcdebf286ea2ddb8d59d52282635f43584d12580b29e4689891abc"
+        }
+      ]
+    },
+    {
+      "id": "claim_c91cd0f59e5a4effb61ff0d5396a1e58",
+      "statement": "The design tool's preview and print views render stimulus graphs and answer boards as SVG strings on the server through renderGraphSvg and renderBoardSvg, using the same engine analysis and implicit tracer as the student calculator, so those views need no script.",
+      "evidence": [
+        {
+          "resource": "repo://design-tool/lib/preview/renderHtml.ts#L41-L41",
+          "version": "repo-lines-v1:sha256:7aa25bec3891eec283216a71ac68c2a12cc838d882072b0a198c9d4989e4a323:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2FhMjViZWMzODkxZWVjMjgzMjE2YTcxYWM2OGMyYTEyY2M4MzhkODgyMDcyYjBhMTk4YzlkNDk4OWU0YTMyMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2FhMjViZWMzODkxZWVjMjgzMjE2YTcxYWM2OGMyYTEyY2M4MzhkODgyMDcyYjBhMTk4YzlkNDk4OWU0YTMyMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzAwMjk5NzBhYWI3ZGQxZDg1MWU1YWEzMzJlNDk4YWU4ZGMyNWYwN2I3MzNlMmJjZWNlMDM5N2NiMzJlMmIwNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmY5MjczZmVlM2EyNDI3NTFmMDQ4NjI1NGQ0YTk4MDJhNGY4ZmIxZGU3NzM0YjFhZDg5NzZkZjFkMzlkY2ZlZiJ9"
+        },
+        {
+          "resource": "repo://packages/graphing/src/engine/svg.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:8a22c4f68c430b013471f8d76a83ba7f58bf8931eb1ea98a511870ebc833a08b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhOWViNWI2OGU3NDU2MTFkZjAxYzBhZDg4OWQ2NDY4NmM0MDY5OTQ3YjE1NmFkNWM2ZGVjOTFkN2RlZTdlMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MjExMmI2MTdkNGMxOWVhOGIwMzVmNWI5ZjVlNmQwOTU3OGRiMjdlYjViZTg1NzMxZDM4N2MyZWFhYzlmMWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxOTgzN2NlYjgyMzRhNzQwNTRkYzYyNzdmZTk5YzY0MzgxNTU1NzU1ZmJhZDMxNGIzM2I4MjFkNDU4NmRmNzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_70febac051bd463594bbe22ed776c8ae",
+      "statement": "The UI's drawImplicit caches each implicit or region trace in a WeakMap keyed by the Analysis object, and re-traces only when the view bounds or pixel size change, so panning redraws from cache until the view moves.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/ui/implicit.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:d633fa1184f2300c10d4333673d3a7922b21e2365c1208330d8175b54abb908a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkOWQ0OGE4ZGMyMDY5YWE1Y2E5ZjcyOTJkYzViNTU5NjU3YmE5NmI4ZmQzNzU5NDIzOWQ5YTU1MDk0YjhmYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NzJmODE0YTljMTRiNTYzNDIwM2U4YTU5ZmU3ZGM3OTkxODc4OTRkZWFmNmJiOWZkYjU4OTRmNjRlNTUzZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiZDZhOTU0ZDQyZTZmN2RlY2MwOWE4NjdiYmIyYTlmMjk1NjljN2QwMThkNWRmM2M1ZGExNDBhZjg1NjE3NGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c8699b014d294369b9a472e675a3ff8a",
+      "statement": "Implicit and region tracing is performed by the engine (traceImplicit and traceRegion) as a quadtree with interval arithmetic that draws curves by marching squares at about 2 px leaves; the UI derives the leaf box budget from the row's Analysis.cost via boxBudget, so costly rows draw less rather than run longer.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/engine/implicit.ts#L1-L35",
+          "version": "repo-lines-v1:sha256:3bdcb38a5528dba9ca89f75a64052b1081b689921572663e79a47af79719e17c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZWZiMDJhZDQzNDI0ZmU3N2RlZGJmZTM1YzJjYmZhZjE5ODExNDUxZTU2ZGQ4N2Y3ODZiZWZhZjk4MWIyMGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0NDRkZjlhZGVkMDA3ODNiOWQ1OTI3Y2ZkNmZiMjY0NGNhODNkYjk1ZmNkNWM0YTllNmJkZmE2YzA1OGFkOTkifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/engine/implicit.ts#L131-L180",
+          "version": "repo-lines-v1:sha256:272ac8e50f7fc4a8f0cc92c17a5ce078614e525906a6cf49828c78b1f43b1abf:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2YjU5NmQ1YzAxMGZkMDhkYmM2ZjU0ZmVlZTU3NGE3ZTNiMGI0ZWVhNzc4NjM2ZDVhNmVhOWE4MWE3NDY2MDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1NGMwMTZmZGU4ZDQyOTc2YzM4MTU2OGRlNjNmMTU2N2VmYmIzYmUxNWMwYTUxMjRkYWUxYmNmYjk1NDZkY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiNDBkNTMwZDg4OTI3NWExMTkxZTQzMTE1YmJjMmJmNjRiZTNjNGMwZGJkMDI2YzAzMDI3MjgyM2Y5ZjQ0NzAifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/src/ui/implicit.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:d633fa1184f2300c10d4333673d3a7922b21e2365c1208330d8175b54abb908a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkOWQ0OGE4ZGMyMDY5YWE1Y2E5ZjcyOTJkYzViNTU5NjU3YmE5NmI4ZmQzNzU5NDIzOWQ5YTU1MDk0YjhmYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NzJmODE0YTljMTRiNTYzNDIwM2U4YTU5ZmU3ZGM3OTkxODc4OTRkZWFmNmJiOWZkYjU4OTRmNjRlNTUzZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiZDZhOTU0ZDQyZTZmN2RlY2MwOWE4NjdiYmIyYTlmMjk1NjljN2QwMThkNWRmM2M1ZGExNDBhZjg1NjE3NGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c5b9d235ba31464285c0b92edcdca211",
+      "statement": "When the tracer exhausts its box budget it returns a result flagged truncated, and the picture is incomplete; the tests require a dense curve under a small budget to report truncation.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/src/engine/implicit.ts#L36-L45",
+          "version": "repo-lines-v1:sha256:e44607f3e9db66ffb9a9e394f0556054d597b8ce01d7ba1f1cf902db1a066c35:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNzdkOTBjN2M3MTkzODYwZDg0YWE5MWUwNmE3MTk5YTVlYWU2MzMzNGIzZTg2Y2VlMjViNDE2MGM1NzEwMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlZDA1ZmI3NDI2YWNiOTViOGE5ZjcwNDAzMGY1YzY1MGU3M2U0NGQwN2ZiMzYxNDEyZDlhNDAyZTBlOWMxYzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2M2Y4YTRhNWYxOTkzYmE1ZmUzOTUzNzBkYmJiZDdjZGFhNjRkMmI0NGQxNDY0YWRlMTk4MjE1YzJlMzdlMzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5ZjQyYzZhYzIwNzQ2OWY4ZTgzNjdmNWQyNzk5NzRiYWU3YjBiZmVhOTU5ODcyMTYxNTg1MDQ0NGRjMGI3MWEifQ"
+        },
+        {
+          "resource": "repo://packages/graphing/test/implicit.test.ts#L147-L210",
+          "version": "repo-lines-v1:sha256:3ce72afdfa9c574a7c17ebc675863ec6592c93d6be5db8825810bb32790ae73e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxOTNjZGI4ODI0MzIyYWMwYTMzNzIwMTQ1YzgwYzQxZTNmZWJmZGU2ODRkYWExN2M5MjRhYjg1ZTUxM2FhNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhMWRkN2FkOGFjYmQwMmY1OThhMWY5OWRiODI4MGUzODEwYjY4MzFjY2E0MWM3YzNkNGRjNTg3MDExZTYzMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NzlkMTE4ZDZlM2NiZjQ1MDUzOTc0OGRlZTdhNDMwN2FjYmU2NDQ2Y2JhMjk3ZjI3NjBmYTVkMGJiYTFiYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5ZjlkMjBlYmUwOWEzNDExNzljMzBiYjhhYmRhYzNjMjYzZWFiNzI2MTU5MzQzNTIzMTVmYTBjNGY2MmYyOTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f2da21ba222642ada77ccee5d76f8d30",
+      "statement": "The engine's implicit tracing rules are covered by implicit.test.ts: equations (circle, hyperbola, pole, restriction, budget and redraw speed), inequalities (filled disc area, filled parabola region, chained 0<y<x) and chainSegments joining.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/test/implicit.test.ts#L147-L254",
+          "version": "repo-lines-v1:sha256:db06ae0ee781010428dab0c74f353b79be24394705508899c51c16bb7b5114e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyMTkzY2RiODgyNDMyMmFjMGEzMzcyMDE0NWM4MGM0MWUzZmViZmRlNjg0ZGFhMTdjOTI0YWI4NWU1MTNhYTYxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNzc5ZDExOGQ2ZTNjYmY0NTA1Mzk3NDhkZWU3YTQzMDdhY2JlNjQ0NmNiYTI5N2YyNzYwZmE1ZDBiYmExYmMyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_a302e8105e9e4587b4dee28ebb0b5cdc",
+      "statement": "stimulus.test.ts covers the engine-side latexToText, describeGraph and renderGraphSvg behaviour; no package test drives the DOM mount of mountStimulus.",
+      "evidence": [
+        {
+          "resource": "repo://packages/graphing/test/stimulus.test.ts",
+          "version": "repo-file-v1:sha256:c5ac81f187684ec454c9f91c0f4100dfd4c377359a7deaf763d4b210d8253e0d"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T08:03:27.802Z"
+    "at": "2026-12-28T08:03:23.201Z"
   }
 }
