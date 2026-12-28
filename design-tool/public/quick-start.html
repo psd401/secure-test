@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecureTest Quick Start</title>
+<meta name="description" content="SecureTest in a minute: how teachers build, give and score a test, and how students take one.">
+<link rel="icon" href="/icon.png">
+<!--
+  Animated quick start: a Teacher side and a Student side (#student). Public page.
+  The full steps live in help.html.
+
+  UPKEEP:
+  - The scenes are drawn, not recorded. Button labels must match the app's
+    exactly; when one changes, change it here and in help.html.
+  - Each scene's HTML is its LAST frame. That frame is what people see with
+    motion turned off, with no JavaScript, and when a scene ends. The SCENES
+    timelines at the bottom only replay how it got there: an element with
+    class "on" is visible or active in the last frame.
+  - Nothing here names a real student, staff member, hostname or assessment.
+    Student names are the demo roster's (lib/dev/demoRoster.ts).
+-->
+<style>
+  @font-face {
+    font-family: "Inter";
+    src: url("/fonts/inter-latin-var.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root {
+    color-scheme: light;
+    --ink: #1d1d1f;
+    --muted: #62626a;
+    --soft: #f5f5f7;
+    --line: #dfe3e6;
+    --pacific: #25424c;
+    --cedar: #466857;
+    --whulge: #346780;
+    --sea-foam: #eeebe4;
+    --mist: #f3f8fa;
+    --ease: cubic-bezier(.22, .8, .24, 1);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: #fff; color: var(--ink); overflow-x: hidden;
+    font: 17px/1.47 -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--whulge); }
+  :focus-visible { outline: 3px solid var(--whulge); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+
+  /* ---- bar ---- */
+  .bar {
+    position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.82);
+    -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid rgba(0,0,0,.08);
+  }
+  .bar > div { max-width: 1080px; margin: 0 auto; padding: 9px 20px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; color: var(--ink); text-decoration: none; justify-self: start; }
+  .brand img { width: 26px; height: 26px; }
+  .bar .more { justify-self: end; font-size: 15px; text-decoration: none; white-space: nowrap; }
+  .bar .more:hover { text-decoration: underline; }
+  .switch { display: grid; grid-template-columns: 1fr 1fr; position: relative; background: #e8e8ed; border-radius: 99px; padding: 3px; }
+  .switch::before {
+    content: ""; position: absolute; inset: 3px 50% 3px 3px; background: #fff; border-radius: 99px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.16); transition: transform .4s var(--ease);
+  }
+  .student .switch::before { transform: translateX(100%); }
+  .switch a { position: relative; padding: 5px 20px; border-radius: 99px; text-align: center; text-decoration: none; color: var(--muted); font-size: 15px; font-weight: 500; }
+  .switch a[aria-current] { color: var(--ink); font-weight: 600; }
+
+  /* ---- type ---- */
+  h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.035em; line-height: 1.05; text-wrap: balance; }
+  h1 { font-size: clamp(2.7rem, 7.6vw, 5.6rem); }
+  h1 span { white-space: nowrap; }
+  h2 { font-size: clamp(2.2rem, 5.6vw, 4rem); }
+  .say { font-size: clamp(1.1rem, 2.1vw, 1.45rem); line-height: 1.38; color: var(--muted); margin: 16px auto 0; max-width: 32ch; letter-spacing: -.012em; text-wrap: balance; }
+  .step { display: block; font-size: 1.05rem; font-weight: 600; color: var(--cedar); margin-bottom: 10px; letter-spacing: 0; }
+
+  .hero, .scene, .real, .end { padding: clamp(64px, 10vw, 128px) 20px; text-align: center; }
+  .hero { padding-top: clamp(40px, 5vw, 64px); }
+  .hero .stage { max-width: min(940px, 100vh); margin-top: clamp(28px, 4vw, 44px); }
+  .scene:nth-of-type(odd) { background: var(--soft); }
+  .scene.dark { background: #0c1518; color: #f5f5f7; }
+  .scene.dark .say { color: #a9b7bc; }
+  .scene.dark .step { color: #9cc3ae; }
+
+  /* ---- stage: everything inside is sized in em, from the stage's width ---- */
+  .stage { max-width: min(940px, 124vh); margin: clamp(32px, 5vw, 60px) auto 0; container-type: inline-size; position: relative; }
+  .art { font-size: max(1.75cqw, 9.5px); line-height: 1.35; text-align: left; color: var(--pacific); position: relative; }
+  .ctl {
+    position: absolute; right: 0; bottom: -52px; width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(120,130,135,.18); color: inherit; display: grid; place-items: center;
+  }
+  .ctl:hover { background: rgba(120,130,135,.32); }
+  .ctl svg { width: 16px; height: 16px; fill: currentColor; }
+  .ctl path { display: none; }
+  .ctl[data-do="pause"] .i-pause, .ctl[data-do="play"] .i-play, .ctl[data-do="replay"] .i-replay { display: block; }
+
+  /* reveal, press, pointer */
+  .r { transition: opacity .5s var(--ease), transform .6s var(--ease); }
+  .r:not(.on) { opacity: 0; transform: translateY(.8em) scale(.985); }
+  .press { transform: scale(.95); filter: brightness(.9); }
+  .ptr { position: absolute; left: 0; top: 0; width: 1.7em; height: 1.7em; z-index: 5; opacity: 0; transition: transform .7s var(--ease), opacity .3s; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+  .ptr.show { opacity: 1; }
+  .typing::after { content: ""; display: inline-block; width: 1.5px; height: 1.05em; background: var(--whulge); vertical-align: -.16em; margin-left: 1px; }
+
+  /* ---- drawn UI ---- */
+  .win { background: var(--mist); border-radius: 1em; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 2.6em 5em -1.6em rgba(20,45,55,.38); }
+  .win > .top { height: 2.5em; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: .5em; padding: 0 1em; }
+  .top i { width: .75em; height: .75em; border-radius: 50%; background: #d5dadd; }
+  .pad { padding: 1.7em; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: .8em; padding: 1.3em; }
+  .b { display: inline-flex; align-items: center; justify-content: center; gap: .4em; border-radius: .55em; padding: .5em 1em; font-weight: 600; background: var(--cedar); color: #fff; white-space: nowrap; transition: transform .18s, filter .18s, background .3s, color .3s; }
+  .b.line { background: #fff; color: var(--pacific); box-shadow: inset 0 0 0 1px #b9c8ce; }
+  .b.blue { background: var(--whulge); }
+  .cap { font-size: .82em; color: #5a6c73; }
+  .field { border: 1px solid #a9b9c0; border-radius: .5em; padding: .55em .8em; min-height: 2.5em; background: #fff; }
+  .t { font-weight: 650; font-size: 1.25em; letter-spacing: -.01em; }
+  .row { display: flex; align-items: center; gap: 1em; }
+  .sp { margin-left: auto; }
+  .opt { display: flex; align-items: center; gap: .7em; padding: .42em 0; }
+  .opt::before { content: ""; flex: none; width: 1.05em; height: 1.05em; border-radius: 50%; border: 1.5px solid #7d8f96; background: #fff; transition: box-shadow .25s, border-color .25s; }
+  .opt.pick.on::before { border-color: var(--whulge); box-shadow: inset 0 0 0 .24em #fff, inset 0 0 0 1em var(--whulge); }
+  .pill { font-size: .82em; font-weight: 600; border-radius: 99px; padding: .25em .85em; background: #e4ecef; white-space: nowrap; }
+  .pill.ok { background: #e0ece4; color: #355443; }
+  .swap { display: inline-grid; }
+  .swap > * { grid-area: 1 / 1; }
+  .swap > .a { transition: opacity .3s; }
+  .swap > .a:not(.on) { opacity: 0; }
+
+  /* a Mac */
+  .mac { width: 86%; margin: 0 auto; }
+  .lid { background: #111416; border-radius: 1.5em 1.5em .3em .3em; padding: .85em .85em 1em; box-shadow: inset 0 0 0 1px #4a5357, 0 3em 5em -2em rgba(0,0,0,.45); }
+  .scr { aspect-ratio: 16 / 10; border-radius: .7em; overflow: hidden; position: relative; background: linear-gradient(155deg, #cfe0e4, #8fb0b9 55%, #55808e); }
+  .base { height: 1em; margin: 0 -6.5%; background: linear-gradient(#d8dcde, #9ba2a5); border-radius: .15em .15em 1.2em 1.2em; position: relative; }
+  .base::before { content: ""; position: absolute; left: 43%; right: 43%; top: 0; height: .42em; background: #8b9295; border-radius: 0 0 .5em .5em; }
+  .layer { position: absolute; inset: 0; transition: opacity .6s var(--ease), transform .8s var(--ease); }
+  .layer:not(.on) { opacity: 0; transform: scale(1.04); }
+  .ghost { position: absolute; background: rgba(255,255,255,.88); border-radius: .8em; box-shadow: 0 1em 2em -.8em rgba(0,0,0,.4); padding: 1em; }
+  .ghost u { display: block; height: .55em; border-radius: 9px; background: #ccd8dc; margin-bottom: .6em; }
+  .dock { position: absolute; bottom: 3%; left: 50%; transform: translateX(-50%); display: flex; gap: .55em; padding: .5em .6em; border-radius: 1.1em; background: rgba(255,255,255,.42); }
+  .dock i { width: 2.4em; height: 2.4em; border-radius: .6em; background: rgba(255,255,255,.75); }
+  .dock i:nth-child(3) { background: var(--pacific) url("/brand/psd-emblem-white.png") center / 70% no-repeat; }
+  .lock { position: absolute; inset: 0; display: grid; place-items: center; background: #0c1518; }
+  .lock svg { width: 7em; }
+  .shackle { transition: transform .45s var(--ease); }
+  .lock:not(.shut) .shackle { transform: translateY(-5px); }
+  .test { background: #fff; display: flex; flex-direction: column; font-size: 1.28em; }
+  .test .head { display: flex; align-items: center; gap: 1em; padding: .8em 1.4em; border-bottom: 1px solid var(--line); font-weight: 600; }
+  .test .q { padding: 1.6em 2.2em; flex: 1; min-height: 0; }
+  .test .q .t { margin-bottom: .6em; }
+  .pager { display: flex; align-items: center; gap: .45em; padding: .8em 1.4em; border-top: 1px solid var(--line); }
+  .pager i { font-style: normal; font-size: .85em; width: 1.9em; height: 1.9em; display: grid; place-items: center; border-radius: .4em; box-shadow: inset 0 0 0 1px #b9c8ce; transition: all .3s; }
+  .pager i.ok.on { color: #355443; box-shadow: inset 0 0 0 1.5px var(--cedar); font-weight: 700; }
+  .pager i.now { background: var(--whulge); color: #fff; box-shadow: none; }
+  .entry { background: var(--mist); display: grid; place-items: center; }
+  .entry .card { width: 62%; min-width: 25em; box-shadow: 0 1.4em 3em -1.4em rgba(20,45,55,.35); }
+  .emb { width: 4.6em; height: 4.6em; border-radius: 1.1em; background: var(--pacific) url("/brand/psd-emblem-white.png") center / 72% no-repeat; }
+  .mid { text-align: center; }
+  .mid .emb { margin: 0 auto .9em; }
+  .code { font: 600 1.5em/1 ui-monospace, Menlo, monospace; letter-spacing: .28em; }
+
+  /* build */
+  .two { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.4em; align-items: start; min-height: 20em; }
+  .two .card { min-height: 20em; }
+  .menu { position: absolute; z-index: 3; top: 3.1em; left: 0; background: #fff; border-radius: .7em; padding: .4em; width: 14em; box-shadow: 0 0 0 1px var(--line), 0 1.4em 2.6em -1em rgba(0,0,0,.35); }
+  .menu span { display: block; padding: .45em .8em; border-radius: .45em; }
+  .menu .hot { background: #e4ecef; font-weight: 600; }
+
+  /* try */
+  .try { display: grid; grid-template-columns: 1fr 1.55fr; gap: 2.4em; align-items: center; }
+  .try .mac { width: 90%; }
+  .try .scr { font-size: .74em; }
+
+  /* give */
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8em; margin: 1.2em 0; }
+  .tiles .card { padding: .7em 1em; }
+  .tiles b { font-size: 1.9em; line-height: 1.1; display: block; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .who { display: grid; grid-template-columns: 1.2fr 1.4fr 8em; align-items: center; gap: 1.4em; padding: .72em 1.2em; border-top: 1px solid var(--line); }
+  .who:first-child { border: 0; }
+  .who > span:last-child { justify-self: end; }
+  .meter { height: .5em; border-radius: 9px; background: #e3eaed; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; background: var(--whulge); border-radius: 9px; transition: width 1.3s var(--ease); }
+  .meter i.on { width: var(--w); }
+
+  /* score */
+  .ans { background: var(--sea-foam); border-radius: .5em; padding: .9em 1.1em; margin: .8em 0 1.1em; }
+  .rub { display: grid; grid-template-columns: 11em repeat(3, 1fr); gap: .5em; align-items: center; margin-top: .7em; }
+  .cell { text-align: center; padding: .55em .3em; border-radius: .5em; box-shadow: inset 0 0 0 1px #c3d0d5; background: #fff; transition: all .4s var(--ease); }
+  .cell.on { background: var(--whulge); color: #fff; box-shadow: none; font-weight: 600; }
+
+  /* ---- real picture, end ---- */
+  .real figure { margin: clamp(32px, 5vw, 56px) auto 0; max-width: 1000px; }
+  .real img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 40px 70px -34px rgba(20,45,55,.4); }
+  .end { background: var(--soft); }
+  .links { display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: center; align-items: center; margin-top: 30px; }
+  .go { background: var(--pacific); color: #fff; text-decoration: none; padding: 12px 26px; border-radius: 99px; font-weight: 600; }
+  .go:hover { background: #18313a; }
+
+  @container (max-width: 600px) {
+    .mac { width: 90%; }
+    .two, .try { grid-template-columns: 1fr; }
+    .two .card { min-height: 0; }
+    .two .card.edit { min-height: 21em; }
+    .try .scr { font-size: .8em; }
+    .who { grid-template-columns: 1fr 1fr 7.5em; gap: .8em; }
+    .rub { grid-template-columns: repeat(3, 1fr); }
+    .rub > .crit { grid-column: 1 / -1; }
+    .test { font-size: 1.02em; }
+    .scr { aspect-ratio: 4 / 3; }
+    .entry .card { min-width: 0; width: 84%; padding: 1em; }
+  }
+  @media (max-width: 640px) {
+    .brand span { display: none; }
+    .switch a { padding: 5px 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+    .ctl { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div>
+    <a class="brand" href="/dashboard" aria-label="Open SecureTest"><img src="/brand/psd-emblem-2color.png" alt=""><span>SecureTest</span></a>
+    <nav class="switch" aria-label="Choose a side">
+      <a href="#teacher" aria-current="true">Teacher</a>
+      <a href="#student">Student</a>
+    </nav>
+    <a class="more" href="/help.html">Full help</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 data-side="teacher"><span>Build it.</span> <span>Lock it.</span> <span>Score it.</span></h1>
+    <h1 data-side="student">Sign in. Join. Go.</h1>
+    <div class="stage" data-scene="lock">
+      <div class="art" role="img" aria-label="A Mac's desktop and open windows disappear, a padlock closes, and a test fills the screen.">
+        <div class="mac"><div class="lid"><div class="scr">
+          <div class="layer desk">
+            <div class="ghost" style="left:9%;top:11%;width:46%;height:52%"><u style="width:40%"></u><u></u><u style="width:85%"></u><u style="width:92%"></u><u style="width:60%"></u></div>
+            <div class="ghost" style="right:8%;top:24%;width:36%;height:44%"><u style="width:55%"></u><u></u><u style="width:70%"></u></div>
+            <div class="dock"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="layer lock shut">
+            <svg viewBox="0 0 48 60" fill="none"><path class="shackle" d="M12 28V18a12 12 0 0 1 24 0v10" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="4" y="27" width="40" height="30" rx="8" fill="#fff"/></svg>
+          </div>
+          <div class="layer test on">
+            <div class="head">Cell Structure Check-in <span class="sp cap">Time left 29:58</span></div>
+            <div class="q"><div class="t">Which part of the cell stores its DNA?</div>
+              <div class="opt">Ribosome</div><div class="opt pick on">Nucleus</div><div class="opt">Membrane</div></div>
+            <div class="pager"><i class="now">1</i><i>2</i><i>3</i><i>4</i><i>5</i><span class="b blue sp">Next</span></div>
+          </div>
+        </div></div><div class="base"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Teacher ================= -->
+  <div data-side="teacher" id="side-teacher">
+    <section class="scene">
+      <h2><span class="step">Build</span>Write it. See it.</h2>
+      <p class="say">Add a question. The student preview keeps up.</p>
+      <div class="stage" data-scene="build">
+        <div class="art" role="img" aria-label="A teacher presses Add question, chooses Multiple choice and types a question. The student preview beside it updates at the same time.">
+          <div class="win"><div class="top"><i></i><i></i><i></i></div><div class="pad">
+            <div class="row" style="margin-bottom:1.2em;position:relative">
+              <span class="b add">Add question</span>
+              <span class="cap r on saved sp">All changes saved</span>
+              <div class="menu r"><span class="hot">Multiple choice</span><span>Short answer</span><span>Essay</span><span>Matching</span></div>
+            </div>
+            <div class="two">
+              <div class="card edit"><div class="r on form">
+                <div class="cap">Question</div>
+                <div class="field" style="margin:.4em 0 1.1em"><span data-text="q">Where does photosynthesis happen?</span></div>
+                <div class="cap">Choices</div>
+                <div class="opt"><div class="field" style="flex:1"><span data-text="a">Mitochondrion</span></div></div>
+                <div class="opt pick on key"><div class="field" style="flex:1"><span data-text="b">Chloroplast</span></div></div>
+                <div class="opt"><div class="field" style="flex:1"><span data-text="c">Nucleus</span></div></div>
+              </div></div>
+              <div class="card"><div class="cap" style="margin-bottom:1em">Student preview</div>
+                <div class="t" style="min-height:1.4em;margin-bottom:.6em" data-echo="q">Where does photosynthesis happen?</div>
+                <div class="opt r on pa"><span data-echo="a">Mitochondrion</span></div>
+                <div class="opt r on pb"><span data-echo="b">Chloroplast</span></div>
+                <div class="opt r on pc"><span data-echo="c">Nucleus</span></div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene">
+      <h2><span class="step">Try</span>Take it first.</h2>
+      <p class="say">Publish, then practice on your own Mac. It's the real thing.</p>
+      <div class="stage" data-scene="try">
+        <div class="art" role="img" aria-label="A teacher presses Publish, then Practice on my Mac, and the locked test opens on the teacher's own Mac.">
+          <div class="try">
+            <div class="card" style="padding:1.7em">
+              <div class="t">Cell Structure Check-in</div>
+              <div class="swap" style="margin:.7em 0 1.4em"><span class="pill a draft">Draft</span><span class="pill ok a pubd on">Published</span></div>
+              <div style="display:grid;gap:.8em"><span class="b pub">Publish</span><span class="b line prac">Practice on my Mac</span></div>
+            </div>
+            <div class="mac"><div class="lid"><div class="scr">
+              <div class="layer desk"><div class="ghost" style="left:12%;top:14%;width:52%;height:50%"><u style="width:40%"></u><u></u><u style="width:80%"></u></div><div class="dock"><i></i><i></i><i></i><i></i><i></i></div></div>
+              <div class="layer lock shut"><svg viewBox="0 0 48 60" fill="none"><path class="shackle" d="M12 28V18a12 12 0 0 1 24 0v10" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="4" y="27" width="40" height="30" rx="8" fill="#fff"/></svg></div>
+              <div class="layer test on">
+                <div class="head">Cell Structure Check-in</div>
+                <div class="q"><div class="t">Which part of the cell stores its DNA?</div><div class="opt">Ribosome</div><div class="opt">Nucleus</div><div class="opt">Membrane</div></div>
+              </div>
+            </div></div><div class="base"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene">
+      <h2><span class="step">Give</span>Start. Then watch.</h2>
+      <p class="say">Students find the test in SecureTest. You see everyone on Monitor.</p>
+      <div class="stage" data-scene="give">
+        <div class="art" role="img" aria-label="A teacher presses Start session. A session code appears, and Monitor shows four students joining, working and handing in.">
+          <div class="win"><div class="top"><i></i><i></i><i></i></div><div class="pad">
+            <div class="row"><span class="t">Monitor</span><span class="code r on">BUW8H5</span><span class="b sp start">Start session</span></div>
+            <div class="tiles">
+              <div class="card"><b data-n="none">0</b><span class="cap">Not joined</span></div>
+              <div class="card"><b data-n="prog">2</b><span class="cap">In progress</span></div>
+              <div class="card"><b data-n="done">2</b><span class="cap">Handed in</span></div>
+            </div>
+            <div class="card" style="padding:0">
+              <div class="who w1"><b>Avery Brooks</b><div class="meter"><i class="on" style="--w:100%"></i></div><span class="swap"><span class="pill a s0">Not joined</span><span class="pill a s1">In progress</span><span class="pill ok a s2 on">Handed in</span></span></div>
+              <div class="who w2"><b>Jordan Castillo</b><div class="meter"><i class="on" style="--w:72%"></i></div><span class="swap"><span class="pill a s0">Not joined</span><span class="pill a s1 on">In progress</span></span></div>
+              <div class="who w3"><b>Mateo Dunn</b><div class="meter"><i class="on" style="--w:100%"></i></div><span class="swap"><span class="pill a s0">Not joined</span><span class="pill a s1">In progress</span><span class="pill ok a s2 on">Handed in</span></span></div>
+              <div class="who w4"><b>Priya Ellison</b><div class="meter"><i class="on" style="--w:43%"></i></div><span class="swap"><span class="pill a s0">Not joined</span><span class="pill a s1 on">In progress</span></span></div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene">
+      <h2><span class="step">Score</span>Less grading. Your call.</h2>
+      <p class="say">Answer keys score themselves. AI can score essays with your rubric; change any score.</p>
+      <div class="stage" data-scene="score">
+        <div class="art" role="img" aria-label="In the scoring queue, a teacher presses Score with AI. A rubric level is proposed for each criterion. The teacher changes one, then presses Approve.">
+          <div class="win"><div class="top"><i></i><i></i><i></i></div><div class="pad">
+            <div class="t" style="margin-bottom:.9em">Scoring queue</div>
+            <div class="card">
+              <div class="row"><b>Priya Ellison</b><span class="pill ok r on final sp">Scored 5 / 6</span></div>
+              <div class="ans">The membrane is a phospholipid bilayer. Channel and carrier proteins let specific ions and sugars cross.</div>
+              <div class="rub"><span class="crit">Explains the structure</span><span class="cell">Beginning</span><span class="cell">Developing</span><span class="cell c1 on">Proficient</span></div>
+              <div class="rub"><span class="crit">Connects to function</span><span class="cell c0">Beginning</span><span class="cell c2 on">Developing</span><span class="cell">Proficient</span></div>
+              <div class="row" style="margin-top:1.4em"><span class="b ai">Score with AI</span><span class="b line r on apv">Approve</span></div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="real">
+      <h2>And for real.</h2>
+      <figure><img src="/help/build-preview.png" loading="lazy" alt="The SecureTest editor: the outline, a multiple-choice question, and the live student preview side by side"></figure>
+    </section>
+  </div>
+
+  <!-- ================= Student ================= -->
+  <div data-side="student" id="side-student">
+    <section class="scene">
+      <h2><span class="step">Sign in</span>Open SecureTest.</h2>
+      <p class="say">Use your school Google account.</p>
+      <div class="stage" data-scene="signin">
+        <div class="art" role="img" aria-label="A student opens SecureTest on a Mac and presses Sign in with Google.">
+          <div class="mac"><div class="lid"><div class="scr"><div class="layer entry on"><div class="card mid">
+            <div class="emb"></div><div class="t">SecureTest</div>
+            <div class="swap" style="margin-top:1.1em;justify-items:center;align-items:center"><span class="a out"><span class="b gbtn">Sign in with Google</span></span><span class="a in on"><span class="pill ok">✓ Signed in</span></span></div>
+          </div></div></div></div><div class="base"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene">
+      <h2><span class="step">Join</span>There's your test.</h2>
+      <p class="say">Press Join. Not on the list? Type your teacher's code.</p>
+      <div class="stage" data-scene="join">
+        <div class="art" role="img" aria-label="The test appears under Your tests with a Join button. Below it, a student can type a six-character code from the teacher instead.">
+          <div class="mac"><div class="lid"><div class="scr"><div class="layer entry on"><div class="card">
+            <div class="t">Your tests</div>
+            <div class="row r on item" style="padding:.9em 0 1.2em"><div><b>Cell Structure Check-in</b></div><span class="b sp jbtn">Join</span></div>
+            <div style="border-top:1px solid var(--line);padding-top:1em"><div class="cap">Or enter a code from your teacher</div>
+              <div class="row" style="margin-top:.5em"><div class="field" style="flex:1"><span class="code" style="font-size:1.15em" data-text="code">BUW8H5</span></div><span class="b line">Join</span></div></div>
+          </div></div></div></div><div class="base"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene dark">
+      <h2><span class="step">Work</span>Just you and the test.</h2>
+      <p class="say">Your Mac locks to the test. Answers save as you go.</p>
+      <div class="stage" data-scene="work">
+        <div class="art" role="img" aria-label="The Mac locks and the test fills the screen. The student picks an answer, then types a short answer, and each question is checked off.">
+          <div class="mac"><div class="lid"><div class="scr">
+            <div class="layer lock shut"><svg viewBox="0 0 48 60" fill="none"><path class="shackle" d="M12 28V18a12 12 0 0 1 24 0v10" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="4" y="27" width="40" height="30" rx="8" fill="#fff"/></svg></div>
+            <div class="layer test on">
+              <div class="head">Cell Structure Check-in <span class="sp cap">Time left 24:10</span></div>
+              <div class="q" style="position:relative">
+                <div class="r q1" style="position:absolute;inset:1.6em 2.2em"><div class="t">Which part of the cell stores its DNA?</div><div class="opt">Ribosome</div><div class="opt pick on o1">Nucleus</div><div class="opt">Membrane</div></div>
+                <div class="r on q2" style="position:absolute;inset:1.6em 2.2em"><div class="t">What do ribosomes make?</div><div class="field" style="min-height:5em"><span data-text="r">They build proteins from amino acids.</span></div><div class="cap r on sv" style="margin-top:.5em">Saved.</div></div>
+              </div>
+              <div class="pager"><i class="ok p1 on">1</i><i class="ok p2 on">2</i><i>3</i><i>4</i><i>5</i><span class="b blue sp nx">Next</span></div>
+            </div>
+          </div></div><div class="base"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene">
+      <h2><span class="step">Hand in</span>Check it. Done.</h2>
+      <p class="say">Review your answers, then finish and hand in.</p>
+      <div class="stage" data-scene="handin">
+        <div class="art" role="img" aria-label="The Review and hand in page shows 5 of 5 answered. The student presses Finish and hand in, and Your tests shows the test as Done.">
+          <div class="mac"><div class="lid"><div class="scr">
+            <div class="layer test rev">
+              <div class="head">Review and hand in</div>
+              <div class="q"><div class="t cnt">5 of 5 answered.</div>
+                <div class="pager" style="border:0;padding:.4em 0 1.8em"><i class="ok on">1</i><i class="ok on">2</i><i class="ok on">3</i><i class="ok on">4</i><i class="ok on">5</i></div>
+                <span class="b blue fin">Finish and hand in</span></div>
+            </div>
+            <div class="layer entry on home"><div class="card"><div class="t">Your tests</div>
+              <div class="row" style="padding:.9em 0 .2em"><b>Cell Structure Check-in</b><span class="sp pill ok r on dn">Done ✓</span></div></div></div>
+          </div></div><div class="base"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="real">
+      <h2>And for real.</h2>
+      <figure><img src="/help/sources-beside.png" loading="lazy" alt="A real test page in SecureTest: three labelled sources on the left and the questions on the right"></figure>
+    </section>
+  </div>
+
+  <section class="end">
+    <h2 data-side="teacher">Ready when you are.</h2>
+    <h2 data-side="student">You're ready.</h2>
+    <div class="links" data-side="teacher">
+      <a class="go" href="/dashboard">Open SecureTest</a>
+      <a href="/help.html">Full help</a>
+      <a href="/teacher-guide.html">Printable one-pager</a>
+    </div>
+    <p class="say" data-side="student">Stuck? Tell your teacher.</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+  // ---- Teacher | Student. #student is a link teachers can send. ----
+  function side(scroll) {
+    const s = location.hash === "#student" ? "student" : "teacher";
+    document.body.classList.toggle("student", s === "student");
+    $$("[data-side]").forEach((el) => { el.hidden = el.dataset.side !== s; });
+    $$(".switch a").forEach((a) => {
+      if (a.hash === "#" + s) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+    if (scroll) window.scrollTo(0, 0);
+  }
+  addEventListener("hashchange", () => side(true));
+  side(false);
+
+  // Motion off: every scene stays on its last frame, which is the HTML itself.
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+
+  // ---- Timelines. Each step: [wait before it (ms), action, selector, value] ----
+  const LOCK = (t) => [[t, "off", ".desk"], [0, "on", ".lock"], [650, "on", ".lock", "shut"], [850, "on", ".test"], [0, "off", ".lock"]];
+  const SCENES = {
+    lock: { start: [".desk"], steps: [...LOCK(1300), [1100, "click", ".pick"], [150, "on", ".pick"]] },
+    build: { start: [], steps: [
+      [500, "click", ".add"], [100, "on", ".menu"], [700, "click", ".hot"], [100, "off", ".menu"], [100, "on", ".form"],
+      [400, "type", "q"], [250, "on", ".pa"], [0, "type", "a"], [150, "on", ".pb"], [0, "type", "b"], [150, "on", ".pc"], [0, "type", "c"],
+      [300, "click", ".key"], [100, "on", ".key"], [400, "on", ".saved"]] },
+    try: { start: [".draft", ".desk"], steps: [
+      [600, "click", ".pub"], [150, "off", ".draft"], [0, "on", ".pubd"], [800, "click", ".prac"], ...LOCK(500)] },
+    give: { start: [".s0"], n: { none: 4, prog: 0, done: 0 }, steps: [
+      [600, "click", ".start"], [150, "on", ".code"],
+      [900, "join", ".w1"], [350, "join", ".w3"], [450, "join", ".w2"], [500, "join", ".w4"],
+      [1500, "done", ".w3"], [900, "done", ".w1"]] },
+    score: { start: [], steps: [
+      [700, "click", ".ai"], [700, "on", ".c1"], [350, "on", ".c0"], [300, "on", ".apv"],
+      [900, "click", ".c2"], [100, "off", ".c0"], [0, "on", ".c2"], [800, "click", ".apv"], [200, "on", ".final"]] },
+    signin: { start: [".entry", ".out"], steps: [[900, "click", ".gbtn"], [300, "off", ".out"], [200, "on", ".in"]] },
+    join: { start: [".entry"], steps: [[700, "on", ".item"], [900, "move", ".jbtn"], [900, "type", "code"], [500, "click", ".jbtn"]] },
+    work: { start: [".q1"], steps: [
+      [300, "on", ".lock"], [700, "on", ".lock", "shut"], [850, "on", ".test"], [0, "off", ".lock"],
+      [900, "click", ".o1"], [100, "on", ".o1"], [300, "on", ".p1"], [600, "click", ".nx"], [100, "off", ".q1"], [150, "on", ".q2"],
+      [500, "type", "r"], [300, "on", ".p2"], [0, "on", ".sv"]] },
+    handin: { start: [".rev", ".rev .ok"], steps: [[1300, "click", ".fin"], [500, "off", ".rev"], [150, "on", ".home"], [600, "on", ".dn"]] },
+  };
+
+  const PTR = '<svg class="ptr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2l14 12.2-6.4.7 3.6 7-2.9 1.4-3.5-7.2L5 20.6z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  const CTL = '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/><path class="i-play" d="M4 1.8v12.4L14 8z"/><path class="i-replay" d="M8 2.5V0L3.8 3.5 8 7V4.5a4 4 0 1 1-4 4H2a6 6 0 1 0 6-6z"/></svg>';
+  const NAMES = { pause: "Pause animation", play: "Play animation", replay: "Replay animation" };
+
+  function scene(stage) {
+    const { start, steps, n } = SCENES[stage.dataset.scene];
+    const art = stage.querySelector(".art");
+    art.insertAdjacentHTML("beforeend", PTR);
+    const ptr = art.querySelector(".ptr");
+    const ctl = document.createElement("button");
+    ctl.type = "button"; ctl.className = "ctl"; ctl.innerHTML = CTL;
+    stage.append(ctl);
+
+    // The last frame, as written in the HTML.
+    const marked = $$("*", art).filter((el) => el.matches(".on, .shut")).map((el) => [el, el.className]);
+    const texts = $$("[data-text], [data-echo], [data-n]", art).map((el) => [el, el.textContent]);
+    const final = Object.fromEntries($$("[data-text]", art).map((el) => [el.dataset.text, el.textContent]));
+    let run = 0, paused = false, state = "idle", seen = false;
+
+    const show = (s) => { ctl.dataset.do = s; ctl.setAttribute("aria-label", NAMES[s]); };
+    const count = (k, d) => { const el = art.querySelector(`[data-n="${k}"]`); el.textContent = +el.textContent + d; };
+
+    function first() {
+      $$(".on, .shut", art).forEach((el) => el.classList.remove("on", "shut"));
+      texts.forEach(([el]) => { el.textContent = el.dataset.n ? n[el.dataset.n] : ""; });
+      start.forEach((s) => $$(s, art).forEach((el) => el.classList.add("on")));
+      ptr.classList.remove("show");
+    }
+    function last() {
+      $$(".on, .shut, .typing, .press", art).forEach((el) => el.classList.remove("on", "shut", "typing", "press"));
+      marked.forEach(([el, c]) => { el.className = c; });
+      texts.forEach(([el, t]) => { el.textContent = t; });
+      ptr.classList.remove("show");
+      state = "done"; show("replay");
+    }
+    // Waits in short slices so a pause holds the timeline where it is.
+    async function wait(ms, id) {
+      for (let left = ms; left > 0 || paused;) {
+        await new Promise((r) => setTimeout(r, Math.min(40, Math.max(left, 10))));
+        if (id !== run) throw 0;
+        if (!paused) left -= 40;
+      }
+    }
+    async function point(el, id) {
+      const a = art.getBoundingClientRect(), b = el.getBoundingClientRect();
+      ptr.style.transform = `translate(${b.left - a.left + Math.min(b.width * .6, b.width - 8)}px, ${b.top - a.top + b.height * .55}px)`;
+      ptr.classList.add("show");
+      await wait(720, id);
+    }
+    async function act(what, sel, val, id) {
+      if (what === "type") {
+        const el = art.querySelector(`[data-text="${sel}"]`), echo = art.querySelector(`[data-echo="${sel}"]`);
+        el.classList.add("typing");
+        for (let i = 1; i <= final[sel].length; i++) {
+          el.textContent = final[sel].slice(0, i);
+          if (echo) echo.textContent = el.textContent;
+          await wait(sel === "code" ? 140 : 40, id);
+        }
+        el.classList.remove("typing");
+        return;
+      }
+      const el = art.querySelector(sel);
+      if (what === "on") el.classList.add(val || "on");
+      else if (what === "off") el.classList.remove("on");
+      else if (what === "move") await point(el, id);
+      else if (what === "click") {
+        await point(el, id);
+        el.classList.add("press"); await wait(160, id); el.classList.remove("press");
+      } else if (what === "join") {
+        el.querySelector(".s0").classList.remove("on"); el.querySelector(".s1").classList.add("on");
+        const bar = el.querySelector(".meter i");
+        bar.classList.add("on");
+        count("none", -1); count("prog", 1);
+      } else if (what === "done") {
+        el.querySelector(".s1").classList.remove("on"); el.querySelector(".s2").classList.add("on");
+        count("prog", -1); count("done", 1);
+      }
+    }
+    async function play() {
+      const id = ++run;
+      paused = false; state = "playing"; show("pause"); first();
+      try {
+        for (const [ms, what, sel, val] of steps) { await wait(ms, id); await act(what, sel, val, id); }
+        await wait(700, id);
+        last();
+      } catch (e) { if (e !== 0) { last(); throw e; } }
+    }
+    ctl.onclick = () => {
+      if (state !== "playing") return void play();
+      paused = !paused; show(paused ? "play" : "pause");
+    };
+    show("replay");
+    // Plays once when it comes into view; the button replays it.
+    first();
+    new IntersectionObserver((es, io) => {
+      if (es.some((e) => e.isIntersecting) && !seen) { seen = true; io.disconnect(); play(); }
+    }, { threshold: .45 }).observe(stage);
+    addEventListener("beforeprint", () => { run++; seen = true; last(); });
+  }
+  $$("[data-scene]").forEach(scene);
+})();
+</script>
+</body>
+</html>
